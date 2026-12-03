@@ -320,6 +320,11 @@ body:has(dialog[open]),html.dialog-open{overflow:hidden}dialog{color:var(--text)
   min-height:44px;
   padding-right:48px;
 }
+.search-box input::-webkit-search-cancel-button,
+.playlist-episode-search input::-webkit-search-cancel-button{
+  -webkit-appearance:none;
+  appearance:none;
+}
 .playlist-episode-search .icon-button{
   position:absolute;
   top:5px;
