@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-04T05:11:26.434Z",
+  "updatedAt": "2026-12-05T13:18:12.513Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -402,7 +402,7 @@
     },
     "67": {
       "title": "Geheimnis der Särge",
-      "rating": 3.1614,
+      "rating": 3.1603,
       "rank": 200,
       "votes": 886
     },
@@ -492,7 +492,7 @@
     },
     "82": {
       "title": "Die Karten des Bösen",
-      "rating": 2.8724,
+      "rating": 2.8713,
       "rank": 157,
       "votes": 901
     },
@@ -564,8 +564,8 @@
     },
     "94": {
       "title": "Das schwarze Monster",
-      "rating": 3.3673,
-      "rank": 229,
+      "rating": 3.3662,
+      "rank": 228,
       "votes": 882
     },
     "95": {
@@ -630,15 +630,15 @@
     },
     "105": {
       "title": "Der Nebelberg",
-      "rating": 1.726,
+      "rating": 1.7253,
       "rank": 9,
-      "votes": 1113
+      "votes": 1114
     },
     "106": {
       "title": "Der Mann ohne Kopf",
-      "rating": 3.4882,
+      "rating": 3.4887,
       "rank": 241,
-      "votes": 1014
+      "votes": 1015
     },
     "107": {
       "title": "Der Schatz der Mönche",
@@ -798,15 +798,15 @@
     },
     "133": {
       "title": "Fels der Dämonen",
-      "rating": 3.3199,
-      "rank": 219,
-      "votes": 447
+      "rating": 3.3237,
+      "rank": 220,
+      "votes": 448
     },
     "134": {
       "title": "Der tote Mönch",
-      "rating": 2.8618,
+      "rating": 2.8621,
       "rank": 156,
-      "votes": 463
+      "votes": 464
     },
     "135": {
       "title": "Fluch des Piraten",
@@ -1062,7 +1062,7 @@
     },
     "177": {
       "title": "Der Geist des Goldgräbers",
-      "rating": 2.4441,
+      "rating": 2.4406,
       "rank": 93,
       "votes": 286
     },
@@ -1074,15 +1074,15 @@
     },
     "179": {
       "title": "Die Rache des Untoten",
-      "rating": 2.6628,
+      "rating": 2.6589,
       "rank": 123,
       "votes": 258
     },
     "180": {
       "title": "Die flüsternden Puppen",
-      "rating": 2.4725,
+      "rating": 2.471,
       "rank": 97,
-      "votes": 309
+      "votes": 310
     },
     "181": {
       "title": "Das Kabinett des Zauberers",
@@ -1141,7 +1141,7 @@
     "190": {
       "title": "Die Kammer der Rätsel",
       "rating": 3.3217,
-      "rank": 220,
+      "rank": 219,
       "votes": 230
     },
     "191": {
@@ -1249,7 +1249,7 @@
     "208": {
       "title": "Kelch des Schicksals",
       "rating": 3.3669,
-      "rank": 228,
+      "rank": 229,
       "votes": 169
     },
     "209": {
