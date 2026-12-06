@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-05T13:18:12.513Z",
+  "updatedAt": "2026-12-06T13:27:24.042Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -810,9 +810,9 @@
     },
     "135": {
       "title": "Fluch des Piraten",
-      "rating": 2.8154,
+      "rating": 2.8135,
       "rank": 148,
-      "votes": 428
+      "votes": 429
     },
     "136": {
       "title": "Das versunkene Dorf",
@@ -1146,7 +1146,7 @@
     },
     "191": {
       "title": "Verbrechen im Nichts",
-      "rating": 3.2915,
+      "rating": 3.287,
       "rank": 217,
       "votes": 223
     },
@@ -1230,7 +1230,7 @@
     },
     "205": {
       "title": "Das rätselhafte Erbe",
-      "rating": 3.0647,
+      "rating": 3.0588,
       "rank": 186,
       "votes": 170
     },
@@ -1260,7 +1260,7 @@
     },
     "210": {
       "title": "Die schweigende Grotte",
-      "rating": 3.1313,
+      "rating": 3.125,
       "rank": 195,
       "votes": 160
     },
