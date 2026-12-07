@@ -2,37 +2,37 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-06T13:27:24.042Z",
+  "updatedAt": "2026-12-07T15:16:33.283Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
-      "rating": 1.6362,
+      "rating": 1.6372,
       "rank": 7,
-      "votes": 1490
+      "votes": 1491
     },
     "2": {
       "title": "Der Phantomsee",
-      "rating": 1.825,
+      "rating": 1.8251,
       "rank": 17,
-      "votes": 1343
+      "votes": 1344
     },
     "3": {
       "title": "Der Karpatenhund",
-      "rating": 1.5584,
+      "rating": 1.558,
       "rank": 3,
-      "votes": 1447
+      "votes": 1448
     },
     "4": {
       "title": "Die schwarze Katze",
-      "rating": 2.5794,
+      "rating": 2.5797,
       "rank": 107,
-      "votes": 1291
+      "votes": 1292
     },
     "5": {
       "title": "Der Fluch des Rubins",
-      "rating": 1.8472,
+      "rating": 1.8473,
       "rank": 19,
-      "votes": 1289
+      "votes": 1290
     },
     "6": {
       "title": "Der sprechende Totenkopf",
@@ -96,9 +96,9 @@
     },
     "16": {
       "title": "Der Zauberspiegel",
-      "rating": 2.0513,
+      "rating": 2.053,
       "rank": 34,
-      "votes": 1188
+      "votes": 1189
     },
     "17": {
       "title": "Die gefährliche Erbschaft",
@@ -438,9 +438,9 @@
     },
     "73": {
       "title": "Poltergeist",
-      "rating": 1.8815,
+      "rating": 1.8826,
       "rank": 21,
-      "votes": 996
+      "votes": 997
     },
     "74": {
       "title": "Das brennende Schwert",
@@ -558,15 +558,15 @@
     },
     "93": {
       "title": "Das Geisterschiff",
-      "rating": 2.3319,
-      "rank": 72,
-      "votes": 928
+      "rating": 2.3337,
+      "rank": 73,
+      "votes": 929
     },
     "94": {
       "title": "Das schwarze Monster",
-      "rating": 3.3662,
+      "rating": 3.3658,
       "rank": 228,
-      "votes": 882
+      "votes": 883
     },
     "95": {
       "title": "Botschaft von Geisterhand",
@@ -642,9 +642,9 @@
     },
     "107": {
       "title": "Der Schatz der Mönche",
-      "rating": 2.7775,
+      "rating": 2.7778,
       "rank": 141,
-      "votes": 935
+      "votes": 936
     },
     "108": {
       "title": "Die sieben Tore",
@@ -1123,7 +1123,7 @@
     "187": {
       "title": "Das silberne Amulett",
       "rating": 3.1422,
-      "rank": 198,
+      "rank": 197,
       "votes": 218
     },
     "188": {
@@ -1392,9 +1392,9 @@
     },
     "232": {
       "title": "Die Stadt aus Gold",
-      "rating": 3.1391,
-      "rank": 197,
-      "votes": 115
+      "rating": 3.1466,
+      "rank": 198,
+      "votes": 116
     },
     "233": {
       "title": "Die Nacht der Gewitter",
@@ -1416,9 +1416,9 @@
     },
     "236": {
       "title": "Im Bann des Barrakudas",
-      "rating": 3.2447,
+      "rating": 3.2421,
       "rank": 211,
-      "votes": 94
+      "votes": 95
     },
     "237": {
       "title": "Der rote Büffel",
