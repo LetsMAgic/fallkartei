@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-07T15:16:33.283Z",
+  "updatedAt": "2026-12-08T15:28:33.008Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -36,9 +36,9 @@
     },
     "6": {
       "title": "Der sprechende Totenkopf",
-      "rating": 1.8252,
+      "rating": 1.8261,
       "rank": 18,
-      "votes": 1304
+      "votes": 1305
     },
     "7": {
       "title": "Der unheimliche Drache",
@@ -492,7 +492,7 @@
     },
     "82": {
       "title": "Die Karten des Bösen",
-      "rating": 2.8713,
+      "rating": 2.8724,
       "rank": 157,
       "votes": 901
     },
@@ -648,9 +648,9 @@
     },
     "108": {
       "title": "Die sieben Tore",
-      "rating": 2.2793,
+      "rating": 2.28,
       "rank": 63,
-      "votes": 1017
+      "votes": 1018
     },
     "109": {
       "title": "Gefährliches Quiz",
@@ -816,27 +816,27 @@
     },
     "136": {
       "title": "Das versunkene Dorf",
-      "rating": 1.9699,
+      "rating": 1.9719,
       "rank": 29,
-      "votes": 532
+      "votes": 533
     },
     "137": {
       "title": "Pfad der Angst",
       "rating": 3.0069,
       "rank": 175,
-      "votes": 433
+      "votes": 434
     },
     "138": {
       "title": "Die geheime Treppe",
-      "rating": 2.8558,
-      "rank": 154,
-      "votes": 430
+      "rating": 2.8538,
+      "rank": 153,
+      "votes": 431
     },
     "139": {
       "title": "Das Geheimnis der Diva",
-      "rating": 3.2621,
+      "rating": 3.2614,
       "rank": 215,
-      "votes": 393
+      "votes": 394
     },
     "140": {
       "title": "Stadt der Vampire",
@@ -930,8 +930,8 @@
     },
     "155": {
       "title": "Der Meister des Todes",
-      "rating": 2.3697,
-      "rank": 78,
+      "rating": 2.3669,
+      "rank": 77,
       "votes": 357
     },
     "156": {
@@ -961,7 +961,7 @@
     "160": {
       "title": "Geheimnisvolle Botschaften",
       "rating": 2.8552,
-      "rank": 153,
+      "rank": 154,
       "votes": 290
     },
     "161": {
@@ -996,8 +996,8 @@
     },
     "166": {
       "title": "Die brennende Stadt",
-      "rating": 2.3674,
-      "rank": 77,
+      "rating": 2.3706,
+      "rank": 78,
       "votes": 313
     },
     "167": {
@@ -1062,7 +1062,7 @@
     },
     "177": {
       "title": "Der Geist des Goldgräbers",
-      "rating": 2.4406,
+      "rating": 2.4441,
       "rank": 93,
       "votes": 286
     },
@@ -1074,7 +1074,7 @@
     },
     "179": {
       "title": "Die Rache des Untoten",
-      "rating": 2.6589,
+      "rating": 2.6628,
       "rank": 123,
       "votes": 258
     },
@@ -1129,7 +1129,7 @@
     "188": {
       "title": "Signale aus dem Jenseits",
       "rating": 2.5913,
-      "rank": 109,
+      "rank": 108,
       "votes": 252
     },
     "189": {
@@ -1296,7 +1296,7 @@
     },
     "216": {
       "title": "Die Schwingen des Unheils",
-      "rating": 3.5,
+      "rating": 3.4934,
       "rank": 242,
       "votes": 152
     },
@@ -1356,8 +1356,8 @@
     },
     "226": {
       "title": "Spur der Toten",
-      "rating": 2.5828,
-      "rank": 108,
+      "rating": 2.5951,
+      "rank": 109,
       "votes": 163
     },
     "227": {
