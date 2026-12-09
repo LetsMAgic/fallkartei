@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-08T15:28:33.008Z",
+  "updatedAt": "2026-12-09T17:54:10.519Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -25,7 +25,7 @@
     "4": {
       "title": "Die schwarze Katze",
       "rating": 2.5797,
-      "rank": 107,
+      "rank": 106,
       "votes": 1292
     },
     "5": {
@@ -42,9 +42,9 @@
     },
     "7": {
       "title": "Der unheimliche Drache",
-      "rating": 2.3748,
+      "rating": 2.3761,
       "rank": 79,
-      "votes": 1230
+      "votes": 1231
     },
     "8": {
       "title": "Der grüne Geist",
@@ -73,7 +73,7 @@
     "12": {
       "title": "Der seltsame Wecker",
       "rating": 1.9265,
-      "rank": 24,
+      "rank": 25,
       "votes": 1307
     },
     "13": {
@@ -85,13 +85,13 @@
     "14": {
       "title": "Das Bergmonster",
       "rating": 2.5204,
-      "rank": 102,
+      "rank": 101,
       "votes": 1174
     },
     "15": {
       "title": "Der rasende Löwe",
       "rating": 2.601,
-      "rank": 113,
+      "rank": 112,
       "votes": 1168
     },
     "16": {
@@ -205,7 +205,7 @@
     "34": {
       "title": "Der rote Pirat",
       "rating": 2.5976,
-      "rank": 111,
+      "rank": 110,
       "votes": 994
     },
     "35": {
@@ -283,7 +283,7 @@
     "47": {
       "title": "Der giftige Gockel",
       "rating": 2.5774,
-      "rank": 105,
+      "rank": 104,
       "votes": 989
     },
     "48": {
@@ -295,7 +295,7 @@
     "49": {
       "title": "Die Comic-Diebe",
       "rating": 2.4633,
-      "rank": 96,
+      "rank": 95,
       "votes": 967
     },
     "50": {
@@ -331,7 +331,7 @@
     "55": {
       "title": "Gekaufte Spieler",
       "rating": 3.3893,
-      "rank": 231,
+      "rank": 230,
       "votes": 863
     },
     "56": {
@@ -343,7 +343,7 @@
     "57": {
       "title": "Tatort Zirkus",
       "rating": 3.4623,
-      "rank": 238,
+      "rank": 237,
       "votes": 861
     },
     "58": {
@@ -361,7 +361,7 @@
     "60": {
       "title": "Dopingmixer",
       "rating": 3.7552,
-      "rank": 248,
+      "rank": 247,
       "votes": 858
     },
     "61": {
@@ -379,7 +379,7 @@
     "63": {
       "title": "Fußball-Gangster",
       "rating": 4.0258,
-      "rank": 254,
+      "rank": 253,
       "votes": 852
     },
     "64": {
@@ -487,7 +487,7 @@
     "81": {
       "title": "Verdeckte Fouls",
       "rating": 3.8613,
-      "rank": 252,
+      "rank": 251,
       "votes": 822
     },
     "82": {
@@ -499,7 +499,7 @@
     "83": {
       "title": "Meuterei auf hoher See",
       "rating": 2.463,
-      "rank": 95,
+      "rank": 94,
       "votes": 905
     },
     "84": {
@@ -511,7 +511,7 @@
     "85": {
       "title": "Feuerturm",
       "rating": 2.409,
-      "rank": 88,
+      "rank": 89,
       "votes": 934
     },
     "86": {
@@ -529,7 +529,7 @@
     "88": {
       "title": "Vampir im Internet",
       "rating": 3.4376,
-      "rank": 236,
+      "rank": 235,
       "votes": 962
     },
     "89": {
@@ -553,7 +553,7 @@
     "92": {
       "title": "Todesflug",
       "rating": 4.0888,
-      "rank": 255,
+      "rank": 254,
       "votes": 1036
     },
     "93": {
@@ -564,27 +564,27 @@
     },
     "94": {
       "title": "Das schwarze Monster",
-      "rating": 3.3658,
+      "rating": 3.3669,
       "rank": 228,
       "votes": 883
     },
     "95": {
       "title": "Botschaft von Geisterhand",
-      "rating": 2.6907,
+      "rating": 2.691,
       "rank": 126,
-      "votes": 902
+      "votes": 903
     },
     "96": {
       "title": "Der rote Rächer",
-      "rating": 2.4091,
-      "rank": 89,
-      "votes": 924
+      "rating": 2.4086,
+      "rank": 88,
+      "votes": 925
     },
     "97": {
       "title": "Insektenstachel",
-      "rating": 2.6453,
+      "rating": 2.6466,
       "rank": 121,
-      "votes": 981
+      "votes": 982
     },
     "98": {
       "title": "Tal des Schreckens",
@@ -613,7 +613,7 @@
     "102": {
       "title": "Doppelte Täuschung",
       "rating": 2.5081,
-      "rank": 100,
+      "rank": 99,
       "votes": 931
     },
     "103": {
@@ -637,7 +637,7 @@
     "106": {
       "title": "Der Mann ohne Kopf",
       "rating": 3.4887,
-      "rank": 241,
+      "rank": 240,
       "votes": 1015
     },
     "107": {
@@ -661,7 +661,7 @@
     "110": {
       "title": "Panik im Park",
       "rating": 3.4054,
-      "rank": 233,
+      "rank": 232,
       "votes": 967
     },
     "111": {
@@ -673,7 +673,7 @@
     "112": {
       "title": "Schlucht der Dämonen",
       "rating": 3.4055,
-      "rank": 234,
+      "rank": 233,
       "votes": 841
     },
     "113": {
@@ -703,7 +703,7 @@
     "117": {
       "title": "Der finstere Rivale",
       "rating": 2.4806,
-      "rank": 98,
+      "rank": 97,
       "votes": 930
     },
     "118": {
@@ -727,7 +727,7 @@
     "121": {
       "title": "Spur ins Nichts",
       "rating": 2.5473,
-      "rank": 104,
+      "rank": 103,
       "votes": 687
     },
     "122": {
@@ -739,13 +739,13 @@
     "123": {
       "title": "Fußballfieber",
       "rating": 3.6028,
-      "rank": 244,
+      "rank": 243,
       "votes": 579
     },
     "124": {
       "title": "Geister-Canyon",
       "rating": 2.599,
-      "rank": 112,
+      "rank": 111,
       "votes": 611
     },
     "125": {
@@ -763,7 +763,7 @@
     "127": {
       "title": "Schwarze Madonna",
       "rating": 2.6224,
-      "rank": 115,
+      "rank": 114,
       "votes": 572
     },
     "128": {
@@ -793,7 +793,7 @@
     "132": {
       "title": "Spuk im Netz",
       "rating": 3.4044,
-      "rank": 232,
+      "rank": 231,
       "votes": 450
     },
     "133": {
@@ -847,7 +847,7 @@
     "141": {
       "title": "Die Fußball-Falle",
       "rating": 3.824,
-      "rank": 251,
+      "rank": 250,
       "votes": 358
     },
     "142": {
@@ -895,7 +895,7 @@
     "149": {
       "title": "Der namenlose Gegner",
       "rating": 2.4506,
-      "rank": 94,
+      "rank": 93,
       "votes": 395
     },
     "150": {
@@ -949,7 +949,7 @@
     "158": {
       "title": "Der Feuergeist",
       "rating": 3.7407,
-      "rank": 247,
+      "rank": 246,
       "votes": 297
     },
     "159": {
@@ -967,7 +967,7 @@
     "161": {
       "title": "Die blutenden Bilder",
       "rating": 2.5784,
-      "rank": 106,
+      "rank": 105,
       "votes": 306
     },
     "162": {
@@ -985,13 +985,13 @@
     "164": {
       "title": "Fußball-Teufel",
       "rating": 3.3696,
-      "rank": 230,
+      "rank": 229,
       "votes": 276
     },
     "165": {
       "title": "Im Schatten des Giganten",
       "rating": 2.5438,
-      "rank": 103,
+      "rank": 102,
       "votes": 320
     },
     "166": {
@@ -1027,13 +1027,13 @@
     "171": {
       "title": "Das Phantom aus dem Meer",
       "rating": 3.6332,
-      "rank": 245,
+      "rank": 244,
       "votes": 259
     },
     "172": {
       "title": "Der Eisenmann",
       "rating": 2.6201,
-      "rank": 114,
+      "rank": 113,
       "votes": 308
     },
     "173": {
@@ -1045,7 +1045,7 @@
     "174": {
       "title": "Das Tuch der Toten",
       "rating": 3.5603,
-      "rank": 243,
+      "rank": 242,
       "votes": 257
     },
     "175": {
@@ -1057,13 +1057,13 @@
     "176": {
       "title": "Der gestohlene Sieg",
       "rating": 3.4871,
-      "rank": 240,
+      "rank": 239,
       "votes": 232
     },
     "177": {
       "title": "Der Geist des Goldgräbers",
       "rating": 2.4441,
-      "rank": 93,
+      "rank": 92,
       "votes": 286
     },
     "178": {
@@ -1081,7 +1081,7 @@
     "180": {
       "title": "Die flüsternden Puppen",
       "rating": 2.471,
-      "rank": 97,
+      "rank": 96,
       "votes": 310
     },
     "181": {
@@ -1129,7 +1129,7 @@
     "188": {
       "title": "Signale aus dem Jenseits",
       "rating": 2.5913,
-      "rank": 108,
+      "rank": 107,
       "votes": 252
     },
     "189": {
@@ -1153,7 +1153,7 @@
     "192": {
       "title": "Im Bann des Drachen",
       "rating": 4.2682,
-      "rank": 258,
+      "rank": 257,
       "votes": 220
     },
     "193": {
@@ -1165,7 +1165,7 @@
     "194": {
       "title": "Die Zeitreisende",
       "rating": 3.4526,
-      "rank": 237,
+      "rank": 236,
       "votes": 232
     },
     "195": {
@@ -1189,7 +1189,7 @@
     "198": {
       "title": "Die Legende der Gaukler",
       "rating": 4.1717,
-      "rank": 256,
+      "rank": 255,
       "votes": 198
     },
     "199": {
@@ -1249,13 +1249,13 @@
     "208": {
       "title": "Kelch des Schicksals",
       "rating": 3.3669,
-      "rank": 229,
+      "rank": 228,
       "votes": 169
     },
     "209": {
       "title": "Kreaturen der Nacht",
       "rating": 4.2251,
-      "rank": 257,
+      "rank": 256,
       "votes": 191
     },
     "210": {
@@ -1297,19 +1297,19 @@
     "216": {
       "title": "Die Schwingen des Unheils",
       "rating": 3.4934,
-      "rank": 242,
+      "rank": 241,
       "votes": 152
     },
     "217": {
       "title": "Der Kristallschädel",
       "rating": 2.5093,
-      "rank": 101,
+      "rank": 100,
       "votes": 161
     },
     "218": {
       "title": "Im Netz der Lügen",
       "rating": 2.5,
-      "rank": 99,
+      "rank": 98,
       "votes": 150
     },
     "219": {
@@ -1339,7 +1339,7 @@
     "223": {
       "title": "Der Knochenmann",
       "rating": 3.4752,
-      "rank": 239,
+      "rank": 238,
       "votes": 141
     },
     "224": {
@@ -1350,26 +1350,26 @@
     },
     "225": {
       "title": "Der Puppenmacher",
-      "rating": 1.9286,
-      "rank": 25,
+      "rating": 1.9235,
+      "rank": 24,
       "votes": 196
     },
     "226": {
       "title": "Spur der Toten",
       "rating": 2.5951,
-      "rank": 109,
+      "rank": 108,
       "votes": 163
     },
     "227": {
       "title": "Melodie der Rache",
       "rating": 3.7667,
-      "rank": 249,
+      "rank": 248,
       "votes": 150
     },
     "228": {
       "title": "Der Ruf der Krähen",
       "rating": 3.8163,
-      "rank": 250,
+      "rank": 249,
       "votes": 147
     },
     "229": {
@@ -1405,7 +1405,7 @@
     "234": {
       "title": "Der lebende Tresor",
       "rating": 3.6724,
-      "rank": 246,
+      "rank": 245,
       "votes": 116
     },
     "235": {
@@ -1447,7 +1447,7 @@
     "241": {
       "title": "Meister des Lichts",
       "rating": 3.8919,
-      "rank": 253,
+      "rank": 252,
       "votes": 37
     }
   }
