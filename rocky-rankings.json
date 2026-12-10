@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-09T17:54:10.519Z",
+  "updatedAt": "2026-12-10T19:39:14.268Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -48,9 +48,9 @@
     },
     "8": {
       "title": "Der grüne Geist",
-      "rating": 1.8683,
+      "rating": 1.8684,
       "rank": 20,
-      "votes": 1276
+      "votes": 1277
     },
     "9": {
       "title": "Die rätselhaften Bilder",
@@ -217,7 +217,7 @@
     "36": {
       "title": "Der Super-Wal",
       "rating": 3.0231,
-      "rank": 181,
+      "rank": 182,
       "votes": 996
     },
     "37": {
@@ -241,19 +241,19 @@
     "40": {
       "title": "Der Automarder",
       "rating": 2.8859,
-      "rank": 158,
+      "rank": 157,
       "votes": 964
     },
     "41": {
       "title": "Das Volk der Winde",
       "rating": 2.778,
-      "rank": 142,
+      "rank": 141,
       "votes": 937
     },
     "42": {
       "title": "Der weinende Sarg",
       "rating": 2.7147,
-      "rank": 131,
+      "rank": 130,
       "votes": 943
     },
     "43": {
@@ -271,13 +271,13 @@
     "45": {
       "title": "Das Gold der Wikinger",
       "rating": 2.6949,
-      "rank": 127,
+      "rank": 126,
       "votes": 921
     },
     "46": {
       "title": "Der schrullige Millionär",
       "rating": 2.8171,
-      "rank": 149,
+      "rank": 148,
       "votes": 973
     },
     "47": {
@@ -289,7 +289,7 @@
     "48": {
       "title": "Die gefährlichen Fässer",
       "rating": 2.7998,
-      "rank": 147,
+      "rank": 146,
       "votes": 934
     },
     "49": {
@@ -307,7 +307,7 @@
     "51": {
       "title": "Der riskante Ritt",
       "rating": 2.7835,
-      "rank": 143,
+      "rank": 142,
       "votes": 919
     },
     "52": {
@@ -380,12 +380,12 @@
       "title": "Fußball-Gangster",
       "rating": 4.0258,
       "rank": 253,
-      "votes": 852
+      "votes": 853
     },
     "64": {
       "title": "Geisterstadt",
       "rating": 2.7188,
-      "rank": 132,
+      "rank": 131,
       "votes": 882
     },
     "65": {
@@ -402,9 +402,9 @@
     },
     "67": {
       "title": "Geheimnis der Särge",
-      "rating": 3.1603,
+      "rating": 3.1601,
       "rank": 200,
-      "votes": 886
+      "votes": 887
     },
     "68": {
       "title": "Schatz im Bergsee",
@@ -427,7 +427,7 @@
     "71": {
       "title": "Die verschwundene Seglerin",
       "rating": 2.8283,
-      "rank": 150,
+      "rank": 149,
       "votes": 862
     },
     "72": {
@@ -475,7 +475,7 @@
     "79": {
       "title": "Im Bann des Voodoo",
       "rating": 2.6336,
-      "rank": 117,
+      "rank": 116,
       "votes": 947
     },
     "80": {
@@ -493,7 +493,7 @@
     "82": {
       "title": "Die Karten des Bösen",
       "rating": 2.8724,
-      "rank": 157,
+      "rank": 156,
       "votes": 901
     },
     "83": {
@@ -523,7 +523,7 @@
     "87": {
       "title": "Wolfsgesicht",
       "rating": 2.1882,
-      "rank": 47,
+      "rank": 48,
       "votes": 930
     },
     "88": {
@@ -571,7 +571,7 @@
     "95": {
       "title": "Botschaft von Geisterhand",
       "rating": 2.691,
-      "rank": 126,
+      "rank": 125,
       "votes": 903
     },
     "96": {
@@ -583,7 +583,7 @@
     "97": {
       "title": "Insektenstachel",
       "rating": 2.6466,
-      "rank": 121,
+      "rank": 120,
       "votes": 982
     },
     "98": {
@@ -607,7 +607,7 @@
     "101": {
       "title": "Das Hexenhandy",
       "rating": 2.7762,
-      "rank": 140,
+      "rank": 139,
       "votes": 1077
     },
     "102": {
@@ -624,9 +624,9 @@
     },
     "104": {
       "title": "Gift per E-Mail",
-      "rating": 3.1219,
+      "rating": 3.1196,
       "rank": 193,
-      "votes": 927
+      "votes": 928
     },
     "105": {
       "title": "Der Nebelberg",
@@ -643,7 +643,7 @@
     "107": {
       "title": "Der Schatz der Mönche",
       "rating": 2.7778,
-      "rank": 141,
+      "rank": 140,
       "votes": 936
     },
     "108": {
@@ -667,7 +667,7 @@
     "111": {
       "title": "Die Höhle des Grauens",
       "rating": 2.6436,
-      "rank": 120,
+      "rank": 119,
       "votes": 923
     },
     "112": {
@@ -691,7 +691,7 @@
     "115": {
       "title": "Auf tödlichem Kurs",
       "rating": 2.6962,
-      "rank": 128,
+      "rank": 127,
       "votes": 879
     },
     "116": {
@@ -709,7 +709,7 @@
     "118": {
       "title": "Das düstere Vermächtnis",
       "rating": 2.8587,
-      "rank": 155,
+      "rank": 154,
       "votes": 842
     },
     "119": {
@@ -733,7 +733,7 @@
     "122": {
       "title": "Der Geisterzug",
       "rating": 2.7136,
-      "rank": 130,
+      "rank": 129,
       "votes": 674
     },
     "123": {
@@ -769,7 +769,7 @@
     "128": {
       "title": "Schatten über Hollywood",
       "rating": 2.7504,
-      "rank": 137,
+      "rank": 136,
       "votes": 565
     },
     "129": {
@@ -805,13 +805,13 @@
     "134": {
       "title": "Der tote Mönch",
       "rating": 2.8621,
-      "rank": 156,
+      "rank": 155,
       "votes": 464
     },
     "135": {
       "title": "Fluch des Piraten",
       "rating": 2.8135,
-      "rank": 148,
+      "rank": 147,
       "votes": 429
     },
     "136": {
@@ -829,7 +829,7 @@
     "138": {
       "title": "Die geheime Treppe",
       "rating": 2.8538,
-      "rank": 153,
+      "rank": 152,
       "votes": 431
     },
     "139": {
@@ -840,20 +840,20 @@
     },
     "140": {
       "title": "Stadt der Vampire",
-      "rating": 2.4027,
+      "rating": 2.4063,
       "rank": 87,
-      "votes": 442
+      "votes": 443
     },
     "141": {
       "title": "Die Fußball-Falle",
-      "rating": 3.824,
+      "rating": 3.8245,
       "rank": 250,
-      "votes": 358
+      "votes": 359
     },
     "142": {
       "title": "Tödliches Eis",
       "rating": 2.6506,
-      "rank": 122,
+      "rank": 121,
       "votes": 415
     },
     "143": {
@@ -877,7 +877,7 @@
     "146": {
       "title": "Der Biss der Bestie",
       "rating": 2.7308,
-      "rank": 135,
+      "rank": 134,
       "votes": 390
     },
     "147": {
@@ -907,7 +907,7 @@
     "151": {
       "title": "Schwarze Sonne",
       "rating": 2.726,
-      "rank": 134,
+      "rank": 133,
       "votes": 365
     },
     "152": {
@@ -961,7 +961,7 @@
     "160": {
       "title": "Geheimnisvolle Botschaften",
       "rating": 2.8552,
-      "rank": 154,
+      "rank": 153,
       "votes": 290
     },
     "161": {
@@ -1069,13 +1069,13 @@
     "178": {
       "title": "Der gefiederte Schrecken",
       "rating": 2.7673,
-      "rank": 139,
+      "rank": 138,
       "votes": 275
     },
     "179": {
       "title": "Die Rache des Untoten",
       "rating": 2.6628,
-      "rank": 123,
+      "rank": 122,
       "votes": 258
     },
     "180": {
@@ -1087,13 +1087,13 @@
     "181": {
       "title": "Das Kabinett des Zauberers",
       "rating": 2.7214,
-      "rank": 133,
+      "rank": 132,
       "votes": 262
     },
     "182": {
       "title": "Im Haus des Henkers",
       "rating": 2.7876,
-      "rank": 144,
+      "rank": 143,
       "votes": 259
     },
     "183": {
@@ -1105,7 +1105,7 @@
     "184": {
       "title": "Der Hexengarten",
       "rating": 2.7529,
-      "rank": 138,
+      "rank": 137,
       "votes": 259
     },
     "185": {
@@ -1159,7 +1159,7 @@
     "193": {
       "title": "Schrecken aus der Tiefe",
       "rating": 2.7951,
-      "rank": 145,
+      "rank": 144,
       "votes": 205
     },
     "194": {
@@ -1171,7 +1171,7 @@
     "195": {
       "title": "Im Reich der Ungeheuer",
       "rating": 3.0209,
-      "rank": 180,
+      "rank": 181,
       "votes": 191
     },
     "196": {
@@ -1183,7 +1183,7 @@
     "197": {
       "title": "Im Auge des Sturms",
       "rating": 2.6814,
-      "rank": 125,
+      "rank": 124,
       "votes": 204
     },
     "198": {
@@ -1219,13 +1219,13 @@
     "203": {
       "title": "Tauchgang ins Ungewisse",
       "rating": 2.7014,
-      "rank": 129,
+      "rank": 128,
       "votes": 211
     },
     "204": {
       "title": "Der dunkle Wächter",
       "rating": 2.8486,
-      "rank": 152,
+      "rank": 151,
       "votes": 185
     },
     "205": {
@@ -1243,7 +1243,7 @@
     "207": {
       "title": "Die falschen Detektive",
       "rating": 2.8392,
-      "rank": 151,
+      "rank": 150,
       "votes": 199
     },
     "208": {
@@ -1320,8 +1320,8 @@
     },
     "220": {
       "title": "Im Wald der Gefahren",
-      "rating": 2.1934,
-      "rank": 48,
+      "rating": 2.1878,
+      "rank": 47,
       "votes": 181
     },
     "221": {
@@ -1440,8 +1440,8 @@
     },
     "240": {
       "title": "Die schwarze Rose",
-      "rating": 3.0408,
-      "rank": 182,
+      "rating": 3.0204,
+      "rank": 180,
       "votes": 49
     },
     "241": {
