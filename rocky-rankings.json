@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-10T19:39:14.268Z",
+  "updatedAt": "2026-12-11T20:49:04.841Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -54,15 +54,15 @@
     },
     "9": {
       "title": "Die rätselhaften Bilder",
-      "rating": 2.0844,
+      "rating": 2.0851,
       "rank": 35,
-      "votes": 1209
+      "votes": 1210
     },
     "10": {
       "title": "Die flüsternde Mumie",
-      "rating": 1.9566,
+      "rating": 1.9567,
       "rank": 28,
-      "votes": 1268
+      "votes": 1269
     },
     "11": {
       "title": "Das Gespensterschloß",
@@ -852,15 +852,15 @@
     },
     "142": {
       "title": "Tödliches Eis",
-      "rating": 2.6506,
+      "rating": 2.6514,
       "rank": 121,
-      "votes": 415
+      "votes": 416
     },
     "143": {
       "title": "Die Poker-Hölle",
-      "rating": 3.2563,
+      "rating": 3.2532,
       "rank": 213,
-      "votes": 394
+      "votes": 395
     },
     "144": {
       "title": "Zwillinge der Finsternis",
