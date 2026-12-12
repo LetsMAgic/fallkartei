@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-11T20:49:04.841Z",
+  "updatedAt": "2026-12-12T19:37:09.355Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -66,9 +66,9 @@
     },
     "11": {
       "title": "Das Gespensterschloß",
-      "rating": 1.5244,
+      "rating": 1.5248,
       "rank": 2,
-      "votes": 1371
+      "votes": 1372
     },
     "12": {
       "title": "Der seltsame Wecker",
@@ -241,7 +241,7 @@
     "40": {
       "title": "Der Automarder",
       "rating": 2.8859,
-      "rank": 157,
+      "rank": 158,
       "votes": 964
     },
     "41": {
@@ -277,7 +277,7 @@
     "46": {
       "title": "Der schrullige Millionär",
       "rating": 2.8171,
-      "rank": 148,
+      "rank": 149,
       "votes": 973
     },
     "47": {
@@ -427,7 +427,7 @@
     "71": {
       "title": "Die verschwundene Seglerin",
       "rating": 2.8283,
-      "rank": 149,
+      "rank": 150,
       "votes": 862
     },
     "72": {
@@ -493,7 +493,7 @@
     "82": {
       "title": "Die Karten des Bösen",
       "rating": 2.8724,
-      "rank": 156,
+      "rank": 157,
       "votes": 901
     },
     "83": {
@@ -661,7 +661,7 @@
     "110": {
       "title": "Panik im Park",
       "rating": 3.4054,
-      "rank": 232,
+      "rank": 231,
       "votes": 967
     },
     "111": {
@@ -673,7 +673,7 @@
     "112": {
       "title": "Schlucht der Dämonen",
       "rating": 3.4055,
-      "rank": 233,
+      "rank": 232,
       "votes": 841
     },
     "113": {
@@ -709,7 +709,7 @@
     "118": {
       "title": "Das düstere Vermächtnis",
       "rating": 2.8587,
-      "rank": 154,
+      "rank": 155,
       "votes": 842
     },
     "119": {
@@ -792,9 +792,9 @@
     },
     "132": {
       "title": "Spuk im Netz",
-      "rating": 3.4044,
-      "rank": 231,
-      "votes": 450
+      "rating": 3.4102,
+      "rank": 233,
+      "votes": 451
     },
     "133": {
       "title": "Fels der Dämonen",
@@ -805,13 +805,13 @@
     "134": {
       "title": "Der tote Mönch",
       "rating": 2.8621,
-      "rank": 155,
+      "rank": 156,
       "votes": 464
     },
     "135": {
       "title": "Fluch des Piraten",
       "rating": 2.8135,
-      "rank": 147,
+      "rank": 148,
       "votes": 429
     },
     "136": {
@@ -829,7 +829,7 @@
     "138": {
       "title": "Die geheime Treppe",
       "rating": 2.8538,
-      "rank": 152,
+      "rank": 153,
       "votes": 431
     },
     "139": {
@@ -948,7 +948,7 @@
     },
     "158": {
       "title": "Der Feuergeist",
-      "rating": 3.7407,
+      "rating": 3.7374,
       "rank": 246,
       "votes": 297
     },
@@ -961,7 +961,7 @@
     "160": {
       "title": "Geheimnisvolle Botschaften",
       "rating": 2.8552,
-      "rank": 153,
+      "rank": 154,
       "votes": 290
     },
     "161": {
@@ -1225,7 +1225,7 @@
     "204": {
       "title": "Der dunkle Wächter",
       "rating": 2.8486,
-      "rank": 151,
+      "rank": 152,
       "votes": 185
     },
     "205": {
@@ -1243,7 +1243,7 @@
     "207": {
       "title": "Die falschen Detektive",
       "rating": 2.8392,
-      "rank": 150,
+      "rank": 151,
       "votes": 199
     },
     "208": {
@@ -1338,7 +1338,7 @@
     },
     "223": {
       "title": "Der Knochenmann",
-      "rating": 3.4752,
+      "rating": 3.4681,
       "rank": 238,
       "votes": 141
     },
@@ -1398,7 +1398,7 @@
     },
     "233": {
       "title": "Die Nacht der Gewitter",
-      "rating": 3.0714,
+      "rating": 3.0625,
       "rank": 187,
       "votes": 112
     },
