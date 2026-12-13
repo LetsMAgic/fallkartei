@@ -1275,7 +1275,7 @@ function profileExportLayout(data){
   if(collections.length){blocks.collections=y;y+=46+collections.length*50+20;}
   if(data.ratings){blocks.ratings=y;y+=151;}
   if(taste.length){blocks.taste=y;y+=179;}
-  if(data.favorites.length){blocks.favorites=y;y+=354;}
+  if(data.favorites.length){blocks.favorites=y;y+=365;}
   if(data.mostListened){blocks.most=y;y+=95;}
   if(data.archiveUnlocked){blocks.badges=y;y+=210;}
   return {taste,collections,blocks,height:y+80};
@@ -1322,7 +1322,7 @@ async function profileImageBlob() {
     layout.taste.forEach(([label,value],i)=>{const x=76+i*(w+18);roundedRect(ctx,x,y+22,w,123,18,cardFill,cardStroke);draw(label,x+18,y+50,15,800,muted,w-36);ctx.fillStyle='#f1f3f6';ctx.font='800 24px '+font;drawWrappedText(ctx,value,x+18,y+81,w-36,26,3);});
   }
   if(blocks.favorites!=null){const y=blocks.favorites;heading('MEINE TOP '+data.favorites.length,y);const w=292;
-    data.favorites.slice(0,3).forEach((e,i)=>{const x=76+i*318,top=y+22;roundedRect(ctx,x,top,w,310,18,cardFill,cardStroke);
+    data.favorites.slice(0,3).forEach((e,i)=>{const x=(1080-(data.favorites.length*w+(data.favorites.length-1)*26))/2+i*(w+26),top=y+22;roundedRect(ctx,x,top,w,310,18,cardFill,cardStroke);
       const ix=x+18,iy=top+14,size=196;
       roundedRect(ctx,ix,iy,w-36,size,12,goldBackground?'#15120d':'#101722',cardStroke);
       const img=covers[i];if(img){const scale=Math.min((w-36)/img.naturalWidth,size/img.naturalHeight);const iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;ctx.drawImage(img,ix+(w-36-iw)/2,iy+(size-ih)/2,iw,ih);}
