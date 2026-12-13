@@ -2,6 +2,13 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.3 – 2026-12-13
+
+- Kompakte Folgenübersicht: Sammlungsauswahl, Filterbutton mit Anzahl aktiver Filter und separate Sortierung.
+- Kategorie, Verfügbarkeit, Autor, Ära, Jahr und Themen im scrollbaren Bottom Sheet; Live-Ergebnisanzahl und separater Reset für erweiterte Filter.
+- Aktive erweiterte Filter als horizontal scrollbarere, einzeln entfernbare Chips; Suche und Status bleiben direkt erreichbar.
+- Bestehende Filterlogik, Sortierungen, gespeicherte Einstellungen und Hörstände bleiben erhalten.
+
 ## 1.6.2 – 2026-12-13
 
 - Besetzung, zusätzliche Figuren und Kapitel sind standardmäßig eingeklappt; der Zustand bleibt bei Statusänderungen innerhalb derselben Folge erhalten.

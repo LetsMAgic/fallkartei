@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.6.3':{title:'Deine Folgen im Mittelpunkt',intro:'Die Folgenübersicht ist kompakter. Alle erweiterten Filter sind weiterhin verfügbar.',items:[['Kompakte Filterleiste','Sammlung, Filter und Sortierung direkt erreichen.'],['Filter auf Abruf','Kategorie, Verfügbarkeit, Autor, Ära, Jahr und Themen in einem eigenen Fenster.'],['Direktes Feedback','Aktive Filter und die Anzahl passender Folgen auf einen Blick.']]},
   '1.6.2':{title:'Mehr Übersicht, weniger Ballast',intro:'Deine Hörspiele und dein Hörstatus stehen wieder stärker im Mittelpunkt.',items:[['Kompaktere Folgendetails','Besetzung, Figuren und Kapitel lassen sich bei Bedarf aufklappen.'],['Cover','Alternative Bildquellen werden versucht, bevor ein Platzhalter erscheint.'],['Archiv','Nur vorhandene Angaben werden angezeigt.']]},
   '1.6.1':{title:'Sammlung, Archiv & Themen',intro:'Hauptreihe und Specials gehören jetzt in eine gemeinsame Sammlung. Historische Fassungen haben einen eigenen Bereich.',items:[['Sammlung und Archiv','Hauptreihe, Specials und historische Ausgaben getrennt filtern.'],['Themenfilter','Tags mit UND/ODER verbinden; Hauptthemen und Nebenmotive unterscheiden.'],['Psycho-Thriller','Gezielt psychologisch geprägte Fälle finden, auch in Empfehlungen und Smart Playlists.'],['Ausgaben und Verfügbarkeit','Erweiterte Metadaten und Verweise auf andere Fassungen.'],['Bedienung','Filter verbessert; doppeltes Such-X behoben (PR #5 von Tim).']]},
   '1.6.0':{title:'Neu in Version 1.6.0',intro:'Entdecke das erweiterte Hörspielarchiv mit Specials, Planetarium, DiE DR3i, Live-Fällen und weiteren Audioformaten.',items:[['Erweitertes Archiv','dreiTag, Top Secret, Kurzgeschichten, Planetarium, Live-Fälle und weitere Ausgaben sind jetzt getrennt auffindbar.'],['Kategorien','Filtere die Folgen nach Hauptreihe oder Audioformat.'],['Hörfortschritt','Zusätzliche Formate haben einen eigenen Fortschritt; bestehende Archiv-Freischaltungen bleiben erhalten.'],['Katalog','Angekündigte Folgen wurden abgeglichen und verfügbare Metadaten ergänzt.']]},
@@ -879,8 +880,7 @@ function filteredEpisodes() {
   rows.sort((a,b)=>{ if (appState.search&&b.search!==a.search) return b.search-a.search; switch(appState.sort){case'nr-desc':return b.episode.nr-a.episode.nr;case'title':return a.episode.titel.localeCompare(b.episode.titel,'de');case'author':return (a.episode.author||'').localeCompare(b.episode.author||'','de')||a.episode.nr-b.episode.nr;case'duration-asc':return (a.episode.durationMin||9999)-(b.episode.durationMin||9999);case'duration-desc':return (b.episode.durationMin||0)-(a.episode.durationMin||0);case'rocky-best':return (a.episode.rockyRanking??999)-(b.episode.rockyRanking??999);case'recommendation':return recommendationScore(b.episode,profile,{useDiversity:false}).total-recommendationScore(a.episode,profile,{useDiversity:false}).total;case'own':{const rank={super:4,plus:3,neutral:2,minus:1};return (rank[statusOf(b.episode.nr).rating]||0)-(rank[statusOf(a.episode.nr).rating]||0)||a.episode.nr-b.episode.nr;}default:return a.episode.nr-b.episode.nr;}}); return rows.map((row)=>row.episode);
 }
 function renderGroupFilters(){
-  const groups=$('archiveGroupFilters');
-  for(const button of groups.querySelectorAll('[data-archive-group]')){const active=button.dataset.archiveGroup===appState.groupFilter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
+  $('archiveGroupSelect').value=appState.groupFilter;
   const pool=appState.catalog.filter(e=>matchesArchiveGroup(e,appState.groupFilter));
   const cats=Object.entries(ARCHIVE_CATEGORIES).filter(([k])=>pool.some(e=>episodeCategory(e)===k));
   const valid=['all',...cats.map(([k])=>k),...(['all','central'].includes(appState.groupFilter)?['extras']:[])];
@@ -908,16 +908,32 @@ function tagChipsHtml(episode,limit=Infinity){
   const primary=episode.themeTags??episode.tags??[],secondary=episode.secondaryTags||[];
   return [...primary.map(t=>[t,false]),...secondary.map(t=>[t,true])].slice(0,limit).map(([tag,sub])=>`<button type="button" class="fk-detail-tag ${sub?'secondary-motif':''}" data-open-tag="${esc(tag)}" data-tag-secondary="${sub}" data-tag-episode="${episode.nr}" title="${sub?'Nebenmotiv':'Hauptthema'} – Folgen filtern">${esc(tag)}</button>`).join('');
 }
-function renderActiveFilters() {
-  const chips=[];if(appState.groupFilter!=='central')chips.push(['group',ARCHIVE_GROUPS[appState.groupFilter]]);
+function advancedEpisodeFilters(){
+  const chips=[];
   if(appState.collectionFilter!=='all')chips.push(['collection',appState.collectionFilter==='extras'?'Alle Extras':ARCHIVE_CATEGORIES[appState.collectionFilter]||'Kategorie']);
   if(appState.availabilityFilter!=='all')chips.push(['availability',AVAILABILITY_LABELS[appState.availabilityFilter]]);
-  if(appState.filter!=='all')chips.push(['filter',appState.filter==='unheard'?'Offen':appState.filter==='heard'?'Gehört':RATING_LABELS[appState.filter]||'Status']);
   for(const [key,value] of [['author',appState.authorFilter],['era',appState.eraFilter],['year',appState.yearFilter]])if(value!=='all')chips.push([key,value]);
-  if(appState.search)chips.push(['search',`„${appState.search}“`]);
-  const tags=appState.tagFilters.episodes.tags;
-  $('activeFilters').classList.toggle('hidden',!chips.length&&!tags.length);
-  $('activeFilters').innerHTML=chips.map(([key,label])=>`<button data-clear-filter="${key}">${esc(label)} ×</button>`).join('')+tags.map(t=>`<button data-clear-tag="${esc(t)}">${esc(t)} ×</button>`).join('')+((chips.length||tags.length)?'<button data-clear-filter="all">Alle zurücksetzen</button>':'');
+  return {chips,tags:appState.tagFilters.episodes.tags};
+}
+function renderActiveFilters(total){
+  const {chips,tags}=advancedEpisodeFilters(), count=chips.length+tags.length;
+  const badge=$('episodeFilterCount'),trigger=$('openEpisodeFilters');
+  badge.textContent=String(count);badge.classList.toggle('hidden',!count);
+  trigger.classList.toggle('is-filtered',Boolean(count));trigger.setAttribute('aria-label',count?'Filter, '+count+' aktiv':'Filter öffnen');
+  $('resetAdvancedFilters').disabled=!count&&appState.tagFilters.episodes.mode==='and'&&!appState.tagFilters.episodes.includeSecondary;
+  $('archiveGroupSelect').value=appState.groupFilter;
+  const sort=$('episodeSort');sort.value=appState.sort;
+  $('episodeSortControl').title='Sortierung: '+(sort.selectedOptions[0]?.textContent||'');
+  $('episodeSortControl').classList.toggle('is-filtered',appState.sort!=='nr');
+  $('showFilteredEpisodes').textContent=total===1?'1 Folge anzeigen':total+' Folgen anzeigen';
+  const reset=Boolean(count||appState.groupFilter!=='central'||appState.filter!=='all'||appState.search);
+  $('activeFilters').classList.toggle('hidden',!reset);
+  $('activeFilters').innerHTML=chips.map(([key,label])=>`<button type="button" data-clear-filter="${key}">${esc(label)} ×</button>`).join('')+tags.map(t=>`<button type="button" data-clear-tag="${esc(t)}">${esc(t)} ×</button>`).join('')+(reset?'<button type="button" class="fk-reset-chip" data-clear-filter="all">Zurücksetzen</button>':'');
+}
+function resetAdvancedEpisodeFilters(){
+  appState.collectionFilter=appState.availabilityFilter=appState.authorFilter=appState.eraFilter=appState.yearFilter='all';
+  appState.tagFilters.episodes=normalizeTagFilter();
+  appState.episodeRenderLimit=40;populateSelects();persistFilters();renderEpisodes();
 }
 function episodeCardMarkup(episode,view) {
   return view==='detailed'?detailedCard(episode):view==='cover'?coverCard(episode):compactCard(episode);
@@ -948,7 +964,7 @@ function renderEpisodes() {
     $('episodeList').className='episode-list';
     $('episodeList').innerHTML=fourthQuestionMarkSearchCard();
     $('loadMoreEpisodes').classList.add('hidden');
-    renderActiveFilters();
+    renderActiveFilters(1);
     $('clearSearch').classList.remove('hidden');
     $$('#statusFilters [data-filter]').forEach((button)=>button.classList.toggle('active',button.dataset.filter===appState.filter));
     $$('[data-episode-view]').forEach((button)=>button.classList.toggle('active',button.dataset.episodeView===view));
@@ -961,7 +977,7 @@ function renderEpisodes() {
     ?visible.map((episode)=>episodeCardMarkup(episode,view)).join('')
      :'<div class="info-card">Keine passenden Folgen gefunden. <button type="button" data-clear-filter="all" class="text-button">Alle Filter zurücksetzen</button></div>';
   updateLoadMoreEpisodesButton(episodes.length,visible.length);
-  renderActiveFilters();
+  renderActiveFilters(episodes.length);
   $('clearSearch').classList.toggle('hidden',!appState.search);
   $$('#statusFilters [data-filter]').forEach((button)=>button.classList.toggle('active',button.dataset.filter===appState.filter));
   $$('[data-episode-view]').forEach((button)=>button.classList.toggle('active',button.dataset.episodeView===view));
@@ -1970,7 +1986,6 @@ function bindDelegatedEvents() {
     const coverPreview=event.target.closest('[data-cover-preview]'); if(coverPreview){renderCoverPreview(Number(coverPreview.dataset.coverPreview));return;}
     const openEpisode=event.target.closest('[data-open-episode]'); if(openEpisode){renderEpisodeDetail(Number(openEpisode.dataset.openEpisode));return;}
     const openPlaylist=event.target.closest('[data-open-playlist]'); if(openPlaylist){renderPlaylistDetail(openPlaylist.dataset.openPlaylist);return;}
-    const groupButton=event.target.closest('[data-archive-group]');if(groupButton){appState.groupFilter=groupButton.dataset.archiveGroup;appState.collectionFilter='all';appState.episodeRenderLimit=40;renderGroupFilters();renderTagPicker('episodes');persistFilters();renderEpisodes();return;}
     const tagOpen=event.target.closest('[data-open-tag]');if(tagOpen){const e=getEpisode(Number(tagOpen.dataset.tagEpisode));appState.groupFilter=e&&episodeGroup(e)==='archive'?'archive':'central';appState.collectionFilter='all';appState.availabilityFilter='all';appState.filter='all';appState.authorFilter=appState.eraFilter=appState.yearFilter='all';appState.search='';$('episodeSearch').value='';appState.tagFilters.episodes=normalizeTagFilter({tags:[tagOpen.dataset.openTag],includeSecondary:tagOpen.dataset.tagSecondary==='true'});appState.episodeRenderLimit=40;if($('episodeDialog').open)closeDialog('episodeDialog');populateSelects();persistFilters();navigate('episodes',{restore:false});renderEpisodes();return;}
     const tagControl=event.target.closest('[data-tag-context]');if(tagControl){const context=tagControl.dataset.tagContext,state=appState.tagFilters[context];if(state){const tag=tagControl.dataset.filterTag;if(tag)state.tags=state.tags.includes(tag)?state.tags.filter(t=>t!==tag):[...state.tags,tag];if(tagControl.dataset.tagMode)state.mode=tagControl.dataset.tagMode;if(tagControl.dataset.tagSecondary)state.includeSecondary=!state.includeSecondary;if(tagControl.dataset.tagReset)appState.tagFilters[context]=normalizeTagFilter();updateTagContext(context);}return;}
     const tagClear=event.target.closest('[data-clear-tag]');if(tagClear){appState.tagFilters.episodes.tags=appState.tagFilters.episodes.tags.filter(t=>t!==tagClear.dataset.clearTag);updateTagContext('episodes');return;}
@@ -2123,6 +2138,10 @@ function bindStaticEvents() {
   }
   $('smartGroup').addEventListener('change',()=>renderTagPicker('smart'));
   $('episodeSearch').addEventListener('input',(event)=>{appState.search=event.target.value;appState.episodeRenderLimit=40;renderEpisodes();}); $('clearSearch').addEventListener('click',()=>{appState.search='';$('episodeSearch').value='';renderEpisodes();});
+  $('archiveGroupSelect').addEventListener('change',(event)=>{appState.groupFilter=event.target.value;appState.collectionFilter='all';appState.episodeRenderLimit=40;renderGroupFilters();renderTagPicker('episodes');persistFilters();renderEpisodes();});
+  $('openEpisodeFilters').addEventListener('click',()=>{$('episodeFiltersDialog').querySelector('.dialog-body').scrollTop=0;openDialog('episodeFiltersDialog');});
+  $('resetAdvancedFilters').addEventListener('click',resetAdvancedEpisodeFilters);
+  $('episodeFiltersDialog').addEventListener('cancel',(event)=>{event.preventDefault();closeDialog('episodeFiltersDialog');});
   $('statusFilters').addEventListener('click',(event)=>{const button=event.target.closest('[data-filter]');if(!button)return;appState.filter=button.dataset.filter;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
   for(const [id,key] of [['availabilityFilter','availabilityFilter'],['collectionFilter','collectionFilter'],['authorFilter','authorFilter'],['eraFilter','eraFilter'],['yearFilter','yearFilter'],['episodeSort','sort']])$(id).addEventListener('change',(event)=>{appState[key]=event.target.value;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
   $('loadMoreEpisodes').addEventListener('click',()=>appendMoreEpisodes(40));

@@ -84,3 +84,30 @@ test('Cover-Alternativen behalten Original und moderne Apple-Thumbnail-URL',()=>
   assert.ok(urls.includes(e.coverUrl));assert.ok(urls.includes('https://example.com/alt.jpg'));
   assert.deepEqual(coverCandidates(normalizeEpisode({nr:99999})),[]);
 });
+
+test('Kompakte Filterleiste: eindeutige Controls und erweiterte Filter im Dialog',async()=>{
+  const html=await read('index.html'),src=await read('app-controller.js');
+  const dialog=html.match(/<dialog id="episodeFiltersDialog"[\s\S]*?<\/dialog>/)?.[0];
+  assert.ok(dialog);
+  for(const id of ['collectionFilter','availabilityFilter','authorFilter','eraFilter','yearFilter','episodeTagPicker','resetAdvancedFilters','showFilteredEpisodes']){
+    assert.ok(dialog.includes('id="'+id+'"'),id);
+    assert.equal(html.split('id="'+id+'"').length,2,id);
+  }
+  for(const id of ['archiveGroupSelect','episodeSort','openEpisodeFilters','statusFilters','episodeSearch']){
+    assert.ok(html.includes('id="'+id+'"'));assert.ok(!dialog.includes('id="'+id+'"'),id);
+  }
+  assert.ok(src.includes("renderActiveFilters(episodes.length)"));
+  assert.ok(src.includes("persistFilters();renderEpisodes();"));
+});
+test('Erweiterter Reset erhält Sammlung, Suche, Hörstatus und Sortierung',async()=>{
+  reset();
+  appState.groupFilter='specials';appState.search='Geist';appState.filter='heard';appState.sort='nr-desc';
+  appState.collectionFilter='live';appState.availabilityFilter='event';appState.authorFilter='Test';appState.eraFilter='Test';appState.yearFilter='2026';appState.tagFilters.episodes={tags:['Grusel'],mode:'or',includeSecondary:true};
+  const src=await read('app-controller.js'),body=src.slice(src.indexOf('function resetAdvancedEpisodeFilters()'),src.indexOf('function episodeCardMarkup'));
+  const actual=new Function('appState','normalizeTagFilter','populateSelects','persistFilters','renderEpisodes',body+'\nreturn resetAdvancedEpisodeFilters;')(appState,()=>({tags:[],mode:'and',includeSecondary:false}),()=>{},()=>{},()=>{});
+  actual();
+  for(const key of ['collectionFilter','availabilityFilter','authorFilter','eraFilter','yearFilter'])assert.equal(appState[key],'all');
+  assert.deepEqual(appState.tagFilters.episodes.tags,[]);
+  assert.equal(appState.groupFilter,'specials');assert.equal(appState.search,'Geist');assert.equal(appState.filter,'heard');assert.equal(appState.sort,'nr-desc');
+  reset();
+});
