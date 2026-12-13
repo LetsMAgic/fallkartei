@@ -274,3 +274,15 @@ test('Figuren aus dem Katalog normalisiert, keine generischen Rollen oder Hauptd
 test('Figurenpräferenz braucht mindestens zwei unterschiedliche bewertete Geschichten',()=>{
  reset();appState.user.episodes[25]={heard:true,rating:'super'};appState.user.episodes[11309]={heard:true,rating:'super'};assert.ok(!topProfileInsights().characters.length);reset();for(const e of episodes.filter(e=>e.collection==='main'&&recurringCharacterFeatures(e).some(x=>x.label==='Victor Hugenay')))appState.user.episodes[e.nr]={heard:true,rating:'super'};for(const e of episodes.filter(e=>e.collection==='main'&&!recurringCharacterFeatures(e).some(x=>x.label==='Victor Hugenay')).slice(0,15))appState.user.episodes[e.nr]={heard:true,rating:'neutral'};assert.ok(topProfileInsights().characters.some(x=>x.label==='Victor Hugenay'));reset();
 });
+
+
+test('Exportlayout passt sich dem vorhandenen Profil an und bleibt konsistent',async()=>{
+  const src=await read('app-controller.js'),part=src.slice(src.indexOf('function profileExportLayout(data)'),src.indexOf('async function profileImageBlob()'));
+  const layout=new Function(part+';return profileExportLayout;')();
+  const basic={insights:{tags:[],authors:[],characters:[]},collections:[],ratings:0,favorites:[],mostListened:null,archiveUnlocked:false};
+  const empty=layout(basic);assert.deepEqual(empty.blocks,{});assert.equal(empty.height,585);
+  const full={...basic,insights:{tags:[{label:'Mystery'}],authors:[{label:'Autor'}],characters:[]},collections:[{label:'Hauptreihe',total:248},{label:'Specials',total:26}],ratings:129,favorites:[1,2,3],mostListened:{count:2}};
+  const regular=layout(full);assert.equal(regular.taste.length,2);assert.ok(regular.height>empty.height);assert.ok(regular.blocks.favorites>regular.blocks.taste);assert.ok(regular.blocks.most>regular.blocks.favorites);assert.ok(regular.height>regular.blocks.most+80);
+  for(const flags of [{archiveUnlocked:true},{archiveUnlocked:true,archiveGoldBackgroundUnlocked:true,archiveShareStyle:'gold'},{archiveUnlocked:true,fourthQuestionMarkUnlocked:true}]){const extended=layout({...full,...flags});assert.ok(extended.height>regular.height);assert.ok(extended.blocks.badges>regular.blocks.most);}
+  assert.ok(src.includes("img.crossOrigin='anonymous'"));assert.ok(src.includes('ctx.getImageData(0,0,1,1)'));assert.ok(src.includes('coverCandidates(episode).slice(0,3)'));assert.ok(!part.includes('Noch offen'));
+});
