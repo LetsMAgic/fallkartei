@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.6.5':{title:'Archivcover im Originalformat',intro:'Historische Ausgaben werden wie in einer Sammlung präsentiert, ohne die ursprünglichen Bilder zu beschneiden.',items:[['Originalproportionen','Alle Archivcover bleiben vollständig sichtbar, mit einem dezenten dunklen Rahmen.'],['Kleine Scans','In der Übersicht werden kleine Bilder nicht über ihre natürliche Größe vergrößert.'],['Coveransicht','Die Detailansicht und Vergrößerung erhalten dieselben unveränderten Proportionen.']]},
   '1.6.4':{title:'Archivcover & Feinschliff',intro:'Historische Ausgaben erhalten zusätzliche Originalmotive; die Oberfläche wird weiter aufgeräumt.',items:[['Archivcover','28 weitere belegte Coververweise für Schweizer Hörspiele, englische Kassetten, Filmhörspiele und Lesungen.'],['Kompakte Leiste','Sortierung neutral und sauber zentriert.'],['iPhone','Deckender Hintergrund der Kopfzeile statt Unschärfe.']]},
   '1.6.3':{title:'Deine Folgen im Mittelpunkt',intro:'Die Folgenübersicht ist kompakter. Alle erweiterten Filter sind weiterhin verfügbar.',items:[['Kompakte Filterleiste','Sammlung, Filter und Sortierung direkt erreichen.'],['Filter auf Abruf','Kategorie, Verfügbarkeit, Autor, Ära, Jahr und Themen in einem eigenen Fenster.'],['Direktes Feedback','Aktive Filter und die Anzahl passender Folgen auf einen Blick.']]},
   '1.6.2':{title:'Mehr Übersicht, weniger Ballast',intro:'Deine Hörspiele und dein Hörstatus stehen wieder stärker im Mittelpunkt.',items:[['Kompaktere Folgendetails','Besetzung, Figuren und Kapitel lassen sich bei Bedarf aufklappen.'],['Cover','Alternative Bildquellen werden versucht, bevor ein Platzhalter erscheint.'],['Archiv','Nur vorhandene Angaben werden angezeigt.']]},
@@ -493,9 +494,16 @@ function detailedCard(episode) {
 }
 function coverImageMarkup(episode,loading='lazy') {
   const url=coverCandidates(episode)[0];
-  return url?`<img src="${esc(url)}" alt="Cover zu ${esc(episode.titel)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer" data-cover-image data-cover-nr="${episode.nr}"${episode.archiveCategory==='foreign'?' class="fk-foreign-artwork"':''}>`:'';
+  return url?`<img src="${esc(url)}" alt="Cover zu ${esc(episode.titel)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer" data-cover-image data-cover-nr="${episode.nr}"${episodeGroup(episode)==='archive'?' class="fk-archival-cover"':''}>`:'';
+}
+function markArchiveCoverLoaded(image) {
+  if(!image.matches?.('img.fk-archival-cover')||!image.naturalWidth||!image.naturalHeight)return;
+  image.classList.add('is-loaded');
+  image.style.setProperty('--fk-cover-preview-width',Math.round(image.naturalWidth*2)+'px');
+  image.style.setProperty('--fk-cover-preview-height',Math.round(image.naturalHeight*2)+'px');
 }
 async function recoverCover(image) {
+  image.classList.remove('is-loaded');
   const episode=getEpisode(Number(image.dataset.coverNr));
   if(!episode||!image.isConnected){image.classList.add('hidden');return;}
   const tried=new Set(JSON.parse(image.dataset.coverTried||'[]'));
@@ -514,7 +522,7 @@ async function recoverCover(image) {
 function coverCard(episode) {
   const status=statusOf(episode.nr),statusHtml=status.rating?`<span class="rating-pill ${status.rating}">${symbols[status.rating]}</span>`:status.heard?'<span class="heard-pill">✓</span>':'';
   const cover=coverImageMarkup(episode);
-  return `<article class="cover-card"><button class="cover-card-main" data-open-episode="${episode.nr}"><span class="cover-art"><span class="cover-placeholder ${episodeGroup(episode)==='archive'?'fk-archive-cover':''}"><b>${episodeGroup(episode)==='archive'?esc(episode.titel):episode.nr>=10000?'✦':episode.nr}</b><small>${episodeGroup(episode)==='archive'?esc(episodeCategoryLabel(episode)+' · '+(episode.year||'Archiv')):'Die drei ???'}</small></span>${cover}<span class="cover-status">${statusHtml}</span></span><span class="cover-card-copy"><small>${episodeTypeLabel(episode)}</small><strong>${esc(episode.titel)}</strong><span>${esc(episode.author||'Autor unbekannt')}</span></span></button></article>`;
+  return `<article class="cover-card"><button class="cover-card-main" data-open-episode="${episode.nr}"><span class="cover-art${episodeGroup(episode)==='archive'?' fk-archival-frame':''}"><span class="cover-placeholder ${episodeGroup(episode)==='archive'?'fk-archive-cover':''}"><b>${episodeGroup(episode)==='archive'?esc(episode.titel):episode.nr>=10000?'✦':episode.nr}</b><small>${episodeGroup(episode)==='archive'?esc(episodeCategoryLabel(episode)+' · '+(episode.year||'Archiv')):'Die drei ???'}</small></span>${cover}<span class="cover-status">${statusHtml}</span></span><span class="cover-card-copy"><small>${episodeTypeLabel(episode)}</small><strong>${esc(episode.titel)}</strong><span>${esc(episode.author||'Autor unbekannt')}</span></span></button></article>`;
 }
 function episodeDeepLink(nr) {
   const url=new URL(location.href);
@@ -560,7 +568,7 @@ function relationSectionHtml(episode) {
 function detailCoverMarkup(episode) {
   const placeholder=`<span class="detail-cover-placeholder ${episodeGroup(episode)==='archive'?'fk-archive-cover':''}"><b>${episodeGroup(episode)==='archive'?esc(episode.titel):episode.nr>=10000?'✦':episode.nr}</b><small>${episodeGroup(episode)==='archive'?esc(episodeCategoryLabel(episode)+' · '+(episode.year||'Historische Ausgabe')):'Die drei ???'}</small></span>`;
   const image=coverImageMarkup(episode,'eager');
-  const artwork=`<span class="detail-cover-art">${placeholder}${image}${episode.coverUrl?`<span class="detail-cover-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5"></circle><path d="m15 15 4.5 4.5"></path></svg></span>`:''}</span>`;
+  const artwork=`<span class="detail-cover-art${episodeGroup(episode)==='archive'?' fk-archival-frame':''}">${placeholder}${image}${episode.coverUrl?`<span class="detail-cover-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5"></circle><path d="m15 15 4.5 4.5"></path></svg></span>`:''}</span>`;
   const artworkControl=episode.coverUrl
     ?`<button class="detail-cover-button" data-cover-preview="${episode.nr}" aria-label="Cover von ${esc(episode.titel)} groß anzeigen">${artwork}<small>Cover vergrößern</small></button>`
     :`<div class="detail-cover-button is-placeholder">${artwork}<small>Noch kein Cover verfügbar</small></div>`;
@@ -588,7 +596,7 @@ function renderCoverPreview(nr) {
   }
   $('coverPreviewTitle').textContent=episode.titel;
   $('coverPreviewContent').innerHTML=`<figure class="cover-preview-figure">
-    <span class="cover-preview-art">
+    <span class="cover-preview-art${episodeGroup(episode)==='archive'?' fk-archival-frame':''}">
       <span class="cover-preview-placeholder"><b>${episode.nr>=10000?'✦':episode.nr}</b><small>Die drei ???</small></span>
       ${coverImageMarkup(episode,'eager')}
     </span>
@@ -2266,6 +2274,7 @@ function bindStaticEvents() {
   $('resetPersonalData').addEventListener('click',async()=>{if(await confirmAction({title:'Alle persönlichen Daten löschen?',text:'Hörstatus, Bewertungen, Notizen, Playlists, Verlauf und Einstellungen werden dauerhaft entfernt.',accept:'Alles löschen'})){appState.user=emptyPersonalData();resetRuntimeState();await saveUser(true);setStoredFilters();populateSelects();renderAll();navigate('home',{restore:false});toast('Persönliche Daten wurden gelöscht.');}});
   $('startTutorial').addEventListener('click',()=>renderTutorial(0)); $('openHelp').addEventListener('click',()=>openDialog('helpDialog')); $('openWhatsNew').addEventListener('click',()=>showWhatsNew({markSeen:false,allowPrevious:true})); $('openFaq').addEventListener('click',()=>openProjectPage('FAQ.md')); $('openImprint').addEventListener('click',()=>openDialog('imprintDialog')); $('openPrivacy').addEventListener('click',()=>openDialog('privacyDialog')); $('openAttributions').addEventListener('click',()=>openProjectPage('ATTRIBUTIONS.md')); $('copyDiagnostics').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(diagnosticsText());toast('Diagnose kopiert.');}catch{toast('Kopieren nicht möglich.','error');}}); $('validateCatalog').addEventListener('click',()=>{const result=catalogValidation();if(result.ok)toast(`Katalogprüfung erfolgreich: ${result.count} Folgen.`);else{console.table(result.issues.map((issue)=>({issue})));toast(`${result.issues.length} Kataloghinweise gefunden.`,'warning');}});
   $('streamingServiceSelect').addEventListener('change',(event)=>{appState.user.settings.preferredService=event.target.value;saveUser();renderSettings();renderHome();if(appState.detailNr&&$('episodeDialog').open)renderEpisodeDetail(appState.detailNr,{preserveScroll:true});}); document.addEventListener('click',(event)=>{const button=event.target.closest('[data-episode-view]');if(!button)return;appState.user.settings.episodeView=button.dataset.episodeView;saveUser();renderEpisodes();renderSettings();});
+  document.addEventListener('load',(event)=>{const image=event.target;if(image?.matches?.('img.fk-archival-cover'))markArchiveCoverLoaded(image);},true);
   document.addEventListener('error',(event)=>{const image=event.target;if(image?.matches?.('[data-cover-image]'))void recoverCover(image);},true);
   $('confirmCancel').addEventListener('click',()=>{closeDialog('confirmDialog');confirmResolver?.(false);confirmResolver=null;}); $('confirmAccept').addEventListener('click',()=>{closeDialog('confirmDialog');confirmResolver?.(true);confirmResolver=null;}); $('confirmDialog').addEventListener('cancel',(event)=>{event.preventDefault();closeDialog('confirmDialog');confirmResolver?.(false);confirmResolver=null;}); $('applyUpdate').addEventListener('click',applyPendingUpdate);
 }
