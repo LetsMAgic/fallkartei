@@ -491,7 +491,7 @@ function detailedCard(episode) {
 function coverCard(episode) {
   const status=statusOf(episode.nr),statusHtml=status.rating?`<span class="rating-pill ${status.rating}">${symbols[status.rating]}</span>`:status.heard?'<span class="heard-pill">✓</span>':'';
   const cover=episode.coverUrl?`<img src="${esc(episode.coverUrl)}" alt="Cover zu ${esc(episode.titel)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-cover-image>`:'';
-  return `<article class="cover-card"><button class="cover-card-main" data-open-episode="${episode.nr}"><span class="cover-art"><span class="cover-placeholder"><b>${episode.nr>=10000?'✦':episode.nr}</b><small>Die drei ???</small></span>${cover}<span class="cover-status">${statusHtml}</span></span><span class="cover-card-copy"><small>${episodeTypeLabel(episode)}</small><strong>${esc(episode.titel)}</strong><span>${esc(episode.author||'Autor unbekannt')}</span></span></button></article>`;
+  return `<article class="cover-card"><button class="cover-card-main" data-open-episode="${episode.nr}"><span class="cover-art"><span class="cover-placeholder ${episodeGroup(episode)==='archive'?'fk-archive-cover':''}"><b>${episodeGroup(episode)==='archive'?esc(episode.titel):episode.nr>=10000?'✦':episode.nr}</b><small>${episodeGroup(episode)==='archive'?esc(episodeCategoryLabel(episode)+' · '+(episode.year||'Archiv')):'Die drei ???'}</small></span>${cover}<span class="cover-status">${statusHtml}</span></span><span class="cover-card-copy"><small>${episodeTypeLabel(episode)}</small><strong>${esc(episode.titel)}</strong><span>${esc(episode.author||'Autor unbekannt')}</span></span></button></article>`;
 }
 function episodeDeepLink(nr) {
   const url=new URL(location.href);
@@ -874,7 +874,7 @@ function renderTagPicker(context){
   const node=$({episodes:'episodeTagPicker',recommendation:'recommendationTagPicker',smart:'smartTagPicker'}[context]);
   if(!node)return;
   const state=appState.tagFilters[context];
-  const pool=context==='episodes'?appState.catalog.filter(e=>matchesArchiveGroup(e,appState.groupFilter)):appState.catalog.filter(recommendableEpisode);
+  const pool=context==='episodes'?appState.catalog.filter(e=>matchesArchiveGroup(e,appState.groupFilter)):appState.catalog.filter(e=>recommendableEpisode(e)&&matchesArchiveGroup(e,context==='recommendation'?appState.recommendationGroup:$('smartGroup').value));
   const tags=[...new Set([...pool.flatMap(e=>[...(e.themeTags||[]),...(state.includeSecondary?e.secondaryTags||[]:[])]),...state.tags])].sort((a,b)=>a.localeCompare(b,'de'));
   const chip=(tag)=>`<button type="button" class="fk-tag-button ${state.tags.includes(tag)?'active':''}" aria-pressed="${state.tags.includes(tag)}" data-tag-context="${context}" data-filter-tag="${esc(tag)}">${esc(tag)}${state.tags.includes(tag)?' ✓':''}</button>`;
   node.innerHTML=`<div class="fk-tag-controls"><button type="button" class="fk-tag-button ${state.mode==='and'?'active':''}" data-tag-context="${context}" data-tag-mode="and" aria-pressed="${state.mode==='and'}">Alle (UND)</button><button type="button" class="fk-tag-button ${state.mode==='or'?'active':''}" data-tag-context="${context}" data-tag-mode="or" aria-pressed="${state.mode==='or'}">Mindestens eins (ODER)</button><button type="button" class="fk-tag-button ${state.includeSecondary?'active':''}" data-tag-context="${context}" data-tag-secondary="true" aria-pressed="${state.includeSecondary}">Nebenmotive ${state.includeSecondary?'✓':'＋'}</button></div><div class="fk-tag-grid">${tags.map(chip).join('')}</div><div class="fk-tag-footer"><small>${state.tags.length} ausgewählt · Hauptthemen${state.includeSecondary?' und Nebenmotive':''}</small><button type="button" class="text-button" data-tag-context="${context}" data-tag-reset="true">Tags zurücksetzen</button></div>`;
@@ -940,7 +940,7 @@ function renderEpisodes() {
   $('episodeList').className=`episode-list ${view==='cover'?'cover-view':''}`;
   $('episodeList').innerHTML=visible.length
     ?visible.map((episode)=>episodeCardMarkup(episode,view)).join('')
-    :'<div class="info-card">Keine passenden Folgen gefunden.</div>';
+     :'<div class="info-card">Keine passenden Folgen gefunden. <button type="button" data-clear-filter="all" class="text-button">Alle Filter zurücksetzen</button></div>';
   updateLoadMoreEpisodesButton(episodes.length,visible.length);
   renderActiveFilters();
   $('clearSearch').classList.toggle('hidden',!appState.search);
@@ -1782,6 +1782,7 @@ function populateSelects() {
   renderGroupFilters();
   for(const context of ['episodes','recommendation','smart'])renderTagPicker(context);
   $('recommendationGroup').value=appState.recommendationGroup;
+  renderTagPicker('recommendation');
   $('authorFilter').value=appState.authorFilter;
   $('eraFilter').value=appState.eraFilter;
   $('recommendationStatus').value=['unheard','heard','all'].includes(appState.recommendationStatus)?appState.recommendationStatus:'unheard';
@@ -2080,12 +2081,14 @@ function bindStaticEvents() {
   ]) {
     $(id).addEventListener('change',(event)=>{
       appState[key]=event.target.value;
+      if(key==='recommendationGroup')renderTagPicker('recommendation');
       appState.recommendationNr=null;
       appState.recommendationSessionHistory=[];
       setRecommendationNotice('');
       renderRecommendation();
     });
   }
+  $('smartGroup').addEventListener('change',()=>renderTagPicker('smart'));
   $('episodeSearch').addEventListener('input',(event)=>{appState.search=event.target.value;appState.episodeRenderLimit=40;renderEpisodes();}); $('clearSearch').addEventListener('click',()=>{appState.search='';$('episodeSearch').value='';renderEpisodes();});
   $('statusFilters').addEventListener('click',(event)=>{const button=event.target.closest('[data-filter]');if(!button)return;appState.filter=button.dataset.filter;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
   for(const [id,key] of [['availabilityFilter','availabilityFilter'],['collectionFilter','collectionFilter'],['authorFilter','authorFilter'],['eraFilter','eraFilter'],['yearFilter','yearFilter'],['episodeSort','sort']])$(id).addEventListener('change',(event)=>{appState[key]=event.target.value;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
