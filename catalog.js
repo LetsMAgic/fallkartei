@@ -1,4 +1,4 @@
-import { appState, asArray, availableEpisode, CATALOG_KEY, dbDelete, dbGet, dbSet, LEGACY_CATALOG_KEYS, normalizeText, unique, matchesEpisodeTags } from './core.js';
+import { appState, asArray, availableEpisode, CATALOG_KEY, dbDelete, dbGet, dbSet, LEGACY_CATALOG_KEYS, normalizeText, unique, matchesEpisodeTags, storyKey, episodeCategory } from './core.js';
 
 const META_URL = 'https://dreimetadaten.de/data/Serie.json';
 const EXTRA_META = { spezial:'https://dreimetadaten.de/data/Spezial.json', kurzgeschichten:'https://dreimetadaten.de/data/Kurzgeschichten.json', die_dr3i:'https://dreimetadaten.de/data/DiE_DR3i.json', sonstige:'https://dreimetadaten.de/data/Sonstige.json' };
@@ -100,6 +100,20 @@ export function normalizeEpisode(raw = {}) {
   };
   episode.searchText = normalizeText(Object.values(episode.searchFields).join(' '));
   return episode;
+}
+// The original catalog entry is the single source of story descriptions and themes.
+export function synchronizeStoryMetadata(catalog) {
+  const originals=new Map(catalog.filter(e=>episodeCategory(e)==='main').map(e=>[String(e.nr),e]));
+  return catalog.map(e=>{
+    const original=originals.get(storyKey(e));
+    if(!original||original.nr===e.nr)return e;
+    return normalizeEpisode({...e,
+      beschreibung:original.beschreibung||e.beschreibung,
+      themeTags:[...original.themeTags],secondaryTags:[...original.secondaryTags],
+      descriptionBasis:original.beschreibung?'Inhalt der Originalfolge '+original.nr+'; Ausgabedaten separat.':e.descriptionBasis,
+      descriptionSource:original.descriptionSource||original.metadataSource||e.descriptionSource
+    });
+  });
 }
 function mergeEpisode(base,extra) {
   return normalizeEpisode({
@@ -285,7 +299,7 @@ export async function loadCatalog() {
   }
   const artworkCache=await dbGet(SPECIAL_ARTWORK_KEY);
   if(artworkCache?.covers) catalog=applySpecialArtwork(catalog,artworkCache.covers);
-  appState.catalog = catalog; return catalog;
+  appState.catalog = synchronizeStoryMetadata(catalog); return appState.catalog;
 }
 export async function refreshMetadata({ force = false } = {}) {
   const cached = await dbGet(CATALOG_KEY);
@@ -321,6 +335,7 @@ export async function refreshMetadata({ force = false } = {}) {
         });
       }
       if(!matched)throw new Error('Keine zuordenbaren Metadaten empfangen.');
+      appState.catalog = synchronizeStoryMetadata(appState.catalog);
       const updatedAt = new Date().toISOString();
       await dbSet(CATALOG_KEY,{updatedAt,episodes:appState.catalog,catalogRevision:'1.6.1'});
       appState.metadataUpdatedAt = updatedAt;
@@ -335,6 +350,7 @@ export async function refreshMetadata({ force = false } = {}) {
   } catch(error) {
     console.warn('Cover von Specials konnten nicht aktualisiert werden.',error);
   }
+  appState.catalog = synchronizeStoryMetadata(appState.catalog);
   if(metadataError&&!metadataUpdated&&!artwork.updated) throw metadataError;
   return {
     updated:metadataUpdated||artwork.updated,
@@ -411,6 +427,13 @@ export function catalogValidation() {
   for (const episode of appState.catalog) {
     if (seen.has(episode.nr)) issues.push(`Doppelte Nummer ${episode.nr}`); seen.add(episode.nr);
     if (!episode.titel) issues.push(`Folge ${episode.nr}: Titel fehlt`);
+    if(episode.relatedMainNr && !appState.catalog.some(e=>e.nr===episode.relatedMainNr&&episodeCategory(e)==='main'))issues.push(`Folge ${episode.nr}: Originalverknüpfung fehlt`);
+    const mainTags=(episode.themeTags||[]).map(normalizeText),secondaryTags=(episode.secondaryTags||[]).map(normalizeText);
+    if(new Set(mainTags).size!==mainTags.length||new Set(secondaryTags).size!==secondaryTags.length||secondaryTags.some(t=>mainTags.includes(t)))issues.push(`Folge ${episode.nr}: widersprüchliche Tags`);
+    if(storyKey(episode)!==String(episode.nr)){
+      const original=appState.catalog.find(e=>String(e.nr)===storyKey(episode));
+      if(original && ((original.beschreibung&&episode.beschreibung!==original.beschreibung)||JSON.stringify(episode.themeTags)!==JSON.stringify(original.themeTags)||JSON.stringify(episode.secondaryTags)!==JSON.stringify(original.secondaryTags)))issues.push(`Folge ${episode.nr}: abweichende Story-Metadaten`);
+    }
     if (episode.durationMin != null && (!Number.isFinite(episode.durationMin) || episode.durationMin <= 0)) issues.push(`Folge ${episode.nr}: ungültige Laufzeit`);
     if (episode.releaseDate && Number.isNaN(new Date(episode.releaseDate).getTime())) issues.push(`Folge ${episode.nr}: ungültiges Datum`);
   }
