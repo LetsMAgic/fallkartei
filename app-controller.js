@@ -1215,7 +1215,7 @@ function resolvedProfileFavorites() {
   return [...manual,...automatic].slice(0,3);
 }
 function collectionProgressData(){
-  const groups=[['Hauptreihe',e=>episodeCategory(e)==='main'&&completionEligibleEpisode(e)],['Specials',e=>episodeGroup(e)==='specials'&&availableEpisode(e)],['Neuvertonungen',e=>episodeGroup(e)==='remakes'&&availableEpisode(e)],['Archiv (freiwillig)',e=>episodeGroup(e)==='archive']];
+  const groups=[['Hauptreihe',e=>episodeCategory(e)==='main'&&completionEligibleEpisode(e)],['Specials inkl. Advent',e=>episodeGroup(e)==='specials'&&availableEpisode(e)],['Neuvertonungen',e=>episodeGroup(e)==='remakes'&&availableEpisode(e)],['Archiv (freiwillig)',e=>episodeGroup(e)==='archive']];
   return groups.map(([label,match])=>{const items=appState.catalog.filter(match),heard=items.filter(e=>statusOf(e.nr).heard).length;return {label,heard,total:items.length,percent:items.length?Math.round(heard/items.length*100):0};});
 }
 function profileSnapshot() {
@@ -1314,7 +1314,7 @@ async function profileImageBlob() {
   if(blocks.collections!=null){const y=blocks.collections;heading('SAMMLUNGSFORTSCHRITT',y);
     layout.collections.forEach((p,i)=>{const yy=y+34+i*43;draw(p.label,76,yy,21,700);ctx.textAlign='right';draw(p.heard+' / '+p.total+' · '+p.percent+' %',1004,yy,20,650,muted);ctx.textAlign='left';bar(76,yy+11,928,7,p.percent);});
   }
-  if(blocks.ratings!=null){const y=blocks.ratings;heading('MEINE BEWERTUNGEN',y);const keys=['minus','neutral','plus','super'],colors=['#e53935','#9da4af','#2980ff','#f5c542'];let offset=76;
+  if(blocks.ratings!=null){const y=blocks.ratings;heading('MEINE BEWERTUNGEN',y);const keys=['minus','neutral','plus','super'],colors=['#ffb3b8','#e3e4e7','#b9ddff','#ffe38a'];let offset=76;
     ctx.save();roundedRect(ctx,76,y+20,928,18,9,cardStroke);ctx.clip();
     keys.forEach((k,i)=>{const w=928*data.ratingCounts[k]/data.ratings;ctx.fillStyle=colors[i];ctx.fillRect(offset,y+20,w,18);offset+=w;});ctx.restore();
     keys.forEach((k,i)=>{const x=76+i*232;roundedRect(ctx,x,y+57,12,12,6,colors[i]);draw(RATING_LABELS[k],x+22,y+69,19,650,muted);draw(data.ratingCounts[k],x+22,y+101,25,850);});
