@@ -371,9 +371,9 @@
     "titel": "Die schwarze Katze",
     "beschreibung": "In einem kleinen Wanderzirkus wittern die drei jungen Detektive Justus, Peter und Bob ihren neuesten Fall. Denn wenn ein finster aussehender Mann mit Gewalt eine hässliche schwarze Stoffkatze – den Hauptgewinn einer Schießbude – an sich bringen will, sie schließlich stiehlt und am nächsten Tag per Zeitungsanzeige nach weiteren Stoffkatzen fahndet, dann muss irgendetwas dahinterstecken. Außerdem: Wieso trifft den Wanderzirkus seit Wochen ein Unglücksfall nach dem anderen? Und wer ist der Unbekannte mit der auffallenden Tätowierung, der immer wieder im Zirkus auftaucht, aber in brenzligen Momenten spurlos verschwindet? Justus und seine Freunde setzen sich ihm und der gestohlenen Katze auf die Spur …",
     "tags": [
-      "Verbrechen",
       "Zirkus & Bühne",
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3752,
     "collection": "main",
@@ -489,12 +489,12 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Zirkus & Bühne"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -505,9 +505,9 @@
     "titel": "Der Fluch des Rubins",
     "beschreibung": "Die drei ??? haben es mit einem seltsamen Vermächtnis zu tun: Onkel Horatio hat seinem Neffen etwas Wertvolles hinterlassen – aber was? Und vor allem wo? Die jungen Kriminalisten Justus, Peter und Bob sehen sich mit viel zu vielen Gipsköpfen, geheimnisvollen Herren und dem Wort August in mindestens fünf Bedeutungen konfrontiert. Werden Justus und seine Freunde mit diesem Fall nicht überfordert?",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Schatz"
+      "Schatz",
+      "Verbrechen"
     ],
     "rockyRanking": 1.783,
     "collection": "main",
@@ -608,12 +608,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -754,8 +755,8 @@
     "titel": "Der unheimliche Drache",
     "beschreibung": "Ein paar entlaufene Hunde zu suchen – naja, das ist normalerweise kein besonders verlockender Auftrag für drei clevere Detektive. Doch kaum beginnen Justus, Peter und Bob mit der Suche, da erzählt ihnen der Hundebesitzer, Mr. Allen, von einem Seeungeheuer, das er an der Küste gesichtet haben will. Wie bitte – Seeungeheuer? Doch Mr. Allen hat nicht gescherzt. Die drei ??? stoßen bei ihren Nachforschungen nicht nur auf einen anscheinend leibhaftigen Drachen, der unheimlich hustet, sondern auch auf ein mysteriöses Höhlenlabyrinth, auf verschiebbare Felswände, bewaffnete Froschmänner und manch andere Merkwürdigkeiten. Wem gehört zum Beispiel die unheimliche Stimme am Telefon? Und was ist dieser Mr. Shelby für ein Mensch? Er nennt sich Spezialist für Tricks und Späße aller Art – aber bald stellt sich heraus, dass man auch mit Tricks und Späßen entschieden zu weit gehen kann …",
     "tags": [
-      "Verbrechen",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3353,
     "collection": "main",
@@ -841,11 +842,12 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -1112,9 +1114,9 @@
     "titel": "Die flüsternde Mumie",
     "beschreibung": "Die drei jungen Detektive Justus, Peter und Bob sind davon überzeugt: Eine tausendjährige Mumie kann nicht flüstern. Aber die Mumie, die im Besitz des berühmten Ägyptologen Professor Yarborough ist, flüstert dennoch, und zwar in einem altägyptischen Dialekt, den niemand verstehen kann. Die drei ??? sind entschlossen, das Geheimnis zu lösen, auch wenn der Fluch der Mumie sie treffen sollte. Ein großer und ein kleiner Libyer, eine abessinische Katze zuviel und Diebe aus Beruf und Leidenschaft legen ihnen dabei allerhand Schwierigkeiten in den Weg. Ob dieser Fall nicht doch zu kompliziert für die drei ??? ist?",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Verbrechen"
     ],
     "rockyRanking": 1.8747,
     "collection": "main",
@@ -1220,12 +1222,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -1472,10 +1475,10 @@
     "titel": "Der lachende Schatten",
     "beschreibung": "Schatten pflegen normalerweise zu schweigen.\nHier aber lacht ein Schatten – schrill und furchterregend! Doch nicht nur dieser höchst ungewöhnliche Schatten bereitet Justus, Peter und Bob Kopfzerbrechen. Auf dem Landsitz der alten Miss Sanchez scheinen auch sonst recht merkwürdige Dinge vorzugehen. Was hat es zum Beispiel mit dem Gerücht auf sich, dass ganz in der Nähe ein wertvoller Indianerschatz vergraben sein soll – \"an einem Ort, wo kein Mann ihn finden kann\"? Ehe die drei Jungen sich versehen, sind sie in einen ebenso gefährlichen, wie mysteriösen Fall verwickelt, denn der Indianerschatz existiert wirklich! Ein skrupelloser Gangster versucht ihn zu erbeuten und setzt dabei nicht nur das Leben von vier Indianerjungen aufs Spiel …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Schatz"
+      "Schatz",
+      "Verbrechen"
     ],
     "rockyRanking": 2.2119,
     "collection": "main",
@@ -1586,13 +1589,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Schatz"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -1851,11 +1855,11 @@
     "titel": "Der Zauberspiegel",
     "beschreibung": "Justus, Peter und Bob sind ja glücklicherweise schon allerlei gewohnt. Wenn also jemand erzählt, in einem riesigen, spanischen Spiegel, der Mrs. Darnley gehört, spuke es, und wenn dann nachts in Mrs. Darnleys Haus seltsame Geräusche zu hören sind, dann kriegt zumindest Justus weniger eine Gänsehaut, als vielmehr Lust, der Sache auf den Grund zu gehen. Kaum beginnen die drei ??? zu ermitteln, stoßen sie auch schon auf jede Menge Verdächtiges: Ein Spanier, der sich für den Spiegel interessiert, wird zusammengeschlagen; der Präsident des Staates Ruffino weiß Geheimnisvolles vom Spiegel und warnt vor einem gewissen Juan Gomez; politische Intrigen scheinen sich am Spiegel zu entzünden – schließlich wird sogar ein Junge entführt! Und das alles wegen eines alten Spiegels? Sehr merkwürdig! Doch unsere drei cleveren Detektive werden die Wahrheit herausfinden – wetten?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
       "Kunst",
-      "Entführung"
+      "Entführung",
+      "Verbrechen"
     ],
     "rockyRanking": 1.8926,
     "collection": "main",
@@ -1951,14 +1955,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
       "Kunst"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Entführung"
+      "Entführung",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -1969,10 +1973,10 @@
     "titel": "Die gefährliche Erbschaft",
     "beschreibung": "Der geheimnisvolle Einsiedler Marcus Towne, genannt Dingo, hinterlässt ein mysteriöses Testament. Es ist in Form einer mehrteiligen Rätselaufgabe abgefasst – das Vermögen soll demjenigen zufallen, der das Rätsel um diesen seltsamen \"letzten Willen\" löst. Warum setzte Dingo ein so verrücktes Testament auf? Wollte er damit eventuellen Erbschleichern einen Stein in den Weg legen? Die rechtmäßigen Erben wenden sich zusammen mit dem Rechtsanwalt an die drei ??? und bitten um Hilfe beim Rätsellösen. Rätsel für Rätsel beginnen nun die drei ??? zu entwirren. Sie stellen bald fest, dass man leicht in die Irre geht, wenn ein Rätsel- und Ränkeschmied zur Nachwelt spricht. Aber nicht nur das bereitet ihnen Kopfzerbrechen. Seit sie den Fall übernommen haben, sind sie von lauernden Gefahren und ungeahnten Bedrohungen umgeben …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 1.6734,
     "collection": "main",
@@ -2073,13 +2077,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -2090,13 +2094,13 @@
     "titel": "Die Geisterinsel",
     "beschreibung": "Ein Flug quer über den amerikanischen Kontinent – das ist eine nicht zu verachtende Abwechslung für die drei jungen Detektive Justus, Peter und Bob. Wenn außerdem ein Auftrag dabei herausspringt, umso besser: Sie sollen nämlich klären, wer hinter den Diebstählen und Sabotageakten steckt, die einer Filmgesellschaft auf Skeleton Island zu schaffen machen. Auch sonst gibt es einige merkwürdige Dinge auf dieser Insel. Die Einheimischen sind von einer alten Geistergeschichte beunruhigt, munkeln von einem verschollenen Piratenschatz, der im Meer versenkt worden sein soll, und beargwöhnen misstrauisch den jungen Griechen Chris mit seinem kranken Vater. Sollten vielleicht diese \"Fremden\" für die Diebstähle bei der Filmgesellschaft verantwortlich sein?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Schatz",
       "Meer & Insel",
-      "Diebstahl"
+      "Diebstahl",
+      "Verbrechen"
     ],
     "rockyRanking": 1.9535,
     "collection": "main",
@@ -2212,7 +2216,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
@@ -2221,7 +2224,8 @@
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Diebstahl"
+      "Diebstahl",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -2747,10 +2751,10 @@
     "titel": "Das Aztekenschwert",
     "beschreibung": "Die Brüder Pico und Diego Alvaro verlieren durch ein Feuer ihren ganzen Besitz. Eine wahrhaft unrealistische, aber von den drei ??? gehegte Hoffnung könnte die Lage zum Guten wenden: Wenn sich nämlich das juwelenbesetzte sogenannte \"Aztekenschwert\" finden ließe, das ein Alvaro-Ahn seinerzeit von Cortez persönlich geschenkt bekam. Mühselige und teilweise lebensgefährliche Ermittlungen – und immer verfolgt von undurchsichtigen Fremden – bringen die drei ??? und Diego auf eine heiße Spur. Wird es den vier Jungen gelingen, noch vor ihren Verfolgern das legendäre Cortez-Schwert zu finden?",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Schatz",
-      "Ausland"
+      "Ausland",
+      "Verbrechen"
     ],
     "rockyRanking": 2.036,
     "collection": "main",
@@ -2861,13 +2865,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Schatz",
       "Ausland"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -3147,10 +3152,10 @@
     "titel": "Die Silbermine",
     "beschreibung": "Allie Jamison kann die drei ??? schon manchmal aufregen, starrköpfig und voreingenommen, wie sie ist! Oder sollte sie etwa recht haben mit ihrer Vermutung, dass bei Wesley Thurgood, dem neuen Nachbarn ihres Onkels, etwas nicht stimmt?\nEigentlich wollten die drei ??? während der Sommerferien nur Allies Onkel beim Bäumeschneiden helfen. Aber je mehr merkwürdige Dinge geschehen, desto spannender und gefährlicher wird es auch für unsere Freunde. Ist es nicht seltsam, dass der steinreiche Thurgood ausgerechnet die alte, verlassene Silbermine gekauft hat, die berüchtigte \"Todesfalle\"? Und warum wird er gleich so zornig, als Allie versucht, das Bergwerk zu erforschen? Ahnt er vielleicht etwas von dem schaurigen Fund, den die drei ??? und Allie dort machen werden?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
-      "Familie"
+      "Familie",
+      "Verbrechen"
     ],
     "rockyRanking": 2.0701,
     "collection": "main",
@@ -3246,13 +3251,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
       "Familie"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -3839,9 +3845,9 @@
     "titel": "Der Ameisenmensch",
     "beschreibung": "Kribbelnde Spannung im wahrsten Sinne des Wortes verheißt dieser Fall – die drei ??? juckt das nicht. Gilt es doch der attraktiven Letitia Radford beizustehen, die zwar im Luxus lebt, sich aber von allerlei Krabbelndem und obendrein einer lebendig gewordenen Vogelscheuche bedroht sieht! Der mutige Entschluss, es mit Ameisen und Schlimmerem aufzunehmen, bringt die drei ??? mit sonderbaren Zeitgenossen in Berührung …",
     "tags": [
-      "Verbrechen",
       "Grusel",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verbrechen"
     ],
     "rockyRanking": 1.9425,
     "collection": "main",
@@ -3947,12 +3953,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Grusel",
       "Zirkus & Bühne"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -3962,10 +3969,10 @@
     "titel": "Die bedrohte Ranch",
     "beschreibung": "Der Zufall vermittelt Justus, Peter und Bob die Bekanntschaft mit dem exzentrischen Ehepaar Barron, und unerwartet finden sie sich auf dem Rancho Valverde eingeschlossen, ohne Kontakt zur Außenwelt! Geht der Kampf nun gegen außerirdische Wesen oder gegen kriminelle Betrüger und Diebe? Unsere drei klugen Detektive werden die Wahrheit herausfinden – wetten?",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Natur",
-      "Familie"
+      "Familie",
+      "Verbrechen"
     ],
     "rockyRanking": 2.0744,
     "collection": "main",
@@ -4071,13 +4078,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Natur",
       "Familie"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -4087,12 +4095,12 @@
     "titel": "Der rote Pirat",
     "beschreibung": "Wer verbirgt sich hinter der Maske des \"roten Piraten\" – und warum bedroht er Justus, Peter und Bob? Wer steckt hinter den Tonbandinterviews von Major Karnes – und wonach gräbt dieser heimlich in der Piratenbucht? Trotz aller Gefahren lassen die drei ??? nicht locker, bis sie das Rätsel um den legendären Piratenschatz gelöst haben – einen Schatz an dem allerdings einiges mehr als faul ist.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Schatz",
       "Meer & Insel",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.5631,
     "collection": "main",
@@ -4178,7 +4186,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Schatz",
@@ -4186,7 +4193,8 @@
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -4337,10 +4345,10 @@
     "titel": "Der Super-Wal",
     "beschreibung": "Ein gestrandeter Wal ist im privaten Schwimmbecken eines gewissen Mr. Slater untergebracht und wird dort von Constance abgerichtet, um mit seiner Hilfe das gesunkene Boot ihres Vaters aufzuspüren. Warum will ein Fremder Slaters und Constances Vorhaben vereiteln? Weiß er eventuell von der wichtigen Aufgabe des klugen Wals – des Super-Wals? Dieser Fall entwickelt sich für die drei ??? zu einem turbulenten und \"nassen\" Abenteuer!",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Meer & Insel",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 2.9022,
     "collection": "main",
@@ -4426,13 +4434,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Meer & Insel",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -4555,10 +4564,10 @@
     "titel": "Der unsichtbare Gegner",
     "beschreibung": "Die drei ??? nehmen \"ihren\" verrückten Großvater mit auf die Reise von Küste zu Küste. Sehr bald aber wird aus der Ferienfahrt ein aufregendes Abenteuer. Wer ist der unsichtbare Verfolger, der so hartnäckig auf ihrer Fährte bleibt? Warum interessieren sich plötzlich so viele Leute für Bobs Kamera? Als sich die Lage zuspitzt, beschließt das Detektivtrio, in New York das FBI einzuschalten und einen Köder auszulegen. Wird der unsichtbare Gegner anbeißen?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
-      "Familie"
+      "Familie",
+      "Verbrechen"
     ],
     "rockyRanking": 2.197,
     "collection": "main",
@@ -4644,13 +4653,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Familie"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -4660,11 +4670,11 @@
     "titel": "Die Perlenvögel",
     "beschreibung": "Eigentlich haben die drei ??? ja Ferien – aber zum Ausruhen sollen sie nicht so schnell kommen. Alles beginnt damit, dass sie Blinky, den Mann mit dem Zwinker-Tick, kennen lernen, und dass Blinky dabei eine Kiste vergisst … Vögel und Perlen spielen die Hauptrollen bei den Nachforschungen, die die drei Detektive jetzt anstellen und die sie mehr als einmal in gefährliche Situationen bringen. Was hat Parker Frisbee, der teuerste Juwelier am Platz, damit zu tun? Und was steht in der japanischen Botschaft? Justus schmiedet einen Plan …",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Schatz",
       "Meer & Insel",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3166,
     "collection": "main",
@@ -4735,14 +4745,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Schatz",
       "Meer & Insel",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -4890,9 +4901,9 @@
     "titel": "Das Volk der Winde",
     "beschreibung": "Der Wissenschaftler Arnold Brewster ruft die drei Detektive zu Hilfe, denn durch eine Intrige ist er in ein Altersheim abgeschoben worden. Justus, Peter und Bob versuchen, ihm zu helfen. Sie kommen dabei einem geheimnisvollen Geschehen auf die Spur, bei dem es um Indianer, Gold und einen rätselhaften \"Tanzenden Saurier\" geht. Tödliche Gefahren lauern auf die drei ??? …",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.614,
     "collection": "main",
@@ -4988,12 +4999,12 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -5004,10 +5015,10 @@
     "titel": "Der weinende Sarg",
     "beschreibung": "Die drei Detektive sind dem Geheimnis eines verborgenen Tresors auf der Spur. Der neugierige Michael ist es, der ihnen den ersten Tipp gibt; drei Totenköpfe auf einem Sarg scheinen Wegweiser zu sein. Doch schnell wird es gefährlich, denn in der Nähe des Sargs ist es nicht geheuer – schon gar nicht, wenn mitten in der Nacht das Käuzchen ruft …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Schatz"
+      "Schatz",
+      "Verbrechen"
     ],
     "rockyRanking": 2.7552,
     "collection": "main",
@@ -5123,13 +5134,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Schatz"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -5139,10 +5151,10 @@
     "titel": "Der höllische Werwolf",
     "beschreibung": "Ein Werwolf macht Hollywood unsicher.\nEr verübt Überfall auf Überfall – und dabei geht es ihm nur um kleine Teddybären.\nJustus, Peter und Bob machen einen seltsamen Fund am Strand und kommen so auf die Spur des Verbrechers. Sie haben ihr vielleicht gefährlichstes Abenteuer zu bestehen …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verbrechen"
     ],
     "rockyRanking": 3.1569,
     "collection": "main",
@@ -5268,13 +5280,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Zirkus & Bühne"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -5284,10 +5297,10 @@
     "titel": "Der gestohlene Preis",
     "beschreibung": "Die Vergangenheit holt Justus wieder ein.\nEr hat als Kind in dem Film \"Die kleinen Strolche\" mitgespielt. Nun soll er noch einmal als \"Baby Fatso\" ins Licht der Öffentlichkeit treten. Das gefällt ihm überhaupt nicht, doch plötzlich entwickelt sich ein Fall für die drei Detektive daraus und ihr Interesse ist geweckt. Vor allem, als sie erfahren, dass es um 20.000 Dollar geht.",
     "tags": [
-      "Verbrechen",
       "Kunst",
       "Zirkus & Bühne",
-      "Familie"
+      "Familie",
+      "Verbrechen"
     ],
     "rockyRanking": 3.0552,
     "collection": "main",
@@ -5383,13 +5396,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Kunst",
       "Zirkus & Bühne",
       "Familie"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -5399,12 +5413,12 @@
     "titel": "Das Gold der Wikinger",
     "beschreibung": "Auf der Insel Ragnarson Rock geschehen geheimnisvolle Dinge! Fotos, die Bob gemacht hat, müssen der Schlüssel sein. Doch Justus, Peter und Bob – die drei Detektive – können zunächst nichts Besonderes darauf entdecken. Aber dann heult ein Wolf auf der Insel und Justus spitzt die Ohren. Kommt er dem Geheimnis auf die Spur?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
       "Meer & Insel",
-      "Ausland"
+      "Ausland",
+      "Verbrechen"
     ],
     "rockyRanking": 2.4871,
     "collection": "main",
@@ -5505,7 +5519,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
@@ -5513,7 +5526,9 @@
       "Ausland"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -5762,11 +5777,11 @@
     "titel": "Die gefährlichen Fässer",
     "beschreibung": "Die drei Detektive und Bobs Vater stürzen mit dem Flugzeug ab – mitten in ein Tal voller Geheimnisse und Gefahren. Merkwürdige, von Dämonen besessene Indianer tun rätselhafte Dinge, und dann stellt jemand den drei ??? eine tödliche Falle …",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Natur",
       "Familie",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.7518,
     "collection": "main",
@@ -5862,14 +5877,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Natur",
       "Familie"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -6103,11 +6118,11 @@
     "titel": "Der riskante Ritt",
     "beschreibung": "Caramba! Wie heiß brennt die Sonne in den Bergen der Sierra Madre! Wäre da nicht der Silberschatz aus den Zeiten der Revolution, kein Mensch würde hier auf störrischen Wildeseln zwischen Kakteen und Buschwerk herumreiten. Ein brummelnder Vulkan, der jeden Moment ausbrechen kann, macht die Sache auch nicht gemütlicher. Selten haben die drei ??? ein so gefährliches Abenteuer erlebt.",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Schatz",
       "Ausland",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 2.5176,
     "collection": "main",
@@ -6183,14 +6198,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Schatz",
       "Ausland",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -6456,10 +6472,10 @@
     "titel": "Gefahr im Verzug",
     "beschreibung": "Anonyme Drohungen, umstürzende Kulissen, herumliegende Rasierklingen, eine Explosion:\nEs ist offensichtlich, dass irgendjemand George Brandon nach dem Leben trachtet. Der Star des Musicals \"Gefahr im Verzug\" entgeht den mysteriösen Unfällen nur um Haaresbreite. Aber die Show läuft weiter und entwickelt sich sogar zum Kassenschlager. Um unauffällig ermitteln zu können, schleusen sich Justus, Peter und Kelly als Statisten getarnt in den Theaterbetrieb ein.",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Technik",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verbrechen"
     ],
     "rockyRanking": 2.9948,
     "collection": "main",
@@ -6560,13 +6576,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Technik",
       "Zirkus & Bühne"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -6823,10 +6840,10 @@
     "titel": "Tatort Zirkus",
     "beschreibung": "Panik im Zirkus: Die junge Artistin Mary di Domenico stürzt während der Abendvorstellung vom Drahtseil. Für Justus, Peter und Bob steht fest: Das war kein Unfall! Immerhin gilt Mary als Erbin der wertvollen Sammlung des berühmten Clowns Jacky Knivel. Die drei ??? sind bereit, den Fall zu übernehmen, und schon stehen sie vor einem Rätsel: Ist ihre Auftraggeberin wirklich so unschuldig, wie sie behauptet?",
     "tags": [
-      "Verbrechen",
       "Kunst",
       "Zirkus & Bühne",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 3.4242,
     "collection": "main",
@@ -6927,13 +6944,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Kunst",
       "Zirkus & Bühne"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -7419,10 +7436,10 @@
     "titel": "Spuk im Hotel",
     "beschreibung": "Seltsame Dinge geschehen im Hotel der exzentrischen Amanda Black. Ein Unbekannter treibt seine Spielchen mit der ehemaligen Schauspielerin. Über Nacht verschwinden Erinnerungsstücke, die an denkbar merkwürdigen Stellen wieder auftauchen. Doch als schließlich ein Nebengebäude in Flammen aufgeht, sind sich Justus, Peter und Bob einig: Das ist bitterer Ernst! Die drei ??? entschließen sich, dem Täter eine Falle zu stellen.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Manipulation"
+      "Manipulation",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3808,
     "collection": "main",
@@ -7528,13 +7545,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Manipulation"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -8049,12 +8067,12 @@
     "titel": "Geheimnis der Särge",
     "beschreibung": "Haarsträubende Dinge erzählt man sich von den berühmten Höhlenlabyrinthen auf der schwäbischen Alb, aber natürlich ist davon nur die Hälfte wahr. Doch Justus, Peter und Bob, die drei Junior-Detektive aus Rocky Beach, beginnen an Spukgeschichten zu glauben, als sie in der Geisterhöhle urplötzlich eine grausige Entdeckung machen …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Schatz",
-      "Ausland"
+      "Ausland",
+      "Verbrechen"
     ],
     "rockyRanking": 3.1952,
     "collection": "main",
@@ -8155,7 +8173,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
@@ -8163,7 +8180,9 @@
       "Ausland"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -8799,10 +8818,10 @@
     "titel": "Poltergeist",
     "beschreibung": "Unheimliches geschieht im Haus von Mrs. Cartier: Klopfzeichen ertönen, Möbel bewegen sich, Tassen fliegen durch die Luft. Ein Fall ganz nach dem Geschmack von Justus, Peter und Bob! Die anfängliche Begeisterung der Detektive verwandelt sich aber bald in Angst und Entsetzen. Treibt da tatsächlich ein Poltergeist sein Unwesen? Eine natürliche Erklärung für diese Phänomene scheint es nicht zu geben …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Manipulation"
+      "Manipulation",
+      "Verbrechen"
     ],
     "rockyRanking": 1.9835,
     "collection": "main",
@@ -8898,13 +8917,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Manipulation"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -8914,10 +8934,10 @@
     "titel": "Das brennende Schwert",
     "beschreibung": "Onkel Titus hat allen Grund zur Freude: Er wird zu einer Testamentsvollstreckung eingeladen! Doch statt der erhofften Millionen erbt er einen wertlosen roten Kristall, den er an einen gewissen Beany weitergeben soll. Wer aber ist Beany?\nDie drei ??? nehmen die Ermittlungen auf.\nEin anonymer Anrufer bringt sie auf die Spur eines gefährlichen Geheimbundes. Und plötzlich geraten Justus, Peter und Bob in einen atemberaubenden Strudel aus Besessenheit, Wahnsinn und Aberglaube.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
-      "Familie"
+      "Familie",
+      "Verbrechen"
     ],
     "rockyRanking": 2.2694,
     "collection": "main",
@@ -9033,13 +9053,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
       "Familie"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -9530,11 +9551,11 @@
     "titel": "Im Bann des Voodoo",
     "beschreibung": "Eine Strohpuppe, deren Anblick Herzrasen und Atemnot auslöst, uralte Rituale und magische Kulte, und das mitten im sonnigen Kalifornien! Al Parker, der erfolgreiche Musikproduzent, kann darüber nur lachen. Doch dann gerät er selbst in den Bannkreis des Voodoo: Die Untoten fordern seinen Tod. Justus, Peter und Bob, die drei Detektive aus Rocky Beach, tun ihr Bestes, aber sie kämpfen gegen einen mächtigen Gegner.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
-      "Manipulation"
+      "Manipulation",
+      "Verbrechen"
     ],
     "rockyRanking": 2.6699,
     "collection": "main",
@@ -9645,14 +9666,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
       "Manipulation"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -9662,9 +9684,9 @@
     "titel": "Geheimakte UFO",
     "beschreibung": "Bob und Peter stockt der Atem. Durch die Bäume schimmert unwirklich grelles Licht – ein Raumschiff ist in den Wäldern um Rocky Beach gelandet. Für Peter steht fest: Die Außerirdischen übernehmen die Macht auf der Erde! Justus, der Kopf des Detektivtrios, reagiert gelassen auf die Ufo-Berichte seiner Freunde. Doch dann taucht ein weiterer Augenzeuge auf und der Erste Detektiv wird stutzig. Nochmals untersuchen die drei ??? den Landeplatz des Raumschiffs, ohne zu ahnen, dass sie bereits erwartet werden …",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Technik"
+      "Technik",
+      "Verbrechen"
     ],
     "rockyRanking": 2.881,
     "collection": "main",
@@ -9733,12 +9755,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Technik"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -9869,10 +9892,10 @@
     "titel": "Die Karten des Bösen",
     "beschreibung": "Milva Summer glaubt an Schicksalsmächte. Bis die Karten eines Tages ihr nahes Ende prophezeien. In ihrer Todesangst wendet sie sich an Justus, Peter und Bob und bittet die jungen Detektive um Schutz vor dem drohenden Unglück. Können die drei ??? den Kräften des Tarots trotzen? Ist die Hollywood-Diva dem Tode geweiht?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Manipulation"
+      "Manipulation",
+      "Verbrechen"
     ],
     "rockyRanking": 2.907,
     "collection": "main",
@@ -9951,13 +9974,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Manipulation"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -9967,9 +9991,9 @@
     "titel": "Meuterei auf hoher See",
     "beschreibung": "Statt sich bei einem gemütlichen Segeltörn im pazifischen Ozean die Sonne auf den Bauch brennen zu lassen, geraten Justus, Peter und Bob, die drei Detektive aus Rocky Beach, auf hoher See in eine Meuterei. Binnen Minuten gerät das Forschungsschiff \"Wavedancer\" in die Gewalt eines fanatischen Wissenschaftlers. Unter seinem Kommando steuert das Schiff in unbekannte Gewässer.",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
-      "Meer & Insel"
+      "Meer & Insel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3285,
     "collection": "main",
@@ -10058,12 +10082,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Meer & Insel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -10073,12 +10098,12 @@
     "titel": "Die Musik des Teufels",
     "beschreibung": "Was ist nur mit Bob los? Warum reagiert der sonst so ausgeglichene Detektiv plötzlich aggressiv und gereizt auf seine Freunde?\nEs scheint, als stünde er unter dem Einfluss einer fremden Macht. Justus und Peter beschatten ihren Freund und folgen ihm unauffällig in den Konzertsaal eines Privathauses. Dort lauscht Bob gebannt der Musik eines virtuosen Geigenspielers. Und bevor sie wissen, wie ihnen geschieht, werden auch Justus und Peter von den Klängen gleichsam verhext. Können sie sich dem Bann des Teufelsgeigers entziehen, ehe es zu spät ist?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
       "Musik",
-      "Manipulation"
+      "Manipulation",
+      "Verbrechen"
     ],
     "rockyRanking": 2.0451,
     "collection": "main",
@@ -10157,7 +10182,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
@@ -10165,7 +10189,9 @@
       "Manipulation"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -10175,9 +10201,9 @@
     "titel": "Feuerturm",
     "beschreibung": "Wer ist Jonny? Und warum ist er verschwunden? Die drei Detektive aus Rocky Beach stehen vor einer schier unlösbaren Aufgabe. Sie sollen einen unbekannten Mann finden und ihm einen Brief übergeben, der zu einem geheimnisvollen Schatz führt. Die anonyme Botschaft lockt die drei ??? in die Wildnis des King's National Parks. Plötzlich wird der Botendienst lebensgefährlich für Justus, Peter und Bob: Jemand versucht, ihren Auftrag zu vereiteln. Werden die drei Detektive Jonny helfen können, bevor die Falle zuschnappt?\nEin Wettlauf gegen die Zeit beginnt.",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3905,
     "collection": "main",
@@ -10266,12 +10292,12 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -10514,10 +10540,10 @@
     "titel": "Vampir im Internet",
     "beschreibung": "Mit voller Kraft rast der Vampir gegen die Scheibe. Glas splittert, Scherben fliegen durch die Luft. Das Fledermaus-Monster scheint die Wände seines Käfigs zu sprengen: Das brandneue Computerspiel zieht die drei Detektive aus Rocky Beach in seinen Bann. Begeistert tauchen sie ein in die virtuelle Welt der Drachen und Monster. Die Welt des Spiels scheint sich mit der Realität zu vermischen. Justus, Peter und Bob müssen höllisch aufpassen, um den Vampiren nicht zum Opfer zu fallen.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Technik"
+      "Technik",
+      "Verbrechen"
     ],
     "rockyRanking": 3.3471,
     "collection": "main",
@@ -10641,13 +10667,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Technik"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -10766,9 +10793,9 @@
     "titel": "Der Feuerteufel",
     "beschreibung": "Auf der Suche nach einer passenden Maske für eine Halloween-Party trifft Peter auf Aaron Moore. Der Gruselautor wird von einem dämonischen Feuerteufel bedroht und bangt um sein Leben. Bereits drei unheimliche Vorzeichen haben sich erfüllt: Feuer, Luft und Erde haben sich gegen den Schriftsteller erhoben. Erfüllt sich auch das vierte Zeichen, bedeutet dies den Tod Moores. Können Justus, Peter und Bob, die drei erfolgreichen Detektive aus Rocky Beach, den Fluch bannen? Sie kämpfen gegen Geister und Dämonen, gegen die vier Elemente und den Feuerteufel.\nEin auswegloses Unterfangen?",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.2678,
     "collection": "main",
@@ -10837,12 +10864,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -10852,11 +10880,11 @@
     "titel": "Labyrinth der Götter",
     "beschreibung": "Der Regisseur Edward Truman hat seinen skandalumwitterten Film kurz vor der Premiere zurückgezogen und an einem geheimen Ort versteckt. Der Hinweis einer alten Schauspielerin führt Justus, Peter und Bob, die drei Detektive aus Rocky Beach, zu Trumans Grundstück. Doch dieses ist umgeben von einem undurchdringlichen Heckenlabyrinth. Die Kombinationsfähigkeit der drei ??? wird auf eine harte Probe gestellt. Rätselhafte Götterstatuen scheinen den Weg durch den Irrgarten zu weisen. Doch irgendjemand legt falsche Spuren, sodass die Detektive die Orientierung verlieren. Wo ist der Ausgang aus dem Labyrinth der Götter?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
       "Kunst",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 1.9449,
     "collection": "main",
@@ -10930,14 +10958,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
       "Kunst"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -11037,11 +11065,11 @@
     "titel": "Das Geisterschiff",
     "beschreibung": "Ein Geisterschiff kreuzt vor der Küste von Rocky Beach. Justus, Peter und Bob trauen ihren Augen nicht: Der Dreimaster mit den zerfetzten Segeln gleitet durch die neblige See. Spuk oder Wirklichkeit? Die drei Jungs brauchen starke Nerven, denn Nachforschungen führen sie zu Piraten aus längst vergangenen Zeiten. Hat ein Fluch sie in die Gegenwart zurückgebracht? Um das Rätsel zu lösen, gibt es nur eine Möglichkeit: Die drei Detektive aus Rocky Beach müssen selbst an Bord gehen …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Meer & Insel",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3304,
     "collection": "main",
@@ -11120,14 +11148,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Meer & Insel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -11257,11 +11285,11 @@
     "titel": "Botschaft von Geisterhand",
     "beschreibung": "Dr. Arroway, Archäologin und Spezialistin auf dem Gebiet der alten Maya-Indianer, erfährt durch Zufall, dass sie bestohlen werden soll:\nEin geheimnisvoller Unbekannter hat es auf das heilige Buch der Maya abgesehen, das Popol Vuh. Warum ist dieses Buch so wichtig? Verbirgt sich darin eine geheime Botschaft? Wer hat Interesse daran, sie zu entschlüsseln? Die drei Detektive aus Rocky Beach nehmen sich des Falls an und versuchen das Rätsel zu lösen. Doch als das Popol Vuh gestohlen wird, drängt die Zeit – wer lüftet als Erster das Geheimnis des heiligen Buches?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
       "Diebstahl",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.6118,
     "collection": "main",
@@ -11345,14 +11373,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
       "Diebstahl",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -11474,8 +11502,8 @@
     "titel": "Insektenstachel",
     "beschreibung": "Regungslos sitzt das Insekt auf dem Lampenschirm. Es sieht aus wie eine Riesenwespe.\nDer Körper ist etwa dreißig Millimeter lang und am Hinterteil blitzt der Ansatz eines Stachels auf. Das Sonnenlicht spiegelt sich in den Facettenaugen. Mrs. Hazelwood schwinden die Sinne … Die alte Dame hat panische Angst vor Insekten. Als ihre Hausangestellte Opfer eines Hornissenangriffs wird, dreht sie durch. Die drei ??? leisten erste Hilfe und stoßen dabei auf einige merkwürdige Dinge …",
     "tags": [
-      "Verbrechen",
-      "Mystery"
+      "Mystery",
+      "Verbrechen"
     ],
     "rockyRanking": 2.614,
     "collection": "main",
@@ -11556,11 +11584,12 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -11827,14 +11856,14 @@
     "titel": "Toteninsel",
     "beschreibung": "Die drei ??? übernehmen ihren 100sten Fall! In drei spannenden Folgen sind sie dem Geheimnis der Toteninsel auf der Spur.\nEine große Herausforderung für die Detektive. Weswegen sie gut beraten sind, die Hilfe alter Wegbegleiter anzunehmen, um Das Rätsel der Sphinx (Teil 1) zu lösen. Doch plötzlich ist Peter verschwunden und auch Das vergessene Volk (Teil 2) kann Justus und Bob bei ihrer Suche nicht weiterhelfen. Erst Der Fluch der Gräber (Teil 3) führt die drei ??? auf eine heiße Spur.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
       "Meer & Insel",
       "Ausland",
       "Verschwinden",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 1.5875,
     "collection": "main",
@@ -11964,7 +11993,6 @@
       "Der Fluch der Gräber – Tödliche Spur"
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
@@ -11974,7 +12002,8 @@
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
       "Verschwinden",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -11985,10 +12014,10 @@
     "titel": "Das Hexenhandy",
     "beschreibung": "Der neueste Hit unter den Teenagern in Rocky Beach: \"Hexen-Handys\"! Sie leuchten im Dunkeln giftgrün und statt zu klingeln, kichern sie gruselig. Doch dann legt sich ein düsterer Schatten auf das Küstenstädtchen. Einige der stolzen Besitzer dieser Handys verschwinden auf unheimliche Weise. Zurück am Tatort bleiben nur die leuchtenden Mobiltelefone, auf deren Display die Teufelszahl 666 erscheint. Die drei Detektive Justus, Peter und Bob nehmen per Handy die Spur auf, ohne zu wissen, was sie am anderen Ende der Leitung erwartet …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Manipulation"
+      "Manipulation",
+      "Verbrechen"
     ],
     "rockyRanking": 2.9182,
     "collection": "main",
@@ -12084,13 +12113,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Manipulation"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -12534,11 +12564,11 @@
     "titel": "Der Mann ohne Kopf",
     "beschreibung": "\"DJ Devil\", von der Presse auch reißerisch \"Satans-DJ\" genannt, scheint wahrlich über teuflische Fähigkeiten zu verfügen. Der geheimnisvolle Discjockey ohne Kopf entlockt am Wochenende seinem Mischpult die unheimlichsten Beats, die die tanzenden Besucher in rasende Euphorie versetzen. Doch plötzlich gerät die Szenerie außer Kontrolle. Die drei ??? sind an diesem Abend zufällige Besucher in der Diskothek \"Planet Evil\" und werden Zeugen eines unheimlichen Phänomens, das Justus an die Grenzen seiner Logik katapultiert …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Musik",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verbrechen"
     ],
     "rockyRanking": 3.6718,
     "collection": "main",
@@ -12659,14 +12689,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Musik",
       "Zirkus & Bühne"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -12676,10 +12707,10 @@
     "titel": "Der Schatz der Mönche",
     "beschreibung": "\"Ich möchte Peter Shaw sprechen. Es ist dringend.\" – \"Worum geht es denn, Mister?\" – \"Um sein Leben.\" Eigentlich hatte Peter nur nach einem geeigneten Drehort für ein Filmprojekt an der Schule gesucht. Doch in der verlassenen Fabrikhalle findet er mehr als nur einen stimmungsvollen Schauplatz für den geplanten Kriminalfilm: ein geheimnisvolles Kästchen, einen Zettel mit merkwürdigen Schriftzeichen – und einen messerwerfenden Asiaten, der sich sofort an seine Fersen heftet. Und das ist erst der Auftakt zu einem neuen Fall für die drei ???.",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Schatz",
-      "Familie"
+      "Familie",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3682,
     "collection": "main",
@@ -12775,13 +12806,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Schatz",
       "Familie"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -13261,12 +13293,12 @@
     "titel": "Schlucht der Dämonen",
     "beschreibung": "Während einer Pferdeshow verschwindet \"Lady\", das 29 Jahre alte Pferd eines Teilnehmers. Wurde es entführt? Aber wer könnte Interesse an dem alten Tier haben, das eigentlich keine 100 Dollar mehr wert ist? Der Spürsinn der drei ??? ist geweckt. Schnell werden die Ermittlungen jedoch zu einem gefährlichen Unterfangen, als die drei Detektive aus Rocky Beach bedroht werden – schwarze Federn sind das Warnsignal, das die unbekannten Täter hinterlassen. Bald führt eine heiße Spur die drei Detektive in die \"Schlucht der Dämonen\", einen unheimlichen Ort mitten in der Wüste. Nur zu Pferd kann das unwegsame Gelände erkundet werden und Justus, Peter und Bob müssen fest im Sattel sitzen, um dieses gefährliche Abenteuer bestehen zu können.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Natur",
-      "Entführung"
+      "Entführung",
+      "Verbrechen"
     ],
     "rockyRanking": 3.3222,
     "collection": "main",
@@ -13357,7 +13389,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
@@ -13365,7 +13396,8 @@
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Entführung"
+      "Entführung",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -13376,10 +13408,10 @@
     "titel": "Das Auge des Drachen",
     "beschreibung": "Ein markerschütternder Hilfeschrei hallt durch den Wald. Als Justus, Peter und Bob sich alarmiert auf die Suche machen, finden sie ein kleines Mädchen, das zitternd in den Himmel zeigt: \"Es … es war ein Drache! Ein Drache hat mich angegriffen!\" Kurze Zeit später schwebt tatsächlich ein seltsames Tier hoch oben in den Wolken. Eine optische Täuschung? Oder gibt es doch Dinge zwischen Himmel und Erde, die rational nicht erklärbar sind? Die drei Detektive aus Rocky Beach müssen bei ihren Ermittlungen zu diesem Fall sehr genau hinsehen und machen die Erfahrung, dass man selbst den eigenen Augen nicht immer trauen kann …",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Schatz",
-      "Ausland"
+      "Ausland",
+      "Verbrechen"
     ],
     "rockyRanking": 2.1282,
     "collection": "main",
@@ -13471,13 +13503,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Schatz",
       "Ausland"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -13487,11 +13520,11 @@
     "titel": "Die Villa der Toten",
     "beschreibung": "Der Auftrag der Anruferin scheint reichlich merkwürdig, aber leicht zu erfüllen zu sein: Die drei ??? sollen beweisen, dass es in der Villa einer berühmten, verstorbenen Opernsängerin nicht spukt. Doch es kommt, wie es kommen muss. Bei dem halbherzigen Versuch, den nicht vorhandenen Geist während einer Séance zu rufen, antwortet dieser tatsächlich! Und die tote Sängerin erklärt, dass ihr Tod kein Unfall war, sondern dass sie ermordet wurde. Plötzlich ermitteln Justus, Peter und Bob im Auftrag eines spukenden Geistes und werden in ein gefährliches Intrigenspiel verwickelt. Hätten die drei Detektive diesen Fall doch besser an die Polizei abgeben sollen?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Manipulation",
-      "Mord"
+      "Mord",
+      "Verbrechen"
     ],
     "rockyRanking": 2.1288,
     "collection": "main",
@@ -13586,14 +13619,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Manipulation"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Mord"
+      "Mord",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -13965,12 +13998,12 @@
     "titel": "Das düstere Vermächtnis",
     "beschreibung": "Unheimliche und gefährliche Dinge geschehen bei der Theatergruppe REALITY 5, seit der verstorbene Drehbuchautor Scott Carrara der Truppe sein letztes Werk – \"Das düstere Vermächtnis\" – zur Uraufführung hinterlassen hat. Der Spürsinn der drei ??? ist geweckt: Welche Rolle spielt das Rätsel der Königin von Saba, das Carrara in seinem Theaterstück verarbeitet hat? Und was hat ein Steinzeitmensch im Wohnwagen verloren? Eigentlich wollten Peter und Bob nur ein Schulpraktikum bei REALITY 5 machen, aber ein Blick hinter die Kulissen beschert den drei Detektiven unversehens einen neuen Fall …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Kunst",
       "Zirkus & Bühne",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.7043,
     "collection": "main",
@@ -14086,7 +14119,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Kunst",
@@ -14094,7 +14126,8 @@
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -14232,11 +14265,11 @@
     "titel": "Der schwarze Skorpion",
     "beschreibung": "Laut gellen die Schreie durch das Stadion: \"Ein Skorpion … ein riesiger Skorpion!\" Unter den Zuschauern der Beachvolleyball-Weltmeisterschaft in Rocky Beach bricht Panik aus. Ken Parker, einer der Spieler, ist zusammengebrochen, weil er von dem giftigen Spinnentier gestochen wurde. Wie ist der schwarze Skorpion in den Sand des Spielfeldes geraten? Wollte jemand mit einem Anschlag den bevorstehenden Sieg der amerikanischen Mannschaft verhindern? Die drei ??? nehmen die Ermittlungen auf und bekommen es in diesem gefährlichen Abenteuer mit einer ganzen Reihe weiterer unheimlicher Tiere zu tun …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Natur",
-      "Sabotage"
+      "Sabotage",
+      "Verbrechen"
     ],
     "rockyRanking": 2.9047,
     "collection": "main",
@@ -14320,14 +14353,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Sabotage"
+      "Sabotage",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -14688,13 +14721,13 @@
     "titel": "Geister-Canyon",
     "beschreibung": "Als die drei ??? versprechen, bei einer Lösegeldübergabe zu helfen, ahnen sie noch nicht, was auf sie zukommt. Unversehens befinden sie sich auf einer nervenaufreibenden Irrfahrt durch den wilden Westen Amerikas. Welchen hinterhältigen Plan verfolgt der Erpresser? Wozu lockt er sie in die tiefsten und gefährlichsten Canyons? Und dann geschieht, was nie hätte geschehen dürfen …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Meer & Insel",
       "Natur",
-      "Erpressung"
+      "Erpressung",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3455,
     "collection": "main",
@@ -14782,7 +14815,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
@@ -14791,7 +14823,8 @@
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Erpressung"
+      "Erpressung",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -15544,10 +15577,10 @@
     "titel": "Der Fluch des Drachen",
     "beschreibung": "Justus Jonas von den drei Detektiven aus Rocky Beach ist schockiert: Durch seine Schuld ist die wertvolle Vase, die ein Kunde auf dem Schrottplatz deponiert hatte, in tausend Scherben zersprungen. Die drei ??? haben 24 Stunden Zeit, um für Ersatz zu sorgen. Schnell zeigt sich, dass nicht nur Justus, Peter und Bob großes Interesse an einer dunkelblauen Vase mit weißem Drachenmotiv haben. Und die Gegner schrecken vor nichts zurück.\nEin gefährliches Abenteuer nimmt seinen Lauf …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
-      "Kunst"
+      "Kunst",
+      "Verbrechen"
     ],
     "rockyRanking": 2.2385,
     "collection": "main",
@@ -15661,13 +15694,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
       "Kunst"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -15677,14 +15711,14 @@
     "titel": "Haus des Schreckens",
     "beschreibung": "Was geht im Marriott House, dem gruseligen alten Gebäude draußen auf einer einsamen Insel, vor sich? Spukt es dort tatsächlich? Als eine Person entführt wird und unheimliche Spuren Böses ahnen lassen, ist schnell klar: Dies ist ein Fall für die drei ???!\nWer oder was hat den berühmten Musikproduzenten Lloyd Scavenger in seiner Gewalt?\nJustus, Peter und Bob, die drei erfolgreichen Detektive aus Rocky Beach, nehmen die Spur auf – und geraten in ein Labyrinth, in dem hinter jeder Ecke ein neues Rätsel wartet …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
       "Meer & Insel",
       "Manipulation",
       "Entführung",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 1.949,
     "collection": "main",
@@ -15786,7 +15820,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
@@ -15796,7 +15829,8 @@
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
       "Entführung",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -16067,9 +16101,9 @@
     "titel": "Der tote Mönch",
     "beschreibung": "Ein böser Geist will Christine Harkinson von ihrem Anwesen vertreiben! Davon ist zumindest ihr Gärtner überzeugt. Lo Wang bangt um das Leben seiner Arbeitgeberin. Justus, Peter und Bob, die drei erfolgreichen Detektive aus Rocky Beach, machen sich auf die Suche nach dem ominösen Geist. Wer oder was steckt hinter der gruseligen Kapuzengestalt, die nachts ihr Unwesen im Garten treibt? Als die drei ??? ein offenes altes Grab entdecken, ist sich Peter ganz sicher: Ein toter Mönch verfolgt Christine! Doch worauf hat er es abgesehen …?",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.7619,
     "collection": "main",
@@ -16165,12 +16199,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -16180,12 +16215,12 @@
     "titel": "Fluch des Piraten",
     "beschreibung": "Eine Reihe rätselhafter Fotos weckt die Neugier der drei erfolgreichen Detektive aus Rocky Beach. Alles deutet darauf hin, dass ein kostbarer Goldschatz auf einer einsamen Insel verborgen ist. Doch vor Ort wird schnell klar, dass nicht nur Justus, Peter und Bob dem Schatz auf der Spur sind. Es beginnt eine Jagd mit ungewissem Ausgang.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
       "Meer & Insel",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.7,
     "collection": "main",
@@ -16280,7 +16315,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
@@ -16288,7 +16322,8 @@
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -16645,11 +16680,11 @@
     "titel": "Das Geheimnis der Diva",
     "beschreibung": "Seltsame Vorkommnisse überschatten die Proben der Laienspielgruppe \"Die Masken\" im alten Stadttheater von Rocky Beach: Kulissen verschwinden und eine Schauspielerin wird hinter der Bühne von einem grässlichen Phantom angegriffen. Wer oder was treibt sein Unwesen in dem verwinkelten Theatergebäude? Hängen die Ereignisse mit der international bekannten Schauspielerin Helena Darraz zusammen, die in wenigen Tagen nach Rocky Beach kommen will? Sofort nehmen die drei ??? die Ermittlungen auf.\nUnd es wird gefährlich …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Kunst",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verbrechen"
     ],
     "rockyRanking": 2.6582,
     "collection": "main",
@@ -16779,14 +16814,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Kunst",
       "Zirkus & Bühne"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -16796,11 +16832,11 @@
     "titel": "Stadt der Vampire",
     "beschreibung": "Eine riesige Fledermaus versetzt die Kleinstadt Yonderwood in Angst und Schrecken. Nachdem einige Menschen mit Bissspuren und einer Menge Blut in ihren Betten erwacht sind, hat der Großteil der Einwohner bereits das Weite gesucht. Justus, Peter und Bob haben noch nie an Vampire geglaubt. In diesem neuen Fall jedoch scheint es, als müssten die drei berühmten Detektive aus Rocky Beach ihre Meinung ändern …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
-      "Manipulation"
+      "Manipulation",
+      "Verbrechen"
     ],
     "rockyRanking": 2.4762,
     "collection": "main",
@@ -16904,14 +16940,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
       "Manipulation"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -17064,10 +17101,10 @@
     "titel": "Tödliches Eis",
     "beschreibung": "Schnee und Eis, Wölfe und arktische Stürme – das \"Nordic Wilderness Race\" ist eines der härtesten Schlittenhunderennen der Welt. Als die drei ??? von der Journalistin Carol Ford gefragt werden, ob sie bei der Reportage über das Rennen helfen wollen, sagen die Jungen begeistert zu. Doch damit lassen sie sich auf ein gefährliches Abenteuer ein. Als es zu einem ernsthaften Zwischenfall mit skrupellosen Verbrechern kommt, ist klar: Die drei Detektive müssen schnell handeln, damit dies nicht ihr letzter Fall wird!",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Sport",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 2.4776,
     "collection": "main",
@@ -17198,13 +17235,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Sport",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -17572,10 +17610,10 @@
     "titel": "Der Biss der Bestie",
     "beschreibung": "Kann eine tote Bestie beißen? Das Skelett des Säbelzahntigers im Naturkundemuseum von Rocky Beach sieht zwar sehr bedrohlich aus, doch dass es den Leiter Dr. Wadleigh attackiert haben soll, kommt den drei ??? äußerst merkwürdig vor. Aber wer oder was treibt dann nachts sein Unwesen im Museum?\nJustus, Peter und Bob gehen den Spuren nach. Und entdecken das Unfassbare …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 2.5415,
     "collection": "main",
@@ -17709,13 +17747,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -17861,12 +17900,12 @@
     "titel": "Die feurige Flut",
     "beschreibung": "Ein schwerer Fluch lastet auf Allie Jamison, einer alten Bekannten der drei ???. Jedenfalls ist sie davon überzeugt. Schon in der nächsten Vollmondnacht soll etwas Schlimmes geschehen! Es gibt nur einen Ausweg: Justus, Peter und Bob müssen ein alchemistisches Rätsel lösen – in nur 24 Stunden. Ihre fieberhaften Ermittlungen führen die drei Detektive in eine Welt von Zauberern und Wahrsagern. Als Justus jedoch in einen Hinterhalt gelockt wird, ist klar: Dieser Fall ist lebensgefährlich!",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Familie",
       "Manipulation",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.5238,
     "collection": "main",
@@ -17963,7 +18002,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Familie",
@@ -17971,7 +18009,8 @@
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -19031,13 +19070,13 @@
     "titel": "Der Meister des Todes",
     "beschreibung": "Das alte Haus an der Küste hat einst einem Marionettenspieler gehört. Der perfekte Drehort für ihren Horrorfilm, finden die drei ??? und ihre Kollegen aus dem Filmkurs. Schließlich hängen die unheimlichen Puppen immer noch an den Wänden. Als es in ihrer Nähe zu mysteriösen Ereignissen kommt, glauben Justus, Peter und Bob zunächst nicht an Magie. Doch dann gerät ausgerechnet einer der Detektive in den Bann einer düsteren Macht. Haben die Marionetten ihre Finger im Spiel? Oder zieht jemand anderes im Hintergrund die Fäden?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
       "Kunst",
       "Zirkus & Bühne",
-      "Manipulation"
+      "Manipulation",
+      "Verbrechen"
     ],
     "rockyRanking": 1.8159,
     "collection": "main",
@@ -19151,7 +19190,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
@@ -19160,7 +19198,9 @@
       "Manipulation"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -19170,9 +19210,9 @@
     "titel": "Im Netz des Drachen",
     "beschreibung": "\"Dragoncourt\", das Anwesen des exzentrischen Spiele-Programmierers Stephen Baron, steht zum Verkauf.\nDer Mann ist schwer erkrankt und hat sich nach Europa zurückgezogen. Doch der mit dem Verkauf der Immobilie beauftragte Makler ist verzweifelt, denn seltsame Dinge geschehen auf \"Dragoncourt\". Ganz klar: Hier müssen die drei erfolgreichen Detektive aus Rocky Beach ermitteln! Die Recherchen führen Justus, Bob und Peter in die fantastische Welt des Online-Games \"Im Land der Drachen\". Und schnell wird aus einem scheinbar harmlosen Spiel eine tödliche Gefahr: Alles deutet darauf hin, dass die virtuellen Figuren den Weg in die Wirklichkeit gefunden haben und hier ihr Unwesen treiben …",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Technik"
+      "Technik",
+      "Verbrechen"
     ],
     "rockyRanking": 2.9861,
     "collection": "main",
@@ -19285,12 +19325,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Technik"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -19300,10 +19341,10 @@
     "titel": "Im Zeichen der Schlangen",
     "beschreibung": "Auf dem Schrottplatz laufen die Vorbereitungen für eine große Auktion auf Hochtouren. Plötzlich erscheint ein bedrohlicher Riese und beauftragt die drei Detektive mit einem geheimnisvollen Fall. Die Spur führt immer tiefer in längst vergangene Zeiten.\nNoch ahnen Justus, Peter und Bob nicht, dass sie schon bald in einen Strudel gefährlicher Ereignisse geraten werden. Doch mysteriöse Rätsel, nächtliche Beschatter, geisterhafter Rauch und ein bewaffnetes Phantom machen den drei ??? schnell klar, dass ihr ganzes Können gefordert ist, um nicht auf der Strecke zu bleiben. Nichts ist so, wie es auf den ersten Blick scheint …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.2778,
     "collection": "main",
@@ -19413,13 +19454,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -19430,12 +19471,12 @@
     "titel": "Der Feuergeist",
     "beschreibung": "Die privat geführte \"Oper Califia\" in Rocky Beach steht vor dem finanziellen Aus. So ist es nicht verwunderlich, dass die drei ??? zunächst an eine werbewirksame Veranstaltung glauben, als sich eine Mitarbeiterin der Oper Hilfe suchend an sie wendet: Im Gewölbekeller des Gebäudes gehen mysteriöse Dinge vor sich – und ein seltsames Wesen wurde gesichtet! Justus, Peter und Bob übernehmen den Fall und ahnen nicht, auf was sie sich da einlassen. Plötzlich bricht während einer Aufführung ein Großfeuer aus! War es Brandstiftung? Welche Rolle spielen dabei der undurchsichtige Moody Firthway und sein rotes Notizbuch? Nur Justus erkennt als Einziger, was sich tatsächlich hinter den Kulissen abspielt.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Kunst",
       "Musik",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verbrechen"
     ],
     "rockyRanking": 3.9774,
     "collection": "main",
@@ -19561,7 +19602,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Kunst",
@@ -19569,7 +19609,9 @@
       "Zirkus & Bühne"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -19834,12 +19876,12 @@
     "titel": "Die blutenden Bilder",
     "beschreibung": "Dreizehn geheimnisvolle Bilder sorgen auf dem Schrottplatz von Justus' Onkel Titus für allerhand Aufregung. Als sich eine ganze Reihe von zwielichtigen Gestalten für die Gemälde interessiert, wittern die drei ??? einen Fall. Zu dumm, dass einige der Bilder bereits spurlos verschwunden sind. Justus, Peter und Bob müssen sich bei ihrer Suche beeilen, denn Rocky Beach wird von einem hinterhältigen Erpresser heimgesucht, der es ausgerechnet auf Kunstwerke abgesehen hat und eine mysteriöse Spur hinterlässt.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Kunst",
       "Erpressung",
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "rockyRanking": 2.4895,
     "collection": "main",
@@ -19951,7 +19993,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Kunst"
@@ -19959,7 +20000,8 @@
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
       "Erpressung",
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -19970,12 +20012,12 @@
     "titel": "Der schreiende Nebel",
     "beschreibung": "Als die drei ??? Post von einem alten Bekannten erhalten, ahnen sie noch nicht, was für ein gefährliches Abenteuer sie erwartet. Der rätselhafte Hilferuf führt sie mitten in die Einöde von South Dakota. Dort werden sie Zeugen unfassbarer Ereignisse, die eine abgelegene Prärie-Ortschaft heimsuchen. Welches dunkle Geheimnis steckt hinter dem unheimlichen Nebel, der die Einwohner in Angst und Schrecken versetzt? Und was hat es mit den grässlichen Schreien auf sich, die immer wieder aus den weißen Schwaden dringen? Die drei Detektive nehmen die Ermittlungen auf – und geraten selbst in die Fänge des Nebels …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Natur",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 1.7874,
     "collection": "main",
@@ -20079,7 +20121,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
@@ -20087,7 +20128,8 @@
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -20324,11 +20366,11 @@
     "titel": "Im Schatten des Giganten",
     "beschreibung": "Die drei ??? begleiten Mr. Andrews auf eine Recherche-Reise in den Yosemite National Park. Doch anstatt sich zu erholen, finden sich Justus, Bob und Peter plötzlich mitten in einem hochgefährlichen Fall wieder: Einer von ihnen wird angeschossen, im Wald geben mysteriöse Blutspuren Rätsel auf und die drei Detektive machen einen schrecklichen Fund. Schließlich kommt es am Half Dome, dem großen Granitfelsen im Park, zu einer Kletterpartie auf Leben und Tod …",
     "tags": [
-      "Verbrechen",
       "Abenteuer",
       "Natur",
       "Familie",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.2448,
     "collection": "main",
@@ -20442,14 +20484,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Abenteuer",
       "Natur",
       "Familie"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -20460,12 +20502,12 @@
     "titel": "Die brennende Stadt",
     "beschreibung": "Ex-Kommissar Reynolds stattet den drei Detektiven einen Besuch ab. Es geht um das rätselhafte Testament seines Bruders, das Justus, Peter und Bob für ihren alten Freund entschlüsseln sollen. Ehe sie sich's versehen, stecken die drei ??? mitten in einem brandheißen Fall, der ihren vollen Einsatz verlangt. Denn das Erbe ruft düstere Gestalten auf den Plan – und die schrecken vor nichts zurück …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
       "Familie",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3543,
     "collection": "main",
@@ -20547,7 +20589,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
@@ -20555,7 +20596,8 @@
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -21345,10 +21387,10 @@
     "titel": "Der Eisenmann",
     "beschreibung": "Auf einer einsamen Insel stoßen die drei ??? auf den Künstler Drago Martinez. Der hat großen Erfolg mit seinem einzigartigen Werk \"Eisenmann\". Doch die Freude darüber ist kurz: Drago wird verfolgt und fürchtet um sein Leben! Steckt ein verrückter Kunstliebhaber dahinter? Offenbar sind die drei Freunde der Lösung zu nahe, denn jemand lockt sie in einen Hinterhalt …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Kunst",
-      "Meer & Insel"
+      "Meer & Insel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3932,
     "collection": "main",
@@ -21457,13 +21499,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Kunst",
       "Meer & Insel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -21473,9 +21516,9 @@
     "titel": "Dämon der Rache",
     "beschreibung": "Bei einer Ballonfahrt entdeckt Peter in der Nähe einer abgelegenen Villa ein Monster. Eindeutig ein neuer Fall für die drei ???! Ihre Ermittlungen führen die Detektive zur seltsamen Mrs. Pembroke und ihrem Neffen Luke. Die beiden werden von einer grässlichen Gestalt bedroht. Luke bittet Justus, Peter und Bob um Hilfe. Doch schnell wird klar: Der Dämon der Rache ist nicht aufzuhalten …",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.2455,
     "collection": "main",
@@ -21578,12 +21621,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -21593,13 +21637,13 @@
     "titel": "Das Tuch der Toten",
     "beschreibung": "Ein zunächst harmloser Ausflug entwickelt sich zu einem geheimnisvollen Fall für die drei ???:\nIn einem sagenumwobenen Waldgebiet in den Santa Monica Mountains streift eine düstere Gestalt umher. Ein Wesen aus der Urzeit? Justus, Peter und Bob stoßen auf rätselhafte Spuren. Was sie nicht wissen: Sie sind nicht die Verfolger, sondern die Beute …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Ausland",
       "Natur",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 3.581,
     "collection": "main",
@@ -21696,7 +21740,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
@@ -21705,7 +21748,8 @@
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -22586,10 +22630,10 @@
     "titel": "Das Kabinett des Zauberers",
     "beschreibung": "Wie kann es sein, dass ein Zauberer während einer Vorstellung verschwindet? Ist er Opfer seiner eigenen Magie geworden? Alles andere als Hokuspokus, sind sich die drei ??? einig. Auf ihrer Suche nach dem verschwundenen Zauberer Pablo müssen Justus, Peter und Bob mehr als nur ein Zauberkabinett durchsuchen, und offenbar gefällt das jemandem überhaupt nicht …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Kunst",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3524,
     "collection": "main",
@@ -22710,13 +22754,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Kunst",
       "Zirkus & Bühne"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -23479,10 +23524,10 @@
     "titel": "Das silberne Amulett",
     "beschreibung": "Eine rätselhafte Botschaft fliegt über den Zaun des Schrottplatzes: eine Dose, darin ein Schlüssel, ein Parkschein und ein silbernes Amulett. Was hat es damit auf sich? Und vor allem: Wer hat den drei ??? die Dose zugespielt? Justus, Peter und Bob müssen Antworten auf viele Fragen finden – und das schnell …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 3.0698,
     "collection": "main",
@@ -23604,13 +23649,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -23889,10 +23934,10 @@
     "titel": "Die Kammer der Rätsel",
     "beschreibung": "Ein Auftrag der seltsamen Art: Die drei ??? sollen bei einer Wette behilflich sein. Gesucht ist ein Team aus klugen Köpfen, das sich in weniger als fünf Stunden aus fünf verschiedenen Rätselräumen befreien kann. Wer wäre da geeigneter als Justus, Peter und Bob? Doch was zunächst als Spaß beginnt, entpuppt sich bald als gefährlicher Ernst …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.9247,
     "collection": "main",
@@ -23986,13 +24031,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -24389,10 +24434,10 @@
     "titel": "Die Zeitreisende",
     "beschreibung": "Was hat es mit dem geheimen Zeitreise-Experiment von Quentin Kurtz auf sich? Weshalb wurden er und seine Tochter Aurora vom CIA gesucht? Und wohin verschwanden die beiden vor mehr als 30 Jahren spurlos? Als die drei ??? sich dieses mysteriösen Falles annehmen, scheinen die Gesetze der Logik außer Kraft gesetzt zu sein. Denn plötzlich steht die verschollene Aurora leibhaftig vor ihnen – ohne auch nur einen Tag gealtert zu sein …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Technik",
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "rockyRanking": 3.6316,
     "collection": "main",
@@ -24518,13 +24563,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Technik"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -24535,12 +24580,12 @@
     "titel": "Im Reich der Ungeheuer",
     "beschreibung": "Als die drei ??? von einem berühmten Stuntman um Hilfe gebeten werden, ahnen sie noch nicht, welch unglaubliches Abenteuer sie erwartet. Auf ihrem Weg in die Hollywood Hills werden die Freunde getrennt: Während Justus einer mysteriösen Drohung nachgeht, geraten Peter und Bob in eine beängstigende Welt des Schreckens …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Kunst",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verbrechen"
     ],
     "rockyRanking": 2.9114,
     "collection": "main",
@@ -24635,7 +24680,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
@@ -24643,7 +24687,9 @@
       "Zirkus & Bühne"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -24653,12 +24699,12 @@
     "titel": "Geheimnis des Bauchredners",
     "beschreibung": "Patricia Osborne hat Probleme mit ihrem neuen Mitbewohner Mr. Giggles. Der bereitet ihr schlaflose Nächte. Denn statt in seinem Sessel zu bleiben, wandelt er zur Abendstunde durchs Haus. Ein Fall von Ruhestörung? Das klingt nicht nach einem Fall für die drei Detektive. Doch dann erfahren Justus, Peter und Bob, dass Mr. Giggles eine Bauchrednerpuppe ist! Und für Patricia Osborne steht fest: Mr. Giggles ist vom bösen Geist seines Puppenspielers besessen.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
       "Zirkus & Bühne",
-      "Manipulation"
+      "Manipulation",
+      "Verbrechen"
     ],
     "rockyRanking": 1.802,
     "collection": "main",
@@ -24759,7 +24805,6 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Psycho-Thriller",
@@ -24767,7 +24812,9 @@
       "Manipulation"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -24932,11 +24979,11 @@
     "titel": "Die Legende der Gaukler",
     "beschreibung": "Ein kleiner Zirkus hält Einzug in die Stadt und mit ihm die schaurige Legende der zwei Lebenden und der drei Toten. Doch die Gaukler schweigen eisern über die seltsamen Phänomene, die die drei ??? in den Bann ziehen – denn wer über die Legende spricht, den überkommt schreckliches Unheil. Keine guten Voraussetzungen für Justus, Peter und Bob, die sich außerdem fragen müssen, was es mit ihrem mysteriösen Auftraggeber auf sich hat. Können sie das Geheimnis der Gaukler lüften?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Zirkus & Bühne",
-      "Humor"
+      "Humor",
+      "Verbrechen"
     ],
     "rockyRanking": 3.8974,
     "collection": "main",
@@ -25067,14 +25114,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Zirkus & Bühne",
       "Humor"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -25084,9 +25132,9 @@
     "titel": "Der grüne Kobold",
     "beschreibung": "Ein grüner Kobold mit blechernem Herzschlag, der nachts über die Flure geistert. Wahrlich keine gute Werbung für ein Hotel und eher abschreckend für die Gäste. Außer es handelt sich um Justus, Peter und Bob! Keine Sekunde glauben die drei Detektive, dass Kobolde wirklich existieren. Bis sie die Bilder der Überwachungskamera zu Gesicht bekommen. Sieht das, was die drei ??? da entdecken, nicht doch wie ein Kobold aus?",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.725,
     "collection": "main",
@@ -25187,12 +25235,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -25663,11 +25712,11 @@
     "titel": "Tauchgang ins Ungewisse",
     "beschreibung": "Ein Kindermädchen, das nachts in Gestalt eines Seehunds sein Unwesen treibt – das ist für die drei ??? fast schon Alltag. Wäre da nicht die Tatsache, dass dieses Kindermädchen seit Jahren auf einem Friedhof begraben liegt! Als Justus, Peter und Bob mit den Ermittlungen beginnen, müssen sie feststellen, dass sie mitten in ein gefährliches Netz aus Intrigen, Verrat und Machtspielen geraten sind. Wem können die Detektive überhaupt noch trauen? Die Wahrheit scheint auf dem Grund des Meeres zu liegen. Verborgen in den Tiefen eines Unterwasserwaldes …",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Meer & Insel",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 2.7976,
     "collection": "main",
@@ -25753,14 +25802,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Meer & Insel",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -26239,11 +26289,11 @@
     "titel": "Kelch des Schicksals",
     "beschreibung": "Die drei Detektive sind mit Titus Jonas im Pick-up unterwegs, als Peter sich in einer Pause beim Erkunden einer Höhle verletzt. Doch nicht nur das bereitet Justus Sorgen. Eine seltsame Begegnung im Supermarkt von Carmine Falls beschäftigt ihn und seinen Onkel Titus. In der Kleinstadt Carmine Falls ist offensichtlich ein Verbrechen geschehen, und die Spur führt direkt zu Justus' Familie. Die drei ??? sind gleich doppelt gefragt.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 2.8438,
     "collection": "main",
@@ -26367,14 +26417,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -26501,11 +26552,11 @@
     "titel": "Die schweigende Grotte",
     "beschreibung": "Die verfallene Ruine des einstigen Sanatoriums lädt Justus, Peter und Bob zum Abenteuerausflug ein. Das bröckelige Gemäuer und die verschüttete Grotte darunter hat seit Jahren niemand mehr betreten. Die drei ??? gelangen in das verlassene Gebäude und finden eine verschlossene Kiste mit unerwartetem Inhalt. Sind sie etwa doch nicht allein?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3521,
     "collection": "main",
@@ -26594,14 +26645,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -26854,11 +26906,11 @@
     "titel": "Der Fluch der Medusa",
     "beschreibung": "Ein Brief mit einer unverständlichen Abfolge von Buchstaben und Zahlen – Jojo weiß mit dieser kryptischen Botschaft nichts anzufangen. Dabei möchte er doch unbedingt herausfinden, wo sein Vater ist. Der bekannte Enthüllungsjournalist ist auf einer Recherchereise verschwunden. Die drei ??? geraten in eine verzwickte Rätseljagd. War der Journalist einem Politskandal auf der Spur? Und werden die drei Detektive ihn finden, bevor seine Gegner es tun?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Schatz",
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "rockyRanking": 2.4923,
     "collection": "main",
@@ -26978,14 +27030,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Schatz"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -26996,11 +27048,11 @@
     "titel": "Der Geisterbunker",
     "beschreibung": "Die drei ??? werden zu einem verlassenen Bunker an der Steilküste von Rocky Beach geschickt. Dort soll es spuken – und tatsächlich hören sie geisterhafte Stimmen. Beim Erkunden des Bunkers werden sie plötzlich eingesperrt. Können Justus, Peter und Bob sich aus dem Geisterbunker befreien? Ein nervenaufreibendes Abenteuer beginnt.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
-      "Meer & Insel"
+      "Meer & Insel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3973,
     "collection": "main",
@@ -27109,14 +27161,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Meer & Insel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -27899,10 +27952,10 @@
     "titel": "Manuskript des Satans",
     "beschreibung": "Ein Manuskript des leibhaftigen Satans und teuflische Lärmattacken – dieser Fall hat es in sich! Begeben die drei ??? sich in höllische Gefahr?",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Musik"
+      "Musik",
+      "Verbrechen"
     ],
     "rockyRanking": 2.5968,
     "collection": "main",
@@ -27990,13 +28043,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Musik"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -28133,11 +28187,11 @@
     "titel": "Der Knochenmann",
     "beschreibung": "Eine Frau verschwindet nach einem Erdbeben plötzlich spurlos. Was ist mit ihr geschehen? Die drei ??? begeben sich auf eine gefährliche Suche.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Natur",
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "rockyRanking": 2.8033,
     "collection": "main",
@@ -28254,14 +28308,14 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
     "secondaryTags": [
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -28789,9 +28843,9 @@
     "titel": "Der Ruf der Krähen",
     "beschreibung": "Lautes Gekrächze und Hilfeschreie schallen durch den Palisades Park. Peter eilt zu Hilfe, als ein Mann von einem wild gewordenen Schwarm Krähen attackiert wird.",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 3.6197,
     "collection": "main",
@@ -28873,12 +28927,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -29023,9 +29078,9 @@
     "titel": "Der Tag der Toten",
     "beschreibung": "Skelette säumen Linus' Weg. Seit Tagen begegnen sie ihm auf Fotos, in der Post oder gar persönlich. Überall sieht der junge Mann die knöchernen Gestalten.",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.1167,
     "collection": "main",
@@ -29116,12 +29171,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -29131,9 +29187,9 @@
     "titel": "Der Dreiäugige Schakal",
     "beschreibung": "Peter sitzt mit Kelly im Park, als ihm mulmig zumute wird. Irgendetwas stimmt hier nicht: Bobachtet die Statue des Dreiäugigen Schakals sie etwa?",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Verbrechen"
     ],
     "rockyRanking": 3,
     "collection": "main",
@@ -29269,12 +29325,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -29395,11 +29452,11 @@
     "titel": "Die Nacht der Gewitter",
     "beschreibung": "Helle Blitze und Donnergrollen überraschen die drei Detektive auf ihrem Weg nach Orange Bay, einem kleinen Ort direkt an der kalifornischen Pazifikküste.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "rockyRanking": 2.5254,
     "collection": "main",
@@ -29519,14 +29576,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Natur"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -29656,11 +29714,11 @@
     "titel": "Das Fantasmofon",
     "beschreibung": "Kann man mit einem Geistertelefon die Stimmen Verstorbener hören? Die drei ??? begeben sich in ein Künstlerhaus, um diese Theorie zu widerlegen.",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Musik",
-      "Technik"
+      "Technik",
+      "Verbrechen"
     ],
     "rockyRanking": 2.2619,
     "collection": "main",
@@ -29760,14 +29818,15 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Musik",
       "Technik"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -29777,9 +29836,9 @@
     "titel": "Im Bann des Barrakudas",
     "beschreibung": "Ein vor über hundert Jahren verstorbener Magier scheint zurückgekehrt zu sein. Wer will den Abriss seines Wohnhauses verhindern?",
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Verbrechen"
     ],
     "rockyRanking": 2.3953,
     "collection": "main",
@@ -29869,12 +29928,13 @@
       }
     ],
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel"
     ],
     "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -30572,7 +30632,7 @@
   {
     "nr": 243,
     "titel": "Fußball-Skandal",
-    "beschreibung": "Stichworte: humor",
+    "beschreibung": "Noch keine abschließend bestätigte Hörspielbeschreibung verfügbar.",
     "tags": [
       "Sport"
     ],
@@ -30629,7 +30689,7 @@
   {
     "nr": 245,
     "titel": "Rätsel des Mondes",
-    "beschreibung": "Stichworte: krimi",
+    "beschreibung": "Noch keine abschließend bestätigte Hörspielbeschreibung verfügbar.",
     "tags": [],
     "rockyRanking": null,
     "collection": "main",
@@ -35076,18 +35136,18 @@
       "und die schwarze Katze"
     ],
     "tags": [
-      "Verbrechen",
       "Zirkus & Bühne",
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "alternateVersion": true,
     "themeTags": [
-      "Verbrechen",
       "Zirkus & Bühne"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
     "secondaryTags": [
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "relatedMainNr": 4,
     "availability": "streaming",
@@ -37127,13 +37187,13 @@
     "formatNote": "Original-Hörspiel zum Kinofilm",
     "metadataSource": "https://hoerspielarchiv.de/serie/die-drei-fragezeichen-horspiel-zum-kinofilm/",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Schatz",
       "Meer & Insel",
-      "Diebstahl"
+      "Diebstahl",
+      "Verbrechen"
     ],
     "language": "Deutsch",
     "publisher": "USM",
@@ -37141,7 +37201,6 @@
     "searchProviderUrl": "https://open.spotify.com/search/Die%20drei%20%3F%3F%3F%20Das%20Geheimnis%20der%20Geisterinsel%20Original%20H%C3%B6rspiel%20zum%20Film",
     "searchProviderLabel": "Film-Hörspiel bei Spotify suchen",
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
@@ -37150,7 +37209,8 @@
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
     "secondaryTags": [
-      "Diebstahl"
+      "Diebstahl",
+      "Verbrechen"
     ],
     "relatedMainNr": 18,
     "author": "Robert Arthur",
@@ -37319,14 +37379,14 @@
     "formatNote": "Original-Hörspiel zum Kinofilm",
     "metadataSource": "https://www.dreifragezeichen.de/produktwelt/details/toteninsel-das-original-horspiel-zum-kinofilm",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
       "Meer & Insel",
       "Ausland",
       "Verschwinden",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "language": "Deutsch",
     "publisher": "EUROPA",
@@ -37357,7 +37417,6 @@
     "coverSource": "EUROPA",
     "coverSourceUrl": "https://www.dreifragezeichen.de/produktwelt/details/toteninsel-das-original-horspiel-zum-kinofilm",
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Abenteuer",
       "Schatz",
@@ -37367,7 +37426,8 @@
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
     "secondaryTags": [
       "Verschwinden",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "relatedMainNr": 100,
     "author": "André Marx",
@@ -37443,13 +37503,13 @@
       "Lesung"
     ],
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
       "Schatz",
       "Meer & Insel",
-      "Diebstahl"
+      "Diebstahl",
+      "Verbrechen"
     ],
     "author": "Robert Arthur",
     "releaseDate": "2019-10-18",
@@ -37467,7 +37527,6 @@
     "searchProviderLabel": "Lesung bei Spotify suchen",
     "providerHub": "https://dreifragezeichen.lnk.to/Thalbach-HoerbuchAW",
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Abenteuer",
@@ -37476,7 +37535,8 @@
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
     "secondaryTags": [
-      "Diebstahl"
+      "Diebstahl",
+      "Verbrechen"
     ],
     "relatedMainNr": 18,
     "archiveGroup": "archive",
@@ -37863,9 +37923,9 @@
       "Lesung"
     ],
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Schatz"
+      "Schatz",
+      "Verbrechen"
     ],
     "author": "Robert Arthur",
     "releaseDate": "2020-03-27",
@@ -37886,12 +37946,13 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=10",
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "relatedMainNr": 5,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf"
@@ -37913,10 +37974,10 @@
       "Lesung"
     ],
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Schatz"
+      "Schatz",
+      "Verbrechen"
     ],
     "author": "William Arden",
     "releaseDate": "2020-05-29",
@@ -37937,13 +37998,14 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=11",
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Schatz"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "relatedMainNr": 13,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf"
@@ -38017,9 +38079,9 @@
       "Lesung"
     ],
     "tags": [
-      "Verbrechen",
       "Grusel",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verbrechen"
     ],
     "author": "M. V. Carey",
     "releaseDate": "2021-04-23",
@@ -38036,12 +38098,13 @@
     "searchProviderUrl": "https://open.spotify.com/search/Judy%20Winter%20liest%20Der%20Ameisenmensch",
     "searchProviderLabel": "Lesung bei Spotify suchen",
     "themeTags": [
-      "Verbrechen",
       "Grusel",
       "Zirkus & Bühne"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "relatedMainNr": 32,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf"
@@ -38063,11 +38126,11 @@
       "Lesung"
     ],
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
       "Kunst",
-      "Entführung"
+      "Entführung",
+      "Verbrechen"
     ],
     "author": "M. V. Carey",
     "releaseDate": "2021-06-18",
@@ -38084,14 +38147,14 @@
     "searchProviderUrl": "https://open.spotify.com/search/J%C3%BCrgen%20Thormann%20liest%20Der%20Zauberspiegel",
     "searchProviderLabel": "Lesung bei Spotify suchen",
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
       "Kunst"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
     "secondaryTags": [
-      "Entführung"
+      "Entführung",
+      "Verbrechen"
     ],
     "relatedMainNr": 16,
     "archiveGroup": "archive",
@@ -38114,9 +38177,9 @@
       "Lesung"
     ],
     "tags": [
-      "Verbrechen",
       "Zirkus & Bühne",
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "author": "William Arden",
     "releaseDate": "2021-08-27",
@@ -38133,12 +38196,12 @@
     "searchProviderUrl": "https://open.spotify.com/search/Axel%20Prahl%20liest%20Die%20schwarze%20Katze",
     "searchProviderLabel": "Lesung bei Spotify suchen",
     "themeTags": [
-      "Verbrechen",
       "Zirkus & Bühne"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
     "secondaryTags": [
-      "Verschwinden"
+      "Verschwinden",
+      "Verbrechen"
     ],
     "relatedMainNr": 4,
     "archiveGroup": "archive",
@@ -38161,10 +38224,10 @@
       "Lesung"
     ],
     "tags": [
-      "Verbrechen",
       "Kunst",
       "Zirkus & Bühne",
-      "Familie"
+      "Familie",
+      "Verbrechen"
     ],
     "author": "Marc Brandel",
     "releaseDate": "2021-10-29",
@@ -38181,13 +38244,14 @@
     "searchProviderUrl": "https://open.spotify.com/search/Sascha%20Draeger%20liest%20Der%20gestohlene%20Preis",
     "searchProviderLabel": "Lesung bei Spotify suchen",
     "themeTags": [
-      "Verbrechen",
       "Kunst",
       "Zirkus & Bühne",
       "Familie"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "relatedMainNr": 44,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf"
@@ -38258,9 +38322,9 @@
       "Lesung"
     ],
     "tags": [
-      "Verbrechen",
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Verbrechen"
     ],
     "author": "Robert Arthur",
     "releaseDate": "2022-10-21",
@@ -38277,12 +38341,13 @@
     "searchProviderUrl": "https://open.spotify.com/search/Jan%20B%C3%B6hmermann%20liest%20Die%20fl%C3%BCsternde%20Mumie",
     "searchProviderLabel": "Lesung bei Spotify suchen",
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "relatedMainNr": 10,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf"
@@ -38405,10 +38470,10 @@
       "Lesung"
     ],
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Schatz",
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "author": "William Arden",
     "releaseDate": "2023-02-03",
@@ -38425,13 +38490,13 @@
     "searchProviderUrl": "https://open.spotify.com/search/Holger%20Mahlich%20liest%20Die%20gef%C3%A4hrliche%20Erbschaft",
     "searchProviderLabel": "Lesung bei Spotify suchen",
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Schatz"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verbrechen"
     ],
     "relatedMainNr": 17,
     "archiveGroup": "archive",
@@ -38606,10 +38671,10 @@
       "Lesung"
     ],
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Schatz"
+      "Schatz",
+      "Verbrechen"
     ],
     "author": "Megan Stine",
     "releaseDate": "2025-06-27",
@@ -38630,13 +38695,14 @@
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=25",
     "providerHub": "https://www.dreifragezeichen.de/produktwelt/hoerbuch",
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
       "Schatz"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "relatedMainNr": 42,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf"
@@ -39166,9 +39232,9 @@
     "formatNote": "Historische Schweizer Kassettenproduktion; keine bestätigte aktuelle Streamingveröffentlichung.",
     "metadataSource": "https://hoerspielarchiv.de/serie/die-drei-fragezeichen-schweizer-hoerspiele/",
     "tags": [
-      "Verbrechen",
       "Grusel",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verbrechen"
     ],
     "author": "M. V. Carey",
     "language": "Schweizerdeutsch",
@@ -39177,12 +39243,13 @@
     "production": "Hans Gmür",
     "availability": "historical",
     "themeTags": [
-      "Verbrechen",
       "Grusel",
       "Zirkus & Bühne"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "relatedMainNr": 32,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf"
@@ -39201,8 +39268,8 @@
     "formatNote": "Historische Schweizer Kassettenproduktion; keine bestätigte aktuelle Streamingveröffentlichung.",
     "metadataSource": "https://hoerspielarchiv.de/serie/die-drei-fragezeichen-schweizer-hoerspiele/",
     "tags": [
-      "Verbrechen",
-      "Natur"
+      "Natur",
+      "Verbrechen"
     ],
     "author": "Nick West",
     "language": "Schweizerdeutsch",
@@ -39211,11 +39278,12 @@
     "production": "Hans Gmür",
     "availability": "historical",
     "themeTags": [
-      "Verbrechen",
       "Natur"
     ],
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "secondaryTags": [
+      "Verbrechen"
+    ],
     "relatedMainNr": 7,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf"
