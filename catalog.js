@@ -1,6 +1,7 @@
 import { appState, asArray, availableEpisode, CATALOG_KEY, dbDelete, dbGet, dbSet, LEGACY_CATALOG_KEYS, normalizeText, unique } from './core.js';
 
 const META_URL = 'https://dreimetadaten.de/data/Serie.json';
+const EXTRA_META = { spezial:'https://dreimetadaten.de/data/Spezial.json', kurzgeschichten:'https://dreimetadaten.de/data/Kurzgeschichten.json', die_dr3i:'https://dreimetadaten.de/data/DiE_DR3i.json', sonstige:'https://dreimetadaten.de/data/Sonstige.json' };
 const META_MAX_AGE = 1000 * 60 * 60 * 24 * 30;
 const SPECIAL_ARTWORK_KEY = 'fallkarteiSpecialArtworkV1';
 const ROCKY_RANKINGS_URL = './rocky-rankings.json';
@@ -27,7 +28,7 @@ const ALIASES = new Map([
   ['halloween','grusel spuk geist'],['fussballfolge','fussball sport'],['meerfolge','meer insel schiff'],['musikfolge','musik melodie lied'],
 ]);
 
-const number = (value) => { const n = Number(value); return Number.isFinite(n) ? n : null; };
+const number = (value) => { if(value==null||value==='')return null; const n = Number(value); return Number.isFinite(n) ? n : null; };
 const text = (value) => value == null ? '' : String(value).trim();
 const link = (value) => {
   const url = text(value);
@@ -46,7 +47,7 @@ export function normalizeEpisode(raw = {}) {
   const officialDdfCover = link(raw.coverDdfUrl ?? raw.cover_dreifragezeichen ?? links.cover_dreifragezeichen);
   const officialAppleCover = link(raw.coverItunesUrl ?? raw.cover_itunes ?? links.cover_itunes);
   const episode = {
-    ...raw, nr, titel: text(raw.titel ?? raw.title ?? raw.name) || `Folge ${nr}`,
+    ...raw, nr, metadataId:raw.metadataId??raw.ids?.dreimetadaten, titel: text(raw.titel ?? raw.title ?? raw.name) || `Folge ${nr}`,
     beschreibung: text(raw.beschreibung ?? raw.gesamtbeschreibung ?? raw.description ?? raw.summary),
     rockyRanking: number(raw.rockyRanking ?? raw.rockyBeach ?? raw.rating),
     rockyRank: raw.rockyRank == null ? null : number(raw.rockyRank), rockyVotes: raw.rockyVotes == null ? null : number(raw.rockyVotes),
@@ -77,11 +78,11 @@ export function normalizeEpisode(raw = {}) {
     amazon: episode.amazonUrl,
   };
   episode.tags = deriveTags(episode);
-  episode.year = releaseDate && !Number.isNaN(new Date(releaseDate).getTime()) ? new Date(releaseDate).getFullYear() : null;
+  episode.year = releaseDate && !Number.isNaN(new Date(releaseDate).getTime()) ? new Date(releaseDate).getFullYear() : (Number.isInteger(raw.releaseYear)?raw.releaseYear:null);
   episode.searchFields = {
-    title: normalizeText(`${episode.nr} ${episode.titel}`), featured: normalizeText(episode.featuredCharacters.join(' ')),
+    title: normalizeText(`${episode.collection==='main'?episode.nr:episode.displayNumber||''} ${episode.titel}`), featured: normalizeText(episode.featuredCharacters.join(' ')),
     characters: normalizeText(episode.characters.join(' ')), chapters: normalizeText(episode.chapters.join(' ')), tags: normalizeText(episode.tags.join(' ')),
-    description: normalizeText(episode.beschreibung), people: normalizeText(`${episode.author} ${episode.scriptAuthor} ${episode.era}`),
+    description: normalizeText(episode.beschreibung), people: normalizeText(`${episode.author} ${episode.scriptAuthor} ${episode.era} ${episode.archiveCategory||''}`),
     keywords: normalizeText(episode.searchKeywords.join(' ')),
   };
   episode.searchText = normalizeText(Object.values(episode.searchFields).join(' '));
@@ -90,7 +91,7 @@ export function normalizeEpisode(raw = {}) {
 function mergeEpisode(base,extra) {
   return normalizeEpisode({
     ...base,
-    beschreibung: extra.beschreibung || base.beschreibung,
+    beschreibung: base.collection==='main'?(extra.beschreibung || base.beschreibung):(base.beschreibung||extra.beschreibung),
     author: extra.author || base.author,
     scriptAuthor: extra.scriptAuthor || base.scriptAuthor,
     releaseDate: extra.releaseDate || base.releaseDate,
@@ -108,12 +109,22 @@ function mergeEpisode(base,extra) {
     characters: extra.characters?.length ? extra.characters : base.characters,
     chapters: extra.chapters?.length ? extra.chapters : base.chapters,
     featuredCharacters: base.featuredCharacters?.length ? base.featuredCharacters : extra.featuredCharacters,
-    searchKeywords: unique([base.searchKeywords,extra.searchKeywords]),
+    searchKeywords: unique([...(base.searchKeywords||[]),...(extra.searchKeywords||[])]),
+    speakers:extra.speakers?.length?extra.speakers:base.speakers,
+    parts:extra.parts?.length?extra.parts:base.parts,
+    metadataId:base.metadataId??extra.metadataId,
     titel: base.titel,
     rockyRanking: base.rockyRanking, rockyRank: base.rockyRank, rockyVotes: base.rockyVotes,
     collection: base.collection,
     era: base.era || extra.era,
   });
+}
+function catalogTitleKey(title) { return normalizeText(title).replace(/^und\s+/,'').replace(/\s+/g,''); }
+function sameCatalogIdentity(base,extra) {
+  if(!base||!extra||base.nr!==extra.nr)return false;
+  if(base.metadataId&&extra.metadataId)return base.metadataId===extra.metadataId;
+  if(base.collection==='main'&&base.nr<242)return true;
+  return catalogTitleKey(base.titel)===catalogTitleKey(extra.titel);
 }
 function catalogFrom(raw) {
   const map = new Map(); for (const item of asArray(raw)) { const episode = normalizeEpisode(item); if (episode) map.set(episode.nr,episode); }
@@ -239,7 +250,7 @@ export async function loadCatalog() {
   if (!cached) { for (const key of LEGACY_CATALOG_KEYS) { cached = await dbGet(key); if (cached) break; } }
   if (cached?.episodes?.length) {
     const extras = new Map(catalogFrom(cached.episodes).map((episode) => [episode.nr,episode]));
-    catalog = catalog.map((episode) => extras.has(episode.nr) ? mergeEpisode(episode,extras.get(episode.nr)) : episode);
+    catalog = catalog.map((episode) => sameCatalogIdentity(episode,extras.get(episode.nr)) ? mergeEpisode(episode,!cached.catalogRevision&&episode.collection==='main'&&episode.nr>=242&&episode.releaseDate?{...extras.get(episode.nr),releaseDate:episode.releaseDate}:extras.get(episode.nr)) : episode);
     appState.metadataUpdatedAt = cached.updatedAt || null;
   }
   const artworkCache=await dbGet(SPECIAL_ARTWORK_KEY);
@@ -253,13 +264,35 @@ export async function refreshMetadata({ force = false } = {}) {
   let metadataError=null;
   if (force || age >= META_MAX_AGE) {
     try {
-      const raw = await fetchWithTimeout(META_URL,7000);
-      const metadata = catalogFrom(extractMetaArray(raw));
-      if (!metadata.length) throw new Error('Keine Metadaten empfangen.');
-      const map = new Map(metadata.map((episode) => [episode.nr,episode]));
-      appState.catalog = appState.catalog.map((episode) => map.has(episode.nr) ? mergeEpisode(episode,map.get(episode.nr)) : episode);
+      const sources=await Promise.allSettled([['main',META_URL],...Object.entries(EXTRA_META)].map(async ([kind,url])=>[kind,await fetchWithTimeout(url,7000)]));
+      let matched=0;
+      for(const result of sources) {
+        if(result.status!=='fulfilled')continue;
+        const [kind,raw]=result.value;
+        if(kind==='main'){
+          const metadata=catalogFrom(extractMetaArray(raw));
+          const map=new Map(metadata.map(episode=>[episode.nr,episode]));
+          appState.catalog=appState.catalog.map(episode=>{
+            const extra=map.get(episode.nr);
+            if(episode.collection!=='main'||!sameCatalogIdentity(episode,extra))return episode;
+            matched++;return mergeEpisode(episode,extra);
+          });
+          continue;
+        }
+        const entries=raw?.[kind];
+        if(!Array.isArray(entries))continue;
+        const map=new Map(entries.filter(item=>item.ids?.dreimetadaten!=null).map(item=>[item.ids.dreimetadaten,item]));
+        appState.catalog=appState.catalog.map(episode=>{
+          if(episode.metadataCollection!==kind||!episode.metadataId)return episode;
+          const item=map.get(episode.metadataId);if(!item)return episode;
+          const chapters=item.teile?.length?item.teile.flatMap(part=>[part.titel,...(part.kapitel||[]).map(chapter=>part.titel+' – '+chapter.titel)]):item.kapitel;
+          const extra=normalizeEpisode({...item,nr:episode.nr,metadataId:episode.metadataId,collection:episode.collection,chapters,speakers:(item.sprechrollen||[]).filter(role=>role.rolle&&role.sprecher).map(role=>({role:role.rolle,name:role.sprecher}))});
+          matched++;return mergeEpisode(episode,extra);
+        });
+      }
+      if(!matched)throw new Error('Keine zuordenbaren Metadaten empfangen.');
       const updatedAt = new Date().toISOString();
-      await dbSet(CATALOG_KEY,{updatedAt,episodes:appState.catalog});
+      await dbSet(CATALOG_KEY,{updatedAt,episodes:appState.catalog,catalogRevision:'1.6.0'});
       appState.metadataUpdatedAt = updatedAt;
       metadataUpdated=true;
     } catch(error) {
