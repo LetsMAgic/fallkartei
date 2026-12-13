@@ -108,6 +108,28 @@ try{
   await Promise.all(tabs.slice(0,2).map(p=>p.evaluate(async path=>{const c=await import(path);c.addListen(21);await c.flushUser();},corePath)));
   assert.equal((await state(modern)).history.filter(x=>x.nr===21).length,3);
   console.log('PASS one initial hearing, two explicit repeats');
+  await Promise.all(tabs.slice(0,2).map((p,i)=>p.evaluate(async({path,i})=>{const c=await import(path);await c.setNote(45,['Version A','Version B'][i],{baseNote:''});},{path:corePath,i})));
+  assert.deepEqual(new Set((await state(modern)).settings.noteConflicts[45]),new Set(['Version A','Version B']));
+  await detail(modern,45);
+  await modern.locator('#noteConflictArea').getByText('Mehrere Notizfassungen vorhanden').waitFor();
+  await modern.evaluate(async path=>{const c=await import(path);await c.resolveNoteConflict(45,'Version B');},corePath);
+  const resolved=await state(modern);assert.equal(resolved.episodes[45].note,'Version B');assert.equal(resolved.settings.noteConflicts[45],undefined);
+  console.log('PASS conflicting notes preserved and explicitly resolved');
+  const failure=await migration.newPage();await detail(failure,46);
+  const failed=await failure.evaluate(async path=>{
+    const c=await import(path),original=IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY)throw new DOMException('Test quota','QuotaExceededError');return original.apply(this,arguments);};
+    c.setRating(46,'plus');
+    try{await c.flushUser();return false;}catch{return true;}finally{IDBObjectStore.prototype.put=original;}
+  },corePath);
+  assert.equal(failed,true);await failure.locator('#storageWarning').waitFor({state:'visible'});
+  assert.equal((await state(failure)).episodes[46],undefined);
+  await failure.reload();await loaded(failure);
+  await failure.locator('#storageWarning').waitFor({state:'visible'});
+  await failure.locator('#retryStorage').evaluate(e=>e.click());
+  await failure.waitForFunction(async path=>{const c=await import(path);return (await c.dbGet(c.USER_KEY)).episodes[46]?.rating==='plus';},corePath);
+  assert.equal((await state(failure)).episodes[46].rating,'plus');
+  console.log('PASS quota failure recovery after reload');
   await migration.close();
 
   // A correct version comment with truncated bytes must not install a worker.
