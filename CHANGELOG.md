@@ -2,6 +2,14 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.8 – 2026-12-13
+
+- Neuvertonungen und belegte gemeinsame Vorlagen verwenden die vorhandene Inhaltsangabe und Themen der Originalfolge. Ausgabeinformationen, Bewertungen und Hörstände bleiben getrennt. Filmadaptionen behalten ihre eigenen Geschichten.
+- Quellen und technische Metadaten liegen im eingeklappten Folgenwissen; offizielle Produktseiten werden bevorzugt angeboten. Beschreibungstexte von Dreimetadaten sind ausdrücklich nicht CC-BY-lizenziert und werden nicht neu wörtlich übernommen.
+- Kompaktere Folgendetailansicht ohne doppelte Titel; direkt sichtbarer Hinweis auf bekannte Geschichten und andere Fassungen mit individuellen Hörständen.
+- Empfehlungsprofil zählt gemeinsame Geschichten nur einmal für Baseline, Inhaltsmerkmale, Textähnlichkeit und Profilstärke; Hörspielart und Kontext bleiben separat. Keine Änderung an gespeicherten Nutzerdaten.
+- Katalogvalidierung und Regressionstests für Story-Zuordnungen, Themen und Detailansicht erweitert; Service-Worker-Cache aktualisiert.
+
 ## 1.6.7 – 2026-12-13
 
 - Eigenständige Specials und Neuvertonungen getrennt; Sammlung enthält weiterhin beide, Archiv unverändert. Bekannte Geschichten werden bei neuen Empfehlungen ausgeblendet, Neuvertonungen bleiben gezielt auswählbar.
