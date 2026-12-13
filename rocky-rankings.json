@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-13T15:41:42.625Z",
+  "updatedAt": "2026-12-13T17:00:14.839Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -1146,9 +1146,9 @@
     },
     "191": {
       "title": "Verbrechen im Nichts",
-      "rating": 3.287,
+      "rating": 3.2857,
       "rank": 217,
-      "votes": 223
+      "votes": 224
     },
     "192": {
       "title": "Im Bann des Drachen",
