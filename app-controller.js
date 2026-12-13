@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.6.11':{title:'Dein Hörprofil im neuen Look',intro:'Persönlichere Empfehlungen und ein neu gestaltetes Statistikbild.',items:[['Figuren','Wiederkehrende Figuren werden aus vorhandenen Besetzungsdaten erkannt.'],['Hörprofil','Getrennte Sammlungsfortschritte und aussagekräftige Statistiken.'],['Profilbild','Cover deiner Favoriten, Bewertungsverteilung und ein flexibles Layout.']]},
   '1.6.10':{title:'Originale Online-Inhaltsangaben',intro:'Der gesamte Katalog nutzt verfügbare vollständige Online-Beschreibungen.',items:[['Metadaten','Hauptreihe, Specials, Kurzgeschichten und DiE DR3i bevorzugen die vollständige Beschreibung aus der Quelle.'],['Andere Fassungen','Die Beschreibung der Originalgeschichte bleibt maßgeblich.'],['Offline','Die vorhandenen Texte bleiben als Ersatz erhalten, wenn keine Online-Beschreibung verfügbar ist.']]},
   '1.6.9':{title:'Vertraute Detailansicht',intro:'Titel und Kategorie stehen wieder neben dem Cover.',items:[['Detailansicht','Das vertraute Layout mit Titel, Kategorie und Metadaten ist zurück.'],['Inhaltsangabe','Das Dorf der Teufel nutzt die bereitgestellte Originalbeschreibung.'],['Fassungen & Quellen','Die Verbesserungen aus 1.6.8 bleiben erhalten.']]},
   '1.6.8':{title:'Ein Fall, mehrere Fassungen',intro:'Einheitliche Inhaltsangaben, klarere Detailansichten und getrennte Vertonungen.',items:[['Originalfolgen','Gemeinsame Geschichten teilen Beschreibung und Themen.'],['Detailansicht','Andere Fassungen mit Hörstatus und Quellen im Folgenwissen.'],['Empfehlungen','Mehrere Vertonungen zählen als eine Geschichte, Hörspielarten bleiben separat.']]},
@@ -1212,6 +1213,10 @@ function resolvedProfileFavorites() {
   const automatic=automaticProfileFavorites().filter((episode)=>!selected.has(episode.nr));
   return [...manual,...automatic].slice(0,3);
 }
+function collectionProgressData(){
+  const groups=[['Hauptreihe',e=>episodeCategory(e)==='main'&&completionEligibleEpisode(e)],['Specials',e=>episodeGroup(e)==='specials'&&availableEpisode(e)],['Neuvertonungen',e=>episodeGroup(e)==='remakes'&&availableEpisode(e)],['Archiv (freiwillig)',e=>episodeGroup(e)==='archive']];
+  return groups.map(([label,match])=>{const items=appState.catalog.filter(match),heard=items.filter(e=>statusOf(e.nr).heard).length;return {label,heard,total:items.length,percent:items.length?Math.round(heard/items.length*100):0};});
+}
 function profileSnapshot() {
   const profile=buildTasteProfile(),insights=topProfileInsights(profile),available=appState.catalog.filter(completionEligibleEpisode);
   const statuses=Object.values(appState.user.episodes),actualHeard=available.filter((episode)=>statusOf(episode.nr).heard).length;
@@ -1226,6 +1231,8 @@ function profileSnapshot() {
     profile,insights,heard,actualHeard,total:available.length,
     percent:available.length?Math.round(heard/available.length*100):0,
     ratings,listens,reheard,hours,ratingCounts,favorites,displayName,initials,
+    collections:collectionProgressData(),
+    mostListened:appState.catalog.map(e=>({episode:e,count:Number(statusOf(e.nr).listenCount)||0})).filter(x=>x.count>1).sort((a,b)=>b.count-a.count||a.episode.nr-b.episode.nr)[0]||null,
     archiveUnlocked:archiveUnlocked(),
     archiveUnlockedAt:archiveDate(),
     archiveUnlockTotal:appState.debugArchivePreview?available.length:appState.user.settings.archiveUnlockTotal,
@@ -1583,13 +1590,21 @@ function profileIdentityHtml(data) {
 function profileFavoritesHtml(data) {
   if(!data.favorites.length)return`<section class="profile-favorites"><div class="profile-section-heading"><div><span class="eyebrow">Deine Top 3</span><h3>Noch keine Favoriten</h3></div><button class="text-button" data-action="edit-profile">Auswählen</button></div><p class="muted">Bewerte Folgen oder wähle deine Lieblingsfolgen selbst aus.</p></section>`;
   const manual=new Set((appState.user.settings.profileFavoriteNrs||[]).map(Number));
-  return `<section class="profile-favorites"><div class="profile-section-heading"><div><span class="eyebrow">Deine Top 3</span><h3>Lieblingsfolgen</h3></div><button class="text-button" data-action="edit-profile">Bearbeiten</button></div><div class="profile-favorite-list">${data.favorites.map((episode,index)=>`<button data-open-episode="${episode.nr}"><span>${index+1}</span><div><strong>${esc(episode.titel)}</strong><small>${episodeTypeLabel(episode)} · ${manual.has(episode.nr)?'selbst gewählt':'automatisch ergänzt'}</small></div><b>›</b></button>`).join('')}</div></section>`;
+  return `<section class="profile-favorites"><div class="profile-section-heading"><div><span class="eyebrow">Deine Top 3</span><h3>Lieblingsfolgen</h3></div><button class="text-button" data-action="edit-profile">Bearbeiten</button></div><div class="profile-favorite-list">${data.favorites.map((episode,index)=>`<button data-open-episode="${episode.nr}"><span class="fk-profile-favorite-thumb"><span>${index+1}</span>${coverImageMarkup(episode)}</span><div><strong>${esc(episode.titel)}</strong><small>${episodeTypeLabel(episode)} · ${manual.has(episode.nr)?'selbst gewählt':'automatisch ergänzt'}</small></div><b>›</b></button>`).join('')}</div></section>`;
 }
 function categoryProgressHtml() {
-  const progress=(items)=>{const heard=items.filter(episode=>statusOf(episode.nr).heard).length;return {heard,total:items.length,percent:items.length?Math.round(heard/items.length*100):0};};
-  const main=progress(appState.catalog.filter(episode=>episodeCategory(episode)==='main'&&completionEligibleEpisode(episode)));
-  const extra=progress(appState.catalog.filter(episode=>['specials','remakes'].includes(episodeGroup(episode))&&availableEpisode(episode))); const archive=progress(appState.catalog.filter(episode=>episodeGroup(episode)==='archive'));
-  return '<section class="insight-block fk-archive-progress"><h3>Sammlungsfortschritt</h3>'+[['Hauptreihe',main],['Specials',extra],['Archiv (freiwillig)',archive]].map(([label,p])=>'<div class="fk-archive-progress-row"><span>'+label+'</span><strong>'+p.heard+' / '+p.total+' · '+p.percent+' %</strong><div class="progress-track"><span style="width:'+p.percent+'%"></span></div></div>').join('')+'<small class="muted">Der bisherige Archiv-Erfolg (Hauptreihe und Adventskalender) bleibt davon unberührt.</small></section>';
+  return '<section class="insight-block fk-archive-progress"><h3>Sammlungsfortschritt</h3>'+collectionProgressData().map(p=>'<div class="fk-archive-progress-row"><span>'+esc(p.label)+'</span><strong>'+p.heard+' / '+p.total+' · '+p.percent+' %</strong><div class="progress-track"><span style="width:'+p.percent+'%"></span></div></div>').join('')+'</section>';
+}
+function profileRatingDistribution(data){
+  const total=data.ratings||0;
+  if(!total)return '';
+  return `<section class="insight-block fk-profile-ratings"><h3>Meine Bewertungen</h3><div class="fk-profile-rating-bar" role="img" aria-label="${esc(['minus','neutral','plus','super'].map(k=>RATING_LABELS[k]+': '+data.ratingCounts[k]).join(', '))}">${['minus','neutral','plus','super'].map(k=>`<span class="fk-profile-rating-${k}" style="width:${100*data.ratingCounts[k]/total}%"></span>`).join('')}</div><div class="fk-profile-rating-legend">${['minus','neutral','plus','super'].map(k=>`<span><i class="fk-profile-rating-${k}"></i>${esc(RATING_LABELS[k])} <b>${data.ratingCounts[k]}</b></span>`).join('')}</div></section>`;
+}
+function profileTasteSummary(data){
+  const ins=data.insights;
+  const items=[['Lieblingsthemen',ins.tags.slice(0,3).map(x=>x.label).join(' · ')],['Lieblingsautor',ins.authors[0]?.label],['Lieblingsfigur',ins.characters[0]?.label]].filter(([,v])=>v);
+  if(!items.length)return '';
+  return `<section class="insight-block fk-profile-taste"><h3>Mein Geschmack</h3><div class="fk-profile-taste-grid">${items.map(([label,value])=>`<div><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`).join('')}</div></section>`;
 }
 function tasteDetailsHtml(insights){
   const rows=insights.categories.slice(0,8);
@@ -1598,7 +1613,7 @@ function tasteDetailsHtml(insights){
 }
 function renderProfile() {
   const data=profileSnapshot(),{profile,insights,heard,hours,ratings}=data;
-  $('profileContent').innerHTML=`${profileIdentityHtml(data)}<div class="profile-stats"><div class="profile-stat"><strong>${heard}</strong><span>gehört</span></div><div class="profile-stat"><strong>${ratings}</strong><span>bewertet</span></div><div class="profile-stat"><strong>${hours}</strong><span>Hörstunden</span></div></div>${archiveBadgeHtml(data)}${categoryProgressHtml()}${fourthQuestionMarkBannerHtml(data)}${archiveShareStyleHtml(data)}<p class="profile-summary">${esc(profileSummary(insights,profile.ratingCount))}</p><button class="profile-share-button ${data.archiveShareStyle==='gold'?'archive-gold':''}" data-action="share-profile"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg></span><span><strong>Statistik als Bild teilen</strong><small>Als Bild speichern oder teilen</small></span><b>›</b></button>${profileFavoritesHtml(data)}${tasteDetailsHtml(insights)}<div class="insight-block"><h3>Das magst du</h3><div class="chips">${[...insights.tags,...insights.characters,...insights.authors].slice(0,9).map((item)=>`<span>${esc(item.label)}</span>`).join('')||'<span>Noch zu wenig Daten</span>'}</div></div>${insights.negativeTags.length||insights.negativeAuthors.length?`<div class="insight-block"><h3>Passt eher nicht</h3><div class="chips">${[...insights.negativeTags,...insights.negativeAuthors].slice(0,6).map((item)=>`<span>${esc(item.label)}</span>`).join('')}</div></div>`:''}<div class="profile-actions"><div class="button-row"><button class="button primary" data-action="open-quick-rate">Schnell bewerten</button><button class="button secondary" data-action="open-my-ratings">Meine Bewertungen</button></div></div>`; openDialog('profileDialog');
+  $('profileContent').innerHTML=`${profileIdentityHtml(data)}<div class="profile-stats"><div class="profile-stat"><strong>${heard}</strong><span>gehört</span></div><div class="profile-stat"><strong>${ratings}</strong><span>bewertet</span></div><div class="profile-stat"><strong>${hours}</strong><span>Hörstunden</span></div></div>${archiveBadgeHtml(data)}${categoryProgressHtml()}${fourthQuestionMarkBannerHtml(data)}${archiveShareStyleHtml(data)}<p class="profile-summary">${esc(profileSummary(insights,profile.ratingCount))}</p><button class="profile-share-button ${data.archiveShareStyle==='gold'?'archive-gold':''}" data-action="share-profile"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg></span><span><strong>Statistik als Bild teilen</strong><small>Als Bild speichern oder teilen</small></span><b>›</b></button>${profileTasteSummary(data)}${profileRatingDistribution(data)}${profileFavoritesHtml(data)}${data.mostListened?`<section class="insight-block"><h3>Meistgehört</h3>${miniRow(data.mostListened.episode)}<small class="muted">${data.mostListened.count} Hörvorgänge</small></section>`:''}${tasteDetailsHtml(insights)}<div class="insight-block"><h3>Das magst du</h3><div class="chips">${[...insights.tags,...insights.characters,...insights.authors].slice(0,9).map((item)=>`<span>${esc(item.label)}</span>`).join('')||'<span>Noch zu wenig Daten</span>'}</div></div>${insights.negativeTags.length||insights.negativeAuthors.length?`<div class="insight-block"><h3>Passt eher nicht</h3><div class="chips">${[...insights.negativeTags,...insights.negativeAuthors].slice(0,6).map((item)=>`<span>${esc(item.label)}</span>`).join('')}</div></div>`:''}<div class="profile-actions"><div class="button-row"><button class="button primary" data-action="open-quick-rate">Schnell bewerten</button><button class="button secondary" data-action="open-my-ratings">Meine Bewertungen</button></div></div>`; openDialog('profileDialog');
 }
 function openProfileEntry() { if(!appState.user.settings.profileSetupSeen){openProfileEditor({returnTo:'profile',firstOpen:true});return;} renderProfile(); }
 function detailNeighbors(nr) { const current=getEpisode(nr);const available=appState.catalog.filter(e=>current&&episodeGroup(e)===episodeGroup(current)); const index=available.findIndex((episode)=>episode.nr===Number(nr)); return {prev:available[index-1],next:available[index+1]}; }
