@@ -269,7 +269,7 @@ export function restoreHiddenRecommendations() { appState.user.settings.hiddenRe
 export function adjustFeatureFeedback(featureKey,direction) {
   const feedback = appState.user.settings.featureFeedback; feedback[featureKey] = clamp((Number(feedback[featureKey]) || 0) + Math.sign(direction),-5,5); if (!feedback[featureKey]) delete feedback[featureKey]; saveUser();
 }
-export function feedbackOptions(episode) { return episodeFeatures(episode).filter((item,index,all) => all.findIndex((candidate) => candidate.key === item.key) === index).slice(0,8); }
+export function feedbackOptions(episode) { const features=episodeFeatures(episode);return [...features.filter(f=>f.type!=='pair'),...features.filter(f=>f.type==='pair')].slice(0,8); }
 export function similarEpisodes(episode,limit=6){
   const profile=buildTasteProfile();
   const base=profile.featureCache.get(episode.nr)||episodeFeatures(episode);

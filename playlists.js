@@ -232,7 +232,7 @@ function weightedRelationChoice(clusters,target,profile) {
   return ranked[0].cluster;
 }
 function fillAroundRelation({pool,anchor,target,profile}) {
-  const chosen=[...(anchor?.episodes||[])];
+  const chosen=[...new Map((anchor?.episodes||[]).map(e=>[storyKey(e),e])).values()];
   const chosenSet=new Set(chosen.map((episode)=>episode.nr));
   const chosenStories=new Set(chosen.map(storyKey));
   let duration=chosen.reduce((sum,episode)=>sum+(Number(episode.durationMin)||55),0);

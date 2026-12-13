@@ -6,7 +6,8 @@
     "tags": [
       "Verbrechen",
       "Schatz",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Rätsel"
     ],
     "rockyRanking": 1.6227,
     "collection": "main",
@@ -112,8 +113,10 @@
       "Schatz",
       "Ermittlungen"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Rätsel"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -254,7 +257,8 @@
       "Verbrechen",
       "Mystery",
       "Grusel",
-      "Kunst"
+      "Kunst",
+      "Verschwinden"
     ],
     "rockyRanking": 1.65,
     "collection": "main",
@@ -360,8 +364,10 @@
       "Grusel",
       "Kunst"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Verschwinden"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -372,8 +378,10 @@
     "beschreibung": "In einem kleinen Wanderzirkus wittern die drei jungen Detektive Justus, Peter und Bob ihren neuesten Fall. Denn wenn ein finster aussehender Mann mit Gewalt eine hässliche schwarze Stoffkatze – den Hauptgewinn einer Schießbude – an sich bringen will, sie schließlich stiehlt und am nächsten Tag per Zeitungsanzeige nach weiteren Stoffkatzen fahndet, dann muss irgendetwas dahinterstecken. Außerdem: Wieso trifft den Wanderzirkus seit Wochen ein Unglücksfall nach dem anderen? Und wer ist der Unbekannte mit der auffallenden Tätowierung, der immer wieder im Zirkus auftaucht, aber in brenzligen Momenten spurlos verschwindet? Justus und seine Freunde setzen sich ihm und der gestohlenen Katze auf die Spur …",
     "tags": [
       "Zirkus & Bühne",
+      "Mystery",
       "Verschwinden",
-      "Verbrechen"
+      "Verbrechen",
+      "Diebstahl"
     ],
     "rockyRanking": 2.3752,
     "collection": "main",
@@ -489,12 +497,14 @@
       }
     ],
     "themeTags": [
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Mystery"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
       "Verschwinden",
-      "Verbrechen"
+      "Verbrechen",
+      "Diebstahl"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -756,6 +766,8 @@
     "beschreibung": "Ein paar entlaufene Hunde zu suchen – naja, das ist normalerweise kein besonders verlockender Auftrag für drei clevere Detektive. Doch kaum beginnen Justus, Peter und Bob mit der Suche, da erzählt ihnen der Hundebesitzer, Mr. Allen, von einem Seeungeheuer, das er an der Küste gesichtet haben will. Wie bitte – Seeungeheuer? Doch Mr. Allen hat nicht gescherzt. Die drei ??? stoßen bei ihren Nachforschungen nicht nur auf einen anscheinend leibhaftigen Drachen, der unheimlich hustet, sondern auch auf ein mysteriöses Höhlenlabyrinth, auf verschiebbare Felswände, bewaffnete Froschmänner und manch andere Merkwürdigkeiten. Wem gehört zum Beispiel die unheimliche Stimme am Telefon? Und was ist dieser Mr. Shelby für ein Mensch? Er nennt sich Spezialist für Tricks und Späße aller Art – aber bald stellt sich heraus, dass man auch mit Tricks und Späßen entschieden zu weit gehen kann …",
     "tags": [
       "Natur",
+      "Mystery",
+      "Meer & Insel",
       "Verbrechen"
     ],
     "rockyRanking": 2.3353,
@@ -842,9 +854,11 @@
       }
     ],
     "themeTags": [
-      "Natur"
+      "Natur",
+      "Mystery",
+      "Meer & Insel"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
       "Verbrechen"
     ],
@@ -1731,7 +1745,8 @@
     "titel": "Der rasende Löwe",
     "beschreibung": "Zur Zeit langweilen sich Justus, Peter und Bob ziemlich. Doch im richtigen Moment gibt es einen interessanten Fall: Der sonst so sanfte Löwe George – die Attraktion in Jim Halls \"Dschungelland\", einem Tierpark für Touristen – ist in letzter Zeit so unruhig. Besonders nachts …\nUnd nicht nur George, sondern auch ein Gorilla und sogar ein schwarzer Panther streifen hier plötzlich frei herum. Da kann einem schon etwas mulmig werden. Wer könnte Interesse daran haben, wilde Tiere aus ihren Käfigen zu lassen? Und warum sind Eisenstäbe aus der Trödelhandlung von Justus' Onkel auf einmal so gefragt? Außerdem müssen Justus, Peter und Bob noch so seltsame Typen wie Hank Murphy und Olsen auf die Schliche kommen, und dabei geraten sie prompt in Lebensgefahr. Denn mit wilden Tieren und dunklen Gestalten ist nicht zu spaßen …",
     "tags": [
-      "Verbrechen"
+      "Verbrechen",
+      "Natur"
     ],
     "rockyRanking": 2.4984,
     "collection": "main",
@@ -1842,9 +1857,10 @@
       }
     ],
     "themeTags": [
-      "Verbrechen"
+      "Verbrechen",
+      "Natur"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -2100,7 +2116,8 @@
       "Schatz",
       "Meer & Insel",
       "Diebstahl",
-      "Verbrechen"
+      "Verbrechen",
+      "Sabotage"
     ],
     "rockyRanking": 1.9535,
     "collection": "main",
@@ -2222,10 +2239,11 @@
       "Schatz",
       "Meer & Insel"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
       "Diebstahl",
-      "Verbrechen"
+      "Verbrechen",
+      "Sabotage"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -3025,7 +3043,8 @@
       "Mystery",
       "Grusel",
       "Familie",
-      "Manipulation"
+      "Manipulation",
+      "Rätsel"
     ],
     "rockyRanking": 2.0521,
     "collection": "main",
@@ -3141,8 +3160,10 @@
       "Familie",
       "Manipulation"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Rätsel"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -4453,7 +4474,9 @@
     "tags": [
       "Verbrechen",
       "Familie",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Kunst",
+      "Verschwinden"
     ],
     "rockyRanking": 2.3062,
     "collection": "main",
@@ -4551,10 +4574,13 @@
     "themeTags": [
       "Verbrechen",
       "Familie",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Kunst"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Verschwinden"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -4765,7 +4791,8 @@
     "tags": [
       "Verbrechen",
       "Technik",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Diebstahl"
     ],
     "rockyRanking": 2.7605,
     "collection": "main",
@@ -4890,8 +4917,10 @@
       "Technik",
       "Ermittlungen"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Diebstahl"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -6011,7 +6040,8 @@
       "Verbrechen",
       "Mystery",
       "Kunst",
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Verschwinden"
     ],
     "rockyRanking": 3.0528,
     "collection": "main",
@@ -6107,8 +6137,10 @@
       "Kunst",
       "Zirkus & Bühne"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Verschwinden"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -6355,7 +6387,8 @@
       "Verbrechen",
       "Technik",
       "Familie",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Diebstahl"
     ],
     "rockyRanking": 2.9762,
     "collection": "main",
@@ -6461,8 +6494,10 @@
       "Familie",
       "Ermittlungen"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Diebstahl"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -6475,7 +6510,8 @@
       "Abenteuer",
       "Technik",
       "Zirkus & Bühne",
-      "Verbrechen"
+      "Verbrechen",
+      "Sabotage"
     ],
     "rockyRanking": 2.9948,
     "collection": "main",
@@ -6580,9 +6616,10 @@
       "Technik",
       "Zirkus & Bühne"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
-      "Verbrechen"
+      "Verbrechen",
+      "Sabotage"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -6963,7 +7000,8 @@
     "tags": [
       "Mystery",
       "Schatz",
-      "Kunst"
+      "Kunst",
+      "Diebstahl"
     ],
     "rockyRanking": 3.1266,
     "collection": "main",
@@ -7068,8 +7106,10 @@
       "Schatz",
       "Kunst"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Diebstahl"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -7197,7 +7237,8 @@
     "beschreibung": "Sport lässt Justus normalerweise kalt. Besonders, wenn er an einem neuen Fall arbeitet. Aber was er da auf dem Sportplatz der Highschool von Rocky Beach erlebt, macht ihn stutzig. Einer der Jungs, die mit Peter für das Sportfest trainieren, läuft sensationell schnell! Und kaum versuchen die drei ??? der Sache auf den Grund zu gehen, taucht der Sprinter unter. Opfer gewinnsüchtiger Manager oder selbst ein gewiefter Doping-Betrüger? Wer hat da seine Finger im Spiel?",
     "tags": [
       "Verbrechen",
-      "Sport"
+      "Sport",
+      "Verschwinden"
     ],
     "rockyRanking": 3.709,
     "collection": "main",
@@ -7306,8 +7347,10 @@
       "Verbrechen",
       "Sport"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Verschwinden"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -7317,7 +7360,8 @@
     "titel": "Die Rache des Tigers",
     "beschreibung": "Ein Sprengsatz explodiert während der Einweihungsfeier eines Vergnügungsparks im ehemaligen Zoo von Rocky Beach. Steckt tatsächlich die Bürgerinitiative dahinter, die auf demselben Gelände eine Jugendfarm errichten möchte? Die drei Detektive Justus, Peter und Bob können nicht recht daran glauben und suchen die wahren Hintermänner des feigen Anschlags. Doch erst ein geheimnisvoller Brief setzt die drei ??? auf die richtige Spur und führt sie zum \"Thron des Tigers\". Dort erwartet sie eine gefährliche Überraschung.",
     "tags": [
-      "Verbrechen"
+      "Verbrechen",
+      "Sabotage"
     ],
     "rockyRanking": 3.1527,
     "collection": "main",
@@ -7425,8 +7469,10 @@
     "themeTags": [
       "Verbrechen"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Sabotage"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -7819,7 +7865,8 @@
       "Verbrechen",
       "Abenteuer",
       "Ausland",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Schmuggel"
     ],
     "rockyRanking": 3.0423,
     "collection": "main",
@@ -7940,8 +7987,10 @@
       "Ausland",
       "Ermittlungen"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Schmuggel"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -8552,7 +8601,8 @@
     "beschreibung": "Was geschah mit Irma Bannister? Von einem Segelausflug mit Freunden kehrte die beliebte Antiquitätenhändlerin nicht mehr zurück. Doch die Trauer der Hinterbliebenen hält sich in Grenzen. Die drei Detektive aus Rocky Beach wittern einen brisanten Fall und nehmen die Fährte auf. Doch ihre Recherchen enden in einer Sackgasse, die Betroffenen schweigen. Was ist tatsächlich passiert?",
     "tags": [
       "Verbrechen",
-      "Meer & Insel"
+      "Meer & Insel",
+      "Verschwinden"
     ],
     "rockyRanking": 2.981,
     "collection": "main",
@@ -8676,8 +8726,10 @@
       "Verbrechen",
       "Meer & Insel"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Verschwinden"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -9072,7 +9124,8 @@
     "tags": [
       "Verbrechen",
       "Mystery",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Diebstahl"
     ],
     "rockyRanking": 2.1556,
     "collection": "main",
@@ -9167,8 +9220,10 @@
       "Mystery",
       "Ermittlungen"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Diebstahl"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -10202,6 +10257,8 @@
     "beschreibung": "Wer ist Jonny? Und warum ist er verschwunden? Die drei Detektive aus Rocky Beach stehen vor einer schier unlösbaren Aufgabe. Sie sollen einen unbekannten Mann finden und ihm einen Brief übergeben, der zu einem geheimnisvollen Schatz führt. Die anonyme Botschaft lockt die drei ??? in die Wildnis des King's National Parks. Plötzlich wird der Botendienst lebensgefährlich für Justus, Peter und Bob: Jemand versucht, ihren Auftrag zu vereiteln. Werden die drei Detektive Jonny helfen können, bevor die Falle zuschnappt?\nEin Wettlauf gegen die Zeit beginnt.",
     "tags": [
       "Mystery",
+      "Schatz",
+      "Natur",
       "Verschwinden",
       "Verbrechen"
     ],
@@ -10292,9 +10349,11 @@
       }
     ],
     "themeTags": [
-      "Mystery"
+      "Mystery",
+      "Schatz",
+      "Natur"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
       "Verschwinden",
       "Verbrechen"
@@ -10311,7 +10370,9 @@
       "Verbrechen",
       "Kunst",
       "Ermittlungen",
-      "Sabotage"
+      "Schatz",
+      "Sabotage",
+      "Diebstahl"
     ],
     "rockyRanking": 1.5975,
     "collection": "main",
@@ -10408,11 +10469,13 @@
     "themeTags": [
       "Verbrechen",
       "Kunst",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Schatz"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
-      "Sabotage"
+      "Sabotage",
+      "Diebstahl"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -12017,7 +12080,9 @@
       "Mystery",
       "Grusel",
       "Manipulation",
-      "Verbrechen"
+      "Technik",
+      "Verbrechen",
+      "Verschwinden"
     ],
     "rockyRanking": 2.9182,
     "collection": "main",
@@ -12115,11 +12180,13 @@
     "themeTags": [
       "Mystery",
       "Grusel",
-      "Manipulation"
+      "Manipulation",
+      "Technik"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
-      "Verbrechen"
+      "Verbrechen",
+      "Verschwinden"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -13035,7 +13102,9 @@
     "titel": "Panik im Park",
     "beschreibung": "Panik in Rocky Beach! Plötzlich werden im Stadtpark harmlose Hunde zu wilden Bestien, die sogar Menschen angreifen. Hat der seltsame schwarze Stein, den die drei ??? im Park entdecken, etwas mit dem gefährlichen Verhalten der Tiere zu tun? Wo kommt er her? Welches Geheimnis birgt er? Justus, Peter und Bob machen sich mit Feuereifer auf die Suche. Unversehens geraten sie in ein neues atemberaubendes und gefährliches Abenteuer. Aber sind sie tatsächlich auf der richtigen Spur?",
     "tags": [
-      "Verbrechen"
+      "Verbrechen",
+      "Mystery",
+      "Natur"
     ],
     "rockyRanking": 3.517,
     "collection": "main",
@@ -13141,9 +13210,11 @@
       }
     ],
     "themeTags": [
-      "Verbrechen"
+      "Verbrechen",
+      "Mystery",
+      "Natur"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -13774,7 +13845,9 @@
     "tags": [
       "Verbrechen",
       "Mystery",
-      "Technik"
+      "Technik",
+      "Verschwinden",
+      "Rätsel"
     ],
     "rockyRanking": 3.1537,
     "collection": "main",
@@ -13870,8 +13943,11 @@
       "Mystery",
       "Technik"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Verschwinden",
+      "Rätsel"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -14141,7 +14217,8 @@
       "Verbrechen",
       "Schatz",
       "Ermittlungen",
-      "Verschwinden"
+      "Verschwinden",
+      "Rätsel"
     ],
     "rockyRanking": 2.18,
     "collection": "main",
@@ -14252,9 +14329,10 @@
       "Schatz",
       "Ermittlungen"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
-      "Verschwinden"
+      "Verschwinden",
+      "Rätsel"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -14268,6 +14346,7 @@
       "Mystery",
       "Grusel",
       "Natur",
+      "Sport",
       "Sabotage",
       "Verbrechen"
     ],
@@ -14355,9 +14434,10 @@
     "themeTags": [
       "Mystery",
       "Grusel",
-      "Natur"
+      "Natur",
+      "Sport"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
       "Sabotage",
       "Verbrechen"
@@ -14616,7 +14696,9 @@
     "beschreibung": "Peter, der Zweite Detektiv, trainiert begeistert für die kalifornischen Schulfußballmeisterschaften. Zur gleichen Zeit erscheint ein Junge auf dem Schrottplatz und bittet die drei ??? um Hilfe:\nIm Haus seiner Großeltern geschehen unheimliche Dinge und die beiden alten Leute sind überzeugt, dass sie es mit den schrecklichen Vorzeichen des Todes zu tun haben.\nAls Justus, Peter und Bob die Ermittlungen aufnehmen, ahnen sie nicht, welche Gefahren noch auf sie zukommen werden …",
     "tags": [
       "Sport",
-      "Humor"
+      "Humor",
+      "Mystery",
+      "Grusel"
     ],
     "rockyRanking": 3.4913,
     "collection": "main",
@@ -14708,9 +14790,11 @@
     ],
     "themeTags": [
       "Sport",
-      "Humor"
+      "Humor",
+      "Mystery",
+      "Grusel"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -15425,7 +15509,9 @@
       "Verbrechen",
       "Mystery",
       "Technik",
-      "Rätsel"
+      "Ausland",
+      "Rätsel",
+      "Verschwinden"
     ],
     "rockyRanking": 2.7332,
     "collection": "main",
@@ -15562,11 +15648,13 @@
     "themeTags": [
       "Verbrechen",
       "Mystery",
-      "Technik"
+      "Technik",
+      "Ausland"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
-      "Rätsel"
+      "Rätsel",
+      "Verschwinden"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -16959,7 +17047,8 @@
     "beschreibung": "Der Fußballstar Jeffrey Seaman und seine Mannschaft bereiten sich in Rocky Beach auf ein Mehrländerturnier vor. Doch merkwürdige Zwischenfälle stören das Training und versetzen die Spieler in Angst und Schrecken. Als auch noch der ägyptische Totengott Anubis in den Katakomben unter dem Fußballstadion auftaucht und sein Unwesen treibt, ist klar: Die drei ??? müssen all ihren detektivischen Spürsinn aufbieten, um diesen Fall zu lösen!",
     "tags": [
       "Verbrechen",
-      "Sport"
+      "Sport",
+      "Grusel"
     ],
     "rockyRanking": 3.722,
     "collection": "main",
@@ -17088,9 +17177,10 @@
     ],
     "themeTags": [
       "Verbrechen",
-      "Sport"
+      "Sport",
+      "Grusel"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -18904,7 +18994,8 @@
     "tags": [
       "Verbrechen",
       "Mystery",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Rätsel"
     ],
     "rockyRanking": 2.0047,
     "collection": "main",
@@ -19059,8 +19150,10 @@
       "Mystery",
       "Ermittlungen"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Rätsel"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -20236,7 +20329,8 @@
     "tags": [
       "Mystery",
       "Grusel",
-      "Sport"
+      "Sport",
+      "Verschwinden"
     ],
     "rockyRanking": 3.2041,
     "collection": "main",
@@ -20355,8 +20449,10 @@
       "Grusel",
       "Sport"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Verschwinden"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -22140,7 +22236,8 @@
       "Mystery",
       "Grusel",
       "Abenteuer",
-      "Natur"
+      "Natur",
+      "Schatz"
     ],
     "rockyRanking": 1.9845,
     "collection": "main",
@@ -22245,9 +22342,10 @@
       "Mystery",
       "Grusel",
       "Abenteuer",
-      "Natur"
+      "Natur",
+      "Schatz"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -22633,7 +22731,8 @@
       "Mystery",
       "Kunst",
       "Zirkus & Bühne",
-      "Verbrechen"
+      "Verbrechen",
+      "Verschwinden"
     ],
     "rockyRanking": 2.3524,
     "collection": "main",
@@ -22758,9 +22857,10 @@
       "Kunst",
       "Zirkus & Bühne"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
-      "Verbrechen"
+      "Verbrechen",
+      "Verschwinden"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -24032,11 +24132,11 @@
     ],
     "themeTags": [
       "Mystery",
-      "Schatz"
+      "Schatz",
+      "Rätsel"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
-      "Rätsel",
       "Verbrechen"
     ],
     "availability": "streaming",
@@ -25822,7 +25922,8 @@
     "tags": [
       "Verbrechen",
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Verschwinden"
     ],
     "rockyRanking": 2.2237,
     "collection": "main",
@@ -25915,8 +26016,10 @@
       "Mystery",
       "Grusel"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Verschwinden"
+    ],
     "availability": "streaming",
     "archiveGroup": "main",
     "metadataReview": "basis-vorhanden"
@@ -25929,6 +26032,7 @@
       "Verbrechen",
       "Mystery",
       "Schatz",
+      "Kunst",
       "Rätsel"
     ],
     "rockyRanking": 2.9437,
@@ -26050,9 +26154,10 @@
     "themeTags": [
       "Verbrechen",
       "Mystery",
-      "Schatz"
+      "Schatz",
+      "Kunst"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
       "Rätsel"
     ],
@@ -26666,6 +26771,7 @@
       "Verbrechen",
       "Schatz",
       "Ermittlungen",
+      "Familie",
       "Diebstahl",
       "Verschwinden"
     ],
@@ -26768,9 +26874,10 @@
     "themeTags": [
       "Verbrechen",
       "Schatz",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Familie"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
       "Diebstahl",
       "Verschwinden"
@@ -26910,7 +27017,8 @@
       "Grusel",
       "Schatz",
       "Verschwinden",
-      "Verbrechen"
+      "Verbrechen",
+      "Rätsel"
     ],
     "rockyRanking": 2.4923,
     "collection": "main",
@@ -27034,10 +27142,11 @@
       "Grusel",
       "Schatz"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
       "Verschwinden",
-      "Verbrechen"
+      "Verbrechen",
+      "Rätsel"
     ],
     "availability": "streaming",
     "archiveGroup": "main",
@@ -27184,6 +27293,8 @@
       "Psycho-Thriller",
       "Technik",
       "Manipulation",
+      "Familie",
+      "Kunst",
       "Entführung",
       "Diebstahl"
     ],
@@ -27295,9 +27406,11 @@
       "Mystery",
       "Psycho-Thriller",
       "Technik",
-      "Manipulation"
+      "Manipulation",
+      "Familie",
+      "Kunst"
     ],
-    "tagReview": "redaktionelle Erstbewertung anhand Katalog und Inhaltsangaben",
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
     "secondaryTags": [
       "Entführung",
       "Diebstahl"
@@ -30602,7 +30715,8 @@
     "titel": "Das weiße Auge",
     "beschreibung": "In Rocky Beach verlieren Gegenstände plötzlich ihre Farbe, Pflanzen gehen ein und ein Hund verschwindet. Die Ermittlungen führen die drei Detektive auf die Spur des Herzens der Nacht.",
     "tags": [
-      "Mystery"
+      "Mystery",
+      "Verschwinden"
     ],
     "rockyRanking": null,
     "collection": "main",
@@ -30623,8 +30737,10 @@
     "themeTags": [
       "Mystery"
     ],
-    "tagReview": "Vorschau – vorläufig",
-    "secondaryTags": [],
+    "tagReview": "Ergänzung anhand der hinterlegten Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Verschwinden"
+    ],
     "availability": "announced",
     "archiveGroup": "main",
     "metadataReview": "ergänzungsbedarf"
@@ -32266,7 +32382,7 @@
   {
     "nr": 10104,
     "titel": "Der Super-Papagei 2004 (Live)",
-    "beschreibung": "Aufzeichnung der erweiterten Bühnenfassung zum 25-jährigen Hörspieljubiläum in Hamburg; als DVD erschienen.",
+    "beschreibung": "Aufzeichnung der erweiterten Bühnenfassung zum 25-jährigen Hörspieljubiläum in Hamburg; als DVD erschienen. Zur Geschichte: Die Suche nach einem entflogenen Papagei bringt Justus, Peter und Bob auf die Spur einer Gruppe von Vögeln mit ungewöhnlichen, verschlüsselten Sprüchen. Mehrere Interessenten wollen den Tieren zuvorkommen; die Detektive müssen herausfinden, was sich hinter den Botschaften verbirgt.",
     "rockyRanking": null,
     "collection": "live",
     "archiveCategory": "live",
@@ -32279,7 +32395,8 @@
     "tags": [
       "Verbrechen",
       "Schatz",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Rätsel"
     ],
     "availability": "physical",
     "medium": "DVD",
@@ -32290,20 +32407,24 @@
       "Schatz",
       "Ermittlungen"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
-    "secondaryTags": [],
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
+    "secondaryTags": [
+      "Rätsel"
+    ],
     "relatedMainNr": 1,
     "author": "Robert Arthur",
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf-superpapagei-2004.jpeg",
     "coverSource": "EUROPA – Ersatzabbildung der Studio-Neuvertonung",
-    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/super-papagei-2004"
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/super-papagei-2004",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/001/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 10105,
     "titel": "Der seltsame Wecker – Live & Ticking",
-    "beschreibung": "Bühnenfassung des klassischen Falls aus der Live-Tour 2009/2010.",
+    "beschreibung": "Bühnenfassung des klassischen Falls aus der Live-Tour 2009/2010. Zur Geschichte: Auf dem Schrottplatz finden die drei Detektive einen Wecker, der statt eines üblichen Alarms einen schrillen Schrei von sich gibt. Das ungewöhnliche Stück führt sie zu einem rätselhaften Kriminalfall, dessen Hinweise sie Schritt für Schritt entschlüsseln müssen.",
     "rockyRanking": null,
     "collection": "live",
     "archiveCategory": "live",
@@ -32328,12 +32449,14 @@
       "Kunst",
       "Ermittlungen"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [],
     "relatedMainNr": 12,
     "author": "Robert Arthur",
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/012/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11001,
@@ -36849,8 +36972,7 @@
     "tags": [
       "Verbrechen",
       "Zirkus & Bühne",
-      "Grusel",
-      "Mord"
+      "Grusel"
     ],
     "language": "Deutsch",
     "publisher": "EUROPA",
@@ -36863,9 +36985,7 @@
       "Grusel"
     ],
     "tagReview": "Abgleich der Inhaltsangabe v1.6.7",
-    "secondaryTags": [
-      "Mord"
-    ],
+    "secondaryTags": [],
     "archiveGroup": "archive",
     "metadataReview": "basis-vorhanden",
     "descriptionSource": "https://dreimetadaten.de/data/DiE_DR3i/6/metadata.json"
@@ -37350,7 +37470,7 @@
   {
     "nr": 11501,
     "titel": "Das Geheimnis der Geisterinsel (Kino-Hörspiel)",
-    "beschreibung": "Die Geisterinsel bildet die Vorlage für eine neue Filmgeschichte, die als eigenes Filmhörspiel veröffentlicht wurde.",
+    "beschreibung": "Eine Reise nach Südafrika soll für Justus, Peter und Bob Erholung bringen. Doch auf der Geisterinsel versetzt ein als Tokolosh bekanntes Wesen die Menschen in Angst. Die drei Freunde gehen den unheimlichen Ereignissen nach. Das Hörspiel beruht auf dem Kinofilm und verwendet dessen Musik und Stimmen.",
     "rockyRanking": null,
     "collection": "film",
     "archiveCategory": "film",
@@ -37360,13 +37480,11 @@
     "formatNote": "Original-Hörspiel zum Kinofilm",
     "metadataSource": "https://hoerspielarchiv.de/serie/die-drei-fragezeichen-horspiel-zum-kinofilm/",
     "tags": [
-      "Mystery",
-      "Grusel",
-      "Abenteuer",
-      "Schatz",
+      "Ausland",
       "Meer & Insel",
-      "Diebstahl",
-      "Verbrechen"
+      "Abenteuer",
+      "Grusel",
+      "Mystery"
     ],
     "language": "Deutsch",
     "publisher": "USM",
@@ -37374,29 +37492,27 @@
     "searchProviderUrl": "https://open.spotify.com/search/Die%20drei%20%3F%3F%3F%20Das%20Geheimnis%20der%20Geisterinsel%20Original%20H%C3%B6rspiel%20zum%20Film",
     "searchProviderLabel": "Film-Hörspiel bei Spotify suchen",
     "themeTags": [
-      "Mystery",
-      "Grusel",
+      "Ausland",
+      "Meer & Insel",
       "Abenteuer",
-      "Schatz",
-      "Meer & Insel"
+      "Grusel",
+      "Mystery"
     ],
-    "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [
-      "Diebstahl",
-      "Verbrechen"
-    ],
+    "tagReview": "Abgleich der Inhaltsangabe v1.6.7",
+    "secondaryTags": [],
     "relatedMainNr": 18,
     "author": "Robert Arthur",
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.usmaudio.de/wp-content/uploads/2021/04/Geisterinsel-neu_72dpi.jpg",
     "coverSource": "USM Audio – Hörspielcover der Neuauflage",
-    "coverSourceUrl": "https://www.usmaudio.de/genre/kein-genre/die-drei-und-das-geheimnis-der-geisterinsel/"
+    "coverSourceUrl": "https://www.usmaudio.de/genre/kein-genre/die-drei-und-das-geheimnis-der-geisterinsel/",
+    "descriptionSource": "https://www.usmaudio.de/genre/kein-genre/die-drei-und-das-geheimnis-der-geisterinsel/"
   },
   {
     "nr": 11502,
     "titel": "Das verfluchte Schloss (Kino-Hörspiel)",
-    "beschreibung": "Die Detektive geraten in einem alten Schloss in einen rätselhaften Fall, der an die Geschichte des Gespensterschlosses angelehnt ist.",
+    "beschreibung": "Eine Videoaufnahme, die womöglich von Justus' Eltern stammt, bringt die drei Detektive auf die Spur eines abgelegenen Schlosses. Dort stoßen sie auf unheimliche Erscheinungen und ein Mädchen, das sich Kleopatra nennt. Die Freunde versuchen, die Botschaft und den angeblichen Fluch des Ortes zu erklären.",
     "rockyRanking": null,
     "collection": "film",
     "archiveCategory": "film",
@@ -37407,7 +37523,9 @@
     "metadataSource": "https://hoerspielarchiv.de/serie/die-drei-fragezeichen-horspiel-zum-kinofilm/",
     "tags": [
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Familie",
+      "Rätsel"
     ],
     "language": "Deutsch",
     "publisher": "EUROPA",
@@ -37416,22 +37534,26 @@
     "searchProviderLabel": "Film-Hörspiel bei Spotify suchen",
     "themeTags": [
       "Mystery",
-      "Grusel"
+      "Grusel",
+      "Familie"
     ],
-    "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Abgleich der Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Rätsel"
+    ],
     "relatedMainNr": 11,
     "author": "Robert Arthur",
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf-verfluchte-schloss.jpeg",
     "coverSource": "EUROPA",
-    "coverSourceUrl": "https://www.dreifragezeichen.de/produktwelt/details/das-verfluchte-schloss"
+    "coverSourceUrl": "https://www.dreifragezeichen.de/produktwelt/details/das-verfluchte-schloss",
+    "descriptionSource": "https://www.dreifragezeichen.de/produktwelt/details/das-verfluchte-schloss"
   },
   {
     "nr": 11503,
     "titel": "Erbe des Drachen (Kino-Hörspiel)",
-    "beschreibung": "Ein Filmpraktikum in Rumänien führt zu einem alten Schloss, einer mysteriösen Bruderschaft und dem Rätsel eines verschwundenen Jungen.",
+    "beschreibung": "Peters Vater vermittelt den drei Freunden ein Praktikum bei einem Filmdreh in Rumänien. Auf dem Schloss, das als Kulisse dient, geschehen merkwürdige Dinge. Die Detektive untersuchen das Verschwinden eines Jungen vor Jahrzehnten, eine geheimnisvolle Bruderschaft und eine unheimliche Gestalt. Der Fall stellt auch ihre Freundschaft auf die Probe.",
     "rockyRanking": null,
     "collection": "film",
     "archiveCategory": "film",
@@ -37441,10 +37563,12 @@
     "formatNote": "Original-Hörspiel zum Kinofilm",
     "metadataSource": "https://www.dreifragezeichen.de/produktwelt/details/erbe-des-drachen-das-offizielle-horspiel-zum-kino-film",
     "tags": [
+      "Ausland",
+      "Zirkus & Bühne",
       "Mystery",
       "Grusel",
       "Abenteuer",
-      "Rätsel"
+      "Verschwinden"
     ],
     "language": "Deutsch",
     "publisher": "EUROPA",
@@ -37475,21 +37599,24 @@
     "coverSource": "EUROPA",
     "coverSourceUrl": "https://www.dreifragezeichen.de/produktwelt/details/erbe-des-drachen-das-offizielle-horspiel-zum-kino-film",
     "themeTags": [
+      "Ausland",
+      "Zirkus & Bühne",
       "Mystery",
       "Grusel",
       "Abenteuer"
     ],
-    "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
+    "tagReview": "Abgleich der Inhaltsangabe v1.6.7",
     "secondaryTags": [
-      "Rätsel"
+      "Verschwinden"
     ],
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://www.dreifragezeichen.de/produktwelt/details/erbe-des-drachen-das-offizielle-horspiel-zum-kino-film"
   },
   {
     "nr": 11504,
     "titel": "Der Karpatenhund (Kino-Hörspiel)",
-    "beschreibung": "In einem Apartmenthaus werden unerklärliche Ereignisse und der Diebstahl einer wertvollen Glasfigur zum neuen Fall.",
+    "beschreibung": "Nach ihrem Abenteuer in Rumänien sind die drei Detektive in Rocky Beach gefragter denn je. Mr. Prentice meldet unerklärliche Vorgänge in seiner Wohnung. Als eine wertvolle Kristallfigur verschwindet, gerät die Nachbarschaft des Apartmenthauses in Verdacht. Die Jungen nehmen die unterschiedlichen Spuren auf.",
     "rockyRanking": null,
     "collection": "film",
     "archiveCategory": "film",
@@ -37499,10 +37626,11 @@
     "formatNote": "Original-Hörspiel zum Kinofilm",
     "metadataSource": "https://www.dreifragezeichen.de/produktwelt/details/der-karpatenhund-das-horspiel-zum-kino-film",
     "tags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Kunst"
+      "Kunst",
+      "Verbrechen",
+      "Diebstahl"
     ],
     "language": "Deutsch",
     "publisher": "EUROPA",
@@ -37533,17 +37661,20 @@
     "coverSource": "EUROPA",
     "coverSourceUrl": "https://www.dreifragezeichen.de/produktwelt/details/der-karpatenhund-das-horspiel-zum-kino-film",
     "themeTags": [
-      "Verbrechen",
       "Mystery",
       "Grusel",
-      "Kunst"
+      "Kunst",
+      "Verbrechen"
     ],
-    "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Abgleich der Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Diebstahl"
+    ],
     "relatedMainNr": 3,
     "author": "M. V. Carey",
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://www.dreifragezeichen.de/produktwelt/details/der-karpatenhund-das-horspiel-zum-kino-film"
   },
   {
     "nr": 11505,
@@ -37611,12 +37742,13 @@
     "relatedMainNr": 100,
     "author": "André Marx",
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://www.dreifragezeichen.de/produktwelt/details/toteninsel-das-original-horspiel-zum-kinofilm"
   },
   {
     "nr": 11601,
     "titel": "Der grüne Geist (Lesung)",
-    "beschreibung": "Ein scheinbar verlassener Landsitz wird zum Schauplatz einer geisterhaften Erscheinung. Die Ermittlungen führen zu einem lange zurückliegenden Geheimnis.",
+    "beschreibung": "Peter und Bob beobachten in einem zum Abriss vorgesehenen Haus eine grün schimmernde Gestalt. Auch andere Zeugen haben die Erscheinung gesehen. Die drei Detektive gehen der Vergangenheit des Gebäudes und dem Geheimnis seines früheren Bewohners Mathias Green nach.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37657,18 +37789,20 @@
       "Mystery",
       "Grusel"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Entführung"
     ],
     "relatedMainNr": 8,
     "archiveGroup": "archive",
-    "metadataReview": "basis-vorhanden"
+    "metadataReview": "basis-vorhanden",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/008/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11602,
     "titel": "Die Geisterinsel (Lesung)",
-    "beschreibung": "Auf einer Insel stören Sabotage und eine alte Spukgeschichte die Arbeit eines Filmteams.",
+    "beschreibung": "Eine Filmgesellschaft auf Skeleton Island wird durch Diebstähle und Sabotage an ihrer Arbeit gehindert. Die drei Detektive reisen zur Insel und untersuchen die Vorfälle. Dabei beschäftigen sie sich auch mit den alten Legenden des Ortes.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37688,7 +37822,8 @@
       "Schatz",
       "Meer & Insel",
       "Diebstahl",
-      "Verbrechen"
+      "Verbrechen",
+      "Sabotage"
     ],
     "author": "Robert Arthur",
     "releaseDate": "2019-10-18",
@@ -37712,22 +37847,25 @@
       "Schatz",
       "Meer & Insel"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Diebstahl",
-      "Verbrechen"
+      "Verbrechen",
+      "Sabotage"
     ],
     "relatedMainNr": 18,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h2.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=2"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=2",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/018/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11603,
     "titel": "Der Phantomsee (Lesung)",
-    "beschreibung": "Ein Seemannstagebuch führt die Detektive auf die Spur einer alten Geschichte um ein Schiffsunglück und einen Schatz.",
+    "beschreibung": "Die Aufzeichnungen des Seemanns Angus Gunn und ein alter Brief weisen auf einen verschollenen Piratenschatz hin. Die drei Detektive versuchen, die Hinweise zu einem früheren Schiffsunglück zusammenzuführen, während weitere Schatzsucher ihren eigenen Spuren folgen.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37772,18 +37910,20 @@
       "Schatz",
       "Meer & Insel"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Diebstahl"
     ],
     "relatedMainNr": 2,
     "archiveGroup": "archive",
-    "metadataReview": "basis-vorhanden"
+    "metadataReview": "basis-vorhanden",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/002/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11604,
     "titel": "Der Super-Papagei (Lesung)",
-    "beschreibung": "Die Suche nach einem entflogenen Papagei entwickelt sich zu einem Wettlauf um rätselhafte Hinweise.",
+    "beschreibung": "Die Suche nach einem entflogenen Papagei bringt Justus, Peter und Bob auf die Spur einer Gruppe von Vögeln mit ungewöhnlichen, verschlüsselten Sprüchen. Mehrere Interessenten wollen den Tieren zuvorkommen; die Detektive müssen herausfinden, was sich hinter den Botschaften verbirgt.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37799,7 +37939,8 @@
     "tags": [
       "Verbrechen",
       "Schatz",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Rätsel"
     ],
     "author": "Robert Arthur",
     "releaseDate": "2019-11-22",
@@ -37824,16 +37965,20 @@
       "Schatz",
       "Ermittlungen"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
-    "secondaryTags": [],
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
+    "secondaryTags": [
+      "Rätsel"
+    ],
     "relatedMainNr": 1,
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/001/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11605,
     "titel": "Der Karpatenhund (Lesung)",
-    "beschreibung": "In einem Wohnhaus verschwinden wertvolle Gegenstände; rätselhafte Erscheinungen erschweren die Ermittlungen.",
+    "beschreibung": "Mr. Prentice berichtet von einem vermeintlichen Spuk in seiner Wohnung. Lichtblitze, unheimliche Erscheinungen und eine verschwundene Glasskulptur führen die drei Detektive zu den Bewohnern des Apartmenthauses. Sie müssen die verschiedenen Vorfälle miteinander in Verbindung bringen.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37850,7 +37995,8 @@
       "Verbrechen",
       "Mystery",
       "Grusel",
-      "Kunst"
+      "Kunst",
+      "Verschwinden"
     ],
     "author": "M. V. Carey",
     "releaseDate": "2019-11-22",
@@ -37876,16 +38022,20 @@
       "Grusel",
       "Kunst"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
-    "secondaryTags": [],
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
+    "secondaryTags": [
+      "Verschwinden"
+    ],
     "relatedMainNr": 3,
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/003/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11606,
     "titel": "Das Gespensterschloss (Lesung)",
-    "beschreibung": "Auf der Suche nach einem geeigneten Gruselfilm-Drehort geraten die Detektive in ein vermeintliches Spukschloss.",
+    "beschreibung": "Ein altes Schloss ist für seine unheimlichen Erscheinungen bekannt. Justus, Peter und Bob untersuchen den vermeintlichen Spuk und wollen klären, wer Besucher von dem Gebäude fernhalten möchte. Die Suche führt sie in die Geschichte des Schlosses.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37921,19 +38071,21 @@
       "Mystery",
       "Grusel"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [],
     "relatedMainNr": 11,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h6.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=6"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=6",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/011/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11607,
     "titel": "Der tanzende Teufel (Lesung)",
-    "beschreibung": "Eine Diebstahlserie und eine unheimliche Gestalt führen die drei Detektive auf die Spur eines ungewöhnlichen Falls.",
+    "beschreibung": "In Rocky Beach werden wiederholt schwarze Bordkoffer gestohlen. Eine maskierte Gestalt, die einem fremdländischen Dämon ähnelt, taucht immer wieder im Umfeld der Ermittlungen auf. Die drei ??? wollen klären, was den Täter an den Koffern interessiert.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37973,18 +38125,20 @@
       "Verbrechen",
       "Grusel"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Diebstahl"
     ],
     "relatedMainNr": 21,
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/021/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11608,
     "titel": "Der magische Kreis (Lesung)",
-    "beschreibung": "Ein Brand, verschwundene Filmaufnahmen und die Vergangenheit einer Schauspielerin führen zu einem geheimnisvollen Zirkel.",
+    "beschreibung": "Ein Brand in einem Verlag und gestohlene Filme der Schauspielerin Madeleine Bainbridge beschäftigen die drei Detektive. Auch das Manuskript ihrer Erinnerungen verschwindet. Die Ermittlungen führen in die Vergangenheit der Schauspielerin und ihres Umfelds.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38029,7 +38183,7 @@
       "Kunst",
       "Manipulation"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Mord",
       "Diebstahl",
@@ -38040,12 +38194,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h8.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=8"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=8",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/027/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11609,
     "titel": "Der seltsame Wecker (Lesung)",
-    "beschreibung": "Ein schreiender Wecker entpuppt sich als Schlüssel zu einem rätselhaften Kriminalfall.",
+    "beschreibung": "Auf dem Schrottplatz finden die drei Detektive einen Wecker, der statt eines üblichen Alarms einen schrillen Schrei von sich gibt. Das ungewöhnliche Stück führt sie zu einem rätselhaften Kriminalfall, dessen Hinweise sie Schritt für Schritt entschlüsseln müssen.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38088,16 +38244,18 @@
       "Kunst",
       "Ermittlungen"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [],
     "relatedMainNr": 12,
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/012/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11610,
     "titel": "Der Fluch des Rubins (Lesung)",
-    "beschreibung": "Ein ungewöhnliches Testament hinterlässt verschlüsselte Hinweise auf ein wertvolles Erbstück.",
+    "beschreibung": "Onkel Horatio hinterlässt seinem Neffen ein rätselhaftes Vermächtnis. Statt einer eindeutigen Wegbeschreibung gibt es verschiedene Gipsköpfe und eine mehrdeutige Wortspur. Die drei ??? müssen die Hinweise entschlüsseln und herausfinden, was der Verstorbene versteckt hat.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38137,18 +38295,20 @@
       "Mystery",
       "Schatz"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Verbrechen"
     ],
     "relatedMainNr": 5,
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/005/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11611,
     "titel": "Der lachende Schatten (Lesung)",
-    "beschreibung": "Ein unheimlicher Schatten und eine Schatzlegende sorgen auf einem abgelegenen Anwesen für Aufregung.",
+    "beschreibung": "Auf dem Anwesen von Miss Sanchez sorgt ein unheimlicher, lachender Schatten für Aufregung. Weitere seltsame Vorgänge führen die drei Detektive zu einer alten Schatzgeschichte. Sie wollen klären, was hinter dem vermeintlichen Spuk steckt.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38190,18 +38350,20 @@
       "Grusel",
       "Schatz"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Verbrechen"
     ],
     "relatedMainNr": 13,
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/013/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11612,
     "titel": "Die singende Schlange (Lesung)",
-    "beschreibung": "Eine junge Auftraggeberin fürchtet, dass die Leichtgläubigkeit ihrer Tante ausgenutzt wird. Die Ermittlungen führen zu einem geheimnisvollen Kult.",
+    "beschreibung": "Allie Jamison macht sich Sorgen um die ungewöhnlichen Rituale ihrer Tante Patricia Osborne. Die drei Detektive verfolgen die Spur ihrer geheimnisvollen nächtlichen Treffen und versuchen herauszufinden, was sich hinter den angeblich übernatürlichen Vorgängen verbirgt.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38218,7 +38380,8 @@
       "Mystery",
       "Grusel",
       "Familie",
-      "Manipulation"
+      "Manipulation",
+      "Rätsel"
     ],
     "author": "M. V. Carey",
     "releaseDate": "2020-08-21",
@@ -38244,16 +38407,20 @@
       "Familie",
       "Manipulation"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
-    "secondaryTags": [],
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
+    "secondaryTags": [
+      "Rätsel"
+    ],
     "relatedMainNr": 25,
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/025/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11613,
     "titel": "Der Ameisenmensch (Lesung)",
-    "beschreibung": "Die Ermittlungen rund um eine berühmte Schauspielerin führen zu unheimlichen Ereignissen.",
+    "beschreibung": "Letitia Radford wird von ungewöhnlichen Tieren und einer bedrohlich wirkenden Vogelscheuche heimgesucht. Die drei ??? gehen den beängstigenden Vorfällen nach und untersuchen, wer oder was hinter den Erscheinungen steckt.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38289,7 +38456,7 @@
       "Grusel",
       "Zirkus & Bühne"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Verbrechen"
     ],
@@ -38298,12 +38465,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h13.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=13"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=13",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/032/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11614,
     "titel": "Der Zauberspiegel (Lesung)",
-    "beschreibung": "Ein mysteriöser Spiegel und geheimnisvolle Ereignisse beschäftigen die Detektive.",
+    "beschreibung": "Im Haus von Mrs. Darnley scheint es in einem alten spanischen Spiegel zu spuken. Nächtliche Geräusche und weitere seltsame Vorfälle wecken den Spürsinn der Detektive. Sie untersuchen den Spiegel und die Geschichte, die sich dahinter verbirgt.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38342,7 +38511,7 @@
       "Schatz",
       "Kunst"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Entführung",
       "Verbrechen"
@@ -38352,12 +38521,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h14.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=14"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=14",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/016/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11615,
     "titel": "Die schwarze Katze (Lesung)",
-    "beschreibung": "Im Wanderzirkus gerät eine scheinbar harmlose Attraktion in den Mittelpunkt rätselhafter Ereignisse.",
+    "beschreibung": "In einem Wanderzirkus beobachtet Justus, wie ein Unbekannter eine bestimmte Stoffkatze unbedingt erwerben will und sie schließlich stiehlt. Weitere rätselhafte Zwischenfälle im Zirkus und ein geheimnisvoller Mann mit Tätowierung bringen die drei Detektive auf die Spur des Falls.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38372,8 +38543,10 @@
     ],
     "tags": [
       "Zirkus & Bühne",
+      "Mystery",
       "Verschwinden",
-      "Verbrechen"
+      "Verbrechen",
+      "Diebstahl"
     ],
     "author": "William Arden",
     "releaseDate": "2021-08-27",
@@ -38390,24 +38563,28 @@
     "searchProviderUrl": "https://open.spotify.com/search/Axel%20Prahl%20liest%20Die%20schwarze%20Katze",
     "searchProviderLabel": "Lesung bei Spotify suchen",
     "themeTags": [
-      "Zirkus & Bühne"
+      "Zirkus & Bühne",
+      "Mystery"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Verschwinden",
-      "Verbrechen"
+      "Verbrechen",
+      "Diebstahl"
     ],
     "relatedMainNr": 4,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h15.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=15"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=15",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/004/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11616,
     "titel": "Der gestohlene Preis (Lesung)",
-    "beschreibung": "Ein Wiedersehen mit Justus' früherer Filmwelt führt zu einem rätselhaften Wettbewerb.",
+    "beschreibung": "Justus soll nach Jahren erneut mit seiner früheren Rolle als Kinderfilmstar in die Öffentlichkeit treten. Während eines Wiedersehens mit der Filmwelt entwickeln sich merkwürdige Ereignisse. Die drei Detektive nehmen die Spur auf.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38445,7 +38622,7 @@
       "Zirkus & Bühne",
       "Familie"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Verbrechen"
     ],
@@ -38454,12 +38631,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h16.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=16"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=16",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/044/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11617,
     "titel": "Der sprechende Totenkopf (Lesung)",
-    "beschreibung": "Ein Totenkopf aus einer Versteigerung und ein mysteriöser Koffer weisen auf eine verborgene Geschichte hin.",
+    "beschreibung": "Justus ersteigert einen alten Koffer mit zunächst unbekanntem Inhalt. Das Fundstück und ein sprechender Totenkopf lösen eine Reihe gefährlicher Verwicklungen aus. Die Detektive versuchen zu klären, was die Hinterlassenschaft bedeutet und wer sich dafür interessiert.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38497,7 +38676,7 @@
       "Grusel",
       "Schatz"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Rätsel"
     ],
@@ -38506,12 +38685,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h17.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=17"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=17",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/006/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11618,
     "titel": "Die flüsternde Mumie (Lesung)",
-    "beschreibung": "Eine angeblich sprechende Mumie führt die Detektive auf die Spur eines rätselhaften Vorfalls.",
+    "beschreibung": "Professor Yarborough besitzt eine Mumie, aus deren Nähe rätselhafte Laute in einer alten ägyptischen Sprache zu hören sind. Die drei Detektive wollen herausfinden, wie das vermeintlich übernatürliche Phänomen zustande kommt und wer daran interessiert sein könnte.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38547,7 +38728,7 @@
       "Mystery",
       "Grusel"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Verbrechen"
     ],
@@ -38556,12 +38737,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h18.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=18"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=18",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/010/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11619,
     "titel": "Die silberne Spinne (Lesung)",
-    "beschreibung": "In einer europäischen Stadt droht ein junger Erbe Opfer einer Intrige zu werden.",
+    "beschreibung": "Lars Holmqvist droht in Magnusstad um sein Erbe gebracht zu werden. Die drei Detektive wollen ihrem Freund helfen. Als das wertvolle Symbol der silbernen Spinne in ihrem Zimmer auftaucht, geraten sie selbst in den Mittelpunkt einer Intrige.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38603,7 +38786,7 @@
       "Ausland",
       "Familie"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Diebstahl"
     ],
@@ -38612,12 +38795,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h19.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=19"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=19",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/024/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11620,
     "titel": "Der Höhlenmensch (Lesung)",
-    "beschreibung": "Nach dem Fund eines vorgeschichtlichen Skeletts geschehen in einer Kleinstadt ungewöhnliche Dinge.",
+    "beschreibung": "Nach dem Fund eines vorgeschichtlichen Skeletts in Citrus Grove kommt es zu merkwürdigen Beobachtungen. Ein Museumswächter will das Skelett in der Nacht in Bewegung gesehen haben. Die drei Detektive suchen nach einer Erklärung für das Phänomen.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38656,19 +38841,21 @@
       "Abenteuer",
       "Natur"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [],
     "relatedMainNr": 35,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h20.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=20"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=20",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/035/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11621,
     "titel": "Die gefährliche Erbschaft (Lesung)",
-    "beschreibung": "Ein sonderbares Testament führt die drei Detektive auf eine gefährliche Spur.",
+    "beschreibung": "Marcus Towne hinterlässt sein Vermögen nicht auf gewöhnliche Weise, sondern in Form mehrerer Rätsel. Die drei Detektive müssen den ungewöhnlichen letzten Willen entschlüsseln und herausfinden, warum der Einsiedler die Suche so kompliziert gestaltet hat.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38705,7 +38892,7 @@
       "Mystery",
       "Schatz"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Rätsel",
       "Verbrechen"
@@ -38715,12 +38902,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/news/2023/ddf-hoerbuch-gefaehrliche-erbschaft.png",
     "coverSource": "EUROPA",
-    "coverSourceUrl": "https://www.dreifragezeichen.de/header-und-footer/news/holger-mahlich-liest-und-die-gefahrliche-erbschaft-1"
+    "coverSourceUrl": "https://www.dreifragezeichen.de/header-und-footer/news/holger-mahlich-liest-und-die-gefahrliche-erbschaft-1",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/017/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11622,
     "titel": "Die rätselhaften Bilder (Lesung)",
-    "beschreibung": "Die Hinterlassenschaft eines Malers gibt den Detektiven Rätsel auf.",
+    "beschreibung": "Der Maler Joshua Cameron hinterlässt eine Serie nummerierter Gemälde mit scheinbar identischem Motiv. Als sich unerwartet mehrere Personen dafür interessieren, untersuchen die drei ???, welche Botschaft in den Bildern stecken könnte.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38760,7 +38949,7 @@
       "Kunst",
       "Ermittlungen"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Rätsel"
     ],
@@ -38769,12 +38958,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h22.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=22"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=22",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/009/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11623,
     "titel": "Der schrullige Millionär (Lesung)",
-    "beschreibung": "Der Tod eines exzentrischen Millionärs und seine Familie sorgen für einen ungewöhnlichen Fall.",
+    "beschreibung": "Der wohlhabende Mr. Pilcher erleidet während der Verlobungsfeier seiner Tochter einen schweren Anfall und verschwindet kurz darauf. Die drei Detektive untersuchen, was mit ihm geschehen ist und welche Rolle sein Umfeld spielt.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38814,7 +39005,7 @@
       "Familie",
       "Humor"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Entführung",
       "Verschwinden",
@@ -38825,12 +39016,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h23.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=23"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=23",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/046/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11624,
     "titel": "Das Bergmonster (Lesung)",
-    "beschreibung": "Die Suche nach einem verlorenen Gegenstand führt zu rätselhaften Ereignissen in den Bergen.",
+    "beschreibung": "Die Suche nach einem Schlüssel führt die drei ??? in die Berge und in den Umkreis der Familie Hammond. Merkwürdige Vorgänge und widersprüchliches Verhalten der Beteiligten machen aus dem zunächst harmlosen Auftrag eine Untersuchung über ein rätselhaftes Wesen.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38869,19 +39062,21 @@
       "Abenteuer",
       "Natur"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [],
     "relatedMainNr": 14,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h24.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=24"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=24",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/014/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11625,
     "titel": "Der weinende Sarg (Lesung)",
-    "beschreibung": "Ein seltsames Testament und ein unheimlicher Sarg stehen im Zentrum eines Familiengeheimnisses.",
+    "beschreibung": "Ein Hinweis des jungen Michael führt die Detektive auf die Spur eines verborgenen Tresors. Rätselhafte Totenköpfe an einem Sarg könnten den Weg weisen. Doch rund um die alte Grabstätte geschehen unheimliche Dinge.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38923,18 +39118,20 @@
       "Grusel",
       "Schatz"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Verbrechen"
     ],
     "relatedMainNr": 42,
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/042/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11626,
     "titel": "Der Hexengarten (Lesung)",
-    "beschreibung": "Mysteriöse Geräusche und Lichterscheinungen in einem Gewächshaus führen zu einer geheimnisvollen Nachbarschaft.",
+    "beschreibung": "Ein Schulkamerad Peters bittet die drei Detektive um Hilfe: Im Gewächshaus eines benachbarten Anwesens sind seltsame Lichter und Stimmen zu beobachten. Die Jungen wollen herausfinden, was hinter den vermeintlichen Geisterpflanzen steckt.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38976,11 +39173,13 @@
       "Grusel",
       "Natur"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [],
     "relatedMainNr": 184,
     "archiveGroup": "archive",
-    "metadataReview": "basis-vorhanden"
+    "metadataReview": "basis-vorhanden",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/184/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11627,
@@ -39002,12 +39201,13 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h501.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=501"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=501",
+    "descriptionSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php"
   },
   {
     "nr": 11628,
     "titel": "Die Auferstehung (Hörbuch)",
-    "beschreibung": "Vertonung des Romans aus der Welt der drei ???.",
+    "beschreibung": "Justus, Peter und Bob sind inzwischen erwachsen. Als eine seit Jahren im brasilianischen Regenwald vermisste Frau überraschend zurückkehrt, geraten sie unabhängig voneinander in die Ermittlungen. Der Fall führt die früheren Freunde wieder zusammen und zwingt sie, sich mit ihrer Vergangenheit auseinanderzusetzen.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -39017,20 +39217,26 @@
     "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
     "tags": [
       "Mystery",
-      "Verbrechen"
+      "Verbrechen",
+      "Ausland",
+      "Verschwinden"
     ],
     "themeTags": [
       "Mystery",
-      "Verbrechen"
+      "Verbrechen",
+      "Ausland"
     ],
-    "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
-    "secondaryTags": [],
+    "tagReview": "Abgleich der Inhaltsangabe v1.6.7",
+    "secondaryTags": [
+      "Verschwinden"
+    ],
     "availability": "unknown",
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.3fragezeichen.de/folgen_images/cover/h502.jpg",
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
-    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=502"
+    "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=502",
+    "descriptionSource": "https://www.kosmos.de/products/die-auferstehung"
   },
   {
     "nr": 11701,
@@ -39264,7 +39470,8 @@
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
     "secondaryTags": [],
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)"
   },
   {
     "nr": 11804,
@@ -39289,7 +39496,8 @@
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
     "secondaryTags": [],
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "descriptionSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)"
   },
   {
     "nr": 11805,
@@ -39317,12 +39525,13 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.gratis-hoerspiele.de/wp-content/uploads/2018/02/Geheime_Steine_folgen-1-14-400x400.jpg",
     "coverSource": "Gratis-Hoerspiele.de – Zusammenstellung der Teile 1–14",
-    "coverSourceUrl": "https://www.gratis-hoerspiele.de/die-drei-und-die-geheimen-steine/"
+    "coverSourceUrl": "https://www.gratis-hoerspiele.de/die-drei-und-die-geheimen-steine/",
+    "descriptionSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)"
   },
   {
     "nr": 11901,
     "titel": "Das Gespensterschloss (Schweizer Hörspiel)",
-    "beschreibung": "Schweizerdeutsche Hörspielbearbeitung derselben Buchvorlage wie Folge 11 („Das Gespensterschloß“). Auf der Suche nach einem geeigneten Gruselfilm-Drehort geraten die Detektive in ein vermeintliches Spukschloss.",
+    "beschreibung": "Ein altes Schloss ist für seine unheimlichen Erscheinungen bekannt. Justus, Peter und Bob untersuchen den vermeintlichen Spuk und wollen klären, wer Besucher von dem Gebäude fernhalten möchte. Die Suche führt sie in die Geschichte des Schlosses.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39346,19 +39555,21 @@
       "Mystery",
       "Grusel"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [],
     "relatedMainNr": 11,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.rocky-beach.com/cover/bilder/01-ch-tu-ar.jpg",
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
-    "coverSourceUrl": "https://www.rocky-beach.com/cover/001-cover.html"
+    "coverSourceUrl": "https://www.rocky-beach.com/cover/001-cover.html",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/011/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11902,
     "titel": "Das Riff der Haie (Schweizer Hörspiel)",
-    "beschreibung": "Schweizerdeutsche Hörspielbearbeitung derselben Buchvorlage wie Folge 30 („Das Riff der Haie“). Bei einem Ausflug ans Riff stoßen die drei Detektive auf eine gefährliche Angelegenheit.",
+    "beschreibung": "Ein Ausflug mit Bobs Vater an das Riff der Haie bringt die Detektive in ein unerwartetes Abenteuer. Unwetter, verdächtige Vorgänge auf dem Meer und rätselhafte Signale führen sie auf die Spur eines gefährlichen Falls.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39387,7 +39598,7 @@
       "Meer & Insel",
       "Natur"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Rätsel"
     ],
@@ -39396,12 +39607,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.rocky-beach.com/cover/bilder/30-ch-tu-ar.jpg",
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
-    "coverSourceUrl": "https://www.rocky-beach.com/cover/030-cover.html"
+    "coverSourceUrl": "https://www.rocky-beach.com/cover/030-cover.html",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/030/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11903,
     "titel": "Der rasende Löwe (Schweizer Hörspiel)",
-    "beschreibung": "Schweizerdeutsche Hörspielbearbeitung derselben Buchvorlage wie Folge 15 („Der rasende Löwe“). Ein scheinbar harmloser Auftrag rund um einen Löwen nimmt eine unerwartete Wendung.",
+    "beschreibung": "Im Tierpark Dschungelland verhalten sich mehrere Raubtiere ungewöhnlich und verlassen nachts ihre Gehege. Die Detektive suchen nach einer Erklärung und stoßen dabei auf merkwürdige Interessen rund um den Schrottplatz und die Geschäfte einiger Beteiligter.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39412,7 +39625,8 @@
     "formatNote": "Historische Schweizer Kassettenproduktion; keine bestätigte aktuelle Streamingveröffentlichung.",
     "metadataSource": "https://hoerspielarchiv.de/serie/die-drei-fragezeichen-schweizer-hoerspiele/",
     "tags": [
-      "Verbrechen"
+      "Verbrechen",
+      "Natur"
     ],
     "author": "Nick West",
     "language": "Schweizerdeutsch",
@@ -39421,21 +39635,24 @@
     "production": "Hans Gmür",
     "availability": "historical",
     "themeTags": [
-      "Verbrechen"
+      "Verbrechen",
+      "Natur"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [],
     "relatedMainNr": 15,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.rocky-beach.com/cover/bilder/16-ch-tu-ar.jpg",
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
-    "coverSourceUrl": "https://www.rocky-beach.com/cover/016-cover.html"
+    "coverSourceUrl": "https://www.rocky-beach.com/cover/016-cover.html",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/015/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11904,
     "titel": "Der Super-Papagei (Schweizer Hörspiel)",
-    "beschreibung": "Schweizerdeutsche Hörspielbearbeitung derselben Buchvorlage wie Folge 1 („Der Super-Papagei“). Die Suche nach einem entflogenen Papagei entwickelt sich zu einem Wettlauf um rätselhafte Hinweise.",
+    "beschreibung": "Die Suche nach einem entflogenen Papagei bringt Justus, Peter und Bob auf die Spur einer Gruppe von Vögeln mit ungewöhnlichen, verschlüsselten Sprüchen. Mehrere Interessenten wollen den Tieren zuvorkommen; die Detektive müssen herausfinden, was sich hinter den Botschaften verbirgt.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39448,7 +39665,8 @@
     "tags": [
       "Verbrechen",
       "Schatz",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Rätsel"
     ],
     "author": "Robert Arthur",
     "language": "Schweizerdeutsch",
@@ -39461,19 +39679,23 @@
       "Schatz",
       "Ermittlungen"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
-    "secondaryTags": [],
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
+    "secondaryTags": [
+      "Rätsel"
+    ],
     "relatedMainNr": 1,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.rocky-beach.com/cover/bilder/02-ch-tu-ar.jpg",
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
-    "coverSourceUrl": "https://www.rocky-beach.com/cover/002-cover.html"
+    "coverSourceUrl": "https://www.rocky-beach.com/cover/002-cover.html",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/001/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11905,
     "titel": "Der Ameisenmensch (Schweizer Hörspiel)",
-    "beschreibung": "Schweizerdeutsche Hörspielbearbeitung derselben Buchvorlage wie Folge 32 („Der Ameisenmensch“). Die Ermittlungen rund um eine berühmte Schauspielerin führen zu unheimlichen Ereignissen.",
+    "beschreibung": "Letitia Radford wird von ungewöhnlichen Tieren und einer bedrohlich wirkenden Vogelscheuche heimgesucht. Die drei ??? gehen den beängstigenden Vorfällen nach und untersuchen, wer oder was hinter den Erscheinungen steckt.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39498,7 +39720,7 @@
       "Grusel",
       "Zirkus & Bühne"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Verbrechen"
     ],
@@ -39507,12 +39729,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.rocky-beach.com/cover/bilder/29-ch-tu-ar.jpg",
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
-    "coverSourceUrl": "https://www.rocky-beach.com/cover/029-cover.html"
+    "coverSourceUrl": "https://www.rocky-beach.com/cover/029-cover.html",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/032/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11906,
     "titel": "Der unheimliche Drache (Schweizer Hörspiel)",
-    "beschreibung": "Schweizerdeutsche Hörspielbearbeitung derselben Buchvorlage wie Folge 7 („Der unheimliche Drache“). Die Suche nach entlaufenen Hunden führt zu Berichten über eine unheimliche Kreatur.",
+    "beschreibung": "Ein Auftrag zur Suche nach entlaufenen Hunden führt die drei Detektive an die Küste. Berichte über ein Seeungeheuer, ein Höhlenlabyrinth und merkwürdige technische Vorrichtungen lassen sie an einem gewöhnlichen Suchauftrag zweifeln.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39524,6 +39748,8 @@
     "metadataSource": "https://hoerspielarchiv.de/serie/die-drei-fragezeichen-schweizer-hoerspiele/",
     "tags": [
       "Natur",
+      "Mystery",
+      "Meer & Insel",
       "Verbrechen"
     ],
     "author": "Nick West",
@@ -39533,9 +39759,11 @@
     "production": "Hans Gmür",
     "availability": "historical",
     "themeTags": [
-      "Natur"
+      "Natur",
+      "Mystery",
+      "Meer & Insel"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Verbrechen"
     ],
@@ -39544,12 +39772,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.rocky-beach.com/cover/bilder/14-ch-tu-ar.jpg",
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
-    "coverSourceUrl": "https://www.rocky-beach.com/cover/014-cover.html"
+    "coverSourceUrl": "https://www.rocky-beach.com/cover/014-cover.html",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/007/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11907,
     "titel": "Die flammende Spur (Schweizer Hörspiel)",
-    "beschreibung": "Schweizerdeutsche Hörspielbearbeitung derselben Buchvorlage wie Folge 20 („Die flammende Spur“). Die Suche nach einem rätselhaften Symbol zieht mehrere undurchsichtige Beteiligte an.",
+    "beschreibung": "Mehrere undurchsichtige Beteiligte interessieren sich für einen zweiköpfigen Adler, den ein verschwundener Töpfer als Anhänger trug. Rätselhafte Feuerspuren und die Suche nach dem Mann führen die drei Detektive in einen gefährlichen Fall.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39576,7 +39806,7 @@
       "Schatz",
       "Ermittlungen"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Verschwinden"
     ],
@@ -39585,12 +39815,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.rocky-beach.com/cover/bilder/15-ch-tu-ar.jpg",
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
-    "coverSourceUrl": "https://www.rocky-beach.com/cover/015-cover.html"
+    "coverSourceUrl": "https://www.rocky-beach.com/cover/015-cover.html",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/020/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11908,
     "titel": "Der magische Kreis (Schweizer Hörspiel)",
-    "beschreibung": "Schweizerdeutsche Hörspielbearbeitung derselben Buchvorlage wie Folge 27 („Der magische Kreis“). Ein Brand, verschwundene Filmaufnahmen und die Vergangenheit einer Schauspielerin führen zu einem geheimnisvollen Zirkel.",
+    "beschreibung": "Ein Brand in einem Verlag und gestohlene Filme der Schauspielerin Madeleine Bainbridge beschäftigen die drei Detektive. Auch das Manuskript ihrer Erinnerungen verschwindet. Die Ermittlungen führen in die Vergangenheit der Schauspielerin und ihres Umfelds.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39623,7 +39855,7 @@
       "Kunst",
       "Manipulation"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [
       "Mord",
       "Diebstahl",
@@ -39634,12 +39866,14 @@
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.rocky-beach.com/cover/bilder/27-ch-tu-ar.jpg",
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
-    "coverSourceUrl": "https://www.rocky-beach.com/cover/027-cover.html"
+    "coverSourceUrl": "https://www.rocky-beach.com/cover/027-cover.html",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/027/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11921,
     "titel": "The Secret of Terror Castle",
-    "beschreibung": "Auf der Suche nach einem geeigneten Gruselfilm-Drehort geraten die Detektive in ein vermeintliches Spukschloss.",
+    "beschreibung": "Ein altes Schloss ist für seine unheimlichen Erscheinungen bekannt. Justus, Peter und Bob untersuchen den vermeintlichen Spuk und wollen klären, wer Besucher von dem Gebäude fernhalten möchte. Die Suche führt sie in die Geschichte des Schlosses.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39666,16 +39900,18 @@
       "Mystery",
       "Grusel"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
     "secondaryTags": [],
     "relatedMainNr": 11,
     "archiveGroup": "archive",
-    "metadataReview": "basis-vorhanden"
+    "metadataReview": "basis-vorhanden",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/011/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   },
   {
     "nr": 11922,
     "titel": "The Mystery of the Stuttering Parrot",
-    "beschreibung": "Die Suche nach einem entflogenen Papagei entwickelt sich zu einem Wettlauf um rätselhafte Hinweise.",
+    "beschreibung": "Die Suche nach einem entflogenen Papagei bringt Justus, Peter und Bob auf die Spur einer Gruppe von Vögeln mit ungewöhnlichen, verschlüsselten Sprüchen. Mehrere Interessenten wollen den Tieren zuvorkommen; die Detektive müssen herausfinden, was sich hinter den Botschaften verbirgt.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39687,7 +39923,8 @@
     "tags": [
       "Verbrechen",
       "Schatz",
-      "Ermittlungen"
+      "Ermittlungen",
+      "Rätsel"
     ],
     "author": "Robert Arthur",
     "language": "Englisch",
@@ -39699,13 +39936,17 @@
       "Schatz",
       "Ermittlungen"
     ],
-    "tagReview": "Handlungstags der verknüpften Buchvorlage; editionsspezifische Beschreibung beibehalten",
-    "secondaryTags": [],
+    "tagReview": "Handlungstags der verknüpften Buchvorlage; Ausgabe separat erfasst",
+    "secondaryTags": [
+      "Rätsel"
+    ],
     "relatedMainNr": 1,
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "coverUrl": "https://www.rocky-beach.com/cover/bilder/02-gb-rc.jpg",
     "coverSource": "Rocky-Beach.com – Rainbow-Kassettencover",
-    "coverSourceUrl": "https://www.rocky-beach.com/cover/002-cover.html"
+    "coverSourceUrl": "https://www.rocky-beach.com/cover/002-cover.html",
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/001/metadata.json",
+    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
   }
 ]

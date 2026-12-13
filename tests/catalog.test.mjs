@@ -205,3 +205,18 @@ test('Alle Katalogeinträge: Tag-Eindeutigkeit und kein Haupt-/Neben-Duplikat',(
   assert.ok(byNr.get(11305).beschreibung.includes('Goldschatz'));
   assert.ok(byNr.get(11101).secondaryTags.includes('Verschwinden'));
 });
+
+test('Überarbeitete Tags sind in Varianten konsistent; Filmfassungen bleiben unterschiedliche Geschichten',()=>{
+  assert.ok(byNr.get(86).secondaryTags.includes('Diebstahl'));
+  assert.ok(byNr.get(120).themeTags.includes('Sport'));
+  assert.ok(byNr.get(129).secondaryTags.includes('Verschwinden'));
+  for(const e of episodes.filter(e=>e.archiveGroup==='archive'&&e.relatedMainNr&&['reading','foreign','live'].includes(e.archiveCategory))){const main=byNr.get(e.relatedMainNr);assert.deepEqual(e.themeTags,main.themeTags);assert.deepEqual(e.secondaryTags,main.secondaryTags);}
+  assert.notEqual(storyKey(byNr.get(11502)),storyKey(byNr.get(11)));
+  assert.ok(byNr.get(11501).beschreibung.includes('Südafrika'));
+  assert.ok(byNr.get(11628).beschreibung.includes('erwachsen'));
+});
+test('Auch bei ausschließlich positiven Bewertungen bleiben Scores endlich und differenziert',()=>{
+  reset();for(const e of episodes.filter(e=>recommendableEpisode(e)).slice(0,200))appState.user.episodes[e.nr]={heard:true,rating:'super'};
+  const p=buildTasteProfile(),scores=recommendationCandidates().map(x=>matchPresentation(x.episode,p,x.score).scoreValue);
+  assert.ok(scores.length);assert.ok(scores.every(x=>Number.isFinite(x)&&x<95));assert.ok(new Set(scores).size>2);reset();
+});

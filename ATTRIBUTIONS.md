@@ -67,3 +67,5 @@ Für die geheimen Steine wird die bei [Gratis-Hoerspiele.de](https://www.gratis-
 ## Ergänzungen ab 1.6.7
 
 Eigenständig formulierte, spoilerarme Zusammenfassungen und Themenzuordnungen orientieren sich an den vorhandenen Dreimetadaten-Ausgaben (Spezial, Kurzgeschichten, DiE DR3i und Sonstige), EUROPA-Produkt-/Tourinformationen, dem Planetariumsprogramm und KOSMOS-Produktbeschreibungen. Die jeweilige Referenz steht bei den überarbeiteten Einträgen in `descriptionSource` (bzw. vorhandener `metadataSource`). Nicht als wörtliche offizielle Klappentexte ausgegeben. Vorhandene Texte bleiben erhalten, wo keine sichere Verbesserung vorliegt. Eine strukturelle Prüfung ist keine vollständige individuelle Inhaltsverifikation.
+
+Historische Lesungen, Sprachfassungen und Live-Fassungen nutzen bei belegter gemeinsamer Buchvorlage eine eigenständig formulierte Inhaltsangabe zur Handlung des zugeordneten Hauptfalls. Abweichungen zwischen Fassungen sind möglich; die Ausgabedaten bleiben separat. Für Filmhörspiele wurden die jeweiligen Verlagsinformationen statt einer automatischen Gleichsetzung mit der Hauptreihe verwendet.

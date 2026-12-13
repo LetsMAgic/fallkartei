@@ -7,7 +7,7 @@ Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumenti
 - Eigenständige Specials und Neuvertonungen getrennt; Sammlung enthält weiterhin beide, Archiv unverändert. Bekannte Geschichten werden bei neuen Empfehlungen ausgeblendet, Neuvertonungen bleiben gezielt auswählbar.
 - Lokales Empfehlungssystem 2.0 mit begrenzten, normalisierten Merkmalen, Tag-Paaren, seltenen Themen, Textähnlichkeit, Hörspielarten, Wiederholungen und Favoriten. Vorsichtige Anpassung von Gewichten anhand zurückgehaltener Einzelbewertungen. Passungsindex statt vermeintlicher Wahrscheinlichkeit.
 - Einheitliche Empfehlungsgrundlage für Startseite, Ranking, Smart Playlists und inhaltsbezogene Ähnlichkeit; Profil zeigt zusätzliche Vorlieben auf Abruf.
-- Specials inhaltlich anhand verfügbarer Metadaten und Quellen überarbeitet; DiE DR3i, Rocky Beach Crimes und weitere ausgewählte Archivtexte korrigiert. Alle Katalog-Tags strukturell dedupliziert, eindeutige historische Alternativfassungen erhalten die Handlungstags der Buchvorlage. Nicht alle Hauptreihen- und Archivhandlungen wurden einzeln anhand unabhängiger Quellen erneut verifiziert.
+- Alle Specials gegen vorhandene Quellen geprüft, ausgewählte Archivtexte (u.a. DiE DR3i, Kino, Rocky Beach Crimes) korrigiert, alternative Fassungen mit Inhaltsangaben zur gemeinsamen Vorlage und Quellenhinweis ergänzt. Alle Katalog-Tags strukturell geprüft; Hauptreihen-Tags anhand vorhandener Inhaltsangaben stichhaltig ergänzt. Keine vollständig unabhängige Einzelverifikation jeder Handlung; ungesicherte Motive und Ausgabeninformationen bleiben unverändert.
 - Persönliche Daten, Fortschrittsregeln, Cover und Platzhalter unverändert.
 
 ## 1.6.6 – 2026-12-13
