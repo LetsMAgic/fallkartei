@@ -111,3 +111,10 @@ test('Erweiterter Reset erhält Sammlung, Suche, Hörstatus und Sortierung',asyn
   assert.equal(appState.groupFilter,'specials');assert.equal(appState.search,'Geist');assert.equal(appState.filter,'heard');assert.equal(appState.sort,'nr-desc');
   reset();
 });
+
+test('Archivcover sind ausgabenspezifisch und mit Quellen hinterlegt',()=>{
+  const ids=[11901,11902,11903,11904,11905,11906,11907,11908,11922,11602,11606,11608,11613,11614,11615,11616,11617,11618,11619,11620,11622,11623,11624,11627,11628,11621,11501,11502];
+  for(const id of ids){const e=byNr.get(id);assert.ok(e?.coverUrl&&e.coverSource&&e.coverSourceUrl,'Cover '+id);assert.equal(e.archiveGroup,'archive');}
+  assert.ok(byNr.get(11922).coverUrl.endsWith('02-gb-rc.jpg'));
+  for(let id=11901;id<=11908;id++)assert.ok(byNr.get(id).coverUrl.endsWith('-ch-tu-ar.jpg'));
+});

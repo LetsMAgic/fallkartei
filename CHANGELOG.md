@@ -2,6 +2,14 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.4 – 2026-12-13
+
+- 28 belegte Coververweise ergänzt: acht Schweizer Tudor-Kassetten, die britische Rainbow-Ausgabe des Stuttering Parrot, 17 Lesungen und zwei Kino-Hörspiele.
+- Historische Kassettenmotive werden vollständig statt quadratisch beschnitten angezeigt.
+- Sortieren-Beschriftung und Icon vertikal ausgerichtet; keine dauerhafte blaue Umrandung bei geänderter Sortierung.
+- Kopfzeile einschließlich iOS-Safe-Area mit deckendem Hintergrund ohne Backdrop-Blur.
+- Katalog-IDs, Hörstände und Filterzustände unverändert; Offline-Seed synchronisiert.
+
 ## 1.6.3 – 2026-12-13
 
 - Kompakte Folgenübersicht: Sammlungsauswahl, Filterbutton mit Anzahl aktiver Filter und separate Sortierung.

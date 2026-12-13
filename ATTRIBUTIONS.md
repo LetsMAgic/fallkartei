@@ -55,3 +55,7 @@ Für zusätzliche Sammlungen wurden strukturierte Metadaten aus [Dreimetadaten (
 ## Ergänzungen ab 1.6.1
 
 Weitere Ausgabedaten und Coververweise beruhen auf Dreimetadaten, öffentlich zugänglichen Produktinformationen von EUROPA, dem Hörbucharchiv von 3Fragezeichen.de sowie MusicBrainz und dem Cover Art Archive. Quellen sind, soweit vorhanden, je Eintrag als `metadataSource` und `coverSourceUrl` hinterlegt. Externe Cover bleiben Eigentum der jeweiligen Rechteinhaber; Links bedeuten keine Übertragung von Bildrechten. Redaktionelle Kurzbeschreibungen, Hauptthemen und Nebenmotive sind eigene Zuordnungen anhand der verfügbaren Inhaltsangaben; unbekannte Angaben bleiben offen.
+
+## Ergänzungen ab 1.6.4
+
+Weitere Coververweise wurden anhand des [Rocky-Beach-Coverarchivs](https://www.rocky-beach.com/cover/), des [Hörbucharchivs von 3Fragezeichen.de](https://www.3fragezeichen.de/Hoerbuch_uebersicht.php), offizieller EUROPA-Seiten und [USM Audio](https://www.usmaudio.de/) den jeweiligen Ausgaben zugeordnet. Die Geisterinsel-Filmhörspielabbildung zeigt eine USM-Neuauflage. Alle Cover werden weiterhin extern geladen; Rechte verbleiben bei den jeweiligen Rechteinhabern. Für nicht belegte Ausgaben bleiben neutrale Platzhalter bestehen.
