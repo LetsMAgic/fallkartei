@@ -73,21 +73,29 @@ function channelValues(features,map,baseline,subtractRow=null,rarity=new Map()){
 export function buildTasteProfile(){
   const user=appState.user||{episodes:{},settings:{}},catalog=appState.catalog,now=Date.now();
   const observations=catalog.map(e=>observation(e,user,now)).filter(Boolean);
-  const rated=observations.filter(o=>o.rated),ratingCount=rated.length;
-  const baseline=mean(rated.map(o=>o.value));
-  const storyCounts=new Map();
-  for(const o of rated){const k=storyKey(o.e);storyCounts.set(k,(storyCounts.get(k)||0)+1);}
+  const rated=observations.filter(o=>o.rated);
+  const stories=new Map(),behaviorCounts=new Map();
+  for(const o of rated){const k=storyKey(o.e);if(!stories.has(k))stories.set(k,[]);stories.get(k).push(o);}
+  for(const o of observations.filter(o=>o.behavior>0)){const k=storyKey(o.e);behaviorCounts.set(k,(behaviorCounts.get(k)||0)+1);}
+  const storyRatings=[...stories.values()].map(group=>({...group[0],value:mean(group.map(o=>o.value)),weight:mean(group.map(o=>o.weight))}));
+  const ratingCount=storyRatings.length;
+  const baseline=mean(storyRatings.map(o=>o.value));
   const aggregate=new Map(),behaviorMap=new Map(),documents=new Map(),freq=new Map(),wf=new Map(),featureCache=new Map();
+  const countedStories=new Set();
   for(const e of catalog){
     const fs=episodeFeatures(e);featureCache.set(e.nr,fs);
     const tags=new Set(fs.filter(f=>f.type==='tag').map(f=>f.key)),words=tokens(e);
     documents.set(e.nr,{tags,words});
-    for(const k of tags)freq.set(k,(freq.get(k)||0)+1);
-    for(const k of words)wf.set(k,(wf.get(k)||0)+1);
+    const id=storyKey(e);
+    if(!countedStories.has(id)){
+      countedStories.add(id);
+      for(const k of tags)freq.set(k,(freq.get(k)||0)+1);
+      for(const k of words)wf.set(k,(wf.get(k)||0)+1);
+    }
   }
-  const rarity=new Map([...freq].map(([k,n])=>[k,clamp(Math.log((catalog.length+3)/(n+3))/2,.65,1.5)]));
-  const tagIdf=new Map([...freq].map(([k,n])=>[k,Math.log(1+catalog.length/(n+1))]));
-  const wordIdf=new Map([...wf].map(([k,n])=>[k,Math.log(1+catalog.length/(n+1))]));
+  const rarity=new Map([...freq].map(([k,n])=>[k,clamp(Math.log((countedStories.size+3)/(n+3))/2,.65,1.5)]));
+  const tagIdf=new Map([...freq].map(([k,n])=>[k,Math.log(1+countedStories.size/(n+1))]));
+  const wordIdf=new Map([...wf].map(([k,n])=>[k,Math.log(1+countedStories.size/(n+1))]));
   function add(map,f,value,mass){
     const x=map.get(f.key)||{...f,total:0,mass:0,count:0};
     x.total+=value;x.mass+=mass;x.count++;map.set(f.key,x);
@@ -96,9 +104,9 @@ export function buildTasteProfile(){
     o.contributions=new Map();
     for(const f of featureCache.get(o.e.nr)||[]){
       const format=f.channel==='category'||f.channel==='context';
-      const mass=o.weight*f.weight/(format?1:storyCounts.get(storyKey(o.e))||1);
+      const mass=o.weight*f.weight/(format?1:stories.get(storyKey(o.e))?.length||1);
       if(o.rated){const c={value:o.value*mass,mass};add(aggregate,f,c.value,c.mass);o.contributions.set(f.key,c);}
-      if(o.behavior>0)add(behaviorMap,f,o.behavior*mass,mass);
+      if(o.behavior>0){const behaviorMass=o.weight*f.weight/(format?1:behaviorCounts.get(storyKey(o.e))||1);add(behaviorMap,f,o.behavior*behaviorMass,behaviorMass);}
     }
   }
   for(const [key,val] of Object.entries(user.settings?.featureFeedback||{})){
@@ -111,13 +119,14 @@ export function buildTasteProfile(){
   if(ratingCount>=12){
     const errors={},counts={};
     for(const o of rated){
+      if(stories.get(storyKey(o.e)).length>1)continue; // do not validate against a different recording of the same story
       const values=channelValues(featureCache.get(o.e.nr)||[],aggregate,baseline,o,rarity);
       for(const [k,pred] of Object.entries(values)){
         errors[k]=(errors[k]||0)+(o.value-pred)**2;
         counts[k]=(counts[k]||0)+1;
       }
     }
-    const baseError=mean(rated.map(o=>o.value**2));
+    const baseError=mean(storyRatings.map(o=>o.value**2));
     for(const k of Object.keys(errors))if(weights[k]&&counts[k]>=6){
       const improvement=(baseError-errors[k]/counts[k])/(baseError+.25);
       weights[k]*=clamp(1+improvement*.5,.8,1.2);
@@ -126,7 +135,7 @@ export function buildTasteProfile(){
   const totalWeight=Object.values(weights).reduce((a,b)=>a+b,0);
   for(const k of Object.keys(weights))weights[k]=weights[k]*100/totalWeight;
   const features=[...aggregate.values()].map(x=>({...x,score:estimate(x,baseline)})).sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
-  const exemplars=rated.filter(o=>o.value!==0).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
+  const exemplars=storyRatings.filter(o=>o.value!==0).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
   return {ratingCount,confidence:ratingCount/(ratingCount+12),features,featureMap:new Map(features.map(x=>[x.key,x])),aggregate,behaviorMap,baseline,weights,documents,tagIdf,wordIdf,rarity,featureCache,exemplars,cache:new Map(),known:knownStoryKeys(user,catalog)};
 }
 function recencyDiversityPenalty(e){
