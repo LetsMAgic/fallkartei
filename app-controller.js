@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.6.12':{title:'Hörprofil-Feinschliff',intro:'Klarere Vorlieben, sauber ausgerichtete Cover und ein ruhigeres Statistikbild.',items:[['Geschmack','Handlungsrelevante Figuren und spezifische Themen werden bevorzugt.'],['Cover','Quadratische Darstellung und ausreichend Abstand zum Titel.'],['Statistikbild','Konsistente Farben, verständlicher Fortschritt und verbesserte Abstände.']]},
   '1.6.11':{title:'Dein Hörprofil im neuen Look',intro:'Persönlichere Empfehlungen und ein neu gestaltetes Statistikbild.',items:[['Figuren','Wiederkehrende Figuren werden aus vorhandenen Besetzungsdaten erkannt.'],['Hörprofil','Getrennte Sammlungsfortschritte und aussagekräftige Statistiken.'],['Profilbild','Cover deiner Favoriten, Bewertungsverteilung und ein flexibles Layout.']]},
   '1.6.10':{title:'Originale Online-Inhaltsangaben',intro:'Der gesamte Katalog nutzt verfügbare vollständige Online-Beschreibungen.',items:[['Metadaten','Hauptreihe, Specials, Kurzgeschichten und DiE DR3i bevorzugen die vollständige Beschreibung aus der Quelle.'],['Andere Fassungen','Die Beschreibung der Originalgeschichte bleibt maßgeblich.'],['Offline','Die vorhandenen Texte bleiben als Ersatz erhalten, wenn keine Online-Beschreibung verfügbar ist.']]},
   '1.6.9':{title:'Vertraute Detailansicht',intro:'Titel und Kategorie stehen wieder neben dem Cover.',items:[['Detailansicht','Das vertraute Layout mit Titel, Kategorie und Metadaten ist zurück.'],['Inhaltsangabe','Das Dorf der Teufel nutzt die bereitgestellte Originalbeschreibung.'],['Fassungen & Quellen','Die Verbesserungen aus 1.6.8 bleiben erhalten.']]},
@@ -1268,21 +1269,21 @@ async function profileExportCover(episode){
   return (await Promise.all(attempts)).find(Boolean)||null;
 }
 function profileExportLayout(data){
-  const taste=[['LIEBLINGSTHEMEN',data.insights.tags.slice(0,3).map(x=>x.label).join(' · ')],['LIEBLINGSAUTOR',data.insights.authors[0]?.label],['LIEBLINGSFIGUR',data.insights.characters[0]?.label]].filter(([,v])=>v);
+  const taste=[['LIEBLINGSTHEMEN',data.insights.tags.slice(0,3).map(x=>x.label).join(' · ')],['LIEBLINGSAUTOR',data.insights.authors[0]?.label],['BEVORZUGTE FIGUR',data.insights.characters[0]?.label]].filter(([,v])=>v);
   const collections=data.collections.filter(p=>p.label!=='Archiv (freiwillig)'&&p.total>0);
-  let y=505;
+  let y=535;
   const blocks={};
-  if(collections.length){blocks.collections=y;y+=46+collections.length*50+20;}
-  if(data.ratings){blocks.ratings=y;y+=151;}
-  if(taste.length){blocks.taste=y;y+=179;}
-  if(data.favorites.length){blocks.favorites=y;y+=365;}
-  if(data.mostListened){blocks.most=y;y+=95;}
+  if(collections.length){blocks.collections=y;y+=38+collections.length*43+20;}
+  if(data.ratings){blocks.ratings=y;y+=139;}
+  if(taste.length){blocks.taste=y;y+=156;}
+  if(data.favorites.length){blocks.favorites=y;y+=370;}
+  if(data.mostListened){blocks.most=y;y+=114;}
   if(data.archiveUnlocked){blocks.badges=y;y+=210;}
   return {taste,collections,blocks,height:y+80};
 }
 async function profileImageBlob() {
   const data=profileSnapshot(),layout=profileExportLayout(data),{height,blocks}=layout;
-  const covers=await Promise.all(data.favorites.slice(0,3).map(profileExportCover));
+  const covers=await Promise.all([...data.favorites.slice(0,3),...(data.mostListened?[data.mostListened.episode]:[])].map(profileExportCover));
   const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=height;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas wird von diesem Browser nicht unterstützt.');
   const archive=data.archiveUnlocked,goldBackground=archive&&data.archiveGoldBackgroundUnlocked&&data.archiveShareStyle==='gold';
@@ -1306,31 +1307,39 @@ async function profileImageBlob() {
   ctx.lineWidth=13;ctx.lineCap='round';ctx.strokeStyle=cardStroke;ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.stroke();
   if(data.percent>0){ctx.strokeStyle=accent;ctx.beginPath();ctx.arc(cx,cy,radius,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(100,data.percent)/100);ctx.stroke();}
   ctx.lineCap='butt';ctx.textAlign='center';draw(data.percent+'%',cx,cy+14,44,900);ctx.textAlign='left';
-  draw(data.heard+' / '+data.total,292,260,52,900);draw('Verfügbare Folgen gehört',294,301,25,650,muted);
+  draw(data.heard+' / '+data.total,292,260,52,900);draw('Hauptreihe + Adventskalender',294,301,25,650,muted);
   draw(Math.max(0,data.total-data.heard)+' noch offen',294,337,23,650,accent);
-  const stats=[['Bewertet',data.ratings],['Hörstunden',data.hours],['Wiedergehört',data.reheard]];
-  stats.forEach(([label,value],i)=>{const x=76+i*318;roundedRect(ctx,x,378,292,100,19,cardFill,cardStroke);draw(value,x+22,424,36,900);draw(label,x+22,455,19,650,muted);});
+  const stats=[['Bewertet',data.ratings],['Hörstunden',data.hours],['Mehrfach gehörte Folgen',data.reheard]];
+  stats.forEach(([label,value],i)=>{const x=76+i*318;roundedRect(ctx,x,378,292,100,19,cardFill,cardStroke);draw(value,x+22,424,36,900);draw(label,x+22,455,18,650,muted,248);});
   if(blocks.collections!=null){const y=blocks.collections;heading('SAMMLUNGSFORTSCHRITT',y);
-    layout.collections.forEach((p,i)=>{const yy=y+40+i*50;draw(p.label,76,yy,21,700);ctx.textAlign='right';draw(p.heard+' / '+p.total+' · '+p.percent+' %',1004,yy,20,650,muted);ctx.textAlign='left';bar(76,yy+11,928,7,p.percent);});
+    layout.collections.forEach((p,i)=>{const yy=y+34+i*43;draw(p.label,76,yy,21,700);ctx.textAlign='right';draw(p.heard+' / '+p.total+' · '+p.percent+' %',1004,yy,20,650,muted);ctx.textAlign='left';bar(76,yy+11,928,7,p.percent);});
   }
-  if(blocks.ratings!=null){const y=blocks.ratings;heading('MEINE BEWERTUNGEN',y);const keys=['minus','neutral','plus','super'],colors=['#bc777b','#8595aa','#79b29c','#d7b56d'];let offset=76;
+  if(blocks.ratings!=null){const y=blocks.ratings;heading('MEINE BEWERTUNGEN',y);const keys=['minus','neutral','plus','super'],colors=['#e53935','#9da4af','#2980ff','#f5c542'];let offset=76;
     ctx.save();roundedRect(ctx,76,y+20,928,18,9,cardStroke);ctx.clip();
     keys.forEach((k,i)=>{const w=928*data.ratingCounts[k]/data.ratings;ctx.fillStyle=colors[i];ctx.fillRect(offset,y+20,w,18);offset+=w;});ctx.restore();
     keys.forEach((k,i)=>{const x=76+i*232;roundedRect(ctx,x,y+57,12,12,6,colors[i]);draw(RATING_LABELS[k],x+22,y+69,19,650,muted);draw(data.ratingCounts[k],x+22,y+101,25,850);});
   }
   if(blocks.taste!=null){const y=blocks.taste;heading('MEIN GESCHMACK',y);const w=(928-(layout.taste.length-1)*18)/layout.taste.length;
-    layout.taste.forEach(([label,value],i)=>{const x=76+i*(w+18);roundedRect(ctx,x,y+22,w,123,18,cardFill,cardStroke);draw(label,x+18,y+50,15,800,muted,w-36);ctx.fillStyle='#f1f3f6';ctx.font='800 24px '+font;drawWrappedText(ctx,value,x+18,y+81,w-36,26,3);});
+    layout.taste.forEach(([label,value],i)=>{const x=76+i*(w+18);roundedRect(ctx,x,y+20,w,112,16,cardFill);draw(label,x+18,y+46,15,800,muted,w-36);ctx.fillStyle='#f1f3f6';ctx.font='800 24px '+font;drawWrappedText(ctx,value,x+18,y+76,w-36,24,3);});
   }
-  if(blocks.favorites!=null){const y=blocks.favorites;heading('MEINE TOP '+data.favorites.length,y);const w=292;
-    data.favorites.slice(0,3).forEach((e,i)=>{const x=(1080-(data.favorites.length*w+(data.favorites.length-1)*26))/2+i*(w+26),top=y+22;roundedRect(ctx,x,top,w,310,18,cardFill,cardStroke);
-      const ix=x+18,iy=top+14,size=196;
-      roundedRect(ctx,ix,iy,w-36,size,12,goldBackground?'#15120d':'#101722',cardStroke);
-      const img=covers[i];if(img){const scale=Math.min((w-36)/img.naturalWidth,size/img.naturalHeight);const iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;ctx.drawImage(img,ix+(w-36-iw)/2,iy+(size-ih)/2,iw,ih);}
-      else{ctx.textAlign='center';draw('AKTE '+(e.nr>=10000?'✦':e.nr),x+w/2,iy+108,27,850,accent,w-50);ctx.textAlign='left';}
-      draw(episodeTypeLabel(e),x+18,top+238,18,750,accent,w-36);ctx.fillStyle='#f2f4f7';ctx.font='800 23px '+font;drawWrappedText(ctx,e.titel,x+18,top+266,w-36,25,2);
+  const paintCover=(img,episode,x,y,size)=>{
+    roundedRect(ctx,x,y,size,size,12,cardFill);
+    if(img&&img.naturalWidth>0&&img.naturalHeight>0){
+      const scale=Math.min(size/img.naturalWidth,size/img.naturalHeight),iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;
+      ctx.save();roundedRect(ctx,x,y,size,size,12,null);ctx.clip();ctx.drawImage(img,x+(size-iw)/2,y+(size-ih)/2,iw,ih);ctx.restore();
+    }else{ctx.textAlign='center';draw('AKTE '+(episode.nr>=10000?'✦':episode.nr),x+size/2,y+size/2+8,Math.min(27,size*.23),850,accent,size-12);ctx.textAlign='left';}
+  };
+  if(blocks.favorites!=null){const y=blocks.favorites;heading('MEINE TOP '+data.favorites.length,y);const w=292,size=260;
+    data.favorites.slice(0,3).forEach((e,i)=>{const x=(1080-(data.favorites.length*w+(data.favorites.length-1)*26))/2+i*(w+26),top=y+22;
+      paintCover(covers[i],e,x+16,top,size);
+      draw(episodeTypeLabel(e),x+16,top+size+26,18,750,accent,size);ctx.fillStyle='#f2f4f7';ctx.font='800 23px '+font;drawWrappedText(ctx,e.titel,x+16,top+size+54,size,25,2);
     });
   }
-  if(blocks.most!=null){const y=blocks.most;heading('MEISTGEHÖRT',y);draw(data.mostListened.episode.titel,76,y+38,23,800,'#f2f4f7',700);ctx.textAlign='right';draw(data.mostListened.count+'× gehört',1004,y+38,22,650,accent,210);ctx.textAlign='left';}
+  if(blocks.most!=null){const y=blocks.most;heading('MEISTGEHÖRT',y);const e=data.mostListened.episode;
+    paintCover(covers[data.favorites.slice(0,3).length],e,76,y+17,62);
+    draw(e.titel,155,y+42,23,800,'#f2f4f7',610);
+    draw(episodeTypeLabel(e),155,y+69,18,650,muted,610);ctx.textAlign='right';draw(data.mostListened.count+'× gehört',1004,y+49,22,650,accent,210);ctx.textAlign='left';
+  }
   if(archive){ctx.save();ctx.translate(0,blocks.badges-1035);
   if(archive){
     ctx.fillStyle=sectionColor;
@@ -1483,7 +1492,7 @@ function profileFavoritesHtml(data) {
   return `<section class="profile-favorites"><div class="profile-section-heading"><div><span class="eyebrow">Deine Top 3</span><h3>Lieblingsfolgen</h3></div><button class="text-button" data-action="edit-profile">Bearbeiten</button></div><div class="profile-favorite-list">${data.favorites.map((episode,index)=>`<button data-open-episode="${episode.nr}"><span class="fk-profile-favorite-thumb"><span>${index+1}</span>${coverImageMarkup(episode)}</span><div><strong>${esc(episode.titel)}</strong><small>${episodeTypeLabel(episode)} · ${manual.has(episode.nr)?'selbst gewählt':'automatisch ergänzt'}</small></div><b>›</b></button>`).join('')}</div></section>`;
 }
 function categoryProgressHtml() {
-  return '<section class="insight-block fk-archive-progress"><h3>Sammlungsfortschritt</h3>'+collectionProgressData().map(p=>'<div class="fk-archive-progress-row"><span>'+esc(p.label)+'</span><strong>'+p.heard+' / '+p.total+' · '+p.percent+' %</strong><div class="progress-track"><span style="width:'+p.percent+'%"></span></div></div>').join('')+'</section>';
+  return '<section class="insight-block fk-archive-progress"><h3>Sammlungsfortschritt</h3>'+collectionProgressData().map(p=>'<div class="fk-archive-progress-row"><span>'+esc(p.label)+'</span><strong>'+p.heard+' / '+p.total+' · '+p.percent+' %</strong><div class="progress-track"><span style="width:'+p.percent+'%"></span></div></div>').join('')+'<small class="muted">Der Gesamtfortschritt zählt Hauptreihe und Adventskalender; die übrigen Ausgaben werden separat erfasst.</small></section>';
 }
 function profileRatingDistribution(data){
   const total=data.ratings||0;
@@ -1492,7 +1501,7 @@ function profileRatingDistribution(data){
 }
 function profileTasteSummary(data){
   const ins=data.insights;
-  const items=[['Lieblingsthemen',ins.tags.slice(0,3).map(x=>x.label).join(' · ')],['Lieblingsautor',ins.authors[0]?.label],['Lieblingsfigur',ins.characters[0]?.label]].filter(([,v])=>v);
+  const items=[['Lieblingsthemen',ins.tags.slice(0,3).map(x=>x.label).join(' · ')],['Lieblingsautor',ins.authors[0]?.label],['Bevorzugte Figuren',ins.characters.slice(0,3).map(x=>x.label).join(' · ')]].filter(([,v])=>v);
   if(!items.length)return '';
   return `<section class="insight-block fk-profile-taste"><h3>Mein Geschmack</h3><div class="fk-profile-taste-grid">${items.map(([label,value])=>`<div><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`).join('')}</div></section>`;
 }
@@ -1503,7 +1512,7 @@ function tasteDetailsHtml(insights){
 }
 function renderProfile() {
   const data=profileSnapshot(),{profile,insights,heard,hours,ratings}=data;
-  $('profileContent').innerHTML=`${profileIdentityHtml(data)}<div class="profile-stats"><div class="profile-stat"><strong>${heard}</strong><span>gehört</span></div><div class="profile-stat"><strong>${ratings}</strong><span>bewertet</span></div><div class="profile-stat"><strong>${hours}</strong><span>Hörstunden</span></div></div>${archiveBadgeHtml(data)}${categoryProgressHtml()}${fourthQuestionMarkBannerHtml(data)}${archiveShareStyleHtml(data)}<p class="profile-summary">${esc(profileSummary(insights,profile.ratingCount))}</p><button class="profile-share-button ${data.archiveShareStyle==='gold'?'archive-gold':''}" data-action="share-profile"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg></span><span><strong>Statistik als Bild teilen</strong><small>Als Bild speichern oder teilen</small></span><b>›</b></button>${profileTasteSummary(data)}${profileRatingDistribution(data)}${profileFavoritesHtml(data)}${data.mostListened?`<section class="insight-block"><h3>Meistgehört</h3>${miniRow(data.mostListened.episode)}<small class="muted">${data.mostListened.count} Hörvorgänge</small></section>`:''}${tasteDetailsHtml(insights)}<div class="insight-block"><h3>Das magst du</h3><div class="chips">${[...insights.tags,...insights.characters,...insights.authors].slice(0,9).map((item)=>`<span>${esc(item.label)}</span>`).join('')||'<span>Noch zu wenig Daten</span>'}</div></div>${insights.negativeTags.length||insights.negativeAuthors.length?`<div class="insight-block"><h3>Passt eher nicht</h3><div class="chips">${[...insights.negativeTags,...insights.negativeAuthors].slice(0,6).map((item)=>`<span>${esc(item.label)}</span>`).join('')}</div></div>`:''}<div class="profile-actions"><div class="button-row"><button class="button primary" data-action="open-quick-rate">Schnell bewerten</button><button class="button secondary" data-action="open-my-ratings">Meine Bewertungen</button></div></div>`; openDialog('profileDialog');
+  $('profileContent').innerHTML=`${profileIdentityHtml(data)}<div class="profile-stats"><div class="profile-stat"><strong>${heard}</strong><span>Hauptreihe + Advent</span></div><div class="profile-stat"><strong>${ratings}</strong><span>bewertet</span></div><div class="profile-stat"><strong>${hours}</strong><span>Hörstunden</span></div></div>${archiveBadgeHtml(data)}${categoryProgressHtml()}${fourthQuestionMarkBannerHtml(data)}${archiveShareStyleHtml(data)}<p class="profile-summary">${esc(profileSummary(insights,profile.ratingCount))}</p><button class="profile-share-button ${data.archiveShareStyle==='gold'?'archive-gold':''}" data-action="share-profile"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg></span><span><strong>Statistik als Bild teilen</strong><small>Als Bild speichern oder teilen</small></span><b>›</b></button>${profileTasteSummary(data)}${profileRatingDistribution(data)}${profileFavoritesHtml(data)}${data.mostListened?`<section class="insight-block"><h3>Meistgehört</h3><div class="profile-favorite-list"><button data-open-episode="${data.mostListened.episode.nr}"><span class="fk-profile-favorite-thumb"><span>✦</span>${coverImageMarkup(data.mostListened.episode)}</span><div><strong>${esc(data.mostListened.episode.titel)}</strong><small>${episodeTypeLabel(data.mostListened.episode)} · ${data.mostListened.count} Hörvorgänge</small></div><b>›</b></button></div></section>`:''}${tasteDetailsHtml(insights)}${insights.negativeTags.length||insights.negativeAuthors.length?`<div class="insight-block"><h3>Passt eher nicht</h3><div class="chips">${[...insights.negativeTags,...insights.negativeAuthors].slice(0,6).map((item)=>`<span>${esc(item.label)}</span>`).join('')}</div></div>`:''}<div class="profile-actions"><div class="button-row"><button class="button primary" data-action="open-quick-rate">Schnell bewerten</button><button class="button secondary" data-action="open-my-ratings">Meine Bewertungen</button></div></div>`; openDialog('profileDialog');
 }
 function openProfileEntry() { if(!appState.user.settings.profileSetupSeen){openProfileEditor({returnTo:'profile',firstOpen:true});return;} renderProfile(); }
 function detailNeighbors(nr) { const current=getEpisode(nr);const available=appState.catalog.filter(e=>current&&episodeGroup(e)===episodeGroup(current)); const index=available.findIndex((episode)=>episode.nr===Number(nr)); return {prev:available[index-1],next:available[index+1]}; }
