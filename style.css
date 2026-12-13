@@ -2346,3 +2346,6 @@ html{
 @keyframes fkRefreshSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#refreshMetadata:disabled .fk-refresh-icon,#resetCatalog:disabled .fk-refresh-icon{animation:none}}
 @media(max-width:680px){.fk-playlist-collections .playlist-grid{grid-template-columns:1fr}}
+
+/* v1.6.0 – Archivkategorien und zusätzlicher Sammlungsfortschritt */
+.fk-archive-progress{display:grid;gap:12px}.fk-archive-progress-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;font-size:13px}.fk-archive-progress-row .progress-track{grid-column:1/-1}.fk-archive-progress-row strong{font-variant-numeric:tabular-nums}.fk-format-note{font-size:12px;line-height:1.5}.fk-speakers{display:grid;gap:8px;margin:8px 0 15px}.fk-speakers>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:12px}.fk-speakers>div span{color:var(--muted)}.fk-speakers>div strong{overflow-wrap:anywhere;text-align:right}.filter-selects label{min-width:0}.filter-selects select{min-width:0;max-width:100%}.filter-selects label:first-child{grid-column:1/-1}
