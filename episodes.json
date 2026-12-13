@@ -32382,7 +32382,7 @@
   {
     "nr": 10104,
     "titel": "Der Super-Papagei 2004 (Live)",
-    "beschreibung": "Aufzeichnung der erweiterten Bühnenfassung zum 25-jährigen Hörspieljubiläum in Hamburg; als DVD erschienen. Zur Geschichte: Die Suche nach einem entflogenen Papagei bringt Justus, Peter und Bob auf die Spur einer Gruppe von Vögeln mit ungewöhnlichen, verschlüsselten Sprüchen. Mehrere Interessenten wollen den Tieren zuvorkommen; die Detektive müssen herausfinden, was sich hinter den Botschaften verbirgt.",
+    "beschreibung": "Der Auftrag an die drei Detektive hört sich recht harmlos an: Sie sollen einen entflogenen Papagei suchen. Doch kaum beginnen sie mit ihren Nachforschungen, da scheinen sich plötzlich noch einige andere Leute sehr für diesen Papagei zu interessieren. Vielleicht deshalb, weil er lateinische Sprüche zitieren kann? Aber bald geht es nicht mehr nur um einen, sondern um sieben Papageien – und alle sieben führen höchst seltsame Reden. Ob da nicht eine geheime Botschaft dahintersteckt? Jedenfalls sind auch ein jähzorniger Kunsthändler und ein berüchtigter Meisterdieb hinter den Vögeln her.\nDie drei ??? müssen sich ganz schön die hellen Köpfe zerbrechen, ehe sie diesen abenteuerlichen Fall aufklären und eine wohlverdiente Belohnung einheimsen …",
     "rockyRanking": null,
     "collection": "live",
     "archiveCategory": "live",
@@ -32419,12 +32419,12 @@
     "coverSource": "EUROPA – Ersatzabbildung der Studio-Neuvertonung",
     "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/super-papagei-2004",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/001/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 1; Ausgabedaten separat."
   },
   {
     "nr": 10105,
     "titel": "Der seltsame Wecker – Live & Ticking",
-    "beschreibung": "Bühnenfassung des klassischen Falls aus der Live-Tour 2009/2010. Zur Geschichte: Auf dem Schrottplatz finden die drei Detektive einen Wecker, der statt eines üblichen Alarms einen schrillen Schrei von sich gibt. Das ungewöhnliche Stück führt sie zu einem rätselhaften Kriminalfall, dessen Hinweise sie Schritt für Schritt entschlüsseln müssen.",
+    "beschreibung": "Es gibt Wecker, die klingeln, Wecker, die schnarren, Wecker, die Musik ertönen lassen oder einen mit Glöckchengeläut aus dem Schlaf holen. Einen Wecker aber, der einen furchterregend schrillen Schrei ausstößt, haben Justus, Peter und Bob noch nie erlebt. Und ein solches Unding haben sie soeben auf dem Schrottplatz aufgestöbert! Kein Wunder, dass diese seltsame Konstruktion die Neugier und die Phantasie der drei Detektive anstachelt: Wer hat einen solchen Wecker gebaut und warum? Als sie das herauszufinden versuchen, geraten sie unversehens auf die Spur eines raffinierten Kunstraubes. Doch ehe sie ihn aufklären können, gibt es manche harte Rätselnuss zu knacken …",
     "rockyRanking": null,
     "collection": "live",
     "archiveCategory": "live",
@@ -32456,12 +32456,12 @@
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/012/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 12; Ausgabedaten separat."
   },
   {
     "nr": 11001,
     "titel": "und der Super-Papagei 2004",
-    "beschreibung": "Die erweiterte Neuaufnahme des ersten Hörspielfalls bringt die drei Detektive erneut auf die Spur der ungewöhnlichen Papageiensprüche. Zusätzliche Szenen, unter anderem mit Skinny Norris, erweitern die Geschichte und beantworten Fragen, die in der ursprünglichen Vertonung offen blieben.",
+    "beschreibung": "Der Auftrag an die drei Detektive hört sich recht harmlos an: Sie sollen einen entflogenen Papagei suchen. Doch kaum beginnen sie mit ihren Nachforschungen, da scheinen sich plötzlich noch einige andere Leute sehr für diesen Papagei zu interessieren. Vielleicht deshalb, weil er lateinische Sprüche zitieren kann? Aber bald geht es nicht mehr nur um einen, sondern um sieben Papageien – und alle sieben führen höchst seltsame Reden. Ob da nicht eine geheime Botschaft dahintersteckt? Jedenfalls sind auch ein jähzorniger Kunsthändler und ein berüchtigter Meisterdieb hinter den Vögeln her.\nDie drei ??? müssen sich ganz schön die hellen Köpfe zerbrechen, ehe sie diesen abenteuerlichen Fall aufklären und eine wohlverdiente Belohnung einheimsen …",
     "rockyRanking": null,
     "collection": "remake",
     "archiveCategory": "remake",
@@ -32601,7 +32601,8 @@
     "availability": "streaming",
     "archiveGroup": "specials",
     "metadataReview": "basis-vorhanden",
-    "descriptionSource": "https://dreimetadaten.de/data/Spezial/und-der-Super-Papagei-2004/metadata.json"
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/001/metadata.json",
+    "descriptionBasis": "Inhalt der Originalfolge 1; Ausgabedaten separat."
   },
   {
     "nr": 11002,
@@ -35201,7 +35202,7 @@
   {
     "nr": 11304,
     "titel": "Die schwarze Katze (Planetarium-Neuvertonung)",
-    "beschreibung": "In einem Wanderzirkus beobachtet Justus, wie ein Mann eine ungewöhnliche Stoffkatze unbedingt in seinen Besitz bringen möchte. Nach dem Diebstahl sucht der Mann per Anzeige weitere Katzen. Die drei Detektive wollen herausfinden, warum die scheinbar wertlosen Spielzeuge so begehrt sind.",
+    "beschreibung": "In einem kleinen Wanderzirkus wittern die drei jungen Detektive Justus, Peter und Bob ihren neuesten Fall. Denn wenn ein finster aussehender Mann mit Gewalt eine hässliche schwarze Stoffkatze – den Hauptgewinn einer Schießbude – an sich bringen will, sie schließlich stiehlt und am nächsten Tag per Zeitungsanzeige nach weiteren Stoffkatzen fahndet, dann muss irgendetwas dahinterstecken. Außerdem: Wieso trifft den Wanderzirkus seit Wochen ein Unglücksfall nach dem anderen? Und wer ist der Unbekannte mit der auffallenden Tätowierung, der immer wieder im Zirkus auftaucht, aber in brenzligen Momenten spurlos verschwindet? Justus und seine Freunde setzen sich ihm und der gestohlenen Katze auf die Spur …",
     "rockyRanking": null,
     "collection": "planetarium",
     "archiveCategory": "planetarium",
@@ -35360,24 +35361,27 @@
     "tags": [
       "Zirkus & Bühne",
       "Mystery",
+      "Verschwinden",
       "Verbrechen",
       "Diebstahl"
     ],
     "alternateVersion": true,
     "themeTags": [
       "Zirkus & Bühne",
-      "Mystery",
-      "Verbrechen"
+      "Mystery"
     ],
     "tagReview": "Abgleich der Inhaltsangabe v1.6.7",
     "secondaryTags": [
+      "Verschwinden",
+      "Verbrechen",
       "Diebstahl"
     ],
     "relatedMainNr": 4,
     "availability": "streaming",
     "archiveGroup": "specials",
     "metadataReview": "basis-vorhanden",
-    "descriptionSource": "https://dreimetadaten.de/data/Spezial/und-die-schwarze-Katze/metadata.json"
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/004/metadata.json",
+    "descriptionBasis": "Inhalt der Originalfolge 4; Ausgabedaten separat."
   },
   {
     "nr": 11305,
@@ -35994,7 +35998,7 @@
   {
     "nr": 11309,
     "titel": "Die singende Schlange (Planetarium-Neuvertonung)",
-    "beschreibung": "Allie Jamison macht sich Sorgen um ihre Tante Patricia Osborne. Deren ungewöhnliche Heilmethoden, Schutzrituale und nächtliche Treffen erscheinen ihr verdächtig. Die drei ??? gehen der Sache nach und versuchen herauszufinden, was bei den geheimnisvollen Zusammenkünften geschieht.",
+    "beschreibung": "Zugegeben, Mrs. Patricia Osborne ist eine etwas seltsame Dame. Ihrer Nichte Allie geht sie damit auf die Nerven, dass sie behauptet, Spinnweben seien hervorragende Heilkräuter, dass sie abends vor dem Schlafengehen mit einem Messer einen Kreis um ihr Bett zieht, um sich vor drohendem Unheil zu schützen und nachts zu geheimnisvollen Zusammenkünften einlädt. Allie bittet deshalb die drei ??? diesen Rätseln auf den Grund zu gehen. Unsere Detektive schleichen sich bei Mrs. Osborne ein und beobachten schauerliche Dinge. Was sie wohl gesehen haben?",
     "rockyRanking": null,
     "collection": "planetarium",
     "archiveCategory": "planetarium",
@@ -36150,16 +36154,16 @@
     "tags": [
       "Mystery",
       "Grusel",
-      "Manipulation",
       "Familie",
+      "Manipulation",
       "Rätsel"
     ],
     "alternateVersion": true,
     "themeTags": [
       "Mystery",
       "Grusel",
-      "Manipulation",
-      "Familie"
+      "Familie",
+      "Manipulation"
     ],
     "tagReview": "Abgleich der Inhaltsangabe v1.6.7",
     "secondaryTags": [
@@ -36169,7 +36173,8 @@
     "availability": "streaming",
     "archiveGroup": "specials",
     "metadataReview": "basis-vorhanden",
-    "descriptionSource": "https://dreimetadaten.de/data/Spezial/und-die-singende-Schlange/metadata.json"
+    "descriptionSource": "https://dreimetadaten.de/data/Serie/025/metadata.json",
+    "descriptionBasis": "Inhalt der Originalfolge 25; Ausgabedaten separat."
   },
   {
     "nr": 11310,
@@ -37748,7 +37753,7 @@
   {
     "nr": 11601,
     "titel": "Der grüne Geist (Lesung)",
-    "beschreibung": "Peter und Bob beobachten in einem zum Abriss vorgesehenen Haus eine grün schimmernde Gestalt. Auch andere Zeugen haben die Erscheinung gesehen. Die drei Detektive gehen der Vergangenheit des Gebäudes und dem Geheimnis seines früheren Bewohners Mathias Green nach.",
+    "beschreibung": "Merkwürdig, dass an diesem Abend anscheinend nicht nur Peter und Bob zufällig das Haus des längst verstorbenen Mathias Green besichtigen, das abgerissen werden soll. Mehr als merkwürdig, nämlich höchst gruselig, wenn dann plötzlich ein grün schimmernder Geist erscheint, was außer den beiden Detektiven immerhin sechs ausgewachsene Männer (oder waren es sieben?) bezeugen können. Justus dagegen findet den Bericht seiner Freunde weder sehr merkwürdig, noch sehr gruselig, sondern sehr verdächtig – und schon bald stecken die drei ??? in den Ermittlungen zu einem neuen Fall. Bald stellt sich heraus, dass irgendjemand hinter einer wertvollen Perlenkette her ist, die in dem Abbruchhaus gefunden wurde. Sie ist dem Unbekannten sogar eine Entführung wert, wie Peter, Bob und ein neuer Freund am eigenen Leibe zu spüren bekommen. Doch Justus wäre nicht Justus, käme ihm nicht gerade rechtzeitig die rettende Erleuchtung …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37797,12 +37802,12 @@
     "archiveGroup": "archive",
     "metadataReview": "basis-vorhanden",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/008/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 8; Ausgabedaten separat."
   },
   {
     "nr": 11602,
     "titel": "Die Geisterinsel (Lesung)",
-    "beschreibung": "Eine Filmgesellschaft auf Skeleton Island wird durch Diebstähle und Sabotage an ihrer Arbeit gehindert. Die drei Detektive reisen zur Insel und untersuchen die Vorfälle. Dabei beschäftigen sie sich auch mit den alten Legenden des Ortes.",
+    "beschreibung": "Ein Flug quer über den amerikanischen Kontinent – das ist eine nicht zu verachtende Abwechslung für die drei jungen Detektive Justus, Peter und Bob. Wenn außerdem ein Auftrag dabei herausspringt, umso besser: Sie sollen nämlich klären, wer hinter den Diebstählen und Sabotageakten steckt, die einer Filmgesellschaft auf Skeleton Island zu schaffen machen. Auch sonst gibt es einige merkwürdige Dinge auf dieser Insel. Die Einheimischen sind von einer alten Geistergeschichte beunruhigt, munkeln von einem verschollenen Piratenschatz, der im Meer versenkt worden sein soll, und beargwöhnen misstrauisch den jungen Griechen Chris mit seinem kranken Vater. Sollten vielleicht diese \"Fremden\" für die Diebstähle bei der Filmgesellschaft verantwortlich sein?",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37860,12 +37865,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=2",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/018/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 18; Ausgabedaten separat."
   },
   {
     "nr": 11603,
     "titel": "Der Phantomsee (Lesung)",
-    "beschreibung": "Die Aufzeichnungen des Seemanns Angus Gunn und ein alter Brief weisen auf einen verschollenen Piratenschatz hin. Die drei Detektive versuchen, die Hinweise zu einem früheren Schiffsunglück zusammenzuführen, während weitere Schatzsucher ihren eigenen Spuren folgen.",
+    "beschreibung": "Welches Geheimnis verbirgt sich in einem vergilbten Brief und in den nach langer Zeit wieder aufgetauchten Aufzeichnungen des Seemanns Angus Gunn? Wurde tatsächlich in einer lange vergangenen Sturmnacht ein Piratenschatz von einem sinkenden Schiff gestohlen? Das möchten die drei Detektive Justus, Peter und Bob ebenfalls gerne wissen. Den Nachkommen von Gunn ist es bisher nicht gelungen, das Versteck des Schatzes ausfindig zu machen. Professor Shay, den diese Sache für seine Arbeit am Historischen Forschungsinstitut interessiert, hatte bislang auch kein Glück. Immer mehr Personen tauchen auf und machen sich verdächtig. Auch Java-Jim, ein undurchsichtiger Seemann, versucht den drei ??? zuvorzukommen. Und welche Rolle spielt Stebins, der wegen Unterschlagung im Gefängnis war und auf Bewährung frei ist? Der Professor vermutet, dass er und Java-Jim zusammenarbeiten …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37918,12 +37923,12 @@
     "archiveGroup": "archive",
     "metadataReview": "basis-vorhanden",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/002/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 2; Ausgabedaten separat."
   },
   {
     "nr": 11604,
     "titel": "Der Super-Papagei (Lesung)",
-    "beschreibung": "Die Suche nach einem entflogenen Papagei bringt Justus, Peter und Bob auf die Spur einer Gruppe von Vögeln mit ungewöhnlichen, verschlüsselten Sprüchen. Mehrere Interessenten wollen den Tieren zuvorkommen; die Detektive müssen herausfinden, was sich hinter den Botschaften verbirgt.",
+    "beschreibung": "Der Auftrag an die drei Detektive hört sich recht harmlos an: Sie sollen einen entflogenen Papagei suchen. Doch kaum beginnen sie mit ihren Nachforschungen, da scheinen sich plötzlich noch einige andere Leute sehr für diesen Papagei zu interessieren. Vielleicht deshalb, weil er lateinische Sprüche zitieren kann? Aber bald geht es nicht mehr nur um einen, sondern um sieben Papageien – und alle sieben führen höchst seltsame Reden. Ob da nicht eine geheime Botschaft dahintersteckt? Jedenfalls sind auch ein jähzorniger Kunsthändler und ein berüchtigter Meisterdieb hinter den Vögeln her.\nDie drei ??? müssen sich ganz schön die hellen Köpfe zerbrechen, ehe sie diesen abenteuerlichen Fall aufklären und eine wohlverdiente Belohnung einheimsen …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -37973,12 +37978,12 @@
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/001/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 1; Ausgabedaten separat."
   },
   {
     "nr": 11605,
     "titel": "Der Karpatenhund (Lesung)",
-    "beschreibung": "Mr. Prentice berichtet von einem vermeintlichen Spuk in seiner Wohnung. Lichtblitze, unheimliche Erscheinungen und eine verschwundene Glasskulptur führen die drei Detektive zu den Bewohnern des Apartmenthauses. Sie müssen die verschiedenen Vorfälle miteinander in Verbindung bringen.",
+    "beschreibung": "\"Bei mir spukt es!\" Mit diesem verzweifelten Ausruf von Mr. Prentice beginnt ein neues Abenteuer für die drei ???. Ein Abenteuer, das immer verwickelter wird und bei dem sogar der sonst so superschlaue Erste Detektiv, Justus Jonas, eine Zeitlang völlig im Dunkeln tappt. – Welche unheimliche Gestalt geht in der Wohnung von Mr. Prentice ein und aus und versetzt diesen in immer größere Ängste und Schrecken? Was ist die Quelle jener gespenstischen Lichtblitze in seinem Arbeitszimmer, sechs Meter über der Straße? Wer hat die wertvolle gläserne Skulptur des Karpatenhundes verschwinden lassen, und wer versucht, allen Mietern den Aufenthalt in dem großen Appartementhaus unmöglich zu machen? Die wenigen Spuren weisen in verschiedene Richtungen, und für unser Detektivtrio gilt es wieder einmal, eine harte Nuss zu knacken. Werden sie Licht in das Dunkel bringen? …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38030,12 +38035,12 @@
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/003/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 3; Ausgabedaten separat."
   },
   {
     "nr": 11606,
     "titel": "Das Gespensterschloss (Lesung)",
-    "beschreibung": "Ein altes Schloss ist für seine unheimlichen Erscheinungen bekannt. Justus, Peter und Bob untersuchen den vermeintlichen Spuk und wollen klären, wer Besucher von dem Gebäude fernhalten möchte. Die Suche führt sie in die Geschichte des Schlosses.",
+    "beschreibung": "Die drei ???, hinter denen sich die jungen Detektive Justus, Peter und Bob verbergen, helfen unwahrscheinliche Ereignisse zu klären. Wer könnte ein Interesse daran haben, den Spuk im Schloss zu veranstalten?\nWer möchte unbedingt Besucher vom Schloss fernhalten? Zusammen mit seinen Freunden versucht Justus dem Geheimnis auf die Spur zu kommen. Werden sie es schaffen, sich als jüngste Detektei ihre Sporen zu verdienen? Wird es ihnen gelingen, das Geheimnis des Gespensterschlosses aufzuklären?",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38080,12 +38085,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=6",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/011/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 11; Ausgabedaten separat."
   },
   {
     "nr": 11607,
     "titel": "Der tanzende Teufel (Lesung)",
-    "beschreibung": "In Rocky Beach werden wiederholt schwarze Bordkoffer gestohlen. Eine maskierte Gestalt, die einem fremdländischen Dämon ähnelt, taucht immer wieder im Umfeld der Ermittlungen auf. Die drei ??? wollen klären, was den Täter an den Koffern interessiert.",
+    "beschreibung": "Eine Serie Diebstähle in Rocky Beach – und jedesmal fehlt einer jener verbreiteten schwarzen Bordkoffer. Die drei ??? nehmen sich dieses ominösen Falls an. Und immer dann, wenn sie gerade eine neue Spur verfolgen, taucht die unheimlich reale Gestalt eines \"tanzenden Teufels\", eines Dämons aus einer fremden Kultur mit schrecklichen Drohungen und Feuer und Rauch auf …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38133,12 +38138,12 @@
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/021/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 21; Ausgabedaten separat."
   },
   {
     "nr": 11608,
     "titel": "Der magische Kreis (Lesung)",
-    "beschreibung": "Ein Brand in einem Verlag und gestohlene Filme der Schauspielerin Madeleine Bainbridge beschäftigen die drei Detektive. Auch das Manuskript ihrer Erinnerungen verschwindet. Die Ermittlungen führen in die Vergangenheit der Schauspielerin und ihres Umfelds.",
+    "beschreibung": "In Santa Monica geschehen an einem Abend gleich zwei folgenschwere Ereignisse: Ein Verlag geht in Flammen auf – und im benachbarten Filmlabor werden sämtliche Filme der bekannten Schauspielerin Madeleine Bainbridge gestohlen. Als dann auch noch das Manuskript der Memoiren Madeleine Bainbridges verschwindet, ist den drei ???, Justus, Peter und Bob, klar, dass hier etwas nicht mit rechten Dingen zugeht.\nDie Nachforschungen, die sie anstellen, führen die drei Detektive in das unheimliche Reich der Magie. Alles erscheint undurchschaubar. Was bedeutet der magische Kreis, in dem die Zahl 13 eine so große Rolle spielt? Was verbirgt sich hinter Madeleine Bainbridges rätselhafter Vergangenheit und was ist wahr an der Behauptung, sie sei eine Hexe? Gibt es den Mord durch Magie?",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38196,12 +38201,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=8",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/027/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 27; Ausgabedaten separat."
   },
   {
     "nr": 11609,
     "titel": "Der seltsame Wecker (Lesung)",
-    "beschreibung": "Auf dem Schrottplatz finden die drei Detektive einen Wecker, der statt eines üblichen Alarms einen schrillen Schrei von sich gibt. Das ungewöhnliche Stück führt sie zu einem rätselhaften Kriminalfall, dessen Hinweise sie Schritt für Schritt entschlüsseln müssen.",
+    "beschreibung": "Es gibt Wecker, die klingeln, Wecker, die schnarren, Wecker, die Musik ertönen lassen oder einen mit Glöckchengeläut aus dem Schlaf holen. Einen Wecker aber, der einen furchterregend schrillen Schrei ausstößt, haben Justus, Peter und Bob noch nie erlebt. Und ein solches Unding haben sie soeben auf dem Schrottplatz aufgestöbert! Kein Wunder, dass diese seltsame Konstruktion die Neugier und die Phantasie der drei Detektive anstachelt: Wer hat einen solchen Wecker gebaut und warum? Als sie das herauszufinden versuchen, geraten sie unversehens auf die Spur eines raffinierten Kunstraubes. Doch ehe sie ihn aufklären können, gibt es manche harte Rätselnuss zu knacken …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38250,12 +38255,12 @@
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/012/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 12; Ausgabedaten separat."
   },
   {
     "nr": 11610,
     "titel": "Der Fluch des Rubins (Lesung)",
-    "beschreibung": "Onkel Horatio hinterlässt seinem Neffen ein rätselhaftes Vermächtnis. Statt einer eindeutigen Wegbeschreibung gibt es verschiedene Gipsköpfe und eine mehrdeutige Wortspur. Die drei ??? müssen die Hinweise entschlüsseln und herausfinden, was der Verstorbene versteckt hat.",
+    "beschreibung": "Die drei ??? haben es mit einem seltsamen Vermächtnis zu tun: Onkel Horatio hat seinem Neffen etwas Wertvolles hinterlassen – aber was? Und vor allem wo? Die jungen Kriminalisten Justus, Peter und Bob sehen sich mit viel zu vielen Gipsköpfen, geheimnisvollen Herren und dem Wort August in mindestens fünf Bedeutungen konfrontiert. Werden Justus und seine Freunde mit diesem Fall nicht überfordert?",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38303,12 +38308,12 @@
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/005/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 5; Ausgabedaten separat."
   },
   {
     "nr": 11611,
     "titel": "Der lachende Schatten (Lesung)",
-    "beschreibung": "Auf dem Anwesen von Miss Sanchez sorgt ein unheimlicher, lachender Schatten für Aufregung. Weitere seltsame Vorgänge führen die drei Detektive zu einer alten Schatzgeschichte. Sie wollen klären, was hinter dem vermeintlichen Spuk steckt.",
+    "beschreibung": "Schatten pflegen normalerweise zu schweigen.\nHier aber lacht ein Schatten – schrill und furchterregend! Doch nicht nur dieser höchst ungewöhnliche Schatten bereitet Justus, Peter und Bob Kopfzerbrechen. Auf dem Landsitz der alten Miss Sanchez scheinen auch sonst recht merkwürdige Dinge vorzugehen. Was hat es zum Beispiel mit dem Gerücht auf sich, dass ganz in der Nähe ein wertvoller Indianerschatz vergraben sein soll – \"an einem Ort, wo kein Mann ihn finden kann\"? Ehe die drei Jungen sich versehen, sind sie in einen ebenso gefährlichen, wie mysteriösen Fall verwickelt, denn der Indianerschatz existiert wirklich! Ein skrupelloser Gangster versucht ihn zu erbeuten und setzt dabei nicht nur das Leben von vier Indianerjungen aufs Spiel …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38358,12 +38363,12 @@
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/013/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 13; Ausgabedaten separat."
   },
   {
     "nr": 11612,
     "titel": "Die singende Schlange (Lesung)",
-    "beschreibung": "Allie Jamison macht sich Sorgen um die ungewöhnlichen Rituale ihrer Tante Patricia Osborne. Die drei Detektive verfolgen die Spur ihrer geheimnisvollen nächtlichen Treffen und versuchen herauszufinden, was sich hinter den angeblich übernatürlichen Vorgängen verbirgt.",
+    "beschreibung": "Zugegeben, Mrs. Patricia Osborne ist eine etwas seltsame Dame. Ihrer Nichte Allie geht sie damit auf die Nerven, dass sie behauptet, Spinnweben seien hervorragende Heilkräuter, dass sie abends vor dem Schlafengehen mit einem Messer einen Kreis um ihr Bett zieht, um sich vor drohendem Unheil zu schützen und nachts zu geheimnisvollen Zusammenkünften einlädt. Allie bittet deshalb die drei ??? diesen Rätseln auf den Grund zu gehen. Unsere Detektive schleichen sich bei Mrs. Osborne ein und beobachten schauerliche Dinge. Was sie wohl gesehen haben?",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38415,12 +38420,12 @@
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/025/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 25; Ausgabedaten separat."
   },
   {
     "nr": 11613,
     "titel": "Der Ameisenmensch (Lesung)",
-    "beschreibung": "Letitia Radford wird von ungewöhnlichen Tieren und einer bedrohlich wirkenden Vogelscheuche heimgesucht. Die drei ??? gehen den beängstigenden Vorfällen nach und untersuchen, wer oder was hinter den Erscheinungen steckt.",
+    "beschreibung": "Kribbelnde Spannung im wahrsten Sinne des Wortes verheißt dieser Fall – die drei ??? juckt das nicht. Gilt es doch der attraktiven Letitia Radford beizustehen, die zwar im Luxus lebt, sich aber von allerlei Krabbelndem und obendrein einer lebendig gewordenen Vogelscheuche bedroht sieht! Der mutige Entschluss, es mit Ameisen und Schlimmerem aufzunehmen, bringt die drei ??? mit sonderbaren Zeitgenossen in Berührung …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38467,12 +38472,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=13",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/032/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 32; Ausgabedaten separat."
   },
   {
     "nr": 11614,
     "titel": "Der Zauberspiegel (Lesung)",
-    "beschreibung": "Im Haus von Mrs. Darnley scheint es in einem alten spanischen Spiegel zu spuken. Nächtliche Geräusche und weitere seltsame Vorfälle wecken den Spürsinn der Detektive. Sie untersuchen den Spiegel und die Geschichte, die sich dahinter verbirgt.",
+    "beschreibung": "Justus, Peter und Bob sind ja glücklicherweise schon allerlei gewohnt. Wenn also jemand erzählt, in einem riesigen, spanischen Spiegel, der Mrs. Darnley gehört, spuke es, und wenn dann nachts in Mrs. Darnleys Haus seltsame Geräusche zu hören sind, dann kriegt zumindest Justus weniger eine Gänsehaut, als vielmehr Lust, der Sache auf den Grund zu gehen. Kaum beginnen die drei ??? zu ermitteln, stoßen sie auch schon auf jede Menge Verdächtiges: Ein Spanier, der sich für den Spiegel interessiert, wird zusammengeschlagen; der Präsident des Staates Ruffino weiß Geheimnisvolles vom Spiegel und warnt vor einem gewissen Juan Gomez; politische Intrigen scheinen sich am Spiegel zu entzünden – schließlich wird sogar ein Junge entführt! Und das alles wegen eines alten Spiegels? Sehr merkwürdig! Doch unsere drei cleveren Detektive werden die Wahrheit herausfinden – wetten?",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38523,12 +38528,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=14",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/016/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 16; Ausgabedaten separat."
   },
   {
     "nr": 11615,
     "titel": "Die schwarze Katze (Lesung)",
-    "beschreibung": "In einem Wanderzirkus beobachtet Justus, wie ein Unbekannter eine bestimmte Stoffkatze unbedingt erwerben will und sie schließlich stiehlt. Weitere rätselhafte Zwischenfälle im Zirkus und ein geheimnisvoller Mann mit Tätowierung bringen die drei Detektive auf die Spur des Falls.",
+    "beschreibung": "In einem kleinen Wanderzirkus wittern die drei jungen Detektive Justus, Peter und Bob ihren neuesten Fall. Denn wenn ein finster aussehender Mann mit Gewalt eine hässliche schwarze Stoffkatze – den Hauptgewinn einer Schießbude – an sich bringen will, sie schließlich stiehlt und am nächsten Tag per Zeitungsanzeige nach weiteren Stoffkatzen fahndet, dann muss irgendetwas dahinterstecken. Außerdem: Wieso trifft den Wanderzirkus seit Wochen ein Unglücksfall nach dem anderen? Und wer ist der Unbekannte mit der auffallenden Tätowierung, der immer wieder im Zirkus auftaucht, aber in brenzligen Momenten spurlos verschwindet? Justus und seine Freunde setzen sich ihm und der gestohlenen Katze auf die Spur …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38579,12 +38584,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=15",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/004/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 4; Ausgabedaten separat."
   },
   {
     "nr": 11616,
     "titel": "Der gestohlene Preis (Lesung)",
-    "beschreibung": "Justus soll nach Jahren erneut mit seiner früheren Rolle als Kinderfilmstar in die Öffentlichkeit treten. Während eines Wiedersehens mit der Filmwelt entwickeln sich merkwürdige Ereignisse. Die drei Detektive nehmen die Spur auf.",
+    "beschreibung": "Die Vergangenheit holt Justus wieder ein.\nEr hat als Kind in dem Film \"Die kleinen Strolche\" mitgespielt. Nun soll er noch einmal als \"Baby Fatso\" ins Licht der Öffentlichkeit treten. Das gefällt ihm überhaupt nicht, doch plötzlich entwickelt sich ein Fall für die drei Detektive daraus und ihr Interesse ist geweckt. Vor allem, als sie erfahren, dass es um 20.000 Dollar geht.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38633,12 +38638,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=16",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/044/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 44; Ausgabedaten separat."
   },
   {
     "nr": 11617,
     "titel": "Der sprechende Totenkopf (Lesung)",
-    "beschreibung": "Justus ersteigert einen alten Koffer mit zunächst unbekanntem Inhalt. Das Fundstück und ein sprechender Totenkopf lösen eine Reihe gefährlicher Verwicklungen aus. Die Detektive versuchen zu klären, was die Hinterlassenschaft bedeutet und wer sich dafür interessiert.",
+    "beschreibung": "Peter und Bob halten von Anfang an nicht viel davon, dass ihr Freund Justus auf einer Versteigerung ausgerechnet einen uralten Koffer mit unbekanntem Inhalt ersteigern will. Hätten sie geahnt, welch gefährliche Verwicklungen sich aus dem Besitz des Koffers ergeben würden – sie hätten noch weit heftiger protestiert! Nicht genug damit, dass er neben den Kleidern und Utensilien eines Zauberkünstlers einen Totenkopf enthält; der merkwürdige Schädel kann auch noch sprechen! Ziemlicher Schock für die drei Detektive, die keinesfalls an Spuk glauben. Und kaum beginnen sie, dieses Geheimnis zu ergründen, da ist schon eine ganze Bande Dunkelmänner hinter ihnen und dem Koffer her. Die rätselhaften Sprüche des Totenkopfes führen die drei ??? zu einer wahrsagenden Zigeunerin und dann auf die Spur eines verschollenen Zauberkünstlers und eines unaufgeklärten Bankraubes. Doch als sie den letzten Hinweis zur Lösung des Falles in den Händen halten, scheint alles schiefzugehen …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38687,12 +38692,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=17",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/006/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 6; Ausgabedaten separat."
   },
   {
     "nr": 11618,
     "titel": "Die flüsternde Mumie (Lesung)",
-    "beschreibung": "Professor Yarborough besitzt eine Mumie, aus deren Nähe rätselhafte Laute in einer alten ägyptischen Sprache zu hören sind. Die drei Detektive wollen herausfinden, wie das vermeintlich übernatürliche Phänomen zustande kommt und wer daran interessiert sein könnte.",
+    "beschreibung": "Die drei jungen Detektive Justus, Peter und Bob sind davon überzeugt: Eine tausendjährige Mumie kann nicht flüstern. Aber die Mumie, die im Besitz des berühmten Ägyptologen Professor Yarborough ist, flüstert dennoch, und zwar in einem altägyptischen Dialekt, den niemand verstehen kann. Die drei ??? sind entschlossen, das Geheimnis zu lösen, auch wenn der Fluch der Mumie sie treffen sollte. Ein großer und ein kleiner Libyer, eine abessinische Katze zuviel und Diebe aus Beruf und Leidenschaft legen ihnen dabei allerhand Schwierigkeiten in den Weg. Ob dieser Fall nicht doch zu kompliziert für die drei ??? ist?",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38739,12 +38744,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=18",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/010/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 10; Ausgabedaten separat."
   },
   {
     "nr": 11619,
     "titel": "Die silberne Spinne (Lesung)",
-    "beschreibung": "Lars Holmqvist droht in Magnusstad um sein Erbe gebracht zu werden. Die drei Detektive wollen ihrem Freund helfen. Als das wertvolle Symbol der silbernen Spinne in ihrem Zimmer auftaucht, geraten sie selbst in den Mittelpunkt einer Intrige.",
+    "beschreibung": "Verschwörung in Magnusstad: Der junge Lars Holmqvist soll um sein Erbe gebracht werden. Seine Freunde, Justus, Peter und Bob wollen ihm helfen, geraten dabei aber selbst in eine gefährliche Lage: Plötzlich ist die legendäre silberne Spinne, die für Lars und ganz Magnusstad eine besondere Bedeutung hat, in ihrem Zimmer.\nDie Feinde von Lars möchten den drei ??? offensichtlich einen Raub in die Schuhe schieben. Eine abenteuerliche Verfolgungsjagd beginnt …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38797,12 +38802,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=19",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/024/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 24; Ausgabedaten separat."
   },
   {
     "nr": 11620,
     "titel": "Der Höhlenmensch (Lesung)",
-    "beschreibung": "Nach dem Fund eines vorgeschichtlichen Skeletts in Citrus Grove kommt es zu merkwürdigen Beobachtungen. Ein Museumswächter will das Skelett in der Nacht in Bewegung gesehen haben. Die drei Detektive suchen nach einer Erklärung für das Phänomen.",
+    "beschreibung": "Seit in Citrus Grove das vorgeschichtliche Skelett eines Menschen gefunden wurde, passieren seltsame Dinge … Zigeuner-John, der vor dem Museum Wache hält, behauptet sogar, er habe in der Nacht den lebendig gewordenen Höhlenmenschen weglaufen sehen! Neugierig und ahnungsvoll machen sich die drei ??? ans Beobachten. Und tatsächlich – allmählich kristallisiert sich heraus, dass hier verschiedene kriminelle Vorgänge parallel laufen.",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38850,12 +38855,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=20",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/035/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 35; Ausgabedaten separat."
   },
   {
     "nr": 11621,
     "titel": "Die gefährliche Erbschaft (Lesung)",
-    "beschreibung": "Marcus Towne hinterlässt sein Vermögen nicht auf gewöhnliche Weise, sondern in Form mehrerer Rätsel. Die drei Detektive müssen den ungewöhnlichen letzten Willen entschlüsseln und herausfinden, warum der Einsiedler die Suche so kompliziert gestaltet hat.",
+    "beschreibung": "Der geheimnisvolle Einsiedler Marcus Towne, genannt Dingo, hinterlässt ein mysteriöses Testament. Es ist in Form einer mehrteiligen Rätselaufgabe abgefasst – das Vermögen soll demjenigen zufallen, der das Rätsel um diesen seltsamen \"letzten Willen\" löst. Warum setzte Dingo ein so verrücktes Testament auf? Wollte er damit eventuellen Erbschleichern einen Stein in den Weg legen? Die rechtmäßigen Erben wenden sich zusammen mit dem Rechtsanwalt an die drei ??? und bitten um Hilfe beim Rätsellösen. Rätsel für Rätsel beginnen nun die drei ??? zu entwirren. Sie stellen bald fest, dass man leicht in die Irre geht, wenn ein Rätsel- und Ränkeschmied zur Nachwelt spricht. Aber nicht nur das bereitet ihnen Kopfzerbrechen. Seit sie den Fall übernommen haben, sind sie von lauernden Gefahren und ungeahnten Bedrohungen umgeben …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38904,12 +38909,12 @@
     "coverSource": "EUROPA",
     "coverSourceUrl": "https://www.dreifragezeichen.de/header-und-footer/news/holger-mahlich-liest-und-die-gefahrliche-erbschaft-1",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/017/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 17; Ausgabedaten separat."
   },
   {
     "nr": 11622,
     "titel": "Die rätselhaften Bilder (Lesung)",
-    "beschreibung": "Der Maler Joshua Cameron hinterlässt eine Serie nummerierter Gemälde mit scheinbar identischem Motiv. Als sich unerwartet mehrere Personen dafür interessieren, untersuchen die drei ???, welche Botschaft in den Bildern stecken könnte.",
+    "beschreibung": "Allzu viel ist es ja nicht, was der alte Maler Joshua Cameron hinterlassen hat – und obendrein blieb er die Miete schuldig! Aber ein merkwürdiger Kauz muss er gewesen sein: Zeigen doch die 20 nummerierten Ölbilder aus seinem Nachlass alle dasselbe Motiv, nämlich sein Wohnhaus. Dies und die Tatsache, dass sich nicht nur eine Gräfin und ihr Verwalter, sondern auch mehrere Unbekannte und ein Kunsthändler auffällig für die Bilder interessieren, bringen die drei ??? auf den Plan. Sind die Gemälde vielleicht doch nicht ganz so wertlos? Vielleicht besteht da auch irgendein Zusammenhang mit den wirren Worten, die Cameron vor seinem Tod im Fieber gestammelt hatte … Während Justus, Peter und Bob ermitteln, versucht ihr alter Rivale Skinny Norris, ihnen Steine in den Weg zu legen. Das wird am Ende für ihn selbst gefährlich. Nur gut, dass Justus rechtzeitig eine Erleuchtung kommt!",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -38960,12 +38965,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=22",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/009/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 9; Ausgabedaten separat."
   },
   {
     "nr": 11623,
     "titel": "Der schrullige Millionär (Lesung)",
-    "beschreibung": "Der wohlhabende Mr. Pilcher erleidet während der Verlobungsfeier seiner Tochter einen schweren Anfall und verschwindet kurz darauf. Die drei Detektive untersuchen, was mit ihm geschehen ist und welche Rolle sein Umfeld spielt.",
+    "beschreibung": "Als bei der Verlobung seiner Tochter ein Teller zu Boden fällt, erleidet der geizige Millionär Pilcher einen Herzanfall. Er scheint dem Tode nahe, doch dann ist er plötzlich verschwunden. Wurde er entführt? Die drei Detektive versuchen, das Rätsel zu lösen, und Justus fordert seine \"Kollegen\" zum logischen Denken auf …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -39018,12 +39023,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=23",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/046/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 46; Ausgabedaten separat."
   },
   {
     "nr": 11624,
     "titel": "Das Bergmonster (Lesung)",
-    "beschreibung": "Die Suche nach einem Schlüssel führt die drei ??? in die Berge und in den Umkreis der Familie Hammond. Merkwürdige Vorgänge und widersprüchliches Verhalten der Beteiligten machen aus dem zunächst harmlosen Auftrag eine Untersuchung über ein rätselhaftes Wesen.",
+    "beschreibung": "Das neue Abenteuer, das Justus, Peter und Bob zu bestehen haben, fängt ganz harmlos an: mit der Suche nach einem Schlüssel. Doch bald schon häufen sich verdächtige Vorgänge. Warum hat Kathleen Hammond, die angeblich so geschäftstüchtig ist, solche Hemmungen, wenn sie eine Unterschrift leisten soll? Wozu baut ihr Mann hinter dem kleinen Gasthof für die wenigen Gäste ein so großes Schwimmbecken? Auf dem Berg hinter dem Haus entdecken die drei ??? geheimnisvolle Spuren von einem übergroßen Fußabdruck. Dann kommen sie dahinter, dass ein Gast des Hauses es anscheinend auf Kathleens Geld abgesehen hat. Aber trotz vieler Anhaltspunkte wollen die Ermittlungen diesmal nicht recht vorangehen …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -39071,12 +39076,12 @@
     "coverSource": "3Fragezeichen.de – Hörbucharchiv",
     "coverSourceUrl": "https://www.3fragezeichen.de/hbuchdb.php?buch=24",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/014/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 14; Ausgabedaten separat."
   },
   {
     "nr": 11625,
     "titel": "Der weinende Sarg (Lesung)",
-    "beschreibung": "Ein Hinweis des jungen Michael führt die Detektive auf die Spur eines verborgenen Tresors. Rätselhafte Totenköpfe an einem Sarg könnten den Weg weisen. Doch rund um die alte Grabstätte geschehen unheimliche Dinge.",
+    "beschreibung": "Die drei Detektive sind dem Geheimnis eines verborgenen Tresors auf der Spur. Der neugierige Michael ist es, der ihnen den ersten Tipp gibt; drei Totenköpfe auf einem Sarg scheinen Wegweiser zu sein. Doch schnell wird es gefährlich, denn in der Nähe des Sargs ist es nicht geheuer – schon gar nicht, wenn mitten in der Nacht das Käuzchen ruft …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -39126,12 +39131,12 @@
     "archiveGroup": "archive",
     "metadataReview": "ergänzungsbedarf",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/042/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 42; Ausgabedaten separat."
   },
   {
     "nr": 11626,
     "titel": "Der Hexengarten (Lesung)",
-    "beschreibung": "Ein Schulkamerad Peters bittet die drei Detektive um Hilfe: Im Gewächshaus eines benachbarten Anwesens sind seltsame Lichter und Stimmen zu beobachten. Die Jungen wollen herausfinden, was hinter den vermeintlichen Geisterpflanzen steckt.",
+    "beschreibung": "Die drei ??? sollen gegen Geisterpflanzen ermitteln? Zunächst hält Peter den Auftrag seines Schulkameraden Jesse für einen Scherz. Doch der meint es ernst – denn das mysteriöse Leuchten und die körperlosen Stimmen im Gewächshaus eines benachbarten Anwesens scheinen echt zu sein. Als Jesses Schwester behauptet, das Anwesen gehöre einer Hexenfamilie, werden die Detektive hellhörig …",
     "rockyRanking": null,
     "collection": "reading",
     "archiveCategory": "reading",
@@ -39179,7 +39184,7 @@
     "archiveGroup": "archive",
     "metadataReview": "basis-vorhanden",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/184/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 184; Ausgabedaten separat."
   },
   {
     "nr": 11627,
@@ -39531,7 +39536,7 @@
   {
     "nr": 11901,
     "titel": "Das Gespensterschloss (Schweizer Hörspiel)",
-    "beschreibung": "Ein altes Schloss ist für seine unheimlichen Erscheinungen bekannt. Justus, Peter und Bob untersuchen den vermeintlichen Spuk und wollen klären, wer Besucher von dem Gebäude fernhalten möchte. Die Suche führt sie in die Geschichte des Schlosses.",
+    "beschreibung": "Die drei ???, hinter denen sich die jungen Detektive Justus, Peter und Bob verbergen, helfen unwahrscheinliche Ereignisse zu klären. Wer könnte ein Interesse daran haben, den Spuk im Schloss zu veranstalten?\nWer möchte unbedingt Besucher vom Schloss fernhalten? Zusammen mit seinen Freunden versucht Justus dem Geheimnis auf die Spur zu kommen. Werden sie es schaffen, sich als jüngste Detektei ihre Sporen zu verdienen? Wird es ihnen gelingen, das Geheimnis des Gespensterschlosses aufzuklären?",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39564,12 +39569,12 @@
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
     "coverSourceUrl": "https://www.rocky-beach.com/cover/001-cover.html",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/011/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 11; Ausgabedaten separat."
   },
   {
     "nr": 11902,
     "titel": "Das Riff der Haie (Schweizer Hörspiel)",
-    "beschreibung": "Ein Ausflug mit Bobs Vater an das Riff der Haie bringt die Detektive in ein unerwartetes Abenteuer. Unwetter, verdächtige Vorgänge auf dem Meer und rätselhafte Signale führen sie auf die Spur eines gefährlichen Falls.",
+    "beschreibung": "Von dem Augenblick an, als Bobs Vater die drei ??? einlädt, ihn zum \"Riff der Haie\" zu begleiten, werden die Jungen in turbulentes und rätselhaftes Geschehen zu Lande und zu Wasser verstrickt: ein Hurrikan, Haie, U-Boote, Kriminelle und Morsezeichen aus Rauch.\nNie zuvor sind die drei Detektive in einen so wilden, verwirrenden und gefährlichen Strudel von Ereignissen geraten!",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39609,12 +39614,12 @@
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
     "coverSourceUrl": "https://www.rocky-beach.com/cover/030-cover.html",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/030/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 30; Ausgabedaten separat."
   },
   {
     "nr": 11903,
     "titel": "Der rasende Löwe (Schweizer Hörspiel)",
-    "beschreibung": "Im Tierpark Dschungelland verhalten sich mehrere Raubtiere ungewöhnlich und verlassen nachts ihre Gehege. Die Detektive suchen nach einer Erklärung und stoßen dabei auf merkwürdige Interessen rund um den Schrottplatz und die Geschäfte einiger Beteiligter.",
+    "beschreibung": "Zur Zeit langweilen sich Justus, Peter und Bob ziemlich. Doch im richtigen Moment gibt es einen interessanten Fall: Der sonst so sanfte Löwe George – die Attraktion in Jim Halls \"Dschungelland\", einem Tierpark für Touristen – ist in letzter Zeit so unruhig. Besonders nachts …\nUnd nicht nur George, sondern auch ein Gorilla und sogar ein schwarzer Panther streifen hier plötzlich frei herum. Da kann einem schon etwas mulmig werden. Wer könnte Interesse daran haben, wilde Tiere aus ihren Käfigen zu lassen? Und warum sind Eisenstäbe aus der Trödelhandlung von Justus' Onkel auf einmal so gefragt? Außerdem müssen Justus, Peter und Bob noch so seltsame Typen wie Hank Murphy und Olsen auf die Schliche kommen, und dabei geraten sie prompt in Lebensgefahr. Denn mit wilden Tieren und dunklen Gestalten ist nicht zu spaßen …",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39647,12 +39652,12 @@
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
     "coverSourceUrl": "https://www.rocky-beach.com/cover/016-cover.html",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/015/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 15; Ausgabedaten separat."
   },
   {
     "nr": 11904,
     "titel": "Der Super-Papagei (Schweizer Hörspiel)",
-    "beschreibung": "Die Suche nach einem entflogenen Papagei bringt Justus, Peter und Bob auf die Spur einer Gruppe von Vögeln mit ungewöhnlichen, verschlüsselten Sprüchen. Mehrere Interessenten wollen den Tieren zuvorkommen; die Detektive müssen herausfinden, was sich hinter den Botschaften verbirgt.",
+    "beschreibung": "Der Auftrag an die drei Detektive hört sich recht harmlos an: Sie sollen einen entflogenen Papagei suchen. Doch kaum beginnen sie mit ihren Nachforschungen, da scheinen sich plötzlich noch einige andere Leute sehr für diesen Papagei zu interessieren. Vielleicht deshalb, weil er lateinische Sprüche zitieren kann? Aber bald geht es nicht mehr nur um einen, sondern um sieben Papageien – und alle sieben führen höchst seltsame Reden. Ob da nicht eine geheime Botschaft dahintersteckt? Jedenfalls sind auch ein jähzorniger Kunsthändler und ein berüchtigter Meisterdieb hinter den Vögeln her.\nDie drei ??? müssen sich ganz schön die hellen Köpfe zerbrechen, ehe sie diesen abenteuerlichen Fall aufklären und eine wohlverdiente Belohnung einheimsen …",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39690,12 +39695,12 @@
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
     "coverSourceUrl": "https://www.rocky-beach.com/cover/002-cover.html",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/001/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 1; Ausgabedaten separat."
   },
   {
     "nr": 11905,
     "titel": "Der Ameisenmensch (Schweizer Hörspiel)",
-    "beschreibung": "Letitia Radford wird von ungewöhnlichen Tieren und einer bedrohlich wirkenden Vogelscheuche heimgesucht. Die drei ??? gehen den beängstigenden Vorfällen nach und untersuchen, wer oder was hinter den Erscheinungen steckt.",
+    "beschreibung": "Kribbelnde Spannung im wahrsten Sinne des Wortes verheißt dieser Fall – die drei ??? juckt das nicht. Gilt es doch der attraktiven Letitia Radford beizustehen, die zwar im Luxus lebt, sich aber von allerlei Krabbelndem und obendrein einer lebendig gewordenen Vogelscheuche bedroht sieht! Der mutige Entschluss, es mit Ameisen und Schlimmerem aufzunehmen, bringt die drei ??? mit sonderbaren Zeitgenossen in Berührung …",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39731,12 +39736,12 @@
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
     "coverSourceUrl": "https://www.rocky-beach.com/cover/029-cover.html",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/032/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 32; Ausgabedaten separat."
   },
   {
     "nr": 11906,
     "titel": "Der unheimliche Drache (Schweizer Hörspiel)",
-    "beschreibung": "Ein Auftrag zur Suche nach entlaufenen Hunden führt die drei Detektive an die Küste. Berichte über ein Seeungeheuer, ein Höhlenlabyrinth und merkwürdige technische Vorrichtungen lassen sie an einem gewöhnlichen Suchauftrag zweifeln.",
+    "beschreibung": "Ein paar entlaufene Hunde zu suchen – naja, das ist normalerweise kein besonders verlockender Auftrag für drei clevere Detektive. Doch kaum beginnen Justus, Peter und Bob mit der Suche, da erzählt ihnen der Hundebesitzer, Mr. Allen, von einem Seeungeheuer, das er an der Küste gesichtet haben will. Wie bitte – Seeungeheuer? Doch Mr. Allen hat nicht gescherzt. Die drei ??? stoßen bei ihren Nachforschungen nicht nur auf einen anscheinend leibhaftigen Drachen, der unheimlich hustet, sondern auch auf ein mysteriöses Höhlenlabyrinth, auf verschiebbare Felswände, bewaffnete Froschmänner und manch andere Merkwürdigkeiten. Wem gehört zum Beispiel die unheimliche Stimme am Telefon? Und was ist dieser Mr. Shelby für ein Mensch? Er nennt sich Spezialist für Tricks und Späße aller Art – aber bald stellt sich heraus, dass man auch mit Tricks und Späßen entschieden zu weit gehen kann …",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39774,12 +39779,12 @@
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
     "coverSourceUrl": "https://www.rocky-beach.com/cover/014-cover.html",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/007/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 7; Ausgabedaten separat."
   },
   {
     "nr": 11907,
     "titel": "Die flammende Spur (Schweizer Hörspiel)",
-    "beschreibung": "Mehrere undurchsichtige Beteiligte interessieren sich für einen zweiköpfigen Adler, den ein verschwundener Töpfer als Anhänger trug. Rätselhafte Feuerspuren und die Suche nach dem Mann führen die drei Detektive in einen gefährlichen Fall.",
+    "beschreibung": "Warum sind die beiden undurchsichtigen Fremden, sowie ein weiterer Verdächtiger, alle hinter dem Symbol eines zweiköpfigen Adlers her – so einem Adler, wie ihn der spurlos verschwundene alte Töpfer – genannt \"der Potter\" – um den Hals hängen hat. Flammende Fußspuren im Potterschen Haus bringen die Tochter des Potters an den Rand der Hysterie. Mit gewohntem Forscherdrang und üblicher Tatkraft versuchen die drei ??? hinter das Geheimnis zu kommen.",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39817,12 +39822,12 @@
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
     "coverSourceUrl": "https://www.rocky-beach.com/cover/015-cover.html",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/020/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 20; Ausgabedaten separat."
   },
   {
     "nr": 11908,
     "titel": "Der magische Kreis (Schweizer Hörspiel)",
-    "beschreibung": "Ein Brand in einem Verlag und gestohlene Filme der Schauspielerin Madeleine Bainbridge beschäftigen die drei Detektive. Auch das Manuskript ihrer Erinnerungen verschwindet. Die Ermittlungen führen in die Vergangenheit der Schauspielerin und ihres Umfelds.",
+    "beschreibung": "In Santa Monica geschehen an einem Abend gleich zwei folgenschwere Ereignisse: Ein Verlag geht in Flammen auf – und im benachbarten Filmlabor werden sämtliche Filme der bekannten Schauspielerin Madeleine Bainbridge gestohlen. Als dann auch noch das Manuskript der Memoiren Madeleine Bainbridges verschwindet, ist den drei ???, Justus, Peter und Bob, klar, dass hier etwas nicht mit rechten Dingen zugeht.\nDie Nachforschungen, die sie anstellen, führen die drei Detektive in das unheimliche Reich der Magie. Alles erscheint undurchschaubar. Was bedeutet der magische Kreis, in dem die Zahl 13 eine so große Rolle spielt? Was verbirgt sich hinter Madeleine Bainbridges rätselhafter Vergangenheit und was ist wahr an der Behauptung, sie sei eine Hexe? Gibt es den Mord durch Magie?",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39868,12 +39873,12 @@
     "coverSource": "Rocky-Beach.com – Tudor-Kassettencover",
     "coverSourceUrl": "https://www.rocky-beach.com/cover/027-cover.html",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/027/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 27; Ausgabedaten separat."
   },
   {
     "nr": 11921,
     "titel": "The Secret of Terror Castle",
-    "beschreibung": "Ein altes Schloss ist für seine unheimlichen Erscheinungen bekannt. Justus, Peter und Bob untersuchen den vermeintlichen Spuk und wollen klären, wer Besucher von dem Gebäude fernhalten möchte. Die Suche führt sie in die Geschichte des Schlosses.",
+    "beschreibung": "Die drei ???, hinter denen sich die jungen Detektive Justus, Peter und Bob verbergen, helfen unwahrscheinliche Ereignisse zu klären. Wer könnte ein Interesse daran haben, den Spuk im Schloss zu veranstalten?\nWer möchte unbedingt Besucher vom Schloss fernhalten? Zusammen mit seinen Freunden versucht Justus dem Geheimnis auf die Spur zu kommen. Werden sie es schaffen, sich als jüngste Detektei ihre Sporen zu verdienen? Wird es ihnen gelingen, das Geheimnis des Gespensterschlosses aufzuklären?",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39906,12 +39911,12 @@
     "archiveGroup": "archive",
     "metadataReview": "basis-vorhanden",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/011/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 11; Ausgabedaten separat."
   },
   {
     "nr": 11922,
     "titel": "The Mystery of the Stuttering Parrot",
-    "beschreibung": "Die Suche nach einem entflogenen Papagei bringt Justus, Peter und Bob auf die Spur einer Gruppe von Vögeln mit ungewöhnlichen, verschlüsselten Sprüchen. Mehrere Interessenten wollen den Tieren zuvorkommen; die Detektive müssen herausfinden, was sich hinter den Botschaften verbirgt.",
+    "beschreibung": "Der Auftrag an die drei Detektive hört sich recht harmlos an: Sie sollen einen entflogenen Papagei suchen. Doch kaum beginnen sie mit ihren Nachforschungen, da scheinen sich plötzlich noch einige andere Leute sehr für diesen Papagei zu interessieren. Vielleicht deshalb, weil er lateinische Sprüche zitieren kann? Aber bald geht es nicht mehr nur um einen, sondern um sieben Papageien – und alle sieben führen höchst seltsame Reden. Ob da nicht eine geheime Botschaft dahintersteckt? Jedenfalls sind auch ein jähzorniger Kunsthändler und ein berüchtigter Meisterdieb hinter den Vögeln her.\nDie drei ??? müssen sich ganz schön die hellen Köpfe zerbrechen, ehe sie diesen abenteuerlichen Fall aufklären und eine wohlverdiente Belohnung einheimsen …",
     "rockyRanking": null,
     "collection": "foreign",
     "archiveCategory": "foreign",
@@ -39947,6 +39952,6 @@
     "coverSource": "Rocky-Beach.com – Rainbow-Kassettencover",
     "coverSourceUrl": "https://www.rocky-beach.com/cover/002-cover.html",
     "descriptionSource": "https://dreimetadaten.de/data/Serie/001/metadata.json",
-    "descriptionBasis": "Gemeinsame Buchvorlage; nicht als ausgabenspezifischer Klappentext ausgegeben"
+    "descriptionBasis": "Inhalt der Originalfolge 1; Ausgabedaten separat."
   }
 ]
