@@ -1,14 +1,15 @@
-import { appState, availableEpisode, recommendableEpisode, clamp, normalizeText, RATING_VALUES, saveUser, unique } from './core.js';
+import { appState, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, clamp, normalizeText, RATING_VALUES, saveUser, unique } from './core.js';
 
 function rockyQuality(episode) {
-  const value = Number(episode.rockyRanking); if (!Number.isFinite(value)) return 0;
+  if(episode.rockyRanking==null)return 0; const value = Number(episode.rockyRanking); if (!Number.isFinite(value)) return 0;
   return clamp((3.15 - value) / 1.8,-0.25,1.15);
 }
 function episodeFeatures(episode) {
   const out = [];
   for (const label of episode.featuredCharacters || []) out.push({ key:`character:${normalizeText(label)}`,label,type:'character',weight:1.55 });
   if (episode.author) out.push({ key:`author:${normalizeText(episode.author)}`,label:episode.author,type:'author',weight:.82 });
-  for (const label of episode.tags || []) out.push({ key:`tag:${normalizeText(label)}`,label,type:'tag',weight:.72 });
+  for (const label of episode.themeTags??episode.tags??[]) out.push({ key:`tag:${normalizeText(label)}`,label,type:'tag',weight:.72 });
+  for(const label of episode.secondaryTags||[])out.push({key:`tag:${normalizeText(label)}`,label,type:'tag',weight:.24});
   if (episode.era) out.push({ key:`era:${normalizeText(episode.era)}`,label:episode.era,type:'era',weight:.34 });
   if (episode.scriptAuthor) out.push({ key:`script:${normalizeText(episode.scriptAuthor)}`,label:episode.scriptAuthor,type:'script',weight:.28 });
   return out;
@@ -76,10 +77,11 @@ function relistenBoost(episode) {
   return clamp(Math.log2(days+2)/5.5,0,.95);
 }
 export function recommendationCandidates({
-  time='any',mood='any',author='all',era='all',status='unheard',timeMatcher,moodMatcher
+  time='any',mood='any',author='all',era='all',status='unheard',timeMatcher,moodMatcher,collection='central',tags=[],mode='and',includeSecondary=false
 } = {}) {
   const profile = buildTasteProfile();
   return appState.catalog.filter((episode) => recommendableEpisode(episode) && !isSuppressed(episode.nr))
+    .filter(episode=>matchesArchiveGroup(episode,collection)&&matchesEpisodeTags(episode,tags,mode,includeSecondary))
     .filter((episode) => {
       const heard=Boolean(appState.user.episodes?.[episode.nr]?.heard);
       if(status==='heard') return heard;
@@ -167,7 +169,7 @@ export function adjustFeatureFeedback(featureKey,direction) {
 export function feedbackOptions(episode) { return episodeFeatures(episode).filter((item,index,all) => all.findIndex((candidate) => candidate.key === item.key) === index).slice(0,8); }
 export function similarEpisodes(episode,limit=6) {
   const base = new Set(episodeFeatures(episode).map((item) => item.key));
-  return appState.catalog.filter((candidate) => candidate.nr !== episode.nr && availableEpisode(candidate)).map((candidate) => {
+  return appState.catalog.filter((candidate) => candidate.nr !== episode.nr && recommendableEpisode(candidate)).map((candidate) => {
     const overlap = episodeFeatures(candidate).filter((item) => base.has(item.key)); let score = overlap.reduce((sum,item) => sum + item.weight,0);
     if (candidate.author && candidate.author === episode.author) score += .8; if (candidate.era && candidate.era === episode.era) score += .18; score += rockyQuality(candidate) * .35;
     return { episode:candidate,score,reasons:overlap.map((item) => item.label).slice(0,3) };
