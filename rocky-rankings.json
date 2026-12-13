@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-12T19:37:09.355Z",
+  "updatedAt": "2026-12-13T14:54:49.912Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -72,21 +72,21 @@
     },
     "12": {
       "title": "Der seltsame Wecker",
-      "rating": 1.9265,
+      "rating": 1.9266,
       "rank": 25,
-      "votes": 1307
+      "votes": 1308
     },
     "13": {
       "title": "Der lachende Schatten",
-      "rating": 2.4005,
+      "rating": 2.4002,
       "rank": 85,
-      "votes": 1166
+      "votes": 1167
     },
     "14": {
       "title": "Das Bergmonster",
-      "rating": 2.5204,
+      "rating": 2.52,
       "rank": 101,
-      "votes": 1174
+      "votes": 1175
     },
     "15": {
       "title": "Der rasende Löwe",
@@ -319,7 +319,7 @@
     "53": {
       "title": "Die Automafia",
       "rating": 3.0088,
-      "rank": 177,
+      "rank": 176,
       "votes": 904
     },
     "54": {
@@ -654,33 +654,33 @@
     },
     "109": {
       "title": "Gefährliches Quiz",
-      "rating": 3.2052,
+      "rating": 3.2061,
       "rank": 206,
-      "votes": 955
+      "votes": 956
     },
     "110": {
       "title": "Panik im Park",
-      "rating": 3.4054,
-      "rank": 231,
-      "votes": 967
+      "rating": 3.406,
+      "rank": 232,
+      "votes": 968
     },
     "111": {
       "title": "Die Höhle des Grauens",
-      "rating": 2.6436,
+      "rating": 2.6429,
       "rank": 119,
-      "votes": 923
+      "votes": 924
     },
     "112": {
       "title": "Schlucht der Dämonen",
-      "rating": 3.4055,
-      "rank": 232,
-      "votes": 841
+      "rating": 3.405,
+      "rank": 231,
+      "votes": 842
     },
     "113": {
       "title": "Das Auge des Drachen",
-      "rating": 2.4186,
+      "rating": 2.4181,
       "rank": 90,
-      "votes": 970
+      "votes": 971
     },
     "114": {
       "title": "Die Villa der Toten",
@@ -721,7 +721,7 @@
     "120": {
       "title": "Der schwarze Skorpion",
       "rating": 3.0079,
-      "rank": 176,
+      "rank": 175,
       "votes": 882
     },
     "121": {
@@ -822,9 +822,9 @@
     },
     "137": {
       "title": "Pfad der Angst",
-      "rating": 3.0069,
-      "rank": 175,
-      "votes": 434
+      "rating": 3.0115,
+      "rank": 177,
+      "votes": 435
     },
     "138": {
       "title": "Die geheime Treppe",
@@ -1242,9 +1242,9 @@
     },
     "207": {
       "title": "Die falschen Detektive",
-      "rating": 2.8392,
+      "rating": 2.84,
       "rank": 151,
-      "votes": 199
+      "votes": 200
     },
     "208": {
       "title": "Kelch des Schicksals",
