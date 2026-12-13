@@ -35856,7 +35856,7 @@
   {
     "nr": 11308,
     "titel": "Das Dorf der Teufel",
-    "beschreibung": "Auf der Suche nach einem verschwundenen Freund Mortons gelangen Justus, Peter und Bob nach Redwood Falls. Die Bewohner des abgeschiedenen Dorfes halten sich bewusst von technischen Neuerungen fern. Was zunächst wie ein ungewöhnlicher Lebensstil aussieht, führt die Detektive bald mitten in ein gefährliches Geheimnis.",
+    "beschreibung": "Die drei ??? staunen nicht schlecht, als sie auf der Suche nach einem vermissten Freund des Chauffeurs Morton in Redwood Falls ankommen. Als wäre die Zeit stehen geblieben … Die Bewohner des abgelegenen Dorfes lehnen jegliche Form des Fortschritts ab. Doch dies ist nicht die einzige Überraschung für Justus, Peter und Bob.\nBereits nach kurzer Zeit überschlagen sich die Ereignisse und das Dorf der Teufel zeigt sein wahres Gesicht …",
     "rockyRanking": null,
     "collection": "planetarium",
     "archiveCategory": "planetarium",
@@ -35993,7 +35993,8 @@
     "availability": "streaming",
     "archiveGroup": "specials",
     "metadataReview": "basis-vorhanden",
-    "descriptionSource": "https://dreimetadaten.de/data/Spezial/Das-Dorf-der-Teufel/metadata.json"
+    "descriptionSource": "https://dreimetadaten.de/data/Spezial/Das-Dorf-der-Teufel/metadata.json",
+    "descriptionBasis": "Originalbeschreibung aus der vom Nutzer bereitgestellten Vorlage."
   },
   {
     "nr": 11309,

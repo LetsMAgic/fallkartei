@@ -231,8 +231,8 @@ test('Story-Metadaten folgen der Originalfolge, Ausgabe und Filme bleiben eigens
 test('Mehrere Fassungen derselben Geschichte sind ein Story-Signal',()=>{
   reset();appState.user.episodes[25]={heard:true,rating:'super'};const a=buildTasteProfile();appState.user.episodes[11309]={heard:true,rating:'super'};const b=buildTasteProfile();assert.equal(a.ratingCount,b.ratingCount);assert.equal(b.exemplars.length,1);assert.equal(a.baseline,b.baseline);assert.equal(a.featureMap.get('tag:mystery').mass,b.featureMap.get('tag:mystery').mass);assert.ok(b.featureMap.get('group:neuvertonungen').mass>0);reset();
 });
-test('Detailansicht: Quellen eingeklappt, keine doppelten Titel, Fassungsstatus separat',async()=>{
- const src=await read('app-controller.js');assert.ok(!src.includes('Inhaltsquelle ansehen'));assert.ok(src.includes("detailDisclosure('sources','Quellen & Inhaltsangabe'"));assert.ok(src.includes('otherStoryKnown(episode)'));const cover=src.slice(src.indexOf('function detailCoverMarkup('),src.indexOf('function ',src.indexOf('function detailCoverMarkup(')+10));assert.ok(!cover.includes('<strong>\${esc(episode.titel)}</strong>'));assert.ok(src.includes('fk-edition-row'));
+test('Detailansicht: Quellen eingeklappt, Titel neben Cover, Fassungsstatus separat',async()=>{
+ const src=await read('app-controller.js');assert.ok(!src.includes('Inhaltsquelle ansehen'));assert.ok(src.includes("detailDisclosure('sources','Quellen & Inhaltsangabe'"));assert.ok(src.includes('otherStoryKnown(episode)'));const cover=src.slice(src.indexOf('function detailCoverMarkup('),src.indexOf('function ',src.indexOf('function detailCoverMarkup(')+10));assert.ok(cover.includes('<strong>\${esc(episode.titel)}</strong>'));assert.ok(cover.includes('episodeTypeLabel(episode)'));assert.ok(src.includes('fk-edition-row'));
 });
 
 
@@ -243,4 +243,9 @@ test('Statische Kataloge enthalten keine abweichenden Story-Texte oder Themen',(
 });
 test('Aktualisierte Originalbeschreibung wird bei der nächsten Synchronisation übernommen',()=>{
   const original=normalizeEpisode({nr:25,collection:'main',titel:'Test',beschreibung:'Neue Testangabe',themeTags:['Mystery'],secondaryTags:['Rätsel']});const variant=normalizeEpisode({nr:11309,collection:'special',archiveCategory:'planetarium',relatedMainNr:25,titel:'Testfassung',beschreibung:'Alter Text',durationMin:90,themeTags:['Grusel']});const result=synchronizeStoryMetadata([variant,original])[0];assert.equal(result.beschreibung,'Neue Testangabe');assert.deepEqual(result.themeTags,['Mystery']);assert.equal(result.durationMin,90);assert.equal(result.searchFields.description,'neue testangabe');
+});
+
+
+test('Das Dorf der Teufel verwendet die bereitgestellte Beschreibung',()=>{
+ const e=byNr.get(11308);assert.ok(e.beschreibung.startsWith('Die drei ??? staunen nicht schlecht'));assert.ok(e.beschreibung.includes('Freund des Chauffeurs Morton'));assert.ok(e.beschreibung.includes('zeigt sein wahres Gesicht'));assert.match(e.descriptionBasis,/bereitgestellten Vorlage/);
 });
