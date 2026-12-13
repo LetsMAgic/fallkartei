@@ -11,12 +11,15 @@ import {execFileSync} from 'node:child_process';
 
 const candidate=fileURLToPath(new URL('../',import.meta.url));
 let root=candidate;
-let blocked='',corrupt='';
+let blocked='',corrupt='',networkUnavailable=false;const offlineIssues=[];
 const legacyCore=execFileSync('git',['show','a229c130bfafa0a69f418d107cc70a17cd688281:core.js'],{cwd:candidate,encoding:'utf8'});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8'};
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    if(networkUnavailable){res.writeHead(503,{'Cache-Control':'no-store'});res.end('Network unavailable');return;}
+    if(pathname==='/offline-fixture/index.html'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end('<!doctype html><title>Offline control</title><p id="offlineControl">Network</p>');return;}
+    if(pathname==='/offline-fixture/sw.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});res.end("self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(new Response('<!doctype html><title>Offline control</title><p id=offlineControl>Worker</p>',{headers:{'Content-Type':'text/html'}}));});");return;}
     if(pathname==='/legacy-core.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(legacyCore);return;}
     if(pathname==='/test-blank'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<!doctype html><title>Regression fixture</title>');return;}
     if(corrupt&&pathname.endsWith(corrupt)){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end('/* fallkartei-build:1.7.4 */');return;}
@@ -76,9 +79,32 @@ try{
   await p.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
   const build=await p.evaluate(async()=>{const reg=navigator.serviceWorker.controller;return await new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=e=>resolve(e.data.build);reg.postMessage({type:'GET_BUILD'},[channel.port2]);});});
   assert.equal(build,'1.7.4');
-  await offline.setOffline(true);await p.reload();await loaded(p);
-  assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.7.4');console.log('PASS coherent offline build');
-  await offline.close();
+  // Separate actual cached navigation during server outage from the browser
+  // automation's network emulation, which can fail before service worker dispatch.
+  networkUnavailable=true;
+  try{
+    await p.goto(url+'?outage=1');await loaded(p);
+    assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.7.4');
+    assert.ok(await p.evaluate(()=>Boolean(navigator.serviceWorker.controller)));
+    console.log('PASS cached build during complete origin outage');
+  }finally{networkUnavailable=false;}
+  try{
+    await offline.setOffline(true);await p.reload({timeout:15000});await loaded(p);
+    assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.7.4');
+    console.log('PASS browser-emulated offline reload');
+  }catch(error){offlineIssues.push(String(error));console.log('OFFLINE EMULATION FAILED:',String(error));}
+  finally{await offline.setOffline(false);await offline.close();}
+  if(offlineIssues.length){
+    const fixture=await browser.newContext({serviceWorkers:'allow'}),control=await fixture.newPage();
+    try{
+      await control.goto(url+'offline-fixture/index.html');
+      await control.evaluate(()=>navigator.serviceWorker.register('./sw.js'));
+      await control.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
+      await control.reload();assert.equal(await control.locator('#offlineControl').textContent(),'Worker');
+      try{await fixture.setOffline(true);await control.reload({timeout:15000});assert.equal(await control.locator('#offlineControl').textContent(),'Worker');}
+      catch(error){console.log('OFFLINE CONTROL ALSO FAILED:',String(error));offlineIssues.push('CONTROL_FAILURE');}
+    }finally{await fixture.setOffline(false);await fixture.close();}
+  }
 
   // An actual legacy core module remains open while the new app migrates the same database.
   const migration=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
@@ -238,4 +264,6 @@ try{
   assert.equal(rejected,true);corrupt='';
   console.log('PASS truncated JavaScript rejected before activation');
   await damaged.close();
+  if(offlineIssues.length&&!offlineIssues.includes('CONTROL_FAILURE'))throw Error('App offline reload failed but independent control worked: '+offlineIssues.join(' '));
+  if(offlineIssues.includes('CONTROL_FAILURE'))console.log('LIMITATION: browser-level offline reload fails for both app and independent minimal service-worker fixture; origin outage test passed.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
