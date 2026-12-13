@@ -74,3 +74,8 @@ Historische Lesungen, Sprachfassungen und Live-Fassungen nutzen bei belegter gem
 ## Ergänzungen ab 1.6.8
 
 Die [Nutzungsbedingungen von Dreimetadaten](https://github.com/YourMJK/dreimetadaten#verwendung) nehmen Beschreibungstexte und Cover ausdrücklich von CC BY 4.0 aus. Eigenständig formulierte Inhaltsangaben für Specials werden daher beibehalten, sofern keine gesonderte Freigabe vorliegt. Bei belegten gemeinsamen Geschichten verwendet die App die bereits vorhandene Inhaltsangabe der Originalfolge als gemeinsame Referenz, nicht eine neue Umschreibung oder einen neu kopierten Verlagstext. Produktspezifische Daten und Hinweise auf mögliche Abweichungen bleiben getrennt. Offizielle Produktlinks und technische Metadatenquellen sind im eingeklappten Folgenwissen zugänglich.
+
+
+## Ergänzungen ab 1.6.9
+
+Die Inhaltsangabe zu Das Dorf der Teufel wurde aus einer vom Projektbetreiber bereitgestellten Vorlage übernommen. Weitere nicht gesondert bereitgestellte Verlagstexte wurden nicht neu kopiert. Alle übrigen Quellenhinweise gelten unverändert.
