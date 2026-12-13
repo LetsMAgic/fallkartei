@@ -24,6 +24,7 @@
   const setGuideSeen = () => { try { localStorage.setItem(STORAGE_KEY, "true"); } catch {} };
   let deferredPrompt = null;
   let iosToolbarPosition = "bottom";
+  let previousFocus=null;
   let currentPlatform = isIOS ? "ios" : isAndroid ? "android" : "desktop";
 
   window.FallkarteiInstallGuide = {
@@ -65,10 +66,13 @@
   };
 
   const openGuide = () => {
+    if(guide.getAttribute('aria-hidden')==='true')previousFocus=document.activeElement;
+    $('app').inert=true;
     guide.setAttribute("aria-hidden", "false");
     document.documentElement.classList.add("install-guide-open");
     document.body.classList.remove("install-guide-pending");
     reopen.classList.add("hidden");
+    requestAnimationFrame(()=>content.querySelector('button')?.focus());
   };
 
   const closeGuide = () => {
@@ -78,7 +82,7 @@
     document.body.classList.remove("install-guide-pending");
     edgeHint.className = "install-edge-hint hidden";
     edgeHint.innerHTML = "";
-    reopen.classList.remove("hidden");
+    $('app').inert=false;reopen.classList.add('hidden');previousFocus?.focus?.();previousFocus=null;
   };
 
   const setEdgeHint = (position, label, icon = shareIcon) => {
@@ -484,6 +488,17 @@
   });
 
   reopen.addEventListener("click", showLanding);
+  $('openInstallGuide')?.addEventListener('click',showLanding);
+  document.addEventListener('keydown',event=>{
+    if(guide.getAttribute('aria-hidden')!=='false')return;
+    if(event.key==='Escape'){event.preventDefault();closeGuide();return;}
+    if(event.key!=='Tab')return;
+    const elements=[...content.querySelectorAll('button:not([disabled]),a[href],input:not([disabled])')];if(!elements.length){event.preventDefault();return;}
+    const first=elements[0],last=elements[elements.length-1];
+    if(event.shiftKey&&(!content.contains(document.activeElement)||document.activeElement===first)){event.preventDefault();last.focus();}
+    else if(!event.shiftKey&&(!content.contains(document.activeElement)||document.activeElement===last)){event.preventDefault();first.focus();}
+  });
+  window.addEventListener('fallkartei-first-activity',()=>{if(!isStandalone()&&!hasSeenGuide()){setGuideSeen();reopen.classList.remove('hidden');setTimeout(()=>reopen.classList.add('hidden'),7000);}});
 
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
@@ -501,21 +516,9 @@
       guide.setAttribute("aria-hidden", "true");
       reopen.classList.add("hidden");
       document.documentElement.classList.remove("install-guide-open");
-      document.body.classList.remove("install-guide-pending");
+      document.body.classList.remove("install-guide-pending");$('app').inert=false;
     }
   });
 
-  if (isStandalone()) {
-    guide.setAttribute("aria-hidden", "true");
-    reopen.classList.add("hidden");
-    document.body.classList.remove("install-guide-pending");
-  } else {
-    if(!hasSeenGuide()&&navigator.serviceWorker?.controller) setGuideSeen();
-    if(hasSeenGuide()) {
-      guide.setAttribute("aria-hidden", "true");
-      reopen.classList.remove("hidden");
-      document.documentElement.classList.remove("install-guide-open");
-      document.body.classList.remove("install-guide-pending");
-    } else showLanding();
-  }
+  guide.setAttribute('aria-hidden','true');reopen.classList.add('hidden');document.documentElement.classList.remove('install-guide-open');document.body.classList.remove('install-guide-pending');
 })();

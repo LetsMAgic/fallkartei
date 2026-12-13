@@ -2460,5 +2460,14 @@ html{
 #rankingMode button { min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:4px; }
 #playlistDialogTitle,.fk-inline-heading,.fk-inline-heading h2,.fk-inline-desc,.fk-inline-desc p { min-width:0;overflow-wrap:anywhere; }
 .fk-inline-heading h2,.fk-inline-desc p { flex:1; }
-.profile-stats>.profile-stat:last-child:nth-child(odd) { grid-column:1/-1; }
+@media(max-width:680px){.profile-stats>.profile-stat:last-child:nth-child(odd){grid-column:1/-1;}}
 @media (max-width:360px){ #rankingMode button{font-size:11px;} }
+
+.detail-cover-button>small{color:#aab3c0;font-size:12px;line-height:1.35;}
+#episodeDialogTitle{min-width:0;}
+#episodeDialogTitle h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#statusFilters{flex-wrap:wrap;overflow:visible;}
+#statusFilters button{white-space:normal;flex-shrink:0;}
+@media(max-width:380px){.episode-card-copy>small,.mini-main small{white-space:normal;line-height:1.35;overflow-wrap:anywhere;display:block;}.compact-card .episode-card-copy{min-width:0;}.episode-card-main{min-width:0;}}
+.fk-profile-favorite-thumb img,.detail-cover-art img{font-size:0;color:transparent;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}

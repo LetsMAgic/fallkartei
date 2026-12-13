@@ -222,6 +222,7 @@ export function normalizeUser(raw = {}) {
 const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const objectData=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 export function mergeLocalChanges(base,local,latest,path='') {
+  if(base===undefined&&/^episodes\.\d+$/.test(path)&&objectData(local)&&objectData(latest))base=normalizeEpisodeState({});
   if(sameData(base,local))return cloneUserData(latest);
   if(sameData(base,latest))return cloneUserData(local);
   if(Array.isArray(base)&&Array.isArray(local)&&Array.isArray(latest)){
@@ -260,7 +261,7 @@ export function reconcileHistory(user){
 }
 export function completionPercent(heard,total){if(!total||!heard)return 0;if(heard>=total)return 100;return Math.min(99.9,Math.max(0.1,Math.round(heard/total*1000)/10));}
 const EPOCH_KEY='userWriteEpoch',RECOVERY_KEY='userRecoveryBeforeReplace',NOTE_PREFIX='fallkartei-note-draft:';
-let localBaseline=null,localEpoch=0,writeQueue=Promise.resolve(),pendingWrites=0,writeChannel=null;
+let localBaseline=null,localEpoch=0,writeQueue=Promise.resolve(),pendingWrites=0,writeChannel=null,lastWriteError=null;
 function storageFailure(error){console.error(error);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-storage-error',{detail:String(error?.message||error)}));}
 async function userTransaction(transform){
   const db=await openDB();return new Promise((resolve,reject)=>{
@@ -283,7 +284,7 @@ async function synchronizeUser(){
 export async function loadUser() {
   let legacy=null;
   if(!await dbGet(USER_KEY)){for(const key of LEGACY_USER_KEYS){legacy=await dbGet(key);if(legacy)break;}}
-  const result=await userTransaction((raw,epoch)=>{localEpoch=epoch;return {user:reconcileHistory(noteDrafts(normalizeUser(raw||legacy||{}))),epoch,write:true};});
+  const result=await userTransaction((raw,epoch,store)=>{localEpoch=epoch;const source=raw||legacy;if(source&&source.version!==APP_VERSION)store.put({at:nowIso(),data:source},'userRecoveryBeforeMigration');return {user:reconcileHistory(noteDrafts(normalizeUser(source||{}))),epoch,write:true};});
   appState.user=result.user;localBaseline=cloneUserData(result.user);localEpoch=result.epoch;
   if(typeof window!=='undefined'&&!writeChannel){if(typeof BroadcastChannel==='function'){writeChannel=new BroadcastChannel('fallkartei-user');writeChannel.onmessage=()=>synchronizeUser().catch(storageFailure);}window.addEventListener('focus',()=>synchronizeUser().catch(storageFailure));}
   return appState.user;
@@ -319,16 +320,17 @@ export function saveUser(immediate=false,{replace=false}={}) {
       user=reconcileHistory(user);user.version=APP_VERSION;
       return {user,epoch:replace?epoch+1:epoch,write:true};
     });
-    localEpoch=result.epoch;
+    localEpoch=result.epoch;lastWriteError=null;
     if(pendingWrites===1&&sameData(appState.user,snapshot)){appState.user=result.user;localBaseline=cloneUserData(result.user);}
     else localBaseline=snapshot;
     writeChannel?.postMessage({updated:true});return result.user;
   });
   const settled=job.finally(()=>{pendingWrites--;});
-  writeQueue=settled.catch(storageFailure);return settled;
+  writeQueue=settled.catch(error=>{lastWriteError=error;storageFailure(error);});return settled;
 }
-export async function flushUser(){await writeQueue;return appState.user;}
-export async function recoverPersonalData(){const backup=await dbGet(RECOVERY_KEY);return backup?.data||null;}
+export async function flushUser(){await writeQueue;if(lastWriteError)throw lastWriteError;await synchronizeUser();return appState.user;}
+export async function clearRecoveryData(){await dbDelete(RECOVERY_KEY);await dbDelete('userRecoveryBeforeMigration');}
+export async function recoverPersonalData(){const backup=await dbGet(RECOVERY_KEY)||await dbGet('userRecoveryBeforeMigration');return backup?.data||null;}
 function createArchiveCode(settings) {
   const total=Math.max(0,Number(settings.archiveUnlockTotal)||0);
   const source=`${settings.archiveUnlockedAt||''}|${total}|DIE-FALLKARTEI`;
@@ -421,9 +423,9 @@ export function setHeard(nr, heard, { addHistory = true } = {}) {
   status.updatedAt = nowIso(); saveUser(); return status;
 }
 export function addListen(nr) {
-  const status = episodeState(nr); const at = nowIso(); status.heard = true; status.heardAt = at;
+  const status = episodeState(nr); const previousCount=Number(status.listenCount)||0; const at = nowIso(); status.heard = true; status.heardAt = at;
   removeCompletedFromQueue(nr);
-  appState.user.history.unshift({ id: uid('listen'), nr: Number(nr), at }); status.listenCount = appState.user.history.filter((item) => item.nr === Number(nr)).length;
+  appState.user.history.unshift({ id: uid('listen'), nr: Number(nr), at }); status.listenCount = Math.max(previousCount+1,appState.user.history.filter((item) => item.nr === Number(nr)).length);
   status.updatedAt = at; saveUser(); return status;
 }
 export function removeListen(id) {
