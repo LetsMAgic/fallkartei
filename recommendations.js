@@ -1,60 +1,163 @@
-import { appState, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, clamp, normalizeText, RATING_VALUES, saveUser, unique } from './core.js';
+import { appState, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, clamp, normalizeText, RATING_VALUES, saveUser, unique, episodeGroup, episodeCategory, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, storyKey, knownStoryKeys, matchesDiscovery } from './core.js';
 
-function rockyQuality(episode) {
-  if(episode.rockyRanking==null)return 0; const value = Number(episode.rockyRanking); if (!Number.isFinite(value)) return 0;
-  return clamp((3.15 - value) / 1.8,-0.25,1.15);
+// Version 2: bounded, regularized content preferences; all processing is local.
+export const DEFAULT_WEIGHTS=Object.freeze({tag:25,secondary:15,pair:10,similarity:10,category:10,character:8,author:7,behavior:6,quality:5,context:2,diversity:2});
+const signed=n=>clamp(Number(n)||0,-1,1);
+const ratingValue=r=>({super:1,plus:.55,neutral:0,minus:-1})[r]??0;
+const list=x=>Array.isArray(x)?x:[];
+const mean=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0;
+const keyOf=(type,label)=>type+':'+normalizeText(label);
+const feature=(type,label,channel=type,weight=1)=>({key:keyOf(type,label),label,type,channel,weight});
+const uniqueFeatures=xs=>[...new Map(xs.filter(x=>normalizeText(x.label)).map(x=>[x.key,x])).values()];
+function episodeFeatures(e){
+  const main=unique(list(e.themeTags??e.tags)),secondary=unique(list(e.secondaryTags)).filter(t=>!main.some(x=>normalizeText(x)===normalizeText(t)));
+  const tags=[...main,...secondary].sort((a,b)=>normalizeText(a).localeCompare(normalizeText(b),'de'));
+  const out=[...main.map(t=>feature('tag',t,'tag')), ...secondary.map(t=>feature('tag',t,'secondary',.65))];
+  for(let i=0;i<tags.length;i++)for(let j=i+1;j<tags.length;j++)out.push(feature('pair',tags[i]+' + '+tags[j],'pair'));
+  for(const t of list(e.featuredCharacters))out.push(feature('character',t));
+  if(e.author)out.push(feature('author',e.author,'author'));
+  if(e.scriptAuthor)out.push(feature('script',e.scriptAuthor,'author',.5));
+  const group=episodeGroup(e),category=episodeCategory(e);
+  out.push(feature('group',ARCHIVE_GROUPS[group]||group,'category'));
+  if(category!==group&&category!=='main'&&category!=='remake')out.push(feature('category',ARCHIVE_CATEGORIES[category]||category,'category',.65));
+  if(e.era)out.push(feature('era',e.era,'context'));
+  if(e.durationMin>0)out.push(feature('duration',e.durationMin<45?'Unter 45 Min.':e.durationMin<75?'45–74 Min.':e.durationMin<105?'75–104 Min.':'Ab 105 Min.','context',.6));
+  return uniqueFeatures(out);
 }
-function episodeFeatures(episode) {
-  const out = [];
-  for (const label of episode.featuredCharacters || []) out.push({ key:`character:${normalizeText(label)}`,label,type:'character',weight:1.55 });
-  if (episode.author) out.push({ key:`author:${normalizeText(episode.author)}`,label:episode.author,type:'author',weight:.82 });
-  for (const label of episode.themeTags??episode.tags??[]) out.push({ key:`tag:${normalizeText(label)}`,label,type:'tag',weight:.72 });
-  for(const label of episode.secondaryTags||[])out.push({key:`tag:${normalizeText(label)}`,label,type:'tag',weight:.24});
-  if (episode.era) out.push({ key:`era:${normalizeText(episode.era)}`,label:episode.era,type:'era',weight:.34 });
-  if (episode.scriptAuthor) out.push({ key:`script:${normalizeText(episode.scriptAuthor)}`,label:episode.scriptAuthor,type:'script',weight:.28 });
-  return out;
+const STOP=new Set('aber alle als also am an auch auf aus bei bis da dabei das dass dem den der des die dies doch dort durch ein eine einem einen einer eines er es etwas fur gegen hat hatte haben hier hinter ihnen ihr im in ist ja kann kein keine mit nach nicht noch nun nur ob oder ohne sein seine sich sie sind so uber um und uns unter vom von vor war was weil wenn wer wie wieder wird wo zu zum zur drei detektive justus peter bob rocky beach fall folge fragezeichen jupiter'.split(' '));
+function tokens(e){return new Set(normalizeText(e.beschreibung).split(' ').filter(w=>w.length>=4&&!STOP.has(w)));}
+function weightedJaccard(a,b,idf){
+  if(!a.size||!b.size)return 0;
+  let common=0,total=0;
+  for(const k of a){const w=idf.get(k)||1;total+=w;if(b.has(k))common+=w;}
+  for(const k of b)if(!a.has(k))total+=idf.get(k)||1;
+  return total?common/total:0;
 }
-export function buildTasteProfile() {
-  const aggregate = new Map(); let ratingCount = 0;
-  for (const episode of appState.catalog) {
-    const rating = appState.user.episodes?.[episode.nr]?.rating; if (!rating) continue; ratingCount += 1;
-    const value = RATING_VALUES[rating];
-    for (const feature of episodeFeatures(episode)) {
-      const entry = aggregate.get(feature.key) || { ...feature,total:0,count:0 };
-      entry.total += value * feature.weight; entry.count += 1; aggregate.set(feature.key,entry);
+function similarity(a,b,profile){
+  const x=profile.documents.get(a.nr),y=profile.documents.get(b.nr);
+  if(!x||!y)return 0;
+  return .72*weightedJaccard(x.tags,y.tags,profile.tagIdf)+.28*weightedJaccard(x.words,y.words,profile.wordIdf);
+}
+function rockyQuality(e){
+  if(e.rockyRanking==null||!Number.isFinite(Number(e.rockyRanking)))return 0;
+  return signed((3.1-Number(e.rockyRanking))/1.5)*Math.sqrt((Number(e.rockyVotes)||30)/((Number(e.rockyVotes)||30)+25));
+}
+function observation(e,user,now){
+  const st=user.episodes?.[e.nr]||{},rated=Object.hasOwn(RATING_VALUES,st.rating);
+  const pinned=user.pinned?.includes(e.nr),favorite=user.settings?.profileFavoriteNrs?.includes(e.nr);
+  const repeats=Math.max(0,(Number(st.listenCount)||0)-1);
+  if(!rated&&!pinned&&!favorite&&!repeats)return null;
+  const age=Math.max(0,(now-Date.parse(st.updatedAt||st.heardAt||''))/86400000);
+  const freshness=Number.isFinite(age)? .8+.2*Math.pow(.5,age/730):1;
+  const behavior=signed((pinned ? .35 : 0)+(favorite ? .5 : 0)+Math.min(.5,Math.log2(1+repeats)*.16));
+  return {e,rated,value:rated?ratingValue(st.rating):0,weight:freshness,behavior:st.rating==='minus'?0:behavior};
+}
+function estimate(entry,baseline=0,subtract=null){
+  if(!entry)return 0;
+  const sum=entry.total-(subtract?.value||0),n=Math.max(0,entry.mass-(subtract?.mass||0));
+  if(!n)return 0;
+  // Shrink scarce observations toward a neutral personalized prior.
+  // A positive rating on almost everything is not evidence that every tag is special.
+  return signed((.65*sum+.35*(sum-baseline*n))/(n+2.5));
+}
+function channelValues(features,map,baseline,subtractRow=null,rarity=new Map()){
+  const groups={};
+  for(const f of features){
+    const sub=subtractRow?.contributions.get(f.key);
+    const val=estimate(map.get(f.key),baseline,sub);
+    const w=f.weight*(f.channel==='tag'||f.channel==='secondary'?rarity.get(f.key)||1:1);
+    const g=groups[f.channel]||{sum:0,mass:0};g.sum+=val*w;g.mass+=w;groups[f.channel]=g;
+  }
+  return Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.mass?v.sum/v.mass:0]));
+}
+export function buildTasteProfile(){
+  const user=appState.user||{episodes:{},settings:{}},catalog=appState.catalog,now=Date.now();
+  const observations=catalog.map(e=>observation(e,user,now)).filter(Boolean);
+  const rated=observations.filter(o=>o.rated),ratingCount=rated.length;
+  const baseline=mean(rated.map(o=>o.value));
+  const storyCounts=new Map();
+  for(const o of rated){const k=storyKey(o.e);storyCounts.set(k,(storyCounts.get(k)||0)+1);}
+  const aggregate=new Map(),behaviorMap=new Map(),documents=new Map(),freq=new Map(),wf=new Map(),featureCache=new Map();
+  for(const e of catalog){
+    const fs=episodeFeatures(e);featureCache.set(e.nr,fs);
+    const tags=new Set(fs.filter(f=>f.type==='tag').map(f=>f.key)),words=tokens(e);
+    documents.set(e.nr,{tags,words});
+    for(const k of tags)freq.set(k,(freq.get(k)||0)+1);
+    for(const k of words)wf.set(k,(wf.get(k)||0)+1);
+  }
+  const rarity=new Map([...freq].map(([k,n])=>[k,clamp(Math.log((catalog.length+3)/(n+3))/2,.65,1.5)]));
+  const tagIdf=new Map([...freq].map(([k,n])=>[k,Math.log(1+catalog.length/(n+1))]));
+  const wordIdf=new Map([...wf].map(([k,n])=>[k,Math.log(1+catalog.length/(n+1))]));
+  function add(map,f,value,mass){
+    const x=map.get(f.key)||{...f,total:0,mass:0,count:0};
+    x.total+=value;x.mass+=mass;x.count++;map.set(f.key,x);
+  }
+  for(const o of observations){
+    o.contributions=new Map();
+    for(const f of featureCache.get(o.e.nr)||[]){
+      const format=f.channel==='category'||f.channel==='context';
+      const mass=o.weight*f.weight/(format?1:storyCounts.get(storyKey(o.e))||1);
+      if(o.rated){const c={value:o.value*mass,mass};add(aggregate,f,c.value,c.mass);o.contributions.set(f.key,c);}
+      if(o.behavior>0)add(behaviorMap,f,o.behavior*mass,mass);
     }
   }
-  const feedback = appState.user.settings.featureFeedback || {};
-  for (const [key,value] of Object.entries(feedback)) {
-    const existing = aggregate.get(key) || { key,label:key.split(':').slice(1).join(':') || key,type:key.split(':')[0],total:0,count:0,weight:1 };
-    existing.total += Number(value) * .55; existing.count += Math.abs(Number(value)); aggregate.set(key,existing);
+  for(const [key,val] of Object.entries(user.settings?.featureFeedback||{})){
+    const value=clamp(Number(val)||0,-5,5);if(!value)continue;
+    const existing=aggregate.get(key),type=key.split(':')[0];
+    add(aggregate,existing||{key,label:key.split(':').slice(1).join(':'),type,channel:type,weight:1},value*.45,Math.abs(value)*.55);
   }
-  const features = [...aggregate.values()].map((item) => ({ ...item,score:item.total / Math.sqrt(Math.max(1,item.count * 1.25)) })).sort((a,b) => Math.abs(b.score)-Math.abs(a.score));
-  return { ratingCount,confidence:clamp(ratingCount / 18,0,1),features,featureMap:new Map(features.map((item) => [item.key,item])) };
+  const weights={...DEFAULT_WEIGHTS};
+  // Leave-one-rating-out reliability adjusts bounded feature channels, not raw counts.
+  if(ratingCount>=12){
+    const errors={},counts={};
+    for(const o of rated){
+      const values=channelValues(featureCache.get(o.e.nr)||[],aggregate,baseline,o,rarity);
+      for(const [k,pred] of Object.entries(values)){
+        errors[k]=(errors[k]||0)+(o.value-pred)**2;
+        counts[k]=(counts[k]||0)+1;
+      }
+    }
+    const baseError=mean(rated.map(o=>o.value**2));
+    for(const k of Object.keys(errors))if(weights[k]&&counts[k]>=6){
+      const improvement=(baseError-errors[k]/counts[k])/(baseError+.25);
+      weights[k]*=clamp(1+improvement*.5,.8,1.2);
+    }
+  }
+  const totalWeight=Object.values(weights).reduce((a,b)=>a+b,0);
+  for(const k of Object.keys(weights))weights[k]=weights[k]*100/totalWeight;
+  const features=[...aggregate.values()].map(x=>({...x,score:estimate(x,baseline)})).sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
+  const exemplars=rated.filter(o=>o.value!==0).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
+  return {ratingCount,confidence:ratingCount/(ratingCount+12),features,featureMap:new Map(features.map(x=>[x.key,x])),aggregate,behaviorMap,baseline,weights,documents,tagIdf,wordIdf,rarity,featureCache,exemplars,cache:new Map(),known:knownStoryKeys(user,catalog)};
 }
-function recencyDiversityPenalty(episode) {
-  const history = appState.user.settings.recommendationHistory || []; if (!history.length) return 0;
-  const recent = history.slice(-6).map((nr) => appState.catalog.find((item) => item.nr === nr)).filter(Boolean);
-  let penalty = 0;
-  for (const [index,item] of recent.entries()) {
-    const decay = (recent.length - index) / recent.length;
-    if (item.author && item.author === episode.author) penalty += .19 * decay;
-    if (item.era && item.era === episode.era) penalty += .07 * decay;
-    if (item.featuredCharacters?.some((name) => episode.featuredCharacters?.includes(name))) penalty += .15 * decay;
-    if (item.tags?.some((tag) => episode.tags?.includes(tag))) penalty += .05 * decay;
+function recencyDiversityPenalty(e){
+  const recent=list(appState.user?.settings?.recommendationHistory).slice(-6).reverse();
+  if(!recent.length)return 0;
+  let sum=0;
+  for(const [i,nr] of recent.entries()){
+    const item=appState.catalog.find(x=>x.nr===nr);if(!item)continue;
+    const decay=(6-i)/6;
+    sum+=decay*((item.author&&item.author===e.author? .25:0)+(episodeCategory(item)===episodeCategory(e) ? .12 : 0)+(list(item.themeTags).some(t=>list(e.themeTags).includes(t)) ? .13 : 0)+(item.nr===e.nr ? .5 : 0));
   }
-  return penalty;
+  return clamp(sum/2,0,1);
 }
-export function recommendationScore(episode,profile = buildTasteProfile(),{useDiversity=true} = {}) {
-  let personal = 0; const matches = [];
-  for (const feature of episodeFeatures(episode)) {
-    const preference = profile.featureMap.get(feature.key)?.score || 0;
-    if (preference) { const value = preference * feature.weight; personal += value; matches.push({ ...feature,value }); }
-  }
-  const quality = rockyQuality(episode) * 1.65;
-  const metadata = (episode.durationMin ? .05 : 0) + (episode.beschreibung ? .04 : 0) + (episode.spotifyUrl || episode.appleMusicUrl ? .04 : 0);
-  const diversity = useDiversity ? recencyDiversityPenalty(episode) : 0;
-  return { total:personal * 1.55 + quality + metadata - diversity,personal,quality,metadata,diversity,matches:matches.sort((a,b) => b.value-a.value) };
+function baseScore(e,p){
+  if(p.cache.has(e.nr))return p.cache.get(e.nr);
+  const fs=p.featureCache.get(e.nr)||episodeFeatures(e),channels=channelValues(fs,p.aggregate,p.baseline,null,p.rarity);
+  const behavior=channelValues(fs,p.behaviorMap,0,null,p.rarity);
+  channels.behavior=mean(Object.values(behavior));
+  const nearby=p.exemplars.filter(o=>storyKey(o.e)!==storyKey(e)).map(o=>({value:o.value,sim:similarity(e,o.e,p),weight:o.weight})).filter(x=>x.sim>.06).sort((a,b)=>b.sim-a.sim).slice(0,8);
+  const mass=nearby.reduce((sum,x)=>sum+x.sim*x.weight,0);
+  channels.similarity=mass? signed(nearby.reduce((sum,x)=>sum+x.value*x.sim*x.weight,0)/(mass+.65)):0;
+  channels.quality=rockyQuality(e);channels.diversity=0;
+  const personal=Object.entries(channels).filter(([k])=>k!=='quality').reduce((sum,[k,v])=>sum+(p.weights[k]||0)*v/100,0);
+  const total=personal+channels.quality*p.weights.quality/100;
+  const matches=fs.map(f=>({...f,value:estimate(p.aggregate.get(f.key),p.baseline)*f.weight*(p.weights[f.channel]||0)/100})).sort((a,b)=>b.value-a.value);
+  const result={personal,quality:channels.quality,metadata:0,channels,matches,matchIndex:signed(total)};
+  p.cache.set(e.nr,result);return result;
+}
+export function recommendationScore(e,p=buildTasteProfile(),{useDiversity=true}={}){
+  const base=baseScore(e,p),diversity=useDiversity?recencyDiversityPenalty(e)*p.weights.diversity/100:0;
+  return {...base,diversity,total:4*(base.matchIndex-diversity)};
 }
 function isSuppressed(nr) {
   if (appState.user.settings.hiddenRecommendations.includes(Number(nr))) return true;
@@ -81,7 +184,7 @@ export function recommendationCandidates({
 } = {}) {
   const profile = buildTasteProfile();
   return appState.catalog.filter((episode) => recommendableEpisode(episode) && !isSuppressed(episode.nr))
-    .filter(episode=>matchesArchiveGroup(episode,collection)&&matchesEpisodeTags(episode,tags,mode,includeSecondary))
+    .filter(episode=>matchesArchiveGroup(episode,collection)&&matchesEpisodeTags(episode,tags,mode,includeSecondary)&&matchesDiscovery(episode,collection,status,profile.known))
     .filter((episode) => {
       const heard=Boolean(appState.user.episodes?.[episode.nr]?.heard);
       if(status==='heard') return heard;
@@ -149,16 +252,16 @@ export function chooseRecommendation(options = {}) {
     profile:buildTasteProfile(),
   };
 }
-export function matchPresentation(episode,profile = buildTasteProfile(),score = recommendationScore(episode,profile)) {
-  const count = profile.ratingCount; let level = 'Allgemeiner Tipp'; let scoreValue = Math.round(clamp(52 + score.total * 13,38,91));
-  if (count >= 2) {
-    scoreValue = Math.round(clamp(58 + score.total * 12 + profile.confidence * 8,24,96));
-    level = scoreValue >= 88 ? 'Sehr hohe Passung' : scoreValue >= 78 ? 'Hohe Passung' : scoreValue >= 66 ? 'Gute Passung' : 'Unsichere Passung';
-  }
-  const strength = count >= 18 ? 'Hoch' : count >= 7 ? 'Mittel' : count >= 2 ? 'Im Aufbau' : 'Noch allgemein';
-  const reasons = score.matches.filter((item) => item.value > .05).slice(0,4).map((item) => item.label);
-  if (!reasons.length) { if (Number.isFinite(episode.rockyRanking)) reasons.push('starke Community-Wertung'); if (episode.featuredCharacters?.[0]) reasons.push(episode.featuredCharacters[0]); if (episode.tags?.[0]) reasons.push(episode.tags[0]); }
-  return { level,scoreValue,strength,reasons:unique(reasons).slice(0,4),ratingCount:count };
+export function matchPresentation(episode,profile=buildTasteProfile(),score=recommendationScore(episode,profile)){
+  // Match measures preference, not the temporary re-listen or variety boost.
+  const scoreValue=Math.round(clamp(50+45*score.matchIndex,5,95));
+  const count=profile.ratingCount;
+  const level=count<2?'Allgemeiner Tipp':scoreValue>=82?'Sehr hohe Passung':scoreValue>=70?'Hohe Passung':scoreValue>=58?'Gute Passung':scoreValue>=45?'Offene Passung':'Eher geringe Passung';
+  const strength=count>=40?'Hoch':count>=15?'Mittel':count>=2?'Im Aufbau':'Noch allgemein';
+  const reasons=unique(score.matches.filter(f=>f.value>.004&&f.type!=='duration').map(f=>f.label)).slice(0,4);
+  if(!reasons.length&&score.quality>.3)reasons.push('Gute Community-Wertung');
+  if(!reasons.length)reasons.push('Noch wenig persönliche Hinweise');
+  return {level,scoreValue,strength,reasons,ratingCount:count};
 }
 export function snoozeRecommendation(nr,days=7) { const until = new Date(Date.now()+days*86400000).toISOString(); appState.user.settings.snoozedRecommendations[nr] = until; saveUser(); return until; }
 export function hideRecommendation(nr) { const list = appState.user.settings.hiddenRecommendations; if (!list.includes(Number(nr))) list.push(Number(nr)); saveUser(); }
@@ -166,17 +269,20 @@ export function restoreHiddenRecommendations() { appState.user.settings.hiddenRe
 export function adjustFeatureFeedback(featureKey,direction) {
   const feedback = appState.user.settings.featureFeedback; feedback[featureKey] = clamp((Number(feedback[featureKey]) || 0) + Math.sign(direction),-5,5); if (!feedback[featureKey]) delete feedback[featureKey]; saveUser();
 }
-export function feedbackOptions(episode) { return episodeFeatures(episode).filter((item,index,all) => all.findIndex((candidate) => candidate.key === item.key) === index).slice(0,8); }
-export function similarEpisodes(episode,limit=6) {
-  const base = new Set(episodeFeatures(episode).map((item) => item.key));
-  return appState.catalog.filter((candidate) => candidate.nr !== episode.nr && recommendableEpisode(candidate)).map((candidate) => {
-    const overlap = episodeFeatures(candidate).filter((item) => base.has(item.key)); let score = overlap.reduce((sum,item) => sum + item.weight,0);
-    if (candidate.author && candidate.author === episode.author) score += .8; if (candidate.era && candidate.era === episode.era) score += .18; score += rockyQuality(candidate) * .35;
-    return { episode:candidate,score,reasons:overlap.map((item) => item.label).slice(0,3) };
-  }).filter((entry) => entry.score > .2).sort((a,b) => b.score-a.score).slice(0,limit);
+export function feedbackOptions(episode) { const features=episodeFeatures(episode);return [...features.filter(f=>f.type!=='pair'),...features.filter(f=>f.type==='pair')].slice(0,8); }
+export function similarEpisodes(episode,limit=6){
+  const profile=buildTasteProfile();
+  const base=profile.featureCache.get(episode.nr)||episodeFeatures(episode);
+  const keys=new Set(base.filter(f=>['tag','character','pair'].includes(f.type)).map(f=>f.key));
+  return appState.catalog.filter(e=>e.nr!==episode.nr&&recommendableEpisode(e)&&storyKey(e)!==storyKey(episode)).map(e=>{
+    const fs=profile.featureCache.get(e.nr)||episodeFeatures(e),overlap=fs.filter(f=>keys.has(f.key)&&f.type!=='pair');
+    const score=similarity(episode,e,profile)+.06*mean(overlap.map(f=>f.type==='character'?1:.5))+.03*(e.author&&e.author===episode.author?1:0);
+    return {episode:e,score,reasons:unique(overlap.map(f=>f.label)).slice(0,3)};
+  }).filter(x=>x.score>.04).sort((a,b)=>b.score-a.score).slice(0,limit);
 }
-export function topProfileInsights(profile = buildTasteProfile()) {
-  const positive = profile.features.filter((item) => item.score > .12); const negative = profile.features.filter((item) => item.score < -.12);
-  const byType = (items,type,limit=4) => items.filter((item) => item.type === type).slice(0,limit);
-  return { positive,negative,characters:byType(positive,'character'),tags:byType(positive,'tag'),authors:byType(positive,'author'),eras:byType(positive,'era',2),negativeTags:byType(negative,'tag'),negativeAuthors:byType(negative,'author') };
+export function topProfileInsights(profile=buildTasteProfile()){
+  const positive=profile.features.filter(x=>x.score>.09&&x.count>=2),negative=profile.features.filter(x=>x.score<-.09&&x.count>=2);
+  const byType=(items,type,limit=4)=>items.filter(x=>x.type===type).slice(0,limit);
+  const categories=profile.features.filter(x=>['group','category'].includes(x.type)&&x.count>=2).sort((a,b)=>b.score-a.score);
+  return {positive,negative,characters:byType(positive,'character'),tags:byType(positive,'tag'),authors:byType(positive,'author'),eras:byType(positive,'era',2),negativeTags:byType(negative,'tag'),negativeAuthors:byType(negative,'author'),categories,pairs:byType(positive,'pair',4)};
 }

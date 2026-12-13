@@ -1,4 +1,4 @@
-import { appState, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, clamp, getEpisode, nowIso, saveUser, uid } from './core.js';
+import { appState, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, knownStoryKeys, matchesDiscovery, storyKey, clamp, getEpisode, nowIso, saveUser, uid } from './core.js';
 import { moodMatches } from './catalog.js';
 import { buildTasteProfile, recommendationScore, similarEpisodes } from './recommendations.js';
 
@@ -118,8 +118,9 @@ function normalizeProposalRounds(recentProposals=[],previousEpisodeNrs=[]) {
   return rounds.slice(-2);
 }
 function filteredSmartPool({status,mood,author,collection='central',tags=[],mode='and',includeSecondary=false,excludedNrs=new Set()}) {
+  const known=knownStoryKeys();
   return appState.catalog.filter(recommendableEpisode)
-    .filter(episode=>matchesArchiveGroup(episode,collection)&&matchesEpisodeTags(episode,tags,mode,includeSecondary))
+    .filter(episode=>matchesArchiveGroup(episode,collection)&&matchesEpisodeTags(episode,tags,mode,includeSecondary)&&matchesDiscovery(episode,collection,status,known))
     .filter((episode)=>status==='mixed'||(status==='heard')===Boolean(appState.user.episodes?.[episode.nr]?.heard))
     .filter((episode)=>mood==='any'||moodMatches(episode,mood))
     .filter((episode)=>author==='all'||episode.author===author)
@@ -231,8 +232,9 @@ function weightedRelationChoice(clusters,target,profile) {
   return ranked[0].cluster;
 }
 function fillAroundRelation({pool,anchor,target,profile}) {
-  const chosen=[...(anchor?.episodes||[])];
+  const chosen=[...new Map((anchor?.episodes||[]).map(e=>[storyKey(e),e])).values()];
   const chosenSet=new Set(chosen.map((episode)=>episode.nr));
+  const chosenStories=new Set(chosen.map(storyKey));
   let duration=chosen.reduce((sum,episode)=>sum+(Number(episode.durationMin)||55),0);
   const anchorNrs=chosen.map((episode)=>episode.nr);
 
@@ -249,13 +251,14 @@ function fillAroundRelation({pool,anchor,target,profile}) {
 
   for(const entry of shuffled) {
     const episode=entry.episode;
+    if(chosenStories.has(storyKey(episode)))continue;
     const episodeDuration=Number(episode.durationMin)||55;
     const next=duration+episodeDuration;
     if(next>target+18) continue;
     const improves=Math.abs(target-next)<=Math.abs(target-duration);
     if(next<=target||improves||Math.random()<.12){
       chosen.push(episode);
-      chosenSet.add(episode.nr);
+      chosenSet.add(episode.nr);chosenStories.add(storyKey(episode));
       duration=next;
     }
   }

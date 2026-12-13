@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.6.6';
+export const APP_VERSION = '1.6.7';
 // Der bisherige Datenbankname bleibt absichtlich erhalten, damit vorhandene lokale Daten übernommen werden.
 export const DB_NAME = 'ddf-tracker';
 export const DB_VERSION = 1;
@@ -405,7 +405,7 @@ export function moveQueueItem(nr,direction) {
 export const ARCHIVE_CATEGORIES = Object.freeze({"main":"Hauptreihe","advent":"Adventskalender","special":"Sonderhörspiele","topsecret":"Top Secret Edition","short":"Kurzgeschichten","planetarium":"Planetarium","live":"Live-Hörspiele","remake":"Neuvertonungen","dr3i":"DiE DR3i","film":"Kino-Hörspiele","reading":"Lesungen & Hörbücher","crimes":"Rocky Beach Crimes","foreign":"Internationale Hörspiele","other":"Weitere Audio-Specials"});
 export function episodeCategory(episode) { return episode?.archiveCategory || (episode?.nr>=10007&&episode?.nr<=10013?'advent':episode?.collection||'main'); }
 export function episodeCategoryLabel(episode) { return ARCHIVE_CATEGORIES[episodeCategory(episode)]||'Sonderhörspiel'; }
-export const ARCHIVE_GROUPS=Object.freeze({central:'Sammlung',main:'Hauptreihe',specials:'Specials',archive:'Archiv',all:'Alles'});
+export const ARCHIVE_GROUPS=Object.freeze({central:'Sammlung',main:'Hauptreihe',specials:'Specials',remakes:'Neuvertonungen',archive:'Archiv',all:'Alles'});
 export const AVAILABILITY_LABELS=Object.freeze({streaming:'Streaming',physical:'CD / Kassette / DVD',event:'Veranstaltung',historical:'Historische Ausgabe',announced:'Angekündigt',unknown:'Nicht bestätigt'});
 export function episodeAvailability(episode){
   if(episodeCategory(episode)==='main'&&!availableEpisode(episode))return'announced';
@@ -414,10 +414,26 @@ export function episodeAvailability(episode){
 }
 export function episodeGroup(episode){
   if(episodeCategory(episode)==='main')return'main';
-  if(['specials','archive'].includes(episode.archiveGroup))return episode.archiveGroup;
+  if(episode.archiveGroup==='archive')return'archive';
+  if(episodeCategory(episode)==='remake'||(episode.relatedMainNr&&episode.archiveGroup==='specials'))return'remakes';
+  if(episode.archiveGroup==='specials')return'specials';
   return ['advent','special','topsecret','short','planetarium','live','remake'].includes(episodeCategory(episode))&&['streaming','event'].includes(episodeAvailability(episode))?'specials':'archive';
 }
 export function matchesArchiveGroup(episode,group='central'){return group==='all'||(group==='central'?episodeGroup(episode)!=='archive':episodeGroup(episode)===group);}
+// A shared story ID is distinct from an individual recording's ID.
+export function storyKey(episode){
+  if(!episode)return '';
+  const category=episodeCategory(episode);
+  const sameStory=episode.relatedMainNr&&['remake','planetarium','live','reading','foreign'].includes(category);
+  return String(sameStory?episode.relatedMainNr:episode.nr);
+}
+export function knownStoryKeys(user=appState.user,catalog=appState.catalog){
+  return new Set(catalog.filter(e=>user?.episodes?.[e.nr]?.heard||user?.episodes?.[e.nr]?.rating).map(storyKey));
+}
+export function isStoryKnown(episode,keys=knownStoryKeys()){return keys.has(storyKey(episode));}
+export function matchesDiscovery(episode,collection='central',status='unheard',known=knownStoryKeys()){
+  return status!=='unheard'||collection==='remakes'||!isStoryKnown(episode,known);
+}
 export function normalizeTagFilter(raw={}){return{tags:unique(asArray(raw.tags).filter(t=>typeof t==='string').map(t=>t.trim()).filter(Boolean)).slice(0,40),mode:raw.mode==='or'?'or':'and',includeSecondary:raw.includeSecondary===true};}
 export function matchesEpisodeTags(episode,tags=[],mode='and',includeSecondary=false){
   if(!tags.length)return true;
