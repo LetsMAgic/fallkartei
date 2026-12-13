@@ -74,7 +74,8 @@ try{
   await context.close();
 
   const offline=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'allow'});
-  await offline.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
+  // Keep the service-worker test free of Playwright request interception;
+  // the independent offline control uses the same un-routed context.
   const p=await offline.newPage();await p.goto(url);await loaded(p);
   await p.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
   const build=await p.evaluate(async()=>{const reg=navigator.serviceWorker.controller;return await new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=e=>resolve(e.data.build);reg.postMessage({type:'GET_BUILD'},[channel.port2]);});});
