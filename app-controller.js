@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.6.9':{title:'Vertraute Detailansicht',intro:'Titel und Kategorie stehen wieder neben dem Cover.',items:[['Detailansicht','Das vertraute Layout mit Titel, Kategorie und Metadaten ist zurück.'],['Inhaltsangabe','Das Dorf der Teufel nutzt die bereitgestellte Originalbeschreibung.'],['Fassungen & Quellen','Die Verbesserungen aus 1.6.8 bleiben erhalten.']]},
   '1.6.8':{title:'Ein Fall, mehrere Fassungen',intro:'Einheitliche Inhaltsangaben, klarere Detailansichten und getrennte Vertonungen.',items:[['Originalfolgen','Gemeinsame Geschichten teilen Beschreibung und Themen.'],['Detailansicht','Andere Fassungen mit Hörstatus und Quellen im Folgenwissen.'],['Empfehlungen','Mehrere Vertonungen zählen als eine Geschichte, Hörspielarten bleiben separat.']]},
   '1.6.7':{title:'Neue Fälle, bessere Empfehlungen',intro:'Dein Geschmack wird anhand von Themen, Hörspielarten und deinen Bewertungen ausgewogener gelernt.',items:[['Specials & Neuvertonungen','Eigenständige Geschichten und alternative Fassungen sind getrennt auswählbar.'],['Persönliche Passung','Normalisierte Merkmale, Tag-Kombinationen und bekannte Geschichten statt vieler identischer Höchstwerte.'],['Katalogqualität','Mehr überprüfte Inhaltsangaben und spezifische Themen.']]},
   '1.6.6':{title:'Archivcover ergänzt',intro:'Zwei weitere historische Einträge erhalten passende Abbildungen.',items:[['Die geheimen Steine','Cover der Zusammenstellung der Teile 1–14.'],['Super-Papagei 2004 Live','Cover der Studio-Neuvertonung als gekennzeichnete Ersatzabbildung.'],['Historische Produktionen','Bei nicht belegten Originalcovern bleiben die bisherigen Platzhalter bestehen.']]},
@@ -584,6 +585,8 @@ function detailCoverMarkup(episode) {
   return `<section class="detail-cover-hero">
     ${artworkControl}
     <div class="detail-cover-copy">
+      <span>${esc(episodeTypeLabel(episode))}</span>
+      <strong>${esc(episode.titel)}</strong>
       ${info?`<p>${info}</p>`:''}
       ${episode.releaseDate?`<small>Veröffentlicht ${formatDate(episode.releaseDate)}</small>`:''}
     </div>
