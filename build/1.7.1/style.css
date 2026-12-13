@@ -2476,3 +2476,5 @@ html{
 .detail-cover-copy>small{color:#aab3c0;font-size:12px;line-height:1.35;}
 
 @media(max-width:360px){.catalog-toolbar{flex-wrap:wrap;gap:6px;}.catalog-toolbar #episodeViewToggle{flex:1 0 100%;width:100%;}.catalog-toolbar #episodeViewToggle button{flex:1;min-width:0;white-space:nowrap;}.catalog-toolbar #episodeCount{white-space:nowrap;}}
+
+.storage-warning{flex:0 0 auto;width:min(var(--content),100%);margin:0 auto;padding:10px 14px;background:#30261c;border:1px solid #78613e;color:#ffe4b2;font-size:13px;overflow-wrap:anywhere;}.storage-warning>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}.storage-warning .button{flex:1;min-width:120px;}.note-conflict{margin-top:12px;padding:12px;border:1px solid #806b49;border-radius:12px;background:#201b16;}.note-conflict>div{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;}.note-conflict p{white-space:pre-wrap;overflow-wrap:anywhere;}.note-conflict>p{font-size:13px;}

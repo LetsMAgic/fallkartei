@@ -24,3 +24,5 @@ test('reject contradictory or mistyped backup data',()=>{for(const data of [{epi
 
 import {createHash} from 'node:crypto';
 test('all required files exactly match the service worker SHA-256 manifest',async()=>{const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');const hashes=JSON.parse(sw.match(/^const HASHES=(.*);$/m)[1]);assert.equal(Object.keys(hashes).length,12);for(const [p,hash] of Object.entries(hashes)){const bytes=await readFile(new URL('../'+p.slice(2),import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,p);}});
+
+test('concurrent different note texts both remain accessible',()=>{const base=defaultUser();base.episodes[1]={note:'old'};const a=structuredClone(base),b=structuredClone(base);a.episodes[1].note='first';b.episodes[1].note='second';const result=mergeLocalChanges(base,a,b);assert.deepEqual(new Set(result.settings.noteConflicts[1]),new Set(['first','second']));assert.deepEqual(new Set(normalizeUser(result).settings.noteConflicts[1]),new Set(['first','second']));});

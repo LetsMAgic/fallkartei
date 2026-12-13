@@ -420,6 +420,7 @@ export function searchScore(episode,query) {
     const ratio=(matched+fuzzyMatched*.72)/tokens.length;
     score=Math.max(score,35+ratio*55);
   }
+  if(q.length>=4&&tokens.length===1){const important=fields.title.split(' ').filter(word=>word.length>=4);const distance=Math.min(...important.map(word=>levenshtein(q,word)),99);if(distance<=Math.max(1,Math.floor(q.length*.2)))score=Math.max(score,115-distance*5);}
   if(!score&&q.length>=4&&tokens.length===1) {
     const important=fields.title.split(' ').concat(fields.featured.split(' ')).filter((word)=>word.length>=4);
     const distance=Math.min(...important.map((word)=>levenshtein(q,word)),99);

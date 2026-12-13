@@ -140,7 +140,7 @@ export function defaultUser() {
       recommendationHistory: [], snoozedRecommendations: {}, hiddenRecommendations: [], featureFeedback: {}, queue: [],
       filters: { filter:'all', group:'central', collection:'all', availability:'all', tags:[], tagMode:'and', includeSecondary:false, author:'all', era:'all', year:'all', sort:'nr' },
       lastBackupAt: null, lastBackupActivityCount: 0, backupReminderDismissedAt: null, lastVersionSeen: APP_VERSION,
-      profileName: '', profileFavoriteNrs: [], profileSetupSeen: false,
+      profileName: '', profileFavoriteNrs: [], profileSetupSeen: false, noteConflicts:{},
       archiveUnlockedAt: null, archiveUnlockTotal: 0, archiveCelebrationSeen: false,
       archiveDossierFoundAt: null, archiveShareStyle: 'normal', archiveCodeValue: '',
       fourthQuestionMarkUnlockedAt: null,
@@ -157,6 +157,7 @@ export function normalizeUser(raw = {}) {
     for (const [key,value] of Object.entries(rawEpisodes || {})) { const nr = Number(key); if (Number.isFinite(nr)) episodes[nr] = normalizeEpisodeState(value); }
   }
   const rawSettings = source.settings || {};
+  const noteConflicts={};for(const [nr,values] of Object.entries(rawSettings.noteConflicts||{})){if(!Number.isSafeInteger(Number(nr))||Number(nr)<=0||!Array.isArray(values))continue;const alternatives=[...new Set(values.filter(v=>typeof v==='string'))];if(alternatives.length>1)noteConflicts[nr]=alternatives;}
   const hidden = asArray(rawSettings.hiddenRecommendations).map(Number).filter(Number.isFinite);
   const snoozed = {};
   for (const [key,value] of Object.entries(rawSettings.snoozedRecommendations || {})) {
@@ -184,7 +185,7 @@ export function normalizeUser(raw = {}) {
     pinned: [...new Set(asArray(source.pinned || source.favorites).map(Number).filter(Number.isFinite))],
     history: normalizeHistory(source.history || source.listenHistory, episodes),
     settings: {
-      ...base.settings, ...rawSettings,
+      ...base.settings, ...rawSettings, noteConflicts,
       preferredService: STREAMING_SERVICES.some((service) => service.id === rawSettings.preferredService) ? rawSettings.preferredService : DEFAULT_STREAMING_SERVICE,
       episodeView: ['compact','detailed','cover'].includes(rawSettings.episodeView) ? rawSettings.episodeView : 'compact',
       recommendationHistory: asArray(rawSettings.recommendationHistory).map(Number).filter(Number.isFinite).slice(-30),
@@ -222,6 +223,19 @@ export function normalizeUser(raw = {}) {
   return user;
 }
 const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function rememberNoteConflict(user,nr,...values){
+  if(!user?.settings)return;
+  const conflicts=user.settings.noteConflicts||(user.settings.noteConflicts={});
+  const alternatives=[...new Set([...(conflicts[nr]||[]),...values.filter(v=>typeof v==='string')])];
+  if(alternatives.length>1)conflicts[nr]=alternatives;
+}
+function preserveConcurrentNotes(base,local,latest,merged){
+  for(const [nr,status] of Object.entries(local.episodes||{})){
+    const before=base?.episodes?.[nr]?.note||'',a=status?.note||'',b=latest?.episodes?.[nr]?.note||'';
+    if(a!==before&&b!==before&&a!==b)rememberNoteConflict(merged,nr,a,b,...(latest.settings?.noteConflicts?.[nr]||[]));
+  }
+  return merged;
+}
 export function mergeFavoriteSlots(base,local,latest){
   const slots=Array.from({length:3},(_,i)=>sameData(base[i]||0,local[i]||0)?latest[i]||0:local[i]||0);
   if(new Set(slots.filter(Boolean)).size!==slots.filter(Boolean).length)throw new Error('Zwei Favoritenänderungen widersprechen sich. Bitte wähle die Plätze erneut.');
@@ -271,7 +285,7 @@ export function mergeLocalChanges(base,local,latest,path='') {
       if(!Object.hasOwn(local,k))delete out[k];
       else out[k]=mergeLocalChanges(b[k],local[k],latest[k],path?path+'.'+k:k);
     }
-    return out;
+    return path===''?preserveConcurrentNotes(base,local,latest,out):out;
   }
   return cloneUserData(local);
 }
@@ -284,7 +298,11 @@ export function reconcileHistory(user){
 export function completionPercent(heard,total){if(!total||!heard)return 0;if(heard>=total)return 100;return Math.min(99.9,Math.max(0.1,Math.round(heard/total*1000)/10));}
 const EPOCH_KEY='userWriteEpochV2',RECOVERY_KEY='userRecoveryBeforeReplaceV2',NOTE_PREFIX='fallkartei-v2-note-draft:';
 let localBaseline=null,localEpoch=0,writeQueue=Promise.resolve(),pendingWrites=0,writeChannel=null,lastWriteError=null;
-function storageFailure(error){console.error(error);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-storage-error',{detail:String(error?.message||error)}));}
+const noteTabId=uid('tab');const recoveredDrafts=new Map();const FAILED_PREFIX='fallkartei-v2-unsaved:';const FAILED_KEY=FAILED_PREFIX+noteTabId;
+function keepFailedWrite(base,local){try{localStorage.setItem(FAILED_KEY,JSON.stringify({epoch:localEpoch,base,local}));}catch(error){console.warn('Unsaved snapshot could not be cached',error);}}
+export function pendingRecovery(){const result=[];try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith(FAILED_PREFIX))continue;const raw=localStorage.getItem(key),v=JSON.parse(raw);if(v.epoch===localEpoch&&v.base&&v.local)result.push({key,raw,...v});}}catch(error){console.warn(error);}return result;}
+export async function retryPendingRecovery(){const drafts=pendingRecovery();for(const d of drafts){const next=mergeLocalChanges(d.base,d.local,appState.user);appState.user=next;await saveUser(true);try{if(localStorage.getItem(d.key)===d.raw)localStorage.removeItem(d.key);}catch{}}if(!drafts.length)await saveUser(true);return appState.user;}
+function storageFailure(error){console.error(error);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-storage-error',{detail:{name:error?.name||'Error',message:String(error?.message||error)}}));}
 async function userTransaction(transform){
   const db=await openDB();return new Promise((resolve,reject)=>{
     const tx=db.transaction(STORE_NAME,'readwrite'),store=tx.objectStore(STORE_NAME);
@@ -294,7 +312,17 @@ async function userTransaction(transform){
   });
 }
 function noteDrafts(user){
-  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith(NOTE_PREFIX))continue;const draft=JSON.parse(localStorage.getItem(key));if(draft.epoch!==localEpoch||!Number.isFinite(draft.nr))continue;const st=user.episodes[draft.nr]||(user.episodes[draft.nr]=normalizeEpisodeState({}));if(!st.updatedAt||draft.at>=st.updatedAt){st.note=draft.note;st.updatedAt=draft.at;}}}catch(error){storageFailure(error);}return user;
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);if(!key?.startsWith(NOTE_PREFIX))continue;
+      const raw=localStorage.getItem(key),draft=JSON.parse(raw);
+      if(draft.epoch!==localEpoch||!Number.isSafeInteger(draft.nr)||draft.nr<=0||typeof draft.note!=='string')continue;
+      const st=user.episodes[draft.nr]||(user.episodes[draft.nr]=normalizeEpisodeState({}));
+      if(typeof draft.baseNote==='string'&&st.note!==draft.baseNote&&st.note!==draft.note)rememberNoteConflict(user,draft.nr,st.note,draft.note);
+      if(st.note===draft.baseNote||!st.updatedAt||draft.at>=st.updatedAt){st.note=draft.note;st.updatedAt=draft.at;}
+      recoveredDrafts.set(key,raw);
+    }
+  }catch(error){storageFailure(error);}return user;
 }
 async function synchronizeUser(){
   if(pendingWrites||appState.debugArchivePreview||!localBaseline||!sameData(appState.user,localBaseline))return;
@@ -308,6 +336,7 @@ export async function loadUser() {
   if(!await dbGet(USER_KEY)){for(const key of LEGACY_USER_KEYS){legacy=await dbGet(key);if(legacy)break;}}
   const result=await userTransaction((raw,epoch,store,legacyState)=>{localEpoch=epoch;const source=raw||legacyState||legacy;if(source&&source.version!==APP_VERSION)store.put({at:nowIso(),data:source},'userRecoveryBeforeMigration');return {user:reconcileHistory(noteDrafts(normalizeUser(source||{}))),epoch,write:true};});
   appState.user=result.user;localBaseline=cloneUserData(result.user);localEpoch=result.epoch;
+  try{for(const [key,value] of recoveredDrafts){if(localStorage.getItem(key)===value)localStorage.removeItem(key);}}catch(error){storageFailure(error);}recoveredDrafts.clear();
   if(typeof window!=='undefined'&&!writeChannel){if(typeof BroadcastChannel==='function'){writeChannel=new BroadcastChannel('fallkartei-user-v2');writeChannel.onmessage=()=>synchronizeUser().catch(storageFailure);}window.addEventListener('focus',()=>synchronizeUser().catch(storageFailure));}
   return appState.user;
 }
@@ -342,17 +371,18 @@ export function saveUser(immediate=false,{replace=false}={}) {
       user=reconcileHistory(user);user.version=APP_VERSION;
       return {user,epoch:replace?epoch+1:epoch,write:true};
     });
-    localEpoch=result.epoch;lastWriteError=null;
+    localEpoch=result.epoch;lastWriteError=null;try{localStorage.removeItem(FAILED_KEY);}catch{}
     if(pendingWrites===1&&sameData(appState.user,snapshot)){appState.user=result.user;localBaseline=cloneUserData(result.user);}
     else localBaseline=snapshot;
     writeChannel?.postMessage({updated:true});if(typeof window!=='undefined'&&pendingWrites===1)window.dispatchEvent(new Event('fallkartei-user-synced'));return result.user;
   });
   const settled=job.finally(()=>{pendingWrites--;});
-  writeQueue=settled.catch(error=>{lastWriteError=error;storageFailure(error);});return settled;
+  writeQueue=settled.catch(error=>{lastWriteError=error;if(!replace)keepFailedWrite(localBaseline||defaultUser(),appState.user);storageFailure(error);});return settled;
 }
 export async function syncUser(){await writeQueue;await synchronizeUser();}
 export async function flushUser(){await writeQueue;if(lastWriteError)throw lastWriteError;await synchronizeUser();return appState.user;}
 export async function clearRecoveryData(){await dbDelete(RECOVERY_KEY);await dbDelete('userRecoveryBeforeMigration');}
+export async function recoverLegacyData(){return await dbGet(LEGACY_USER_KEY)||null;}
 export async function recoverPersonalData(){const backup=await dbGet(RECOVERY_KEY)||await dbGet('userRecoveryBeforeMigration');return backup?.data||null;}
 function createArchiveCode(settings) {
   const total=Math.max(0,Number(settings.archiveUnlockTotal)||0);
@@ -485,13 +515,16 @@ export function setRating(nr, rating) {
   if (status.heard) removeCompletedFromQueue(nr);
   status.updatedAt = nowIso(); saveUser(); return status;
 }
-export function setNote(nr,note) {
-  const status=episodeState(nr);status.note=String(note??'').slice(0,10000);status.updatedAt=nowIso();
-  const key=NOTE_PREFIX+Number(nr),draft=JSON.stringify({nr:Number(nr),note:status.note,at:status.updatedAt,epoch:localEpoch});
+export function setNote(nr,note,{baseNote}={}) {
+  const status=episodeState(nr),previous=String(status.note||''),next=String(note??'').slice(0,10000);
+  if(typeof baseNote==='string'&&baseNote!==previous&&next!==previous)rememberNoteConflict(appState.user,nr,previous,next);
+  status.note=next;status.updatedAt=nowIso();
+  const key=NOTE_PREFIX+Number(nr)+':'+noteTabId,draft=JSON.stringify({nr:Number(nr),baseNote:baseNote??previous,note:status.note,at:status.updatedAt,epoch:localEpoch});
   if(!appState.debugArchivePreview){try{localStorage.setItem(key,draft);}catch(error){storageFailure(error);}}
   const saved=saveUser(true);saved.then(()=>{try{if(localStorage.getItem(key)===draft)localStorage.removeItem(key);}catch(error){storageFailure(error);}},()=>{});
   return saved;
 }
+export async function resolveNoteConflict(nr,note){const status=episodeState(nr);status.note=String(note??'').slice(0,10000);status.updatedAt=nowIso();delete appState.user.settings.noteConflicts?.[nr];await saveUser(true);return status;}
 export function togglePinned(nr) {
   const number = Number(nr); const list = appState.user.pinned; const index = list.indexOf(number);
   if (index >= 0) list.splice(index,1); else list.unshift(number); saveUser(); return index < 0;
