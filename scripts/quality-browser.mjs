@@ -6,7 +6,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {chromium} from 'playwright';
+import {chromium,firefox,webkit} from 'playwright';
 import {execFileSync} from 'node:child_process';
 
 const candidate=fileURLToPath(new URL('../',import.meta.url));
@@ -28,7 +28,9 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port+'/';
-const browser=await chromium.launch({headless:true});
+const engine=process.env.QA_BROWSER||'chromium';
+const browserType={chromium,firefox,webkit}[engine];if(!browserType)throw Error('Unknown browser '+engine);
+const browser=await browserType.launch({headless:true});console.log('Browser:',engine,browser.version());
 const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
 await context.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
 const corePath='/build/1.7.4/core.js';
@@ -59,13 +61,13 @@ try{
   await b.close();
   const imported=await a.evaluate(async path=>{
     const c=await import(path),backup=await import('/build/1.7.4/backup.js');const u=c.defaultUser();
-    u.episodes[1]={heard:true,rating:'plus',heardAt:'2026-01-01T00:00:00.000Z',listenCount:3005,note:''};
-    u.history=Array.from({length:3005},(_,i)=>({id:'history-'+i,nr:1,at:new Date(1e12+i*86400000).toISOString()}));
+    u.episodes[1]={heard:true,rating:'plus',heardAt:'2026-01-01T00:00:00.000Z',listenCount:15000,note:''};
+    u.history=Array.from({length:15000},(_,i)=>({id:'history-'+i,nr:1,at:new Date(1e12+i*86400000).toISOString()}));
     await backup.applyImport(backup.parseBackupText(JSON.stringify({app:'die-fallkartei',data:u})),'replace');
     const saved=await c.dbGet(c.USER_KEY);return saved.history.map(x=>x.id);
   },corePath);
-  assert.equal(imported.length,3005);assert.equal(new Set(imported).size,3005);
-  await a.reload();await loaded(a);assert.equal((await state(a)).history.length,3005);console.log('PASS 3005 history records persist');
+  assert.equal(imported.length,15000);assert.equal(new Set(imported).size,15000);
+  await a.reload();await loaded(a);assert.equal((await state(a)).history.length,15000);console.log('PASS 15000 history records persist');
   await context.close();
 
   const offline=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'allow'});
@@ -160,6 +162,31 @@ try{
   await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
   mixed=await state(failure);assert.equal(mixed.episodes[1].note,'newer one');assert.equal(mixed.episodes[2].note,'newer two');await later.close();
   console.log('PASS mixed recovery retains safe fields and discards only the remaining conflict');
+  // Fail the write of the active profile during recovery. The complete draft must remain.
+  await failure.evaluate(async path=>{const c=await import(path);await c.setNote(10,'base 10');await c.setNote(11,'base 11');const base=structuredClone(c.appState.user),local=structuredClone(base);local.episodes[10].note='draft 10';local.episodes[11].note='draft 11';localStorage.setItem('fallkartei-v2-unsaved:abort-mixed',JSON.stringify({epoch:await c.dbGet('userWriteEpochV2')||0,base,local}));await c.setNote(10,'new 10');},corePath);
+  const failedRecovery=await failure.evaluate(async path=>{const c=await import(path),original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY)throw new DOMException('Recovery interrupted','QuotaExceededError');return original.apply(this,arguments);};try{await c.retryPendingRecovery();return false;}catch{return true;}finally{IDBObjectStore.prototype.put=original;}},corePath);
+  assert.equal(failedRecovery,true);
+  let interrupted=await state(failure);assert.equal(interrupted.episodes[10].note,'new 10');assert.equal(interrupted.episodes[11].note,'base 11');
+  assert.equal(await failure.evaluate(async path=>(await import(path)).pendingRecovery().length,corePath),1);
+  await failure.reload();await loaded(failure);
+  await failure.locator('#retryStorage').click();await failure.locator('#confirmDialog').waitFor({state:'visible'});await failure.locator('#confirmCancel').click();await failure.locator('#confirmDialog').waitFor({state:'hidden'});
+  interrupted=await state(failure);assert.equal(interrupted.episodes[10].note,'new 10');assert.equal(interrupted.episodes[11].note,'draft 11');
+  await failure.reload();await loaded(failure);
+  await failure.locator('#retryStorage').click();await failure.locator('#confirmDialog').waitFor({state:'visible'});await failure.locator('#confirmAccept').click();
+  await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
+  assert.equal((await state(failure)).episodes[11].note,'draft 11');
+  console.log('PASS failed partial recovery retains complete draft and survives reload');
+  // Simultaneous recovery of one draft from independent tabs must never erase the
+  // conflict or lose the committed independent edit.
+  await failure.evaluate(async path=>{const c=await import(path);await c.setNote(12,'base 12');await c.setNote(13,'base 13');const base=structuredClone(c.appState.user),local=structuredClone(base);local.episodes[12].note='draft 12';local.episodes[13].note='draft 13';localStorage.setItem('fallkartei-v2-unsaved:parallel-mixed',JSON.stringify({epoch:await c.dbGet('userWriteEpochV2')||0,base,local}));await c.setNote(12,'new 12');},corePath);
+  const parallel=await migration.newPage();await parallel.goto(url);await loaded(parallel);
+  await Promise.all([failure,parallel].map(p=>p.evaluate(async path=>{try{await (await import(path)).retryPendingRecovery();}catch{}},corePath)));
+  let both=await state(failure);assert.equal(both.episodes[12].note,'new 12');assert.equal(both.episodes[13].note,'draft 13');
+  const pending=await failure.evaluate(async path=>(await import(path)).pendingRecovery(),corePath);assert.equal(pending.length,1);assert.equal(pending[0].local.episodes[12].note,'draft 12');
+  await failure.evaluate(async path=>{const c=await import(path);for(const d of c.pendingRecovery())c.discardRecoveryDraft(d);},corePath);
+  await parallel.close();
+  console.log('PASS two tabs recovering the same mixed draft preserve both outcomes');
+
   const atomic=await migration.newPage();await atomic.goto(url);await loaded(atomic);
   for(const mode of ['reset','replace','merge']){
     const outcome=await atomic.evaluate(async({path,mode})=>{
