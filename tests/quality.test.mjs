@@ -14,3 +14,5 @@ test('concurrent note and rating on a new episode preserve both',()=>{const base
 
 import {readFile} from 'node:fs/promises';
 test('current immutable build equals root source',async()=>{const paths=["style.css","install-guide.css","install-guide.js","app.js","episodes-seed.js","core.js","catalog.js","recommendations.js","playlists.js","backup.js","app-controller.js"];for(const p of paths){const root=await readFile(new URL('../'+p,import.meta.url),'utf8'),built=await readFile(new URL('../build/1.7.0/'+p,import.meta.url),'utf8');assert.equal(built,'/* fallkartei-build:1.7.0 */\n'+root,p);}});
+
+test('malformed episode payload cannot replace personal data',()=>{for(const text of ['{"app":"die-fallkartei","data":{"episodes":{"nope":{"heard":true}}}}','{"app":"die-fallkartei","data":{"episodes":{"1":null}}}','{"app":"other","data":{"episodes":{}}}'])assert.throws(()=>parseBackupText(text));});

@@ -793,7 +793,7 @@ function fourthQuestionMarkBannerHtml(data) {
 }
 function renderProfileProgress() {
   const progress=archiveDisplayProgress();
-  $('profileProgress').textContent=`${progress.percent} %`;
+  $('profileProgress').textContent=`${progress.percent} %`; $('profileButton').setAttribute('aria-label',`${progress.percent} % Profil öffnen`);
   $('profileButton').classList.toggle('archive-unlocked',archiveUnlocked());
   $('profileButton').classList.toggle('archive-complete',progress.percent===100);
 }
@@ -2339,7 +2339,8 @@ async function applyPendingUpdate(){try{await flushUser();}catch(error){toast('B
 function shouldCheckServiceWorkerUpdate(){const now=Date.now();try{const last=Number(localStorage.getItem(UPDATE_CHECK_KEY)||0);if(last&&now-last<5*60*1000)return false;localStorage.setItem(UPDATE_CHECK_KEY,String(now));}catch{}return true;}
 function registerServiceWorker() {
   if(!('serviceWorker'in navigator))return;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!updateRequested){pendingWorker=null;$('updateBanner')?.classList.add('hidden');if(!updateReloadAllowed())return;flushUser().then(()=>location.reload()).catch(()=>toast('Neue Version bereit. Bitte sichere deine Daten und lade neu.','warning'));return;}if(reloadingForUpdate)return;if(!updateReloadAllowed()){clearTimeout(updateRequestTimer);updateRequested=false;pendingWorker=null;$('updateBanner')?.classList.add('hidden');resetUpdateButton();toast('Das Update konnte nicht automatisch abgeschlossen werden. Die aktuelle Version kann weiterhin verwendet werden.','warning');return;}clearTimeout(updateRequestTimer);reloadingForUpdate=true;location.reload();});
+  let previousController=navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{const hadController=Boolean(previousController);previousController=navigator.serviceWorker.controller;if(!hadController&&!updateRequested)return;if(!updateRequested){pendingWorker=null;$('updateBanner')?.classList.add('hidden');if(!updateReloadAllowed())return;flushUser().then(()=>location.reload()).catch(()=>toast('Neue Version bereit. Bitte sichere deine Daten und lade neu.','warning'));return;}if(reloadingForUpdate)return;if(!updateReloadAllowed()){clearTimeout(updateRequestTimer);updateRequested=false;pendingWorker=null;$('updateBanner')?.classList.add('hidden');resetUpdateButton();toast('Das Update konnte nicht automatisch abgeschlossen werden. Die aktuelle Version kann weiterhin verwendet werden.','warning');return;}clearTimeout(updateRequestTimer);reloadingForUpdate=true;location.reload();});
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then((registration)=>{const show=(worker)=>{if(!worker)return;pendingWorker=worker;resetUpdateButton();$('updateBanner').classList.remove('hidden');};if(registration.waiting)show(registration.waiting);registration.addEventListener('updatefound',()=>{const worker=registration.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)show(worker);});});if(shouldCheckServiceWorkerUpdate())registration.update().catch((error)=>console.warn('Updateprüfung konnte nicht abgeschlossen werden.',error));}).catch((error)=>console.warn('Service Worker konnte nicht registriert werden.',error));
 }
 function renderAll(){renderHome();renderEpisodes();renderRanking();renderPlaylists();renderSettings();}

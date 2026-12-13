@@ -2472,3 +2472,5 @@ html{
 @media(max-width:380px){.episode-card-copy>small,.mini-main small{white-space:normal;line-height:1.35;overflow-wrap:anywhere;display:block;}.compact-card .episode-card-copy{min-width:0;}.episode-card-main{min-width:0;}}
 .fk-profile-favorite-thumb img,.detail-cover-art img{font-size:0;color:transparent;}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
+
+.detail-cover-copy>small{color:#aab3c0;font-size:12px;line-height:1.35;}

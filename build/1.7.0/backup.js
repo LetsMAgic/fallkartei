@@ -11,7 +11,30 @@ export async function exportBackup({forceDownload=false} = {}) {
   if (!shared) downloadBlob(blob,filename);
   appState.user.settings.lastBackupAt = nowIso(); appState.user.settings.lastBackupActivityCount = activityCount(); appState.user.settings.backupReminderDismissedAt = null; await saveUser(true); return filename;
 }
-export function parseBackupText(text) { let raw; try { raw = JSON.parse(text); } catch { throw new Error('Die Datei enthält kein gültiges JSON.'); } const candidate = raw?.data && typeof raw.data === 'object' ? raw.data : raw; const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v); const valid=object(candidate)&&['episodes','episodeStates','ratings'].some(key=>Object.hasOwn(candidate,key)&&(object(candidate[key])||Array.isArray(candidate[key])))&&(!raw.app||raw.app==='die-fallkartei')&&(!Object.hasOwn(candidate,'settings')||object(candidate.settings))&&['playlists','history','listenHistory','pinned','favorites'].every(key=>!Object.hasOwn(candidate,key)||Array.isArray(candidate[key])); if(!valid)throw new Error('Diese Datei ist kein unterstütztes Fallkartei-Backup. Deine Daten bleiben unverändert.'); return { raw, user:normalizeUser(candidate), exportedAt:raw.exportedAt || raw.createdAt || null, version:raw.version || candidate.version || 'unbekannt' }; }
+// Reject malformed or unrelated payloads before any destructive operation.
+export function parseBackupText(text) {
+  let raw;try{raw=JSON.parse(text);}catch{throw new Error('Die Datei enthält kein gültiges JSON.');}
+  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const fail=()=>{throw new Error('Diese Datei ist kein unterstütztes Fallkartei-Backup. Deine Daten bleiben unverändert.');};
+  if(!object(raw))fail();
+  if(raw.app&&!['die-fallkartei','ddf-tracker','spurzeichen'].includes(raw.app))fail();
+  if(Object.hasOwn(raw,'data')&&!object(raw.data))fail();
+  const candidate=raw.data||raw;
+  const episodeKey=['episodes','episodeStates','ratings'].find(k=>Object.hasOwn(candidate,k));
+  if(!episodeKey)fail();
+  const states=candidate[episodeKey],validNr=n=>Number.isSafeInteger(Number(n))&&Number(n)>0;
+  if(!Array.isArray(states)&&!object(states))fail();
+  const entries=Array.isArray(states)?states.map(v=>[v?.nr??v?.number,v]):Object.entries(states);
+  const statusFields=['heard','gehoert','listened','rating','bewertung','vote','heardAt','lastHeardAt','gehoertAm','listenCount','heardCount','count','note','notes','notiz','updatedAt'];
+  for(const [nr,value] of entries){if(!validNr(nr)||!object(value)||(!statusFields.some(k=>Object.hasOwn(value,k))&&Object.keys(value).length))fail();}
+  if(Object.hasOwn(candidate,'settings')&&!object(candidate.settings))fail();
+  for(const k of ['playlists','history','listenHistory','pinned','favorites'])if(Object.hasOwn(candidate,k)&&!Array.isArray(candidate[k]))fail();
+  for(const p of candidate.playlists||[]){if(!object(p)||!['episodeNrs','numbers','episodes','items'].some(k=>Array.isArray(p[k])))fail();}
+  for(const item of candidate.history||candidate.listenHistory||[]){if(!validNr(object(item)?item.nr??item.number??item.episodeNr:item))fail();}
+  if(!raw.app&&!candidate.version&&!raw.version&&!entries.length&&!['settings','playlists','history','listenHistory','pinned','favorites'].some(k=>Object.hasOwn(candidate,k)))fail();
+  const source={...candidate,version:candidate.version||raw.version};
+  return {raw,user:normalizeUser(source),exportedAt:raw.exportedAt||raw.createdAt||null,version:raw.version||candidate.version||'unbekannt'};
+}
 function episodeConflict(a,b) { return Boolean(a && b && JSON.stringify(a) !== JSON.stringify(b)); }
 export function backupPreview(candidate) {
   const incoming = candidate.user; const current = appState.user; let conflicts = 0;
