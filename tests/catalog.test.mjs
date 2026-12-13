@@ -269,9 +269,9 @@ test('Neuvertonung verwendet weiterhin die Beschreibung der Originalfolge',()=>{
 
 
 test('Figuren aus dem Katalog normalisiert, keine generischen Rollen oder Hauptdetektive',()=>{
- const recognized=episodes.map(e=>recurringCharacterFeatures(e));assert.equal(recognized.length,339);assert.ok(recognized.filter(x=>x.length).length>100);assert.ok(recurringCharacterFeatures(byNr.get(125)).some(x=>x.label==='Victor Hugenay'));assert.ok(recurringCharacterFeatures(byNr.get(76)).some(x=>x.label==='Clarissa Franklin'));assert.deepEqual(recurringCharacterFeatures({characters:['Justus Jonas, Erster Detektiv','Erzähler','Polizist','Mann 1','Hugenay','Victor Hugenay'],speakers:[{role:'Hugenay'}]}),[{label:'Victor Hugenay',weight:.7}]);
+ const recognized=episodes.map(e=>recurringCharacterFeatures(e));assert.equal(recognized.length,339);assert.ok(recognized.filter(x=>x.length).length>30);assert.ok(recurringCharacterFeatures(byNr.get(125)).some(x=>x.label==='Victor Hugenay'));assert.ok(recurringCharacterFeatures(byNr.get(76)).some(x=>x.label==='Clarissa Franklin'));assert.deepEqual(recurringCharacterFeatures({characters:['Justus Jonas, Erster Detektiv','Erzähler','Polizist','Mann 1','Hugenay','Victor Hugenay'],speakers:[{role:'Hugenay'}]}),[{label:'Victor Hugenay',weight:.2}]);
 });
-test('Figurenpräferenz braucht mindestens zwei unterschiedliche bewertete Geschichten',()=>{
+test('Figurenpräferenz braucht mindestens drei unterschiedliche bewertete Geschichten',()=>{
  reset();appState.user.episodes[25]={heard:true,rating:'super'};appState.user.episodes[11309]={heard:true,rating:'super'};assert.ok(!topProfileInsights().characters.length);reset();for(const e of episodes.filter(e=>e.collection==='main'&&recurringCharacterFeatures(e).some(x=>x.label==='Victor Hugenay')))appState.user.episodes[e.nr]={heard:true,rating:'super'};for(const e of episodes.filter(e=>e.collection==='main'&&!recurringCharacterFeatures(e).some(x=>x.label==='Victor Hugenay')).slice(0,15))appState.user.episodes[e.nr]={heard:true,rating:'neutral'};assert.ok(topProfileInsights().characters.some(x=>x.label==='Victor Hugenay'));reset();
 });
 
@@ -280,7 +280,7 @@ test('Exportlayout passt sich dem vorhandenen Profil an und bleibt konsistent',a
   const src=await read('app-controller.js'),part=src.slice(src.indexOf('function profileExportLayout(data)'),src.indexOf('async function profileImageBlob()'));
   const layout=new Function(part+';return profileExportLayout;')();
   const basic={insights:{tags:[],authors:[],characters:[]},collections:[],ratings:0,favorites:[],mostListened:null,archiveUnlocked:false};
-  const empty=layout(basic);assert.deepEqual(empty.blocks,{});assert.equal(empty.height,585);
+  const empty=layout(basic);assert.deepEqual(empty.blocks,{});assert.equal(empty.height,615);
   const full={...basic,insights:{tags:[{label:'Mystery'}],authors:[{label:'Autor'}],characters:[]},collections:[{label:'Hauptreihe',total:248},{label:'Specials',total:26}],ratings:129,favorites:[1,2,3],mostListened:{count:2}};
   const regular=layout(full);assert.equal(regular.taste.length,2);assert.ok(regular.height>empty.height);assert.ok(regular.blocks.favorites>regular.blocks.taste);assert.ok(regular.blocks.most>regular.blocks.favorites);assert.ok(regular.height>regular.blocks.most+80);
   for(const flags of [{archiveUnlocked:true},{archiveUnlocked:true,archiveGoldBackgroundUnlocked:true,archiveShareStyle:'gold'},{archiveUnlocked:true,fourthQuestionMarkUnlocked:true}]){const extended=layout({...full,...flags});assert.ok(extended.height>regular.height);assert.ok(extended.blocks.badges>regular.blocks.most);}
@@ -303,3 +303,9 @@ test('PNG-Erzeugung funktioniert bei kurzen und langen Profilen sowie allen vorh
    if(data.favorites.length)assert.ok(drawn.some(x=>x.v==='AKTE 175'));
  }
 });
+
+
+test('Nebenauftritte und generische Themen werden nicht als persönliche Vorliebe ausgegeben',()=>{
+ reset();for(const e of episodes.filter(e=>e.characters?.includes('Mrs. Andrews')||e.characters?.includes('Mrs. Shaw')))appState.user.episodes[e.nr]={heard:true,rating:'super'};assert.ok(!topProfileInsights().characters.some(x=>['Mrs. Andrews','Mrs. Shaw'].includes(x.label)));assert.ok(!topProfileInsights().tags.some(x=>['Ermittlungen','Rätsel'].includes(x.label)));assert.deepEqual(recurringCharacterFeatures({characters:['Mrs. Andrews','Mrs. Shaw','Polizist','Justus Jonas']}),[]);reset();
+});
+test('Favoriten verwenden eine passende Spalte und quadratische Exportbilder',async()=>{const css=await read('style.css'),src=await read('app-controller.js');assert.ok(css.includes('grid-template-columns:52px minmax(0,1fr) auto'));assert.ok(src.includes('const w=292,size=260'));assert.ok(src.includes('paintCover(covers[i],e,x+16,top,size)'));assert.ok(src.includes('Mehrfach gehörte Folgen'));assert.ok(src.includes('Hauptreihe + Adventskalender'));});
