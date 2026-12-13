@@ -2451,3 +2451,6 @@ html{
 
 /* v1.6.12: cover and text occupy distinct grid tracks. */
 .profile-favorite-list>button{grid-template-columns:52px minmax(0,1fr) auto;gap:12px;padding:10px 12px}.profile-favorite-list>button>.fk-profile-favorite-thumb{width:52px;height:52px;min-width:52px;aspect-ratio:1}.profile-favorite-list strong{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}.profile-favorite-list small{line-height:1.4;overflow-wrap:anywhere}.fk-profile-rating-minus{background:#ffb3b8}.fk-profile-rating-neutral{background:#e3e4e7}.fk-profile-rating-plus{background:#b9ddff}.fk-profile-rating-super{background:#ffe38a}.fk-profile-taste-grid>div{border:0;background:var(--surface-2)}.fk-profile-taste-grid{gap:10px}.fk-profile-favorite-thumb img{border-radius:7px}
+
+/* Hörprofil: letzte Karte nutzt die volle Zeile, statt eine leere Spalte zu lassen. */
+.fk-profile-taste-grid>div:last-child:nth-child(odd){grid-column:1/-1}.fk-profile-taste-grid>div{align-content:start}.fk-profile-taste-grid strong{line-height:1.35}

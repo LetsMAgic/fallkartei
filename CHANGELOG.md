@@ -2,6 +2,13 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.13 – 2026-12-13
+
+- HD-Profilbild mit 2160 Pixeln Breite und doppelter vertikaler Auflösung; feinere Typografie und Abstände.
+- Coverquellen werden nach tatsächlicher Bildgröße und Seitenverhältnis ausgewählt. Originalformate bleiben erhalten, unnötige Rahmen entfallen.
+- Serien-Stammfiguren fließen nicht länger in persönliche Figurenpräferenzen ein. App und Export zeigen dieselbe bevorzugte Figur.
+- Adventskalender und weitere Specials getrennt dargestellt; der bisherige Gesamtfortschritt bleibt unverändert.
+
 ## 1.6.12 – 2026-12-13
 
 - Figurenpräferenzen unterscheiden zwischen bloßer Besetzung und belegter Handlungsrelevanz. Mehrere bewertete Geschichten, die persönliche Bewertungsbasis und eigene Favoriten werden berücksichtigt.

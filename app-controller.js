@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.6.13':{title:'Hörprofil in HD',intro:'Schärfere Statistikbilder und eine konsistente Geschmacksanzeige.',items:[['Figuren','Serien-Stammfiguren werden nicht als persönliche Vorliebe gewertet.'],['HD-Export','Doppelte Pixelauflösung, Auswahl hochwertiger Cover und verfeinerte Typografie.'],['Fortschritt','Adventskalender und weitere Specials werden getrennt angezeigt.']]},
   '1.6.12':{title:'Hörprofil-Feinschliff',intro:'Klarere Vorlieben, sauber ausgerichtete Cover und ein ruhigeres Statistikbild.',items:[['Geschmack','Handlungsrelevante Figuren und spezifische Themen werden bevorzugt.'],['Cover','Quadratische Darstellung und ausreichend Abstand zum Titel.'],['Statistikbild','Konsistente Farben, verständlicher Fortschritt und verbesserte Abstände.']]},
   '1.6.11':{title:'Dein Hörprofil im neuen Look',intro:'Persönlichere Empfehlungen und ein neu gestaltetes Statistikbild.',items:[['Figuren','Wiederkehrende Figuren werden aus vorhandenen Besetzungsdaten erkannt.'],['Hörprofil','Getrennte Sammlungsfortschritte und aussagekräftige Statistiken.'],['Profilbild','Cover deiner Favoriten, Bewertungsverteilung und ein flexibles Layout.']]},
   '1.6.10':{title:'Originale Online-Inhaltsangaben',intro:'Der gesamte Katalog nutzt verfügbare vollständige Online-Beschreibungen.',items:[['Metadaten','Hauptreihe, Specials, Kurzgeschichten und DiE DR3i bevorzugen die vollständige Beschreibung aus der Quelle.'],['Andere Fassungen','Die Beschreibung der Originalgeschichte bleibt maßgeblich.'],['Offline','Die vorhandenen Texte bleiben als Ersatz erhalten, wenn keine Online-Beschreibung verfügbar ist.']]},
@@ -1202,7 +1203,7 @@ async function createSmartPlaylistPreview(options=smartPlaylistOptionsFromForm()
 }
 function profileSummary(insights,count) {
   if (count<2) return 'Bewerte ein paar bekannte Folgen. Danach kann Die Fallkartei deinen Hörgeschmack deutlich besser erklären und berücksichtigen.';
-  const parts=[]; if (insights.tags[0]) parts.push(`Du magst besonders ${insights.tags.slice(0,2).map((item)=>item.label).join(' und ')}`); if (insights.authors[0]) parts.push(`${insights.authors[0].label} passt überdurchschnittlich gut zu dir`); if (insights.characters[0]) parts.push(`wiederkehrende Fälle mit ${insights.characters[0].label} fallen positiv auf`); return `${parts.join('. ')}${parts.length?'.':''}`;
+  const parts=[]; if (insights.tags[0]) parts.push(`Du magst besonders ${insights.tags.slice(0,2).map((item)=>item.label).join(' und ')}`); if (insights.authors[0]) parts.push(`${insights.authors[0].label} passt überdurchschnittlich gut zu dir`); if (insights.characters[0]) parts.push(`Fälle mit ${insights.characters[0].label} fallen positiv auf`); return `${parts.join('. ')}${parts.length?'.':''}`;
 }
 function automaticProfileFavorites() {
   const rank={super:4,plus:3,neutral:2,minus:1};
@@ -1215,7 +1216,7 @@ function resolvedProfileFavorites() {
   return [...manual,...automatic].slice(0,3);
 }
 function collectionProgressData(){
-  const groups=[['Hauptreihe',e=>episodeCategory(e)==='main'&&completionEligibleEpisode(e)],['Specials inkl. Advent',e=>episodeGroup(e)==='specials'&&availableEpisode(e)],['Neuvertonungen',e=>episodeGroup(e)==='remakes'&&availableEpisode(e)],['Archiv (freiwillig)',e=>episodeGroup(e)==='archive']];
+  const groups=[['Hauptreihe',e=>episodeCategory(e)==='main'&&completionEligibleEpisode(e)],['Adventskalender',e=>episodeCategory(e)==='advent'&&completionEligibleEpisode(e)],['Weitere Specials',e=>episodeGroup(e)==='specials'&&episodeCategory(e)!=='advent'&&availableEpisode(e)],['Neuvertonungen',e=>episodeGroup(e)==='remakes'&&availableEpisode(e)],['Archiv (freiwillig)',e=>episodeGroup(e)==='archive']];
   return groups.map(([label,match])=>{const items=appState.catalog.filter(match),heard=items.filter(e=>statusOf(e.nr).heard).length;return {label,heard,total:items.length,percent:items.length?Math.round(heard/items.length*100):0};});
 }
 function profileSnapshot() {
@@ -1275,18 +1276,49 @@ function drawWrappedText(ctx,text,x,y,maxWidth,lineHeight,maxLines=3) {
   visible.forEach((entry,index)=>ctx.fillText(entry,x,y+index*lineHeight));
   return visible.length*lineHeight;
 }
+// Choose actual decoded image quality rather than the order of the sources.
+function profileCoverUrls(episode){
+  const originals=coverCandidates(episode).filter(u=>/^https?:\/\//i.test(u));
+  const large=originals.flatMap(url=>{
+    try{
+      const u=new URL(url);
+      if(!/(^|\.)mzstatic\.com$/i.test(u.hostname))return [];
+      const path=u.pathname.replace(/\/\d+x\d+(?:bb|-\d+)?\.(jpg|jpeg|png)$/i,'/1200x1200bb.$1');
+      if(path===u.pathname)return [];
+      u.pathname=path;return [u.href];
+    }catch{return [];}
+  });
+  return [...new Set([...large,...originals])].slice(0,12);
+}
+function bestProfileCover(images,target=520){
+  const score=img=>{
+    const w=Number(img.naturalWidth),h=Number(img.naturalHeight);
+    const short=Math.min(w,h),ratio=short/Math.max(w,h);
+    // Adequate square originals beat oversized, non-square images; don't
+    // reward arbitrary upscaling beyond the output's useful resolution.
+    return Math.min(short,target*1.5)*(0.65+0.35*ratio);
+  };
+  return images.filter(img=>img&&img.naturalWidth>0&&img.naturalHeight>0).sort((a,b)=>score(b)-score(a))[0]||null;
+}
 async function profileExportCover(episode){
-  // Never draw an unverified cross-origin image onto the final canvas.
-  const urls=coverCandidates(episode).slice(0,3).filter(u=>/^https?:\/\//i.test(u));
-  const attempts=urls.map(url=>new Promise(resolve=>{
+  const load=url=>new Promise(resolve=>{
     const img=new Image();let settled=false;
     const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;resolve(value);};
-    const timer=setTimeout(()=>finish(null),2500);
+    const timer=setTimeout(()=>finish(null),3000);
     img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';
     img.onload=()=>{try{const probe=document.createElement('canvas');probe.width=probe.height=1;const ctx=probe.getContext('2d');ctx.drawImage(img,0,0,1,1);ctx.getImageData(0,0,1,1);finish(img);}catch{finish(null);}};
     img.onerror=()=>finish(null);img.src=url;
-  }));
-  return (await Promise.all(attempts)).find(Boolean)||null;
+  });
+  const urls=profileCoverUrls(episode);
+  const candidates=await Promise.all(urls.map(load));
+  let best=bestProfileCover(candidates);
+  // If existing sources are small or rectangular, try the matching album
+  // via its catalog Apple Music ID (never search by approximate title).
+  if((!best||Math.min(best.naturalWidth,best.naturalHeight)<520||Math.min(best.naturalWidth,best.naturalHeight)/Math.max(best.naturalWidth,best.naturalHeight)<.96)&&episode.appleMusicUrl&&typeof lookupEpisodeArtwork==='function'){
+    let timer;const lookup=await Promise.race([lookupEpisodeArtwork(episode).catch(()=>''),new Promise(resolve=>{timer=setTimeout(()=>resolve(''),3500);})]);clearTimeout(timer);
+    if(lookup){const more=profileCoverUrls({coverUrl:lookup}).filter(u=>!urls.includes(u));best=bestProfileCover([best,...await Promise.all(more.map(load))]);}
+  }
+  return best;
 }
 function profileExportLayout(data){
   const taste=[['LIEBLINGSTHEMEN',data.insights.tags.slice(0,3).map(x=>x.label).join(' · ')],['LIEBLINGSAUTOR',data.insights.authors[0]?.label],['BEVORZUGTE FIGUR',data.insights.characters[0]?.label]].filter(([,v])=>v);
@@ -1295,8 +1327,8 @@ function profileExportLayout(data){
   const blocks={};
   if(collections.length){blocks.collections=y;y+=38+collections.length*43+20;}
   if(data.ratings){blocks.ratings=y;y+=139;}
-  if(taste.length){blocks.taste=y;y+=156;}
-  if(data.favorites.length){blocks.favorites=y;y+=400;}
+  if(taste.length){blocks.taste=y;y+=183;}
+  if(data.favorites.length){blocks.favorites=y;y+=382;}
   if(data.mostListened){blocks.most=y;y+=114;}
   if(data.archiveUnlocked){blocks.badges=y;y+=210;}
   return {taste,collections,blocks,height:y+80};
@@ -1304,8 +1336,9 @@ function profileExportLayout(data){
 async function profileImageBlob() {
   const data=profileSnapshot(),layout=profileExportLayout(data),{height,blocks}=layout;
   const covers=await Promise.all([...data.favorites.slice(0,3),...(data.mostListened?[data.mostListened.episode]:[])].map(profileExportCover));
-  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=height;
+  const canvas=document.createElement('canvas'),scale=2;canvas.width=1080*scale;canvas.height=height*scale;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas wird von diesem Browser nicht unterstützt.');
+  ctx.scale(scale,scale);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   const archive=data.archiveUnlocked,goldBackground=archive&&data.archiveGoldBackgroundUnlocked&&data.archiveShareStyle==='gold';
   const outerLine=goldBackground?'#a98339':'#344255',innerLine=goldBackground?'rgba(221,186,101,.24)':'rgba(121,145,180,.13)',sectionColor=goldBackground?'#e1c47d':'#eef1f5',muted=goldBackground?'#b1a384':'#a7b2c2',cardFill=goldBackground?'#201c15':'#161e2a',cardStroke=goldBackground?'#574827':'#303e50',accent=goldBackground?'#e1c47d':'#9ab8e2';
   const font='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
@@ -1340,19 +1373,19 @@ async function profileImageBlob() {
     keys.forEach((k,i)=>{const x=76+i*232;roundedRect(ctx,x,y+57,12,12,6,colors[i]);draw(RATING_LABELS[k],x+22,y+69,19,650,muted);draw(data.ratingCounts[k],x+22,y+101,25,850);});
   }
   if(blocks.taste!=null){const y=blocks.taste;heading('MEIN GESCHMACK',y);const w=(928-(layout.taste.length-1)*18)/layout.taste.length;
-    layout.taste.forEach(([label,value],i)=>{const x=76+i*(w+18);roundedRect(ctx,x,y+20,w,112,16,cardFill);draw(label,x+18,y+46,15,800,muted,w-36);ctx.fillStyle='#f1f3f6';ctx.font='800 24px '+font;drawWrappedText(ctx,value,x+18,y+76,w-36,24,3);});
+    layout.taste.forEach(([label,value],i)=>{const x=76+i*(w+18);roundedRect(ctx,x,y+20,w,135,16,cardFill);draw(label,x+18,y+46,15,800,muted,w-36);ctx.fillStyle='#f1f3f6';ctx.font='800 24px '+font;drawWrappedText(ctx,value,x+18,y+78,w-36,27,3);});
   }
   const paintCover=(img,episode,x,y,size)=>{
-    roundedRect(ctx,x,y,size,size,12,cardFill);
     if(img&&img.naturalWidth>0&&img.naturalHeight>0){
       const scale=Math.min(size/img.naturalWidth,size/img.naturalHeight),iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;
-      ctx.save();roundedRect(ctx,x,y,size,size,12,null);ctx.clip();ctx.drawImage(img,x+(size-iw)/2,y+(size-ih)/2,iw,ih);ctx.restore();
-    }else{ctx.textAlign='center';draw('AKTE '+(episode.nr>=10000?'✦':episode.nr),x+size/2,y+size/2+8,Math.min(27,size*.23),850,accent,size-12);ctx.textAlign='left';}
+      const left=x+(size-iw)/2,top=y+(size-ih)/2;
+      ctx.save();roundedRect(ctx,left,top,iw,ih,10,null);ctx.clip();ctx.drawImage(img,left,top,iw,ih);ctx.restore();
+    }else{roundedRect(ctx,x,y,size,size,12,cardFill);ctx.textAlign='center';draw('AKTE '+(episode.nr>=10000?'✦':episode.nr),x+size/2,y+size/2+8,Math.min(27,size*.23),850,accent,size-12);ctx.textAlign='left';}
   };
-  if(blocks.favorites!=null){const y=blocks.favorites;heading('MEINE TOP '+data.favorites.length,y);const w=292,size=260;
+  if(blocks.favorites!=null){const y=blocks.favorites;heading('MEINE TOP '+data.favorites.length,y);const w=292,size=244;
     data.favorites.slice(0,3).forEach((e,i)=>{const x=(1080-(data.favorites.length*w+(data.favorites.length-1)*26))/2+i*(w+26),top=y+22;
-      paintCover(covers[i],e,x+16,top,size);
-      draw(episodeTypeLabel(e),x+16,top+size+26,18,750,accent,size);ctx.fillStyle='#f2f4f7';ctx.font='800 23px '+font;drawWrappedText(ctx,e.titel,x+16,top+size+54,size,25,2);
+      paintCover(covers[i],e,x+24,top,size);
+      draw(episodeTypeLabel(e),x+24,top+size+30,18,750,accent,size);ctx.fillStyle='#f2f4f7';ctx.font='800 23px '+font;drawWrappedText(ctx,e.titel,x+24,top+size+59,size,26,2);
     });
   }
   if(blocks.most!=null){const y=blocks.most;heading('MEISTGEHÖRT',y);const e=data.mostListened.episode;
@@ -1521,7 +1554,7 @@ function profileRatingDistribution(data){
 }
 function profileTasteSummary(data){
   const ins=data.insights;
-  const items=[['Lieblingsthemen',ins.tags.slice(0,3).map(x=>x.label).join(' · ')],['Lieblingsautor',ins.authors[0]?.label],['Bevorzugte Figuren',ins.characters.slice(0,3).map(x=>x.label).join(' · ')]].filter(([,v])=>v);
+  const items=[['Lieblingsthemen',ins.tags.slice(0,3).map(x=>x.label).join(' · ')],['Lieblingsautor',ins.authors[0]?.label],['Bevorzugte Figur',ins.characters[0]?.label]].filter(([,v])=>v);
   if(!items.length)return '';
   return `<section class="insight-block fk-profile-taste"><h3>Mein Geschmack</h3><div class="fk-profile-taste-grid">${items.map(([label,value])=>`<div><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`).join('')}</div></section>`;
 }

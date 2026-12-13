@@ -31,6 +31,8 @@ const PLOT_ROLES=new Map(Object.entries({
   148:{'Allie Jamison':1},188:{'Clarissa Franklin':1},226:{'Clarissa Franklin':1},237:{'Victor Hugenay':1}
 }).map(([nr,value])=>[Number(nr),value]));
 const KEY_RECURRING=new Set(['Victor Hugenay','Skinny Norris','Clarissa Franklin','Jelena Charkova','Allie Jamison','Dr. Shaitan','Rubbish George','Sax Sandler','Kelly Madigan','Lys','Jeffrey Seaman','Prof. Barrister']);
+// Recurring series fixtures are cast information, not discriminative taste signals.
+const PROFILE_CHARACTER_KEYS=new Set([...KEY_RECURRING].map(label=>keyOf('character',label)));
 const GENERIC_THEME_KEYS=new Set(['tag:ermittlungen','tag:ratsel']);
 function genericThemeFactor(f){
   if(GENERIC_THEME_KEYS.has(f.key))return .22;
@@ -45,7 +47,7 @@ export function recurringCharacterFeatures(e){
   const curated=PLOT_ROLES.get(Number(storyKey(e)))||{};
   const add=(raw,explicit=false)=>{
     const label=recurringAliases.get(characterRoleKey(raw));
-    if(!label)return;
+    if(!label||!KEY_RECURRING.has(label))return;
     const names=RECURRING_CHARACTERS.find(a=>a[0]===label)||[label];
     // Single common first names are not enough to identify a character in prose.
     const mentioned=names.filter(n=>normalizeText(n).includes(' ')||['Hugenay','Morton','Clarissa','Goodween','Blacky'].includes(n)).some(n=>plot.includes(' '+normalizeText(n)+' '));
@@ -159,6 +161,7 @@ export function buildTasteProfile(){
     }
   }
   for(const [key,val] of Object.entries(user.settings?.featureFeedback||{})){
+    if(key.startsWith('character:')&&!PROFILE_CHARACTER_KEYS.has(key))continue;
     const value=clamp(Number(val)||0,-5,5);if(!value)continue;
     const existing=aggregate.get(key),type=key.split(':')[0];
     add(aggregate,existing||{key,label:key.split(':').slice(1).join(':'),type,channel:type,weight:1},value*.45,Math.abs(value)*.55);
@@ -341,7 +344,7 @@ export function similarEpisodes(episode,limit=6){
 export function topProfileInsights(profile=buildTasteProfile()){
   const positive=profile.features.filter(x=>x.score>.09&&x.count>=2),negative=profile.features.filter(x=>x.score<-.09&&x.count>=2);
   const characterScore=x=>(x.total/x.mass-profile.baseline)*x.plotStoryCount/(x.plotStoryCount+3)+Math.min(.20,.08*x.favoriteStoryCount);
-  const characterPreferences=profile.features.filter(x=>x.type==='character'&&x.storyCount>=3&&x.plotStoryCount>=2&&x.mass>=1.2&&x.score>.09&&x.total/x.mass>profile.baseline+.04).sort((a,b)=>characterScore(b)-characterScore(a)||b.plotStoryCount-a.plotStoryCount);
+  const characterPreferences=profile.features.filter(x=>x.type==='character'&&PROFILE_CHARACTER_KEYS.has(x.key)&&x.storyCount>=3&&x.plotStoryCount>=2&&x.mass>=1.2&&x.score>.09&&x.total/x.mass>profile.baseline+.04).sort((a,b)=>characterScore(b)-characterScore(a)||b.plotStoryCount-a.plotStoryCount);
   const byType=(items,type,limit=4)=>items.filter(x=>x.type===type).slice(0,limit);
   const categories=profile.features.filter(x=>['group','category'].includes(x.type)&&x.count>=2).sort((a,b)=>b.score-a.score);
   return {positive,negative,characters:characterPreferences.slice(0,4),tags:positive.filter(x=>x.type==='tag'&&!GENERIC_THEME_KEYS.has(x.key)).sort((a,b)=>b.score-a.score).slice(0,4),authors:byType(positive,'author'),eras:byType(positive,'era',2),negativeTags:byType(negative,'tag'),negativeAuthors:byType(negative,'author'),categories,pairs:byType(positive,'pair',4)};
