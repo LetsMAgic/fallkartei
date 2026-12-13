@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-13T14:54:49.912Z",
+  "updatedAt": "2026-12-13T15:41:42.625Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -1446,9 +1446,9 @@
     },
     "241": {
       "title": "Meister des Lichts",
-      "rating": 3.8919,
+      "rating": 3.8684,
       "rank": 252,
-      "votes": 37
+      "votes": 38
     }
   }
 }
