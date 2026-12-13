@@ -582,9 +582,9 @@ function relationSectionHtml(episode) {
 function detailCoverMarkup(episode) {
   const placeholder=`<span class="detail-cover-placeholder ${episodeGroup(episode)==='archive'?'fk-archive-cover':''}"><b>${episodeGroup(episode)==='archive'?esc(episode.titel):episode.nr>=10000?'✦':episode.nr}</b><small>${episodeGroup(episode)==='archive'?esc(episodeCategoryLabel(episode)+' · '+(episode.year||'Historische Ausgabe')):'Die drei ???'}</small></span>`;
   const image=coverImageMarkup(episode,'eager');
-  const artwork=`<span class="detail-cover-art${episodeGroup(episode)==='archive'?' fk-archival-frame':''}">${placeholder}${image}${episode.coverUrl?`<span class="detail-cover-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5"></circle><path d="m15 15 4.5 4.5"></path></svg></span>`:''}</span>`;
+  const artwork=`<span aria-hidden="true" class="detail-cover-art${episodeGroup(episode)==='archive'?' fk-archival-frame':''}">${placeholder}${image}${episode.coverUrl?`<span class="detail-cover-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5"></circle><path d="m15 15 4.5 4.5"></path></svg></span>`:''}</span>`;
   const artworkControl=episode.coverUrl
-    ?`<button class="detail-cover-button" data-cover-preview="${episode.nr}" aria-label="Cover vergrößern">${artwork}<small>Cover vergrößern</small></button>`
+    ?`<button class="detail-cover-button" data-cover-preview="${episode.nr}" aria-labelledby="detailCoverActionLabel">${artwork}<small id="detailCoverActionLabel">Cover vergrößern</small></button>`
     :`<div class="detail-cover-button is-placeholder">${artwork}<small>Noch kein Cover verfügbar</small></div>`;
 
   const info=[
@@ -2179,7 +2179,7 @@ function bindStaticEvents() {
   $('openEpisodeFilters').addEventListener('click',()=>{$('episodeFiltersDialog').querySelector('.dialog-body').scrollTop=0;openDialog('episodeFiltersDialog');});
   $('resetAdvancedFilters').addEventListener('click',resetAdvancedEpisodeFilters);
   $('episodeFiltersDialog').addEventListener('cancel',(event)=>{event.preventDefault();closeDialog('episodeFiltersDialog');});
-  $('statusFilters').addEventListener('click',(event)=>{const button=event.target.closest('[data-filter]');if(!button)return;appState.filter=button.dataset.filter;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
+  $('statusFilters').addEventListener('click',(event)=>{if(event.target.closest('#moreStatusFilters')){const expanded=$('statusFilters').classList.toggle('show-more');$('moreStatusFilters').setAttribute('aria-expanded',String(expanded));$('moreStatusFilters').textContent=expanded?'Weniger':'Weitere';return;}const button=event.target.closest('[data-filter]');if(!button)return;appState.filter=button.dataset.filter;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
   for(const [id,key] of [['availabilityFilter','availabilityFilter'],['collectionFilter','collectionFilter'],['authorFilter','authorFilter'],['eraFilter','eraFilter'],['yearFilter','yearFilter'],['episodeSort','sort']])$(id).addEventListener('change',(event)=>{appState[key]=event.target.value;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
   $('loadMoreEpisodes').addEventListener('click',()=>appendMoreEpisodes(40));
   $('rankingMode').addEventListener('click',(event)=>{const button=event.target.closest('[data-ranking]');if(!button)return;appState.ranking=button.dataset.ranking;renderRanking();});
@@ -2209,7 +2209,7 @@ function bindStaticEvents() {
     event.preventDefault();const favorites=['profileFavorite1','profileFavorite2','profileFavorite3'].map(id=>Number($(id).value)||0);
     if(new Set(favorites.filter(Boolean)).size!==favorites.filter(Boolean).length){toast('Bitte wähle jede Lieblingsfolge nur einmal.','warning');return;}
     const name=cleanProfileName($('profileNameInput').value);
-    try{const before=favoriteEditorBaseline||{slots:[],name:''};await syncUser();appState.user.settings.profileFavoriteNrs=mergeFavoriteSlots(before.slots,favorites,appState.user.settings.profileFavoriteNrs||[]);if(name!==before.name)appState.user.settings.profileName=name;appState.user.settings.profileSetupSeen=true;await saveUser(true);}
+    try{const before=favoriteEditorBaseline||{slots:[],name:''};await commitUserChange(user=>{user.settings.profileFavoriteNrs=mergeFavoriteSlots(before.slots,favorites,user.settings.profileFavoriteNrs||[]);if(name!==before.name)user.settings.profileName=name;user.settings.profileSetupSeen=true;return user;});}
     catch(error){toast(error.message||'Profil konnte nicht gespeichert werden.','error');return;}
     closeDialog('profileEditorDialog');renderProfile();toast('Dein Profil wurde gespeichert.');
   });
@@ -2377,7 +2377,7 @@ export async function startApp() {
   const storageWarning=$('storageWarning');
   window.addEventListener('fallkartei-atomic-busy',e=>{for(const element of [$('app'),...$$('dialog')])if(element)element.inert=Boolean(e.detail);});
   window.addEventListener('beforeunload',event=>{if(hasVolatileRecovery()){event.preventDefault();event.returnValue='';}});
-  function showStorageWarning(detail){const epochError=detail?.message?.includes('anderen Tab ersetzt');const message=detail?.atomic?'Der Vorgang wurde abgebrochen. Dein bisheriger Datenstand bleibt erhalten. Wiederhole die ursprüngliche Aktion nur bei Bedarf.':detail?.volatile?'Nicht gespeichert: Auch die lokale Sicherung ist fehlgeschlagen. Nicht neu laden! Erstelle jetzt ein Notfall-Backup oder versuche es erneut.':epochError?'Dein Profil wurde in einem anderen Tab ersetzt. Lade neu, bevor du weiterarbeitest.':detail?.name==='QuotaExceededError'?'Nicht gespeichert: Der Browserspeicher ist voll. Sichere deinen Stand und gib Speicher frei.':'Änderungen konnten nicht gespeichert werden. Versuche es erneut oder sichere deinen aktuellen Stand.';
+  function showStorageWarning(detail){const epochError=detail?.message?.includes('anderen Tab ersetzt');const message=detail?.name==='ConflictError'?detail.message:detail?.atomic?'Der Vorgang wurde abgebrochen. Dein bisheriger Datenstand bleibt erhalten. Wiederhole die ursprüngliche Aktion nur bei Bedarf.':detail?.volatile?'Nicht gespeichert: Auch die lokale Sicherung ist fehlgeschlagen. Nicht neu laden! Erstelle jetzt ein Notfall-Backup oder versuche es erneut.':epochError?'Dein Profil wurde in einem anderen Tab ersetzt. Lade neu, bevor du weiterarbeitest.':detail?.name==='QuotaExceededError'?'Nicht gespeichert: Der Browserspeicher ist voll. Sichere deinen Stand und gib Speicher frei.':'Änderungen konnten nicht gespeichert werden. Versuche es erneut oder sichere deinen aktuellen Stand.';
     $('storageWarningMessage').textContent=message;storageWarning.classList.remove('hidden');toast(message,'error',{label:'Notfall-Backup',run:()=>emergencyBackup()});}
   function emergencyBackup(){const drafts=pendingRecovery(),data=drafts.length?drafts[drafts.length-1].local:appState.user;downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),data},null,2)],{type:'application/json'}),'fallkartei-notfall-backup.json');}
   window.addEventListener('fallkartei-storage-error',e=>showStorageWarning(e.detail));

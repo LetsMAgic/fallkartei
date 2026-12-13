@@ -315,10 +315,14 @@ const EPOCH_KEY='userWriteEpochV2',RECOVERY_KEY='userRecoveryBeforeReplaceV2',NO
 let localBaseline=null,localEpoch=0,writeQueue=Promise.resolve(),pendingWrites=0,writeChannel=null,lastWriteError=null;
 const noteTabId=uid('tab');const recoveredDrafts=new Map();const FAILED_PREFIX='fallkartei-v2-unsaved:';const FAILED_KEY=FAILED_PREFIX+noteTabId;
 let atomicPending=false,volatileRecovery=null;
-function keepFailedWrite(base,local){const draft={epoch:localEpoch,base:cloneUserData(base),local:cloneUserData(local)};try{localStorage.setItem(FAILED_KEY,JSON.stringify(draft));volatileRecovery=null;}catch(error){volatileRecovery=draft;console.warn('Unsaved snapshot could not be cached',error);}}
+function keepFailedWrite(base,local){
+  const draft={epoch:localEpoch,base:cloneUserData(base),local:cloneUserData(local)};
+  try{localStorage.setItem(FAILED_KEY+':'+uid('edit'),JSON.stringify(draft));}
+  catch(error){volatileRecovery=draft;console.warn('Unsaved snapshot could not be cached',error);}
+}
 export function hasVolatileRecovery(){return Boolean(volatileRecovery);}
 export function pendingRecovery(){const result=volatileRecovery&&volatileRecovery.epoch===localEpoch?[{...volatileRecovery,key:null,raw:null}]:[];try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith(FAILED_PREFIX))continue;const raw=localStorage.getItem(key),v=JSON.parse(raw);if(v.epoch===localEpoch&&v.base&&v.local)result.push({key,raw,...v});}}catch(error){console.warn(error);}return result;}
-export async function retryPendingRecovery(){const drafts=pendingRecovery();for(const d of drafts){const next=mergeLocalChanges(d.base,d.local,appState.user);appState.user=next;await saveUser(true);try{if(localStorage.getItem(d.key)===d.raw)localStorage.removeItem(d.key);}catch{}}if(!drafts.length)await saveUser(true);return appState.user;}
+export async function retryPendingRecovery(){const drafts=pendingRecovery();for(const d of drafts){const next=mergeLocalChanges(d.base,d.local,appState.user);appState.user=next;await saveUser(true);if(d.key===null)volatileRecovery=null;else try{if(localStorage.getItem(d.key)===d.raw)localStorage.removeItem(d.key);}catch{}}if(!drafts.length)await saveUser(true);return appState.user;}
 function storageFailure(error){console.error(error);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-storage-error',{detail:{name:error?.name||'Error',message:String(error?.message||error),atomic:Boolean(error?.atomic),volatile:hasVolatileRecovery()}}));}
 async function userTransaction(transform){
   const db=await openDB();return new Promise((resolve,reject)=>{
@@ -420,13 +424,13 @@ export function saveUser(immediate=false,{replace=false}={}) {
       user=reconcileHistory(user);user.version=APP_VERSION;
       return {user,epoch:replace?epoch+1:epoch,write:true};
     });
-    localEpoch=result.epoch;lastWriteError=null;volatileRecovery=null;try{localStorage.removeItem(FAILED_KEY);}catch{}
+    localEpoch=result.epoch;lastWriteError=null;
     if(pendingWrites===1&&sameData(appState.user,snapshot)){appState.user=result.user;localBaseline=cloneUserData(result.user);}
     else localBaseline=snapshot;
     writeChannel?.postMessage({updated:true});if(typeof window!=='undefined'&&pendingWrites===1)window.dispatchEvent(new Event('fallkartei-user-synced'));return result.user;
   });
   const settled=job.finally(()=>{pendingWrites--;});
-  writeQueue=settled.catch(error=>{lastWriteError=error;if(error?.name!=='ConflictError')keepFailedWrite(localBaseline||defaultUser(),appState.user);if(!pendingWrites&&localBaseline)appState.user=cloneUserData(localBaseline);storageFailure(error);});return settled;
+  writeQueue=settled.catch(error=>{lastWriteError=error?.name==='ConflictError'?null:error;if(error?.name!=='ConflictError')keepFailedWrite(localBaseline||defaultUser(),appState.user);if(!pendingWrites&&localBaseline)appState.user=cloneUserData(localBaseline);storageFailure(error);});return settled;
 }
 export async function syncUser(){await writeQueue;await synchronizeUser();}
 export function noteConflictRevision(nr,user=appState.user){return JSON.stringify([user?.episodes?.[nr]?.note||'',user?.episodes?.[nr]?.updatedAt||null,user?.settings?.noteConflicts?.[nr]||[]]);}

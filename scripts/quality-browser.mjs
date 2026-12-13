@@ -124,6 +124,7 @@ try{
   },corePath);
   assert.equal(failed,true);await failure.locator('#storageWarning').waitFor({state:'visible'});
   assert.equal((await state(failure)).episodes[46],undefined);
+  await failure.evaluate(async path=>{const c=await import(path);c.appState.user.settings.preferredService='deezer';await c.saveUser(true);},corePath);
   await failure.reload();await loaded(failure);
   await failure.locator('#storageWarning').waitFor({state:'visible'});
   await failure.locator('#retryStorage').evaluate(e=>e.click());
