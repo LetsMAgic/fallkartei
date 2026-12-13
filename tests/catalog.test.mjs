@@ -309,3 +309,8 @@ test('Nebenauftritte und generische Themen werden nicht als persönliche Vorlieb
  reset();for(const e of episodes.filter(e=>e.characters?.includes('Mrs. Andrews')||e.characters?.includes('Mrs. Shaw')))appState.user.episodes[e.nr]={heard:true,rating:'super'};assert.ok(!topProfileInsights().characters.some(x=>['Mrs. Andrews','Mrs. Shaw'].includes(x.label)));assert.ok(!topProfileInsights().tags.some(x=>['Ermittlungen','Rätsel'].includes(x.label)));assert.deepEqual(recurringCharacterFeatures({characters:['Mrs. Andrews','Mrs. Shaw','Polizist','Justus Jonas']}),[]);reset();
 });
 test('Favoriten verwenden eine passende Spalte und quadratische Exportbilder',async()=>{const css=await read('style.css'),src=await read('app-controller.js');assert.ok(css.includes('grid-template-columns:52px minmax(0,1fr) auto'));assert.ok(src.includes('const w=292,size=260'));assert.ok(src.includes('paintCover(covers[i],e,x+16,top,size)'));assert.ok(src.includes('Mehrfach gehörte Folgen'));assert.ok(src.includes('Hauptreihe + Adventskalender'));});
+
+
+test('Mehrzeilige Exporttitel bleiben innerhalb ihrer Kartenbreite',async()=>{
+ const src=await read('app-controller.js'),part=src.slice(src.indexOf('function drawWrappedText('),src.indexOf('async function profileExportCover('));const wrap=new Function(part+';return drawWrappedText;')();const drawn=[],ctx={measureText(v){return {width:String(v).length*12}},fillText(v,x,y){drawn.push({v,x,y});}};wrap(ctx,'Überdurchschnittlichlangeszusammengesetzteswort und mehr Text',0,0,180,25,2);assert.equal(drawn.length,2);assert.ok(drawn.every(x=>ctx.measureText(x.v).width<=180));assert.ok(drawn[1].v.endsWith('…'));assert.ok(src.includes('blocks.favorites=y;y+=400'));
+});
