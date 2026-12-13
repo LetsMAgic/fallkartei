@@ -145,3 +145,13 @@ test('Archivcover werden proportional und ohne Hochskalierung in der Übersicht 
   assert.equal(values['--fk-cover-preview-width'],'248px');
   assert.equal(values['--fk-cover-preview-height'],'400px');
 });
+
+test('Historische Cover: belegte Zusammenstellung und gekennzeichnete Ersatzabbildung',()=>{
+  const live=byNr.get(10104),studio=byNr.get(11001),stones=byNr.get(11805);
+  assert.equal(live.coverUrl,studio.coverUrl);
+  assert.match(live.coverSource,/Ersatzabbildung/);
+  assert.match(live.formatNote,/Studio-Neuvertonung/);
+  assert.match(stones.coverUrl,/Geheime_Steine_folgen-1-14-400x400\.jpg$/);
+  assert.match(stones.formatNote,/Teile 1–14/);
+  for(const id of [10105,11803,11804])assert.ok(!byNr.get(id).coverUrl);
+});

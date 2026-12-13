@@ -109,7 +109,7 @@ Die persönlichen Bewertungen, Notizen, Playlists und der Hörverlauf werden dab
 
 Für bestimmte Zusatzinhalte kann die Fallkartei die öffentliche iTunes-Lookup-Schnittstelle von Apple verwenden, um verfügbare Artwork- beziehungsweise Cover-URLs zu ermitteln.
 
-Außerdem können Coverbilder von externen Bildquellen geladen werden, deren URLs in den Metadaten hinterlegt sind, darunter beispielsweise das Cover Art Archive (coverartarchive.org), EUROPA-Bildserver, 3fragezeichen.de, das Coverarchiv von rocky-beach.com und USM Audio (usmaudio.de). Beim Abruf gelten die Datenschutzhinweise der jeweiligen Bildanbieter. Quellen- und Anbieterlinks werden erst beim bewussten Öffnen aufgerufen. Themen- und Sammlungsfilter werden lokal verarbeitet.
+Außerdem können Coverbilder von externen Bildquellen geladen werden, deren URLs in den Metadaten hinterlegt sind, darunter beispielsweise das Cover Art Archive (coverartarchive.org), EUROPA-Bildserver, 3fragezeichen.de, das Coverarchiv von rocky-beach.com und USM Audio (usmaudio.de) und Gratis-Hoerspiele.de (gratis-hoerspiele.de). Beim Abruf gelten die Datenschutzhinweise der jeweiligen Bildanbieter. Quellen- und Anbieterlinks werden erst beim bewussten Öffnen aufgerufen. Themen- und Sammlungsfilter werden lokal verarbeitet.
 
 Bei solchen Abrufen erhält der jeweilige externe Anbieter technisch notwendige Verbindungsdaten wie insbesondere:
 

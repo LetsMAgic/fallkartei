@@ -59,3 +59,7 @@ Weitere Ausgabedaten und Coververweise beruhen auf Dreimetadaten, öffentlich zu
 ## Ergänzungen ab 1.6.4
 
 Weitere Coververweise wurden anhand des [Rocky-Beach-Coverarchivs](https://www.rocky-beach.com/cover/), des [Hörbucharchivs von 3Fragezeichen.de](https://www.3fragezeichen.de/Hoerbuch_uebersicht.php), offizieller EUROPA-Seiten und [USM Audio](https://www.usmaudio.de/) den jeweiligen Ausgaben zugeordnet. Die Geisterinsel-Filmhörspielabbildung zeigt eine USM-Neuauflage. Alle Cover werden weiterhin extern geladen; Rechte verbleiben bei den jeweiligen Rechteinhabern. Für nicht belegte Ausgaben bleiben neutrale Platzhalter bestehen.
+
+## Ergänzungen ab 1.6.6
+
+Für die geheimen Steine wird die bei [Gratis-Hoerspiele.de](https://www.gratis-hoerspiele.de/die-drei-und-die-geheimen-steine/) dokumentierte Coverabbildung der Teile 1–14 extern eingebunden. Für Super-Papagei 2004 (Live) wird das bereits verlinkte EUROPA-Cover der Studio-Neuvertonung ausdrücklich als Ersatzabbildung verwendet; es ist kein Nachweis für das DVD-Originalcover. Die Bildrechte bleiben bei den Rechteinhabern.
