@@ -118,3 +118,23 @@ test('Archivcover sind ausgabenspezifisch und mit Quellen hinterlegt',()=>{
   assert.ok(byNr.get(11922).coverUrl.endsWith('02-gb-rc.jpg'));
   for(let id=11901;id<=11908;id++)assert.ok(byNr.get(id).coverUrl.endsWith('-ch-tu-ar.jpg'));
 });
+
+test('Archivcover: Originalformat in allen Ansichten, normale Cover unverändert',async()=>{
+  const src=await read('app-controller.js'),css=await read('style.css');
+  const body=src.slice(src.indexOf('function archiveCoverClass('),src.indexOf('function setArchiveCoverLoaded('));
+  const {archiveCoverClass,coverImageMarkup}=new Function('episodeGroup','coverCandidates','esc',body+'\nreturn {archiveCoverClass,coverImageMarkup};')(episodeGroup,coverCandidates,String);
+  for(const id of [11922,11921,11908,11401,11601,11501]){
+    const e=byNr.get(id);assert.equal(archiveCoverClass(e),' fk-archival-frame');
+    assert.match(coverImageMarkup(e),/class="fk-archival-cover"/);
+  }
+  for(const id of [1,100,10013,11310]){
+    const e=byNr.get(id);assert.equal(archiveCoverClass(e),'');assert.ok(!coverImageMarkup(e).includes('fk-archival-cover'));
+  }
+  assert.equal(coverImageMarkup({nr:99999,archiveGroup:'archive'}),'');
+  for(const cls of ['cover-art','detail-cover-art','cover-preview-art'])assert.ok(src.includes('class="'+cls+'${archiveCoverClass(episode)}"'));
+  assert.match(css,/object-fit:scale-down;object-position:center/);
+  assert.match(css,/\.cover-preview-art\.fk-archival-frame img\.fk-archival-cover\{object-fit:contain\}/);
+  assert.ok(css.includes('.fk-archival-frame.has-loaded-cover>.cover-placeholder'));
+  assert.ok(src.includes('setArchiveCoverLoaded(image,false)'));
+  assert.ok(src.includes('image.naturalWidth>0)setArchiveCoverLoaded(image,true)'));
+});

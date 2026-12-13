@@ -2,6 +2,13 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.5 – 2026-12-13
+
+- Alle Archivcover werden anhand der intrinsischen Bildproportionen vollständig und ohne Beschnitt angezeigt, auch in Folgendetails und Covervorschau.
+- Quadratisches Kartenraster bleibt erhalten; dezenter dunkler Innenrahmen und Innenabstand. Kleine Scans werden im Raster und in den Folgendetails nicht über ihre intrinsische Größe vergrößert; die vergrößerte Vorschau passt das gesamte Bild ein.
+- Platzhalter bleiben bei fehlenden oder nicht ladbaren Bildern sichtbar und verschwinden erst nach erfolgreichem Laden, damit kein Text hinter schmalen Covern durchscheint.
+- Normale Cover, Bildquellen, Katalog und Nutzerdaten bleiben unverändert.
+
 ## 1.6.4 – 2026-12-13
 
 - 28 belegte Coververweise ergänzt: acht Schweizer Tudor-Kassetten, die britische Rainbow-Ausgabe des Stuttering Parrot, 17 Lesungen und zwei Kino-Hörspiele.
