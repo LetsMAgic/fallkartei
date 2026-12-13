@@ -35,9 +35,11 @@ const link = (value) => {
   return url ? url.replace(/^http:\/\//i,'https://') : '';
 };
 function deriveTags(raw) {
-  const haystack = normalizeText([raw.titel,raw.beschreibung,asArray(raw.tags).join(' '),asArray(raw.characters).join(' '),asArray(raw.featuredCharacters).join(' ')].join(' '));
-  const tags = unique(asArray(raw.tags).map((tag) => String(tag).replace(/(^|\s)\S/g,(char) => char.toUpperCase())));
-  for (const [label,keywords] of TAG_RULES) if (keywords.some((keyword) => haystack.includes(normalizeText(keyword)))) tags.push(label);
+  // Neue, noch nicht redaktionell bearbeitete Ausgaben: konservativer Fallback.
+  // Keine Figurenlisten, keine Tags als rekursive Belege und keine Teilworttreffer.
+  const haystack=' '+normalizeText([raw.titel,raw.beschreibung].join(' '))+' ';
+  const tags=unique(asArray(raw.tags).map(tag=>String(tag).replace(/(^|\s)\S/g,char=>char.toUpperCase())));
+  for(const [label,keywords] of TAG_RULES)if(keywords.some(keyword=>haystack.includes(' '+normalizeText(keyword)+' ')))tags.push(label);
   return unique(tags);
 }
 export function normalizeEpisode(raw = {}) {
