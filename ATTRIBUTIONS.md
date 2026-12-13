@@ -47,3 +47,7 @@ Der Name **Die Fallkartei**, das App-Interface, der selbst erstellte Quellcode u
 
 Für das am 13.11.2026 veröffentlichte Adventskalender-Hörspiel `O Geisterbaum` wurden die statischen Fallback-Metadaten aus öffentlich zugänglichen Produkt- und Plattformangaben abgeglichen. Maßgeblich waren insbesondere die offizielle EUROPA-Produktseite für Cover, Sprecher und Produktionsangaben, die KOSMOS-Buchseite für die Vorlage sowie veröffentlichte Plattform- und Tonträgerdaten für Datum, Laufzeit, Kapitel und Streamingziele. Sobald Dreimetadaten einen vollständigen Datensatz bereitstellt, kann die bestehende Online-Metadatenfunktion präzisere beziehungsweise direkte Anbieterlinks übernehmen.
 
+
+## Ergänzungen ab 1.6.0
+
+Für zusätzliche Sammlungen wurden strukturierte Metadaten aus [Dreimetadaten (YourMJK)](https://github.com/YourMJK/dreimetadaten) übernommen und für den Fallkartei-Katalog bearbeitet (Auswahl, Zuordnung, normalisierte Felder, Kategorien und eigene Kurzbeschreibungen). Für entsprechend lizenzierte Metadaten gilt [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); Rechte an eingebundenen Drittinhalten bleiben unberührt. Weitere Quellen sind in den einzelnen Katalogeinträgen verlinkt, darunter offizielle EUROPA-Produktinformationen und öffentlich zugängliche Hörspielverzeichnisse. Nicht bestätigte Angaben werden nicht als vollständig verifiziert ausgegeben.

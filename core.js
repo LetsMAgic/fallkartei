@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.5.14';
+export const APP_VERSION = '1.6.0';
 // Der bisherige Datenbankname bleibt absichtlich erhalten, damit vorhandene lokale Daten übernommen werden.
 export const DB_NAME = 'ddf-tracker';
 export const DB_VERSION = 1;
@@ -23,7 +23,7 @@ export const RATING_VALUES = { minus: -1.7, neutral: 0, plus: 1, super: 2.15 };
 
 export const appState = {
   catalog: [], user: null, page: 'home', detailNr: null, recommendationNr: null,
-  filter: 'all', authorFilter: 'all', eraFilter: 'all', yearFilter: 'all', sort: 'nr',
+  filter: 'all', collectionFilter: 'all', authorFilter: 'all', eraFilter: 'all', yearFilter: 'all', sort: 'nr',
   search: '', time: 'any', mood: 'any', recommendationStatus: 'unheard', recommendationAuthor: 'all', recommendationEra: 'all', recommendationSessionHistory: [], ranking: 'rocky', playlistTab: 'essentials',
   episodeRenderLimit: 40, quickRateQueue: [], quickRateIndex: 0, quickRateHistory: [], importCandidate: null,
   metadataUpdatedAt: null, rockyUpdatedAt: null, currentPlaylistId: null, playlistSearch: '', smartPlaylistDraft: null, smartPlaylistOptions: null, smartPlaylistHistory: [], debugArchivePreview: false, scrollPositions: {},
@@ -137,7 +137,7 @@ export function defaultUser() {
     settings: {
       preferredService: DEFAULT_STREAMING_SERVICE, tutorialCompleted: false, episodeView: 'compact', playlistTab: 'essentials',
       recommendationHistory: [], snoozedRecommendations: {}, hiddenRecommendations: [], featureFeedback: {}, queue: [],
-      filters: { filter:'all', author:'all', era:'all', year:'all', sort:'nr' },
+      filters: { filter:'all', collection:'all', author:'all', era:'all', year:'all', sort:'nr' },
       lastBackupAt: null, lastBackupActivityCount: 0, backupReminderDismissedAt: null, lastVersionSeen: APP_VERSION,
       profileName: '', profileFavoriteNrs: [], profileSetupSeen: false,
       archiveUnlockedAt: null, archiveUnlockTotal: 0, archiveCelebrationSeen: false,
@@ -206,6 +206,17 @@ export function normalizeUser(raw = {}) {
     }
   }
   user.history.sort((a,b) => new Date(b.at) - new Date(a.at));
+  // Migrate the verified old preview order; only versioned old local state or backups.
+  if(['1.5.13','1.5.14'].includes(source.version)) {
+    const move=nr=>({243:244,244:245,245:243}[Number(nr)]||Number(nr));
+    const moveList=list=>list.map(move);
+    user.episodes=Object.fromEntries(Object.entries(user.episodes).map(([nr,value])=>[move(nr),value]));
+    user.playlists=user.playlists.map(p=>({...p,episodeNrs:moveList(p.episodeNrs)}));
+    user.pinned=moveList(user.pinned);
+    user.history=user.history.map(item=>({...item,nr:move(item.nr)}));
+    for(const field of ['queue','profileFavoriteNrs','recommendationHistory','hiddenRecommendations'])user.settings[field]=moveList(user.settings[field]);
+    user.settings.snoozedRecommendations=Object.fromEntries(Object.entries(user.settings.snoozedRecommendations).map(([nr,value])=>[move(nr),value]));
+  }
   return user;
 }
 export async function loadUser() {
@@ -390,8 +401,12 @@ export function moveQueueItem(nr,direction) {
   const queue = appState.user.settings.queue; const index = queue.indexOf(Number(nr)); const next = clamp(index + direction,0,queue.length - 1);
   if (index < 0 || index === next) return; [queue[index],queue[next]] = [queue[next],queue[index]]; saveUser();
 }
+export const ARCHIVE_CATEGORIES = Object.freeze({"main":"Hauptreihe","advent":"Adventskalender","special":"Sonderhörspiele","topsecret":"Top Secret Edition","short":"Kurzgeschichten","planetarium":"Planetarium","live":"Live-Hörspiele","remake":"Neuvertonungen","dr3i":"DiE DR3i","film":"Kino-Hörspiele","reading":"Lesungen & Hörbücher","crimes":"Rocky Beach Crimes","foreign":"Internationale Hörspiele","other":"Weitere Audio-Specials"});
+export function episodeCategory(episode) { return episode?.archiveCategory || (episode?.nr>=10007&&episode?.nr<=10013?'advent':episode?.collection||'main'); }
+export function episodeCategoryLabel(episode) { return ARCHIVE_CATEGORIES[episodeCategory(episode)]||'Sonderhörspiel'; }
+export function recommendableEpisode(episode) { return availableEpisode(episode)&&!episode.catalogOnly&&(episode.collection==='main'||Number(episode.durationMin)>0); }
 export function getEpisode(nr) { return appState.catalog.find((episode) => episode.nr === Number(nr)) || null; }
-export function availableEpisode(episode) { if (!episode) return false; if (!episode.releaseDate) return true; const date = new Date(episode.releaseDate); return Number.isNaN(date.getTime()) || date <= new Date(); }
+export function availableEpisode(episode) { if (!episode) return false; if (!episode.releaseDate) return episode.collection!=='main'||episode.completionEligible===true; const date = new Date(episode.releaseDate); return Number.isNaN(date.getTime()) || date <= new Date(); }
 export function completionEligibleEpisode(episode) {
   if(!episode||episode.completionEligible===false) return false;
   if(episode.completionEligible===true) return availableEpisode(episode);
@@ -403,10 +418,10 @@ export function completionEligibleEpisode(episode) {
 export function activityCount(user = appState.user) { return Object.values(user?.episodes || {}).filter((status) => status.heard || status.rating || status.note).length + (user?.playlists?.length || 0) + (user?.history?.length || 0); }
 export function profileRatingCount() { return Object.values(appState.user?.episodes || {}).filter((status) => status.rating).length; }
 export function persistFilters() {
-  appState.user.settings.filters = { filter: appState.filter, author: appState.authorFilter, era: appState.eraFilter, year: appState.yearFilter, sort: appState.sort }; saveUser();
+  appState.user.settings.filters = { filter: appState.filter, collection:appState.collectionFilter, author: appState.authorFilter, era: appState.eraFilter, year: appState.yearFilter, sort: appState.sort }; saveUser();
 }
 export function setStoredFilters() {
-  const filters = appState.user?.settings?.filters || {}; appState.filter = filters.filter || 'all'; appState.authorFilter = filters.author || 'all'; appState.eraFilter = filters.era || 'all'; appState.yearFilter = filters.year || 'all'; appState.sort = filters.sort || 'nr';
+  const filters = appState.user?.settings?.filters || {}; appState.filter = filters.filter || 'all'; appState.collectionFilter=filters.collection||'all'; appState.authorFilter = filters.author || 'all'; appState.eraFilter = filters.era || 'all'; appState.yearFilter = filters.year || 'all'; appState.sort = filters.sort || 'nr';
 }
 export function resetRuntimeState() {
   appState.detailNr = null; appState.recommendationNr = null; appState.search = '';

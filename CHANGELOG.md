@@ -2,6 +2,20 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.0 – 2026-12-13
+
+### Erweitertes Hörspielarchiv
+
+- Katalog von 255 auf 339 Einträge erweitert; 84 zusätzliche Einträge aus verschiedenen Hörspielformaten und verwandten Audioausgaben.
+- dreiTag, Top Secret Edition, Kurzgeschichtensammlungen, Planetarium, Live-Hörspiele, Neuvertonungen, DiE DR3i, Kino-Hörspiele, Lesungen, Rocky Beach Crimes und weitere Ausgaben ergänzt.
+- Drei frühere Live-Originale unter ihren ursprünglichen internen IDs wiederhergestellt.
+- Verfügbare Metadaten, Kapitel, Sprecherbesetzungen, Cover und verifizierte Anbieterlinks übernommen; nicht belegte Angaben bleiben offen.
+- Kategorienfilter und zusätzlicher Sammlungsfortschritt im Hörprofil. Der bisherige Archiv-Erfolg bleibt erhalten.
+- Online-Metadatenabgleich auf zusätzliche Sammlungen erweitert; Zuordnungen anhand stabiler Metadaten-IDs und Titel abgesichert.
+- Vorschaufolgen 242–246 abgeglichen; Nummern 243–245 korrigiert und versionierte persönliche Daten entsprechend migriert.
+- Unbestätigte Veröffentlichungen und reine Katalogeinträge werden nicht als regulär verfügbare Hauptfolgen behandelt.
+- PWA-Version und Service-Worker-Cache aktualisiert.
+
 ## 1.5.14 – 2026-11-23
 
 ### Listen & Playlists

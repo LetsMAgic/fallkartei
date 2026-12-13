@@ -1,4 +1,4 @@
-import { appState, availableEpisode, clamp, getEpisode, nowIso, saveUser, uid } from './core.js';
+import { appState, availableEpisode, recommendableEpisode, clamp, getEpisode, nowIso, saveUser, uid } from './core.js';
 import { moodMatches } from './catalog.js';
 import { buildTasteProfile, recommendationScore, similarEpisodes } from './recommendations.js';
 
@@ -118,7 +118,7 @@ function normalizeProposalRounds(recentProposals=[],previousEpisodeNrs=[]) {
   return rounds.slice(-2);
 }
 function filteredSmartPool({status,mood,author,excludedNrs=new Set()}) {
-  return appState.catalog.filter(availableEpisode)
+  return appState.catalog.filter(recommendableEpisode)
     .filter((episode)=>status==='mixed'||(status==='heard')===Boolean(appState.user.episodes?.[episode.nr]?.heard))
     .filter((episode)=>mood==='any'||moodMatches(episode,mood))
     .filter((episode)=>author==='all'||episode.author===author)
