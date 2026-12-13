@@ -2,6 +2,13 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.6 – 2026-12-13
+
+- Die geheimen Steine: externes Cover der Zusammenstellung der Teile 1–14 ergänzt.
+- Super-Papagei 2004 (Live): vorhandenes Cover der Studio-Neuvertonung als ausdrücklich gekennzeichnete Ersatzabbildung verwendet; nicht als DVD-Original ausgegeben.
+- Jupiter vs. Justus, Im Kosmos und Live & Ticking behalten bewusst die bisherigen Platzhalter. Keine künstlich veränderten Originalcover.
+- Keine Änderungen an Nutzerdaten, Folgennummern, Filterlogik oder Layout.
+
 ## 1.6.5 – 2026-12-13
 
 - Alle Archivkategorien (nicht nur internationale Hörspiele) erhalten einheitliche quadratische Karten mit unverzerrt eingebetteten Originalabbildungen.

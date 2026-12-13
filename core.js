@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.6.5';
+export const APP_VERSION = '1.6.6';
 // Der bisherige Datenbankname bleibt absichtlich erhalten, damit vorhandene lokale Daten übernommen werden.
 export const DB_NAME = 'ddf-tracker';
 export const DB_VERSION = 1;

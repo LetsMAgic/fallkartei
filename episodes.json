@@ -32234,7 +32234,7 @@
     "era": "Live-Hörspiele",
     "completionEligible": false,
     "releaseYear": 2004,
-    "formatNote": "Live-Aufzeichnung auf DVD; kein verifizierter Streaminglink.",
+    "formatNote": "Live-Aufzeichnung auf DVD; kein verifizierter Streaminglink. Als Ersatzabbildung dient das Cover der Studio-Neuvertonung von 2004.",
     "metadataSource": "https://www.dreifragezeichen.de/presse/serieninformation",
     "alternateVersion": true,
     "tags": [
@@ -32256,7 +32256,10 @@
     "relatedMainNr": 1,
     "author": "Robert Arthur",
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf-superpapagei-2004.jpeg",
+    "coverSource": "EUROPA – Ersatzabbildung der Studio-Neuvertonung",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/super-papagei-2004"
   },
   {
     "nr": 10105,
@@ -39120,7 +39123,7 @@
     "archiveCategory": "other",
     "era": "Weitere Audio-Specials",
     "completionEligible": false,
-    "formatNote": "Fortlaufendes Fan-Hörspiel, kein abgeschlossenes reguläres Album.",
+    "formatNote": "Fortlaufendes Fan-Hörspiel, kein abgeschlossenes reguläres Album. Die Coverabbildung gehört zur Zusammenstellung der Teile 1–14.",
     "catalogOnly": true,
     "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
     "tags": [
@@ -39134,7 +39137,10 @@
     "tagReview": "Erstbewertung anhand verfügbarer Inhaltsangaben",
     "secondaryTags": [],
     "archiveGroup": "archive",
-    "metadataReview": "ergänzungsbedarf"
+    "metadataReview": "ergänzungsbedarf",
+    "coverUrl": "https://www.gratis-hoerspiele.de/wp-content/uploads/2018/02/Geheime_Steine_folgen-1-14-400x400.jpg",
+    "coverSource": "Gratis-Hoerspiele.de – Zusammenstellung der Teile 1–14",
+    "coverSourceUrl": "https://www.gratis-hoerspiele.de/die-drei-und-die-geheimen-steine/"
   },
   {
     "nr": 11901,
