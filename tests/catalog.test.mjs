@@ -286,3 +286,20 @@ test('Exportlayout passt sich dem vorhandenen Profil an und bleibt konsistent',a
   for(const flags of [{archiveUnlocked:true},{archiveUnlocked:true,archiveGoldBackgroundUnlocked:true,archiveShareStyle:'gold'},{archiveUnlocked:true,fourthQuestionMarkUnlocked:true}]){const extended=layout({...full,...flags});assert.ok(extended.height>regular.height);assert.ok(extended.blocks.badges>regular.blocks.most);}
   assert.ok(src.includes("img.crossOrigin='anonymous'"));assert.ok(src.includes('ctx.getImageData(0,0,1,1)'));assert.ok(src.includes('coverCandidates(episode).slice(0,3)'));assert.ok(!part.includes('Noch offen'));
 });
+
+
+test('PNG-Erzeugung funktioniert bei kurzen und langen Profilen sowie allen vorhandenen Designzuständen',async()=>{
+ const src=await read('app-controller.js');
+ const code=src.slice(src.indexOf('function roundedRect('),src.indexOf('function dataNameForShare()'));
+ const base={displayName:'Test',initials:'T',heard:127,total:248,percent:51,ratings:129,hours:168,reheard:1,ratingCounts:{minus:9,neutral:20,plus:50,super:50},insights:{tags:[{label:'Psycho-Thriller'},{label:'Mystery'},{label:'Grusel'}],authors:[{label:'André Marx'}],characters:[{label:'Victor Hugenay'}]},collections:[{label:'Hauptreihe',heard:127,total:248,percent:51},{label:'Specials',heard:3,total:26,percent:12},{label:'Neuvertonungen',heard:1,total:3,percent:33}],favorites:[byNr.get(175),byNr.get(125),byNr.get(237)],mostListened:{episode:byNr.get(125),count:2}};
+ for(const state of [{},{archiveUnlocked:true},{archiveUnlocked:true,archiveGoldBackgroundUnlocked:true,archiveShareStyle:'gold'},{archiveUnlocked:true,fourthQuestionMarkUnlocked:true},{archiveUnlocked:true,debugArchive:true},{ratings:0,favorites:[],mostListened:null,collections:[],insights:{tags:[],authors:[],characters:[]}}]){
+   const data={...base,...state},drawn=[],grad={addColorStop(){}};
+   const ctx={measureText(v){return {width:String(v).length*12};},fillText(v,x,y){drawn.push({v,x,y});},createLinearGradient(){return grad;},createRadialGradient(){return grad;},beginPath(){},moveTo(){},arcTo(){},closePath(){},fill(){},stroke(){},fillRect(){},arc(){},save(){},restore(){},clip(){},translate(){},rotate(){},drawImage(){},getImageData(){return {};}};
+   const canvas={width:0,height:0,getContext:()=>ctx,toBlob(cb){cb({type:'image/png'});}};
+   const document={createElement(){return canvas;}};
+   const fn=new Function('profileSnapshot','document','coverCandidates','episodeTypeLabel','RATING_LABELS',code+';return profileImageBlob;')(()=>data,document,()=>[],e=>'Folge '+e.nr,{minus:'Minus',neutral:'Neutral',plus:'Plus',super:'Super'});
+   assert.equal((await fn()).type,'image/png');assert.equal(canvas.width,1080);assert.ok(canvas.height>=585);assert.ok(drawn.some(x=>x.v==='DIE FALLKARTEI'));assert.ok(!drawn.some(x=>x.v==='Noch offen'));assert.ok(drawn.some(x=>x.v==='letsmagic.github.io/fallkartei'));
+   if(!data.archiveUnlocked)assert.ok(!drawn.some(x=>x.v==='ARCHIVGOLD'));
+   if(data.favorites.length)assert.ok(drawn.some(x=>x.v==='AKTE 175'));
+ }
+});
