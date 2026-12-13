@@ -2487,3 +2487,5 @@ body:has(#storageWarning:not(.hidden)) #installGuideReopen{display:none!importan
 
 .toast.in-dialog.inline-toast:not(.has-action)[data-type='default']{position:static;transform:none;width:auto;max-width:none;margin:6px 16px;flex-shrink:0;box-shadow:none;padding:8px 12px;font-size:13px;}
 #confirmText{white-space:pre-line;overflow-wrap:anywhere;}
+
+.detail-cover-interactive{position:relative;}.detail-cover-control{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:transparent;color:#aab3c0;font-size:12px;line-height:1.35;cursor:pointer;white-space:nowrap;}.detail-cover-interactive{padding-bottom:23px;}.detail-cover-control:focus-visible{outline:2px solid #dbe7ff;outline-offset:3px;border-radius:12px;}

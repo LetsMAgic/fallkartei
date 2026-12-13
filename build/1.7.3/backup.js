@@ -49,7 +49,7 @@ export function parseBackupText(text) {
   for(const item of candidate.history||candidate.listenHistory||[]){
     const nr=Number(object(item)?item.nr??item.number??item.episodeNr:item);
     if(!validNr(nr)||heardByNr.get(nr)===false)fail();
-    const at=object(item)?(item.at??item.heardAt??item.date??item.timestamp??dateByNr.get(nr)):dateByNr.get(nr);
+    const at=object(item)?(item.at??item.heardAt??item.date??item.timestamp):dateByNr.get(nr);
     if(at==null||Number.isNaN(new Date(at).getTime()))throw new Error('Das Backup enthält einen Hörtermin ohne gültigen Zeitpunkt. Keine Daten wurden übernommen.');
     if(object(item)){
       if(item.id!=null){if(typeof item.id!=='string'||!item.id)fail();if(eventIds.has(item.id)&&eventIds.get(item.id)!==JSON.stringify(item))fail();if(eventIds.has(item.id))continue;eventIds.set(item.id,JSON.stringify(item));}}

@@ -134,13 +134,13 @@ try{
   await failure.evaluate(async path=>{const c=await import(path);c.setRating(77,'plus');await c.flushUser();const original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY)throw new DOMException('Test quota','QuotaExceededError');return original.apply(this,arguments);};try{c.setRating(77,'super');await c.flushUser();}catch{}finally{IDBObjectStore.prototype.put=original;}c.setRating(77,'minus');await c.flushUser();},corePath);
   await failure.reload();await loaded(failure);
   await failure.locator('#retryStorage').evaluate(e=>e.click());
-  await failure.locator('#confirmTitle').getByText('Neuere Änderungen vorhanden').waitFor();
+  await failure.locator('#confirmDialog').waitFor({state:'visible'});assert.equal(await failure.locator('#confirmTitle').textContent(),'Neuere Änderungen vorhanden');
   assert.match(await failure.locator('#confirmText').textContent(),/Minus.*Super/s);
-  await failure.locator('#confirmCancel').evaluate(e=>e.click());
+  await failure.locator('#confirmCancel').click();await failure.locator('#confirmDialog').waitFor({state:'hidden'});
   assert.equal((await state(failure)).episodes[77].rating,'minus');
   assert.ok(await failure.evaluate(async path=>(await import(path)).pendingRecovery().length,corePath));
-  await failure.locator('#retryStorage').evaluate(e=>e.click());
-  await failure.locator('#confirmAccept').evaluate(e=>e.click());
+  await failure.locator('#retryStorage').click();
+  await failure.locator('#confirmDialog').waitFor({state:'visible'});await failure.locator('#confirmAccept').click();
   await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
   assert.equal((await state(failure)).episodes[77].rating,'minus');
   console.log('PASS stale recovery displays both ratings, preserves newer rating and draft until explicit discard');

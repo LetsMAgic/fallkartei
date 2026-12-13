@@ -589,7 +589,7 @@ function detailCoverMarkup(episode) {
   const image=coverImageMarkup(episode,'eager');
   const artwork=`<span aria-hidden="true" class="detail-cover-art${episodeGroup(episode)==='archive'?' fk-archival-frame':''}">${placeholder}${image}${episode.coverUrl?`<span class="detail-cover-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5"></circle><path d="m15 15 4.5 4.5"></path></svg></span>`:''}</span>`;
   const artworkControl=episode.coverUrl
-    ?`<button class="detail-cover-button" data-cover-preview="${episode.nr}" aria-labelledby="detailCoverActionLabel">${artwork}<small id="detailCoverActionLabel">Cover vergrößern</small></button>`
+    ?`<div class="detail-cover-button detail-cover-interactive">${artwork}<button class="detail-cover-control" data-cover-preview="${episode.nr}">Cover vergrößern</button></div>`
     :`<div class="detail-cover-button is-placeholder">${artwork}<small>Noch kein Cover verfügbar</small></div>`;
 
   const info=[
