@@ -9203,7 +9203,7 @@
     "titel": "Der Jadekönig",
     "beschreibung": "Haben die drei ??? etwas mit dem Diebstahl des \"Jadekönigs\" zu tun? Eine der wertvollsten Briefmarken der Welt ist verschwunden. Auf der Suche geraten die Detektive mitten hinein in ein lang gehütetes Familiengeheimnis. Können Justus, Peter und Bob den Jadekönig retten – oder werden sie sich an diesem Fall die Finger verbrennen?",
     "tags": [],
-    "rockyRanking": 2.0,
+    "rockyRanking": 2,
     "collection": "main",
     "appleMusicUrl": "https://music.apple.com/de/album/1569609366",
     "spotifyUrl": "https://open.spotify.com/intl-de/album/7pZotNNAYOkeHNvJRKzYRk",
@@ -9500,7 +9500,7 @@
       "sci-fi",
       "technik"
     ],
-    "rockyRanking": 2.0,
+    "rockyRanking": 2,
     "collection": "main",
     "appleMusicUrl": "https://music.apple.com/de/album/1683338209",
     "spotifyUrl": "https://open.spotify.com/intl-de/album/2WwOKZLpFWrvw3O9CISod1",
@@ -10069,7 +10069,7 @@
     "titel": "Der Dreiäugige Schakal",
     "beschreibung": "Peter sitzt mit Kelly im Park, als ihm mulmig zumute wird. Irgendetwas stimmt hier nicht: Bobachtet die Statue des Dreiäugigen Schakals sie etwa?",
     "tags": [],
-    "rockyRanking": 3.0,
+    "rockyRanking": 3,
     "collection": "main",
     "appleMusicUrl": "https://music.apple.com/de/album/1777986506",
     "spotifyUrl": "https://open.spotify.com/intl-de/album/6isiJbL3hh7e60KigIgKuY",
@@ -10366,7 +10366,7 @@
     "tags": [
       "krimi"
     ],
-    "rockyRanking": 3.0,
+    "rockyRanking": 3,
     "collection": "main",
     "appleMusicUrl": "https://music.apple.com/de/album/1874900327",
     "spotifyUrl": "https://open.spotify.com/intl-de/album/00Pxqrupz6xjkI0vd4Otxb",
@@ -10558,42 +10558,30 @@
   {
     "nr": 242,
     "titel": "Das weiße Auge",
-    "beschreibung": "Stichwortsuche über den Titel möglich.",
-    "tags": [],
-    "rockyRanking": 2.6,
+    "beschreibung": "In Rocky Beach verlieren Gegenstände plötzlich ihre Farbe, Pflanzen gehen ein und ein Hund verschwindet. Die Ermittlungen führen die drei Detektive auf die Spur des Herzens der Nacht.",
+    "tags": [
+      "Mystery",
+      "Rätsel"
+    ],
+    "rockyRanking": null,
     "collection": "main",
-    "appleMusicUrl": null,
+    "appleMusicUrl": "https://music.apple.com/de/album/6823539999",
     "spotifyUrl": null,
     "author": "Marco Sonnleitner",
     "era": "Neue Ära (Fälle nach 2005)",
-    "releaseDate": "2026-12-11"
+    "releaseDate": "2026-12-18",
+    "coverUrl": "https://cdn.prod.website-files.com/67a0fbbab6c2dd9f092cc10c/69cd2fd03584e296ee4d348d_DDF_CD_242.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://music.apple.com/de/album/6823539999",
+    "metadataSource": "https://dreimetadaten.de/data/Serie/242/metadata.json",
+    "metadataId": 433,
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/2130482",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B0HN7MY735",
+    "amazonUrl": "https://www.amazon.de/gp/product/B0HJ6PNX3D",
+    "formatNote": "Offiziell angekündigte Veröffentlichung: 18.12.2026; ältere Quellen nennen den 11.12.2026."
   },
   {
     "nr": 243,
-    "titel": "Das Lied der Knochenflöte",
-    "beschreibung": "Stichwortsuche über den Titel möglich.",
-    "tags": [],
-    "rockyRanking": 2.0588,
-    "collection": "main",
-    "appleMusicUrl": null,
-    "spotifyUrl": null,
-    "era": "Neue Ära (Fälle nach 2005)"
-  },
-  {
-    "nr": 244,
-    "titel": "Rätsel des Mondes",
-    "beschreibung": "Stichworte: krimi",
-    "tags": [
-      "krimi"
-    ],
-    "rockyRanking": 2.2222,
-    "collection": "main",
-    "appleMusicUrl": null,
-    "spotifyUrl": null,
-    "era": "Neue Ära (Fälle nach 2005)"
-  },
-  {
-    "nr": 245,
     "titel": "Fußball-Skandal",
     "beschreibung": "Stichworte: humor",
     "tags": [
@@ -10601,7 +10589,7 @@
       "Sport",
       "Fußball"
     ],
-    "rockyRanking": 2.3333,
+    "rockyRanking": null,
     "collection": "main",
     "appleMusicUrl": null,
     "spotifyUrl": null,
@@ -10612,7 +10600,56 @@
       "spieler",
       "sport",
       "turnier"
-    ]
+    ],
+    "author": "Christoph Dittert",
+    "releaseDate": "2027-02-19",
+    "coverSourceUrl": "https://dreimetadaten.de/data/Serie/243/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/Serie/243/metadata.json",
+    "metadataId": 439,
+    "formatNote": "Angekündigte reguläre Folge; endgültige Hörspielmetadaten können noch abweichen."
+  },
+  {
+    "nr": 244,
+    "titel": "Das Lied der Knochenflöte",
+    "beschreibung": "Stichwortsuche über den Titel möglich.",
+    "tags": [],
+    "rockyRanking": null,
+    "collection": "main",
+    "appleMusicUrl": null,
+    "spotifyUrl": null,
+    "era": "Neue Ära (Fälle nach 2005)",
+    "author": "Kari Erlhoff",
+    "releaseDate": "2027-03-19",
+    "coverSourceUrl": "https://dreimetadaten.de/data/Serie/244/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/Serie/244/metadata.json",
+    "metadataId": 440,
+    "formatNote": "Angekündigte reguläre Folge; endgültige Hörspielmetadaten können noch abweichen."
+  },
+  {
+    "nr": 245,
+    "titel": "Rätsel des Mondes",
+    "beschreibung": "Stichworte: krimi",
+    "tags": [
+      "krimi"
+    ],
+    "rockyRanking": null,
+    "collection": "main",
+    "appleMusicUrl": null,
+    "spotifyUrl": null,
+    "era": "Neue Ära (Fälle nach 2005)",
+    "searchKeywords": [
+      "fußball",
+      "stadion",
+      "spieler",
+      "sport",
+      "turnier"
+    ],
+    "author": "Hendrik Buchna",
+    "releaseDate": "2027-05-14",
+    "coverSourceUrl": "https://dreimetadaten.de/data/Serie/245/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/Serie/245/metadata.json",
+    "metadataId": 441,
+    "formatNote": "Angekündigte reguläre Folge; endgültige Hörspielmetadaten können noch abweichen."
   },
   {
     "nr": 246,
@@ -10620,10 +10657,18 @@
     "beschreibung": "Metadaten werden beim ersten Online-Start ergänzt.",
     "tags": [],
     "collection": "main",
-    "rockyRanking": 2.5714,
+    "rockyRanking": null,
     "appleMusicUrl": null,
     "spotifyUrl": null,
-    "era": "Neue Ära (Fälle nach 2005)"
+    "era": "Neue Ära (Fälle nach 2005)",
+    "author": "Fritz Schaefer",
+    "releaseDate": "2027-07-09",
+    "coverUrl": "https://cdn.prod.website-files.com/67a0fbbab6c2dd9f092cc10c/6aa26fc6dbd332ed11986e82_Cover_DDF_246%20(2).jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreimetadaten.de/data/Serie/246/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/Serie/246/metadata.json",
+    "metadataId": 442,
+    "formatNote": "Angekündigte reguläre Folge; endgültige Hörspielmetadaten können noch abweichen."
   },
   {
     "nr": 247,
@@ -10631,10 +10676,11 @@
     "beschreibung": "Metadaten werden beim ersten Online-Start ergänzt.",
     "tags": [],
     "collection": "main",
-    "rockyRanking": 2.1429,
+    "rockyRanking": null,
     "appleMusicUrl": null,
     "spotifyUrl": null,
-    "era": "Neue Ära (Fälle nach 2005)"
+    "era": "Neue Ära (Fälle nach 2005)",
+    "formatNote": "Vorläufiger Katalogplatzhalter; Folgennummer und Veröffentlichung noch nicht bestätigt."
   },
   {
     "nr": 248,
@@ -10642,10 +10688,11 @@
     "beschreibung": "Metadaten werden beim ersten Online-Start ergänzt.",
     "tags": [],
     "collection": "main",
-    "rockyRanking": 3.1429,
+    "rockyRanking": null,
     "appleMusicUrl": null,
     "spotifyUrl": null,
-    "era": "Neue Ära (Fälle nach 2005)"
+    "era": "Neue Ära (Fälle nach 2005)",
+    "formatNote": "Vorläufiger Katalogplatzhalter; Folgennummer und Veröffentlichung noch nicht bestätigt."
   },
   {
     "nr": 10007,
@@ -10672,7 +10719,11 @@
       "sonderfolge"
     ],
     "appleMusicUrl": "https://music.apple.com/de/album/1174866876",
-    "spotifyUrl": "https://open.spotify.com/intl-de/album/2qFuUJMx8w4VEO0Zdf8jFJ"
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/2qFuUJMx8w4VEO0Zdf8jFJ",
+    "archiveCategory": "advent",
+    "metadataId": 206,
+    "metadataCollection": "spezial",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/und-der-5-Advent/metadata.json"
   },
   {
     "nr": 10008,
@@ -10699,7 +10750,11 @@
       "sonderfolge"
     ],
     "appleMusicUrl": "https://music.apple.com/de/album/1295117431",
-    "spotifyUrl": "https://open.spotify.com/intl-de/album/5iobM2gNVymvP8XqnRnHVR"
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/5iobM2gNVymvP8XqnRnHVR",
+    "archiveCategory": "advent",
+    "metadataId": 244,
+    "metadataCollection": "spezial",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/Stille-Nacht-duestere-Nacht/metadata.json"
   },
   {
     "nr": 10009,
@@ -10726,7 +10781,11 @@
       "sonderfolge"
     ],
     "appleMusicUrl": "https://music.apple.com/de/album/1529420801",
-    "spotifyUrl": "https://open.spotify.com/intl-de/album/7ynXpeQRwzqKiv8WVh7c7B"
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/7ynXpeQRwzqKiv8WVh7c7B",
+    "archiveCategory": "advent",
+    "metadataId": 282,
+    "metadataCollection": "spezial",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/O-du-finstere/metadata.json"
   },
   {
     "nr": 10010,
@@ -10753,7 +10812,11 @@
       "sonderfolge"
     ],
     "appleMusicUrl": "https://music.apple.com/de/album/1695696461",
-    "spotifyUrl": "https://open.spotify.com/intl-de/album/5u2wd0lYukcINw8dUFCREq"
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/5u2wd0lYukcINw8dUFCREq",
+    "archiveCategory": "advent",
+    "metadataId": 295,
+    "metadataCollection": "spezial",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/Eine-schreckliche-Bescherung/metadata.json"
   },
   {
     "nr": 10011,
@@ -10780,7 +10843,11 @@
       "sonderfolge"
     ],
     "appleMusicUrl": "https://music.apple.com/de/album/1752450018",
-    "spotifyUrl": "https://open.spotify.com/intl-de/album/0oZaQfEwMWY2TfviD4fEdV"
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/0oZaQfEwMWY2TfviD4fEdV",
+    "archiveCategory": "advent",
+    "metadataId": 301,
+    "metadataCollection": "spezial",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/Boeser-die-Glocken-nie-klingen/metadata.json"
   },
   {
     "nr": 10012,
@@ -10807,7 +10874,11 @@
       "sonderfolge"
     ],
     "appleMusicUrl": "https://music.apple.com/de/album/1843382938",
-    "spotifyUrl": "https://open.spotify.com/intl-de/album/0PLjPVDHMsLP0tF1Zt6uvx"
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/0PLjPVDHMsLP0tF1Zt6uvx",
+    "archiveCategory": "advent",
+    "metadataId": 427,
+    "metadataCollection": "spezial",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/Gruselige-Weihnacht-ueberall/metadata.json"
   },
   {
     "nr": 10013,
@@ -10899,6 +10970,5743 @@
       "Tag 22 – Der Boss und die rechte Hand",
       "Tag 23 – Emily und der kleine Ebenezer",
       "Tag 24 – Vier Zwei Vier"
+    ],
+    "archiveCategory": "advent",
+    "metadataId": 443,
+    "metadataCollection": "spezial",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/O-Geisterbaum/metadata.json"
+  },
+  {
+    "nr": 10101,
+    "titel": "Master of Chess",
+    "beschreibung": "Eine Autopanne zwingt Justus, Peter und Bob auf Schloss Blackstone. Dort scheint ein jahrhundertealter Schachtisch nachts von selbst weiterzuspielen. Die eigenständige Geschichte wurde speziell für die erste große Live-Tour geschrieben.",
+    "rockyRanking": null,
+    "collection": "live",
+    "archiveCategory": "live",
+    "era": "Live & Specials",
+    "completionEligible": false,
+    "specialKind": "live-original",
+    "author": "Stefanie Burkart",
+    "scriptAuthor": "Andreas Fröhlich",
+    "releaseDate": "2002-11-11",
+    "durationMin": 105,
+    "tags": [
+      "Live-Hörspiele",
+      "Live",
+      "Spezial",
+      "Mystery"
+    ],
+    "searchKeywords": [
+      "live",
+      "master of chess",
+      "schach",
+      "schloss blackstone",
+      "graf gallagher",
+      "live special",
+      "sonderfolge"
+    ],
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/4uJPgDMOIRfoAumwwmpRbR",
+    "appleMusicUrl": "https://music.apple.com/de/album/1092551485",
+    "featuredCharacters": [
+      "Graf Gallagher"
+    ],
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Ana",
+      "Gräfin",
+      "Virginia Burnett",
+      "Graf",
+      "Moe",
+      "Passfellow"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Helmut Krauss"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Ana",
+        "name": "Frauke Poolman"
+      },
+      {
+        "role": "Gräfin",
+        "name": "Frauke Poolman"
+      },
+      {
+        "role": "Virginia Burnett",
+        "name": "Frauke Poolman"
+      },
+      {
+        "role": "Graf",
+        "name": "Olaf Kreutzenbeck"
+      },
+      {
+        "role": "Moe",
+        "name": "Olaf Kreutzenbeck"
+      },
+      {
+        "role": "Passfellow",
+        "name": "Olaf Kreutzenbeck"
+      }
+    ],
+    "chapters": [
+      "Autopanne im Central Valley",
+      "Schloss Blackstone",
+      "Der Schachgeist",
+      "Ein neuer Fall für die drei ???",
+      "Rätselhafte Verse",
+      "Kreuzverhör",
+      "\"Gib acht, dann findest du es eh!\"",
+      "Aufgerüttelt",
+      "Unter der Erde",
+      "The Master of Chess",
+      "Aus einem tiefen Schlaf erwacht"
+    ],
+    "coverUrl": "https://a1.mzstatic.com/r40/Music69/v4/70/72/c3/7072c380-c667-6b96-e17f-28e20a71b5cd/886445749342.jpg",
+    "coverSource": "Apple Music",
+    "coverSourceUrl": "https://music.apple.com/de/album/1092551485",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/Master-of-Chess-Live--Unplugged/metadata.json",
+    "metadataId": 413,
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534787",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B01CV1D3DQ",
+    "amazonUrl": "https://www.amazon.de/gp/product/B00006YXOJ",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_zSanf1hlYJR",
+    "deezerUrl": "https://www.deezer.com/de/album/12761804",
+    "metadataCollection": "spezial"
+  },
+  {
+    "nr": 10102,
+    "titel": "Phonophobia – Sinfonie der Angst",
+    "beschreibung": "Ein rätselhafter Zwischenfall bei einem ungewöhnlichen Orchester führt die drei ??? in einen Fall rund um Klänge, Wahrnehmung und Synästhesie. Die Geschichte entstand für die Live-Tour Phonophobia und ist kein bloßer Mitschnitt einer regulären Folge.",
+    "rockyRanking": null,
+    "collection": "live",
+    "archiveCategory": "live",
+    "era": "Live & Specials",
+    "completionEligible": false,
+    "specialKind": "live-original",
+    "author": "Kari Erlhoff",
+    "scriptAuthor": "Kai Schwind",
+    "releaseDate": "2014-03-09",
+    "durationMin": 122,
+    "tags": [
+      "Live-Hörspiele",
+      "Live",
+      "Spezial",
+      "Musik",
+      "Mystery"
+    ],
+    "searchKeywords": [
+      "live",
+      "phonophobia",
+      "sinfonie der angst",
+      "colorphoniker",
+      "synästhesie",
+      "musik",
+      "live special",
+      "sonderfolge"
+    ],
+    "appleMusicUrl": "https://music.apple.com/de/album/1470370108",
+    "featuredCharacters": [
+      "Colorphoniker"
+    ]
+  },
+  {
+    "nr": 10103,
+    "titel": "Der dunkle Taipan",
+    "beschreibung": "Eine alte Bekannte bringt die drei ??? in einen Fall, der bewusst Spuren früherer Abenteuer aufgreift. Der eigenständige Live-Fall verbindet unter anderem Allie Jamison, Dr. Shaitan und mehrere konkrete Erinnerungen an klassische Fälle.",
+    "rockyRanking": null,
+    "collection": "live",
+    "archiveCategory": "live",
+    "era": "Live & Specials",
+    "completionEligible": false,
+    "specialKind": "live-original",
+    "author": "Hendrik Buchna",
+    "scriptAuthor": "Andreas Fröhlich",
+    "releaseDate": "2019-10-25",
+    "durationMin": 124,
+    "tags": [
+      "Live-Hörspiele",
+      "Live",
+      "Spezial",
+      "Mystery",
+      "Kunst"
+    ],
+    "searchKeywords": [
+      "live",
+      "dunkler taipan",
+      "allie jamison",
+      "dr shaitan",
+      "singende schlange",
+      "java jim",
+      "phantomsee",
+      "aztekenschwert",
+      "fluch des rubins",
+      "zauberspiegel",
+      "callback",
+      "sonderfolge"
+    ],
+    "spotifyUrl": "https://open.spotify.com/playlist/6siRLQtHsGm3VsgBACEmPS",
+    "appleMusicUrl": "https://music.apple.com/de/album/1480845587",
+    "featuredCharacters": [
+      "Allie Jamison",
+      "Dr. Shaitan"
+    ]
+  },
+  {
+    "nr": 10104,
+    "titel": "Der Super-Papagei 2004 (Live)",
+    "beschreibung": "Aufzeichnung der erweiterten Bühnenfassung zum 25-jährigen Hörspieljubiläum in Hamburg; als DVD erschienen.",
+    "rockyRanking": null,
+    "collection": "live",
+    "archiveCategory": "live",
+    "era": "Live-Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 2004,
+    "formatNote": "Live-Aufzeichnung auf DVD; kein verifizierter Streaminglink.",
+    "metadataSource": "https://www.dreifragezeichen.de/presse/serieninformation",
+    "alternateVersion": true,
+    "tags": [
+      "Live-Hörspiele"
+    ]
+  },
+  {
+    "nr": 10105,
+    "titel": "Der seltsame Wecker – Live & Ticking",
+    "beschreibung": "Bühnenfassung des klassischen Falls aus der Live-Tour 2009/2010.",
+    "rockyRanking": null,
+    "collection": "live",
+    "archiveCategory": "live",
+    "era": "Live-Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 2009,
+    "formatNote": "Live-Mitschnitte und Videoveröffentlichung; keine verifizierten Anbieterlinks.",
+    "metadataSource": "https://www.dreifragezeichen.de/presse/serieninformation",
+    "alternateVersion": true,
+    "tags": [
+      "Live-Hörspiele"
+    ]
+  },
+  {
+    "nr": 11001,
+    "titel": "und der Super-Papagei 2004",
+    "beschreibung": "Erweiterte Studio-Neuvertonung des ersten Hörspielfalls zum 25-jährigen Jubiläum.",
+    "rockyRanking": null,
+    "collection": "remake",
+    "archiveCategory": "remake",
+    "era": "Neuvertonungen",
+    "completionEligible": false,
+    "author": "Robert Arthur",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2004-10-04",
+    "durationMin": 90,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Skinny Norris",
+      "Mr. Claudius, Kunsthändler",
+      "Mrs. Claudius",
+      "Mr. Fentriss, Schriftsteller",
+      "Hugenay",
+      "Carlos",
+      "Onkel Ramos",
+      "Morton",
+      "Opa",
+      "Miss Waggoner",
+      "Senora"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Skinny Norris",
+        "name": "Andreas von der Meden"
+      },
+      {
+        "role": "Mr. Claudius, Kunsthändler",
+        "name": "Gerlach Fiedler"
+      },
+      {
+        "role": "Mrs. Claudius",
+        "name": "Brigitte Böttrich"
+      },
+      {
+        "role": "Mr. Fentriss, Schriftsteller",
+        "name": "Detlef Bierstedt"
+      },
+      {
+        "role": "Hugenay",
+        "name": "Wolfgang Kubach"
+      },
+      {
+        "role": "Carlos",
+        "name": "Stefan Brönneke"
+      },
+      {
+        "role": "Onkel Ramos",
+        "name": "Detlef Bierstedt"
+      },
+      {
+        "role": "Morton",
+        "name": "Andreas von der Meden"
+      },
+      {
+        "role": "Opa",
+        "name": "Harry Rowohlt"
+      },
+      {
+        "role": "Miss Waggoner",
+        "name": "Ursula Vogel"
+      },
+      {
+        "role": "Senora",
+        "name": "Barbara Benuel"
+      }
+    ],
+    "chapters": [
+      "Ein Hilferuf",
+      "Errare humanum est",
+      "Ist Sherlock Holmes zuhause?",
+      "Die Telefonlawine",
+      "Blackbeard",
+      "Ein spezial gelagerter Sonderfall",
+      "Sterbenskrank",
+      "Skinny Norris",
+      "Robin Hood",
+      "Ein gerissener Kunstdieb",
+      "Al Capone",
+      "Baker Street in London",
+      "Auf dem Friedhof",
+      "Wo sind die Papageien?"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf-superpapagei-2004.jpeg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/super-papagei-2004",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/und-der-Super-Papagei-2004/metadata.json",
+    "metadataId": 122,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/4KXnXnpFRnQsjeZHpNC7X9",
+    "appleMusicUrl": "https://music.apple.com/de/album/1092550463",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534902",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B01CV1BBLM",
+    "amazonUrl": "https://www.amazon.de/gp/product/B0002E48QQ",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_6cKhBgCr5Yw",
+    "deezerUrl": "https://www.deezer.com/de/album/12761834",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "und der Super-Papagei 2004"
+    ],
+    "tags": [
+      "Neuvertonungen",
+      "Spezial",
+      "Neuvertonung"
+    ]
+  },
+  {
+    "nr": 11002,
+    "titel": "und der dreiTag",
+    "beschreibung": "Ein Tag, drei Perspektiven: Justus, Bob und Peter erleben jeweils einen eigenen Fall. Zusammen ergeben die Geschichten das vollständige Bild.",
+    "rockyRanking": null,
+    "collection": "special",
+    "archiveCategory": "special",
+    "era": "Sonderhörspiele",
+    "completionEligible": false,
+    "author": "Hendrik Buchna, Tim Wenderoth, Ivar Leon Menger",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2010-10-01",
+    "durationMin": 218,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Tante Mathilda",
+      "Onkel Titus",
+      "Inspektor Cotta",
+      "Officer Flann Doyle",
+      "Tanya Sullivan",
+      "Sebastian Dawson",
+      "Miss Tomkins",
+      "Mr. Foley",
+      "John Gabbin",
+      "Matthew Gabbin",
+      "Georgina",
+      "Gil Renard",
+      "Hedy Carlson",
+      "Steve",
+      "Jack",
+      "Laury",
+      "Gast 1",
+      "Fahrerin",
+      "Radiosprecher",
+      "Peter Foster",
+      "Mrs. Shaw",
+      "Annie Wilkes",
+      "Mädchen 1",
+      "Mädchen 2",
+      "Alter Mann",
+      "Junger Mann",
+      "Dick Perry",
+      "Mr. Andrews",
+      "Miss Bennett",
+      "Walter Bush",
+      "Ian Bush",
+      "Jimmy Sinclair",
+      "Charlie Parker",
+      "Brianna Jackson",
+      "Chloe Smathers",
+      "Joseph Quick",
+      "Mr. Raynes",
+      "Jeff White",
+      "Bedienung",
+      "Gast 2",
+      "Sekretärin"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Onkel Titus",
+        "name": "Andreas E. Beurmann"
+      },
+      {
+        "role": "Inspektor Cotta",
+        "name": "Holger Mahlich"
+      },
+      {
+        "role": "Officer Flann Doyle",
+        "name": "Douglas Welbat"
+      },
+      {
+        "role": "Tanya Sullivan",
+        "name": "Marion Elskis"
+      },
+      {
+        "role": "Sebastian Dawson",
+        "name": "Bastian Pastewka"
+      },
+      {
+        "role": "Miss Tomkins",
+        "name": "Stephanie Damare"
+      },
+      {
+        "role": "Mr. Foley",
+        "name": "Dirk Bach"
+      },
+      {
+        "role": "John Gabbin",
+        "name": "Tobias Schmidt"
+      },
+      {
+        "role": "Matthew Gabbin",
+        "name": "Jürgen Thormann"
+      },
+      {
+        "role": "Georgina",
+        "name": "Maud Ackermann"
+      },
+      {
+        "role": "Gil Renard",
+        "name": "Udo Schenk"
+      },
+      {
+        "role": "Hedy Carlson",
+        "name": "Luise Helm"
+      },
+      {
+        "role": "Steve",
+        "name": "Sascha Draeger"
+      },
+      {
+        "role": "Jack",
+        "name": "Hendrik Buchna"
+      },
+      {
+        "role": "Laury",
+        "name": "Rhea Harder-Vennewald"
+      },
+      {
+        "role": "Gast 1",
+        "name": "Christian Senger"
+      },
+      {
+        "role": "Fahrerin",
+        "name": "Corinna Wodrich"
+      },
+      {
+        "role": "Radiosprecher",
+        "name": "Tobias Meister"
+      },
+      {
+        "role": "Peter Foster",
+        "name": "Gerrit Schmidt-Foß"
+      },
+      {
+        "role": "Mrs. Shaw",
+        "name": "Isabella Grothe"
+      },
+      {
+        "role": "Annie Wilkes",
+        "name": "Regina Lemnitz"
+      },
+      {
+        "role": "Mädchen 1",
+        "name": "Katinka Körting"
+      },
+      {
+        "role": "Mädchen 2",
+        "name": "Jacqueline Meybauer"
+      },
+      {
+        "role": "Alter Mann",
+        "name": "Jörg Gillner"
+      },
+      {
+        "role": "Junger Mann",
+        "name": "Patrick Bach"
+      },
+      {
+        "role": "Dick Perry",
+        "name": "Ernst H. Hilbich"
+      },
+      {
+        "role": "Mr. Andrews",
+        "name": "Henry König"
+      },
+      {
+        "role": "Miss Bennett",
+        "name": "Renate Pichler"
+      },
+      {
+        "role": "Walter Bush",
+        "name": "Rolf E. Schenker"
+      },
+      {
+        "role": "Ian Bush",
+        "name": "Sky du Mont, Lukas T. Sperber"
+      },
+      {
+        "role": "Jimmy Sinclair",
+        "name": "Siegfried W. Kernen, Nils Noller"
+      },
+      {
+        "role": "Charlie Parker",
+        "name": "Oliver Böttcher, Laurence Kalaidjian"
+      },
+      {
+        "role": "Brianna Jackson",
+        "name": "Hansi Jochmann, Natalie Demtrøder"
+      },
+      {
+        "role": "Chloe Smathers",
+        "name": "Valerie Demtrøder"
+      },
+      {
+        "role": "Joseph Quick",
+        "name": "Harry Rowohlt"
+      },
+      {
+        "role": "Mr. Raynes",
+        "name": "Olaf Kreutzenbeck"
+      },
+      {
+        "role": "Jeff White",
+        "name": "Horst Naumann"
+      },
+      {
+        "role": "Bedienung",
+        "name": "Tim Wenderoth"
+      },
+      {
+        "role": "Gast 2",
+        "name": "Andreas Otto"
+      },
+      {
+        "role": "Sekretärin",
+        "name": "Corinna Wodrich"
+      }
+    ],
+    "chapters": [
+      "Sicht J: Der Fluch der Sheldon Street",
+      "Sicht J: Der Fluch der Sheldon Street – Die Cola",
+      "Sicht J: Der Fluch der Sheldon Street – Bleiche Fratze",
+      "Sicht J: Der Fluch der Sheldon Street – Sammlerstück",
+      "Sicht J: Der Fluch der Sheldon Street – Dunkle Erinnerung",
+      "Sicht J: Der Fluch der Sheldon Street – Eine Straße in Angst",
+      "Sicht J: Der Fluch der Sheldon Street – Verfolgt",
+      "Sicht J: Der Fluch der Sheldon Street – Kriegsrat",
+      "Sicht J: Der Fluch der Sheldon Street – Unheimliche Begegnungen",
+      "Sicht J: Der Fluch der Sheldon Street – Sturm",
+      "Sicht J: Der Fluch der Sheldon Street – Eine heiße Spur",
+      "Sicht J: Der Fluch der Sheldon Street – Wendepunkt",
+      "Sicht J: Der Fluch der Sheldon Street – Der Fluch der Sheldon Street",
+      "Sicht J: Der Fluch der Sheldon Street – Triumph",
+      "Sicht B: Im Zeichen der Ritter",
+      "Sicht B: Im Zeichen der Ritter – Die Cola",
+      "Sicht B: Im Zeichen der Ritter – Papierdrachen",
+      "Sicht B: Im Zeichen der Ritter – Außerirdische",
+      "Sicht B: Im Zeichen der Ritter – Der Heilige Gral",
+      "Sicht B: Im Zeichen der Ritter – Freitag, der 13.",
+      "Sicht B: Im Zeichen der Ritter – 3 × 9 = 27",
+      "Sicht B: Im Zeichen der Ritter – Blamiert",
+      "Sicht B: Im Zeichen der Ritter – Jesper",
+      "Sicht B: Im Zeichen der Ritter – Exklusivrechte",
+      "Sicht B: Im Zeichen der Ritter – Cliffhanger",
+      "Sicht B: Im Zeichen der Ritter – Film ab!",
+      "Sicht B: Im Zeichen der Ritter – Rote Farbe",
+      "Sicht P: Fremder Freund",
+      "Sicht P: Fremder Freund – Die Cola",
+      "Sicht P: Fremder Freund – Du hast noch nicht einmal gefragt!",
+      "Sicht P: Fremder Freund – Du bist doch verliebt, Peter!",
+      "Sicht P: Fremder Freund – Das Geschäft des Monats!",
+      "Sicht P: Fremder Freund – Mein Name ist Peter!",
+      "Sicht P: Fremder Freund – Der Brief wurde abgegeben!",
+      "Sicht P: Fremder Freund – Auf den Novalux-Projektor!",
+      "Sicht P: Fremder Freund – Das bin ich dir schuldig!",
+      "Sicht P: Fremder Freund – Warum sollte ich das tun?",
+      "Sicht P: Fremder Freund – Hört ihr das nicht?",
+      "Sicht P: Fremder Freund – Nein, Bob! Die mag mich doch!",
+      "Sicht P: Fremder Freund – Aber genau das ist doch sehr seltsam!",
+      "Sicht P: Fremder Freund – Ein Zeichen?",
+      "Sicht P: Fremder Freund – Hier eine Sondermeldung!",
+      "Sicht P: Fremder Freund – Darf ich reinkommen?"
+    ],
+    "parts": [
+      {
+        "title": "Sicht J: Der Fluch der Sheldon Street",
+        "author": "Hendrik Buchna",
+        "durationMin": 79
+      },
+      {
+        "title": "Sicht B: Im Zeichen der Ritter",
+        "author": "Tim Wenderoth",
+        "durationMin": 65
+      },
+      {
+        "title": "Sicht P: Fremder Freund",
+        "author": "Ivar Leon Menger",
+        "durationMin": 74
+      }
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf_sp_cd_dreitag.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/und-der-dreitag",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/und-der-dreiTag/metadata.json",
+    "metadataId": 160,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/3JJeehFIJTxhrltC6e44VT",
+    "appleMusicUrl": "https://music.apple.com/de/album/1092548111",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/535017",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B01CV19RP4",
+    "amazonUrl": "https://www.amazon.de/gp/product/B003HEE4LM",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_FkxFDU3nyUl",
+    "deezerUrl": "https://www.deezer.com/de/album/12761802",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "und der dreiTag",
+      "Sicht J: Der Fluch der Sheldon Street",
+      "Sicht B: Im Zeichen der Ritter",
+      "Sicht P: Fremder Freund"
+    ],
+    "tags": [
+      "Sonderhörspiele",
+      "Spezial"
+    ]
+  },
+  {
+    "nr": 11101,
+    "titel": "Brainwash: Gefangene Gedanken",
+    "beschreibung": "Ein Fall um Manipulation und ein bedrohliches Geheimnis; eine Adaption aus der amerikanischen Crimebusters-Reihe.",
+    "rockyRanking": null,
+    "collection": "topsecret",
+    "archiveCategory": "topsecret",
+    "era": "Top Secret Edition",
+    "completionEligible": false,
+    "author": "Peter Lerangis",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2011-04-08",
+    "durationMin": 61,
+    "characters": [
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Ben",
+      "Silvia",
+      "Ralph",
+      "Spud",
+      "O-Ian",
+      "Setch",
+      "Hi-Top",
+      "Car",
+      "Chip-Shape",
+      "Carol",
+      "Slide Terranova",
+      "P. \"Pejo\" Joseph McGaskill",
+      "Sax Sandler",
+      "Hausmeister",
+      "Bau-Kollege",
+      "Junge",
+      "Mädchen",
+      "Weibl. Offstimme",
+      "Werbestimme",
+      "Menge"
+    ],
+    "speakers": [
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Ben",
+        "name": "Fabian Harloff"
+      },
+      {
+        "role": "Silvia",
+        "name": "Marion von Stengel"
+      },
+      {
+        "role": "Ralph",
+        "name": "Wolfgang Kaven"
+      },
+      {
+        "role": "Spud",
+        "name": "Rasmus Borowski"
+      },
+      {
+        "role": "O-Ian",
+        "name": "Celine Fontanges"
+      },
+      {
+        "role": "Setch",
+        "name": "Stefan Brönneke"
+      },
+      {
+        "role": "Hi-Top",
+        "name": "Robin Brosch"
+      },
+      {
+        "role": "Car",
+        "name": "Volker Hanisch"
+      },
+      {
+        "role": "Chip-Shape",
+        "name": "Jens Wendland"
+      },
+      {
+        "role": "Carol",
+        "name": "Alexandra Garcia"
+      },
+      {
+        "role": "Slide Terranova",
+        "name": "Nicolas König"
+      },
+      {
+        "role": "P. \"Pejo\" Joseph McGaskill",
+        "name": "Peter Kirchberger"
+      },
+      {
+        "role": "Sax Sandler",
+        "name": "Christian Concilio"
+      },
+      {
+        "role": "Hausmeister",
+        "name": "Edgar Bessen"
+      },
+      {
+        "role": "Bau-Kollege",
+        "name": "Holger Umbreit"
+      },
+      {
+        "role": "Junge",
+        "name": "André Minninger"
+      },
+      {
+        "role": "Mädchen",
+        "name": "Heikedine Körting"
+      },
+      {
+        "role": "Weibl. Offstimme",
+        "name": "Susanne Wulkow"
+      },
+      {
+        "role": "Werbestimme",
+        "name": "Enie van de Meiklokjes"
+      },
+      {
+        "role": "Menge",
+        "name": "Lauscherlounge-Zuschauer (www.dreifragezeichen.de/www/menge-brainwash)"
+      }
+    ],
+    "chapters": [
+      "Band-Probe",
+      "Verschwunden",
+      "Zwischen den Stühlen",
+      "Depressionen?",
+      "Ausreißer",
+      "SynRea",
+      "Neue Energie",
+      "Elite-Einheiten",
+      "Ertappt",
+      "Der Meister",
+      "Am Ende des Weges",
+      "Alles vergessen"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf_sp_cd_topsecret_01.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/brainwash",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/Brainwash-Gefangene-Gedanken/metadata.json",
+    "metadataId": 168,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/5RBu5WK95Q6BtWfA4o3Vgs",
+    "appleMusicUrl": "https://music.apple.com/de/album/1092529878",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534759",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B01CURYW5E",
+    "amazonUrl": "https://www.amazon.de/gp/product/B004IOMF16",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_FGzyAEOzqQq",
+    "deezerUrl": "https://www.deezer.com/de/album/12761808",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "Brainwash: Gefangene Gedanken"
+    ],
+    "tags": [
+      "Top Secret Edition",
+      "Spezial"
+    ]
+  },
+  {
+    "nr": 11102,
+    "titel": "House of Horrors: Haus der Angst",
+    "beschreibung": "Interaktiver Mitratefall: Tony ermittelt mit den drei Detektiven, und Entscheidungen bestimmen den weiteren Verlauf.",
+    "rockyRanking": null,
+    "collection": "topsecret",
+    "archiveCategory": "topsecret",
+    "era": "Top Secret Edition",
+    "completionEligible": false,
+    "author": "Megan & H. William Stine",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2011-08-19",
+    "durationMin": 126,
+    "characters": [
+      "Off-Stimme",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Tony",
+      "Joey",
+      "Ansager in der Schlammringkampfarena",
+      "Margarine",
+      "Lincolnfahrer",
+      "Freakshow-Jack",
+      "Der unergründliche Mickey",
+      "Die bärtige Marilyn",
+      "Miss Luzzy",
+      "Bubba Detroit",
+      "Junge",
+      "Burger-Verkäufer Arnie",
+      "Reporterin",
+      "Anna Millar",
+      "Bombenattentäter Daniel",
+      "Polizist",
+      "Lily",
+      "Max",
+      "Milli",
+      "Celeste Hummer",
+      "Anthem Hummer",
+      "Morton",
+      "Bruce Millar",
+      "Kommissar Reynolds",
+      "Albert Hitfield",
+      "TV-Sprecher",
+      "Blacky"
+    ],
+    "speakers": [
+      {
+        "role": "Off-Stimme",
+        "name": "Claudia Stocksieker"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Tony",
+        "name": "Stefan Kaminski"
+      },
+      {
+        "role": "Joey",
+        "name": "Tommaso Cacciapuoti"
+      },
+      {
+        "role": "Ansager in der Schlammringkampfarena",
+        "name": "Christian Rudolf"
+      },
+      {
+        "role": "Margarine",
+        "name": "Alma Clausen"
+      },
+      {
+        "role": "Lincolnfahrer",
+        "name": "Mike Olsowski"
+      },
+      {
+        "role": "Freakshow-Jack",
+        "name": "Peter Bänker"
+      },
+      {
+        "role": "Der unergründliche Mickey",
+        "name": "Krystian Martinek"
+      },
+      {
+        "role": "Die bärtige Marilyn",
+        "name": "Santiago Ziesmer"
+      },
+      {
+        "role": "Miss Luzzy",
+        "name": "Katja Brügger"
+      },
+      {
+        "role": "Bubba Detroit",
+        "name": "Klaus Dittmann"
+      },
+      {
+        "role": "Junge",
+        "name": "Patrick Bach"
+      },
+      {
+        "role": "Burger-Verkäufer Arnie",
+        "name": "Manou Lubowski"
+      },
+      {
+        "role": "Reporterin",
+        "name": "Mara Bergmann"
+      },
+      {
+        "role": "Anna Millar",
+        "name": "Christine Pappert"
+      },
+      {
+        "role": "Bombenattentäter Daniel",
+        "name": "Tim Grobe"
+      },
+      {
+        "role": "Polizist",
+        "name": "Wolfgang Kaven"
+      },
+      {
+        "role": "Lily",
+        "name": "Verena Wolfien"
+      },
+      {
+        "role": "Max",
+        "name": "Holger Umbreit"
+      },
+      {
+        "role": "Milli",
+        "name": "Ulrike Knief"
+      },
+      {
+        "role": "Celeste Hummer",
+        "name": "Maria Willer"
+      },
+      {
+        "role": "Anthem Hummer",
+        "name": "Martin May"
+      },
+      {
+        "role": "Morton",
+        "name": "Andreas von der Meden"
+      },
+      {
+        "role": "Bruce Millar",
+        "name": "Ben Hecker"
+      },
+      {
+        "role": "Kommissar Reynolds",
+        "name": "Wolfgang Draeger"
+      },
+      {
+        "role": "Albert Hitfield",
+        "name": "Volker Bogdan"
+      },
+      {
+        "role": "TV-Sprecher",
+        "name": "Friedel Bott"
+      },
+      {
+        "role": "Blacky",
+        "name": "Heikedine Körting"
+      }
+    ],
+    "chapters": [
+      "Die Geisterbahn",
+      "Paket dem Gouverneur übergeben",
+      "Werbeanzeigen lesen",
+      "Vor Bubba verstecken",
+      "Geisterbahn beobachten",
+      "Paket selbst öffnen",
+      "Bei Bubba bleiben",
+      "Mit Joey sprechen",
+      "Flucht zu den drei ???",
+      "Mit Bubba Detroit sprechen",
+      "Joey verfolgen",
+      "Justus hinterher rennen",
+      "Bei den drei ??? bleiben",
+      "Ich habe viel Geld",
+      "Bubba abschütteln",
+      "Geisterbahn von innen untersuchen",
+      "Verstecken in der Achterbahn",
+      "Geisterbahn von außen untersuchen",
+      "Die Zaubershow besuchen",
+      "Ich habe wenig Geld",
+      "Mit Marilyn sprechen",
+      "Verstecken in der Geisterbahn",
+      "Die Frau mit der Flugtasche befragen",
+      "Zu Margarine schleichen",
+      "Flucht über die Grenze nach Süden",
+      "Der nimmt mir alles weg",
+      "Den Verfolger verfolgen",
+      "Die Frau mit der Flugtasche verfolgen",
+      "Wir warten auf Mrs. Millar",
+      "Wir wollen bleiben",
+      "Die Tür öffnen",
+      "Wir wollen die Belohnung",
+      "Eine Autofahrt",
+      "Ich helfe Justus bei der Arbeit",
+      "Mrs. Millar nicht treffen",
+      "Die Popcorntüte stehlen",
+      "Jemand soll mich umprogrammieren",
+      "Die Krebs-Anzeige ist wichtig",
+      "Joey an der Flucht hindern",
+      "$100 auftreiben",
+      "Mit einem Schuh werfen",
+      "In der Geisterbahn nachsehen",
+      "Um eine Mitfahrgelegenheit bitten",
+      "Die Popcorn-Anzeige ist wichtig",
+      "Postfächer überwachen",
+      "Wir wollen gehen",
+      "Mehr als vier Mal \"Ja!\" geantwortet",
+      "Weniger als vier Mal \"Ja!\" geantwortet",
+      "Ich will für immer bleiben",
+      "Durch das Fenster fliehen",
+      "Wir wollen die Belohnung nicht",
+      "Justus arbeitet alleine",
+      "Um Hilfe rufen",
+      "Etwas Einmaliges tun",
+      "Mrs. Millar treffen",
+      "Auf dem Riesenrad",
+      "Wir gehen hinein",
+      "Mortons zweite Chance"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf_sp_cd_houseofhorror.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/house-of-horrors",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/House-of-Horrors-Haus-der-Angst/metadata.json",
+    "metadataId": 172,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/249qkyRcqMAoKJhXwrTYtE",
+    "appleMusicUrl": "https://music.apple.com/de/album/452658930",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534863",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B005EZMHHU",
+    "amazonUrl": "https://www.amazon.de/gp/product/B0050F9Y48",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_fh8K2BcA1r9",
+    "deezerUrl": "https://www.deezer.com/de/album/12761800",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "House of Horrors: Haus der Angst"
+    ],
+    "tags": [
+      "Top Secret Edition",
+      "Spezial"
+    ]
+  },
+  {
+    "nr": 11103,
+    "titel": "High Strung: Unter Hochspannung",
+    "beschreibung": "Hörspieladaption eines bis dahin unveröffentlichten Crimebusters-Romans von G. H. Stone.",
+    "rockyRanking": null,
+    "collection": "topsecret",
+    "archiveCategory": "topsecret",
+    "era": "Top Secret Edition",
+    "completionEligible": false,
+    "author": "G. H. Stone",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2011-11-11",
+    "durationMin": 53,
+    "characters": [
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Doktor Ax Me",
+      "Stinky Rossiter",
+      "Fear Crowther",
+      "Mouth Crosby",
+      "Mack Dolland",
+      "Eric Mukogawa",
+      "Marilla",
+      "Kelly",
+      "Rosie",
+      "Blacky"
+    ],
+    "speakers": [
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Doktor Ax Me",
+        "name": "Krystian Martinek"
+      },
+      {
+        "role": "Stinky Rossiter",
+        "name": "Dustin Semmelrogge"
+      },
+      {
+        "role": "Fear Crowther",
+        "name": "Ingo Nommsen"
+      },
+      {
+        "role": "Mouth Crosby",
+        "name": "Stefan Gabriel"
+      },
+      {
+        "role": "Mack Dolland",
+        "name": "Mike Olsowski"
+      },
+      {
+        "role": "Eric Mukogawa",
+        "name": "Marek Harloff"
+      },
+      {
+        "role": "Marilla",
+        "name": "Saskia Mayerhoff"
+      },
+      {
+        "role": "Kelly",
+        "name": "Juliane Szalay"
+      },
+      {
+        "role": "Rosie",
+        "name": "Reinhilt Schneider"
+      },
+      {
+        "role": "Blacky",
+        "name": "Heikedine Körting"
+      }
+    ],
+    "chapters": [
+      "Guten Morgen, Rocky Beach",
+      "Haltet den Dieb!",
+      "Alarm!",
+      "Überfall",
+      "Aufgekauft",
+      "Vorsicht, Schlange!",
+      "Weiße Weihnacht",
+      "Was fehlt denn da?",
+      "Jailhouse Rock"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf_sp_cd_topsecret_03.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/high-strung",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/High-Strung-Unter-Hochspannung/metadata.json",
+    "metadataId": 178,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/2Bxdn8Gn8vEy4UiTOc8cBK",
+    "appleMusicUrl": "https://music.apple.com/de/album/1092538532",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534889",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B01CV1DVBK",
+    "amazonUrl": "https://www.amazon.de/gp/product/B005GJFGM2",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_aRhOTg9A4fu",
+    "deezerUrl": "https://www.deezer.com/de/album/12761836",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "High Strung: Unter Hochspannung"
+    ],
+    "tags": [
+      "Top Secret Edition",
+      "Spezial"
+    ]
+  },
+  {
+    "nr": 11201,
+    "titel": "und die Geisterlampe",
+    "beschreibung": "Zwölf kurze Fälle und Geschichten aus der Welt der drei Detektive, darunter auch Lesungen.",
+    "rockyRanking": null,
+    "collection": "short",
+    "archiveCategory": "short",
+    "era": "Kurzgeschichten",
+    "completionEligible": false,
+    "author": "Kari Erlhoff, Marco Sonnleitner, Hendrik Buchna",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2012-09-28",
+    "durationMin": 172,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Mr. Vancura",
+      "Mrs. Fox",
+      "Inspektor Cotta",
+      "Mr. Shaw",
+      "Shannon",
+      "Mr. Mosley",
+      "Cowboy",
+      "Patricia",
+      "Peter Shawn",
+      "Marty",
+      "Fred",
+      "Mrs. Floyd",
+      "Tante Mathilda",
+      "Vincent Grimes",
+      "Blacky",
+      "Juliet",
+      "Scott",
+      "John",
+      "Kelly",
+      "Norman",
+      "Mr. Darrow",
+      "Frau",
+      "Mann 1",
+      "Mann 2",
+      "Mann 3",
+      "Mann 4",
+      "Mann 5",
+      "Mann 6",
+      "Mann 7"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Mr. Vancura",
+        "name": "Lutz Herkenrath"
+      },
+      {
+        "role": "Mrs. Fox",
+        "name": "Susan Jarling"
+      },
+      {
+        "role": "Inspektor Cotta",
+        "name": "Holger Mahlich"
+      },
+      {
+        "role": "Mr. Shaw",
+        "name": "Rasmus Borowski"
+      },
+      {
+        "role": "Shannon",
+        "name": "Kerstin Draeger"
+      },
+      {
+        "role": "Mr. Mosley",
+        "name": "Neil Malik Abdullah"
+      },
+      {
+        "role": "Cowboy",
+        "name": "Achim Schülke"
+      },
+      {
+        "role": "Patricia",
+        "name": "Rhea Harder-Vennewald"
+      },
+      {
+        "role": "Peter Shawn",
+        "name": "Leonhard Mahlich"
+      },
+      {
+        "role": "Marty",
+        "name": "Philipp Draeger"
+      },
+      {
+        "role": "Fred",
+        "name": "Guido Bernadotte"
+      },
+      {
+        "role": "Mrs. Floyd",
+        "name": "Gabriele Libbach"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Vincent Grimes",
+        "name": "Konstantin Graudus"
+      },
+      {
+        "role": "Blacky",
+        "name": "Heikedine Körting"
+      },
+      {
+        "role": "Juliet",
+        "name": "Anne Moll"
+      },
+      {
+        "role": "Scott",
+        "name": "Tommaso Cacciapuoti"
+      },
+      {
+        "role": "John",
+        "name": "Sascha Draeger"
+      },
+      {
+        "role": "Kelly",
+        "name": "Juliane Szalay"
+      },
+      {
+        "role": "Norman",
+        "name": "Eckart Dux"
+      },
+      {
+        "role": "Mr. Darrow",
+        "name": "Joachim Kappl"
+      },
+      {
+        "role": "Frau",
+        "name": "Anja Topf"
+      },
+      {
+        "role": "Mann 1",
+        "name": "Thor W. Müller"
+      },
+      {
+        "role": "Mann 2",
+        "name": "Helgo Liebig"
+      },
+      {
+        "role": "Mann 3",
+        "name": "Rasmus Rakete"
+      },
+      {
+        "role": "Mann 4",
+        "name": "Patrick Perales"
+      },
+      {
+        "role": "Mann 5",
+        "name": "Patrick Bach"
+      },
+      {
+        "role": "Mann 6",
+        "name": "Frank Meyer-Brockmann"
+      },
+      {
+        "role": "Mann 7",
+        "name": "Roy Martens"
+      }
+    ],
+    "chapters": [
+      "und die Geisterlampe",
+      "und die Geisterlampe – und die Geisterlampe",
+      "Dunkle Vergangenheit",
+      "Dunkle Vergangenheit – Dunkle Vergangenheit",
+      "Entführt",
+      "Entführt – Entführt",
+      "Verschwörung auf der Eagle Ranch",
+      "Verschwörung auf der Eagle Ranch – Verschwörung auf der Eagle Ranch",
+      "SOS",
+      "SOS – SOS",
+      "Der graue Dämon",
+      "Der graue Dämon – Der graue Dämon",
+      "Das Lehrstück",
+      "Das Lehrstück – Das Lehrstück",
+      "Das Rätsel der schwarzen Nadel",
+      "Das Rätsel der schwarzen Nadel – Das Rätsel der schwarzen Nadel",
+      "Der verschwundene Superstar",
+      "Der verschwundene Superstar – Der verschwundene Superstar",
+      "Manches verlernt man nie",
+      "Manches verlernt man nie – Manches verlernt man nie",
+      "Psychomoon",
+      "Psychomoon – Psychomoon",
+      "Jagd auf den Weihnachtsmann",
+      "Jagd auf den Weihnachtsmann – Jagd auf den Weihnachtsmann"
+    ],
+    "parts": [
+      {
+        "title": "und die Geisterlampe",
+        "author": "Kari Erlhoff",
+        "durationMin": 18
+      },
+      {
+        "title": "Dunkle Vergangenheit",
+        "author": "Marco Sonnleitner",
+        "durationMin": 11
+      },
+      {
+        "title": "Entführt",
+        "author": "Marco Sonnleitner",
+        "durationMin": 14
+      },
+      {
+        "title": "Verschwörung auf der Eagle Ranch",
+        "author": "Hendrik Buchna",
+        "durationMin": 23
+      },
+      {
+        "title": "SOS",
+        "author": "Marco Sonnleitner",
+        "durationMin": 11
+      },
+      {
+        "title": "Der graue Dämon",
+        "author": "Hendrik Buchna",
+        "durationMin": 9
+      },
+      {
+        "title": "Das Lehrstück",
+        "author": "Kari Erlhoff",
+        "durationMin": 12
+      },
+      {
+        "title": "Das Rätsel der schwarzen Nadel",
+        "author": "Hendrik Buchna",
+        "durationMin": 12
+      },
+      {
+        "title": "Der verschwundene Superstar",
+        "author": "Kari Erlhoff",
+        "durationMin": 18
+      },
+      {
+        "title": "Manches verlernt man nie",
+        "author": "Marco Sonnleitner",
+        "durationMin": 16
+      },
+      {
+        "title": "Psychomoon",
+        "author": "Kari Erlhoff",
+        "durationMin": 11
+      },
+      {
+        "title": "Jagd auf den Weihnachtsmann",
+        "author": "Hendrik Buchna",
+        "durationMin": 15
+      }
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf_sp_cd_12-k.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/und-die-geisterlampe",
+    "metadataSource": "https://dreimetadaten.de/data/Kurzgeschichten/und-die-Geisterlampe/metadata.json",
+    "metadataId": 186,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/1nL3AddBvZ845zMyXRowgs",
+    "appleMusicUrl": "https://music.apple.com/de/album/1092546618",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534932",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B01CV1B34M",
+    "amazonUrl": "https://www.amazon.de/gp/product/B008L8OG8K",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_OapVHfFET5a",
+    "deezerUrl": "https://www.deezer.com/de/album/12761852",
+    "metadataCollection": "kurzgeschichten",
+    "searchKeywords": [
+      "und die Geisterlampe",
+      "Dunkle Vergangenheit",
+      "Entführt",
+      "Verschwörung auf der Eagle Ranch",
+      "SOS",
+      "Der graue Dämon",
+      "Das Lehrstück",
+      "Das Rätsel der schwarzen Nadel",
+      "Der verschwundene Superstar",
+      "Manches verlernt man nie",
+      "Psychomoon",
+      "Jagd auf den Weihnachtsmann"
+    ],
+    "tags": [
+      "Kurzgeschichten",
+      "Spezial"
+    ]
+  },
+  {
+    "nr": 11202,
+    "titel": "Das Rätsel der Sieben",
+    "beschreibung": "Sieben Kurzgeschichten, die rund um die Zahl Sieben miteinander verbunden sind.",
+    "rockyRanking": null,
+    "collection": "short",
+    "archiveCategory": "short",
+    "era": "Kurzgeschichten",
+    "completionEligible": false,
+    "author": "André Minninger, Kari Erlhoff, Hendrik Buchna, Marco Sonnleitner, Ben Nevis, Christoph Dittert, André Marx",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2014-02-21",
+    "durationMin": 162,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Emily White",
+      "Judy Fradkin",
+      "Aladin",
+      "Aschenputtel",
+      "Prinzessin",
+      "Rotkäppchen",
+      "Meerjungfrau",
+      "Mr. Andrews",
+      "Mrs. Andrews",
+      "Arzt",
+      "Mrs. Wallace",
+      "Bobby",
+      "Tante Mathilda",
+      "Onkel Titus",
+      "Croupier",
+      "Carl Hopkins, Physiker",
+      "Miller, Schiffsdetektiv",
+      "Kapitän Sherwood",
+      "Theodore Quaid",
+      "Jamie Peterson, Barmann",
+      "Handerson",
+      "Diego",
+      "Mercedes",
+      "Nayeli",
+      "Barker",
+      "Off-Sprecherin",
+      "Ian Carew"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Emily White",
+        "name": "Sabine Hahn"
+      },
+      {
+        "role": "Judy Fradkin",
+        "name": "Ursula Heyer"
+      },
+      {
+        "role": "Aladin",
+        "name": "Heidi Schaffrath"
+      },
+      {
+        "role": "Aschenputtel",
+        "name": "Regina Lemnitz"
+      },
+      {
+        "role": "Prinzessin",
+        "name": "Renate Pichler"
+      },
+      {
+        "role": "Rotkäppchen",
+        "name": "Angela Stresemann"
+      },
+      {
+        "role": "Meerjungfrau",
+        "name": "Heikedine Körting"
+      },
+      {
+        "role": "Mr. Andrews",
+        "name": "Henry König"
+      },
+      {
+        "role": "Mrs. Andrews",
+        "name": "Konstanze Ullmer"
+      },
+      {
+        "role": "Arzt",
+        "name": "Erik Schäffler"
+      },
+      {
+        "role": "Mrs. Wallace",
+        "name": "Angela Stresemann"
+      },
+      {
+        "role": "Bobby",
+        "name": "Merete Brettschneider"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Onkel Titus",
+        "name": "Andreas E. Beurmann"
+      },
+      {
+        "role": "Croupier",
+        "name": "Gosta Liptow"
+      },
+      {
+        "role": "Carl Hopkins, Physiker",
+        "name": "Ben Hecker"
+      },
+      {
+        "role": "Miller, Schiffsdetektiv",
+        "name": "Michael Grimm"
+      },
+      {
+        "role": "Kapitän Sherwood",
+        "name": "Horst Naumann"
+      },
+      {
+        "role": "Theodore Quaid",
+        "name": "Dietrich Adam"
+      },
+      {
+        "role": "Jamie Peterson, Barmann",
+        "name": "Patrick Bach"
+      },
+      {
+        "role": "Handerson",
+        "name": "Wolfgang Rositzka"
+      },
+      {
+        "role": "Diego",
+        "name": "Stephan Benson"
+      },
+      {
+        "role": "Mercedes",
+        "name": "Hella von der Osten-Sacken"
+      },
+      {
+        "role": "Nayeli",
+        "name": "Stefan Brönneke"
+      },
+      {
+        "role": "Barker",
+        "name": "Ben Hecker"
+      },
+      {
+        "role": "Off-Sprecherin",
+        "name": "Claudia Stocksieker"
+      },
+      {
+        "role": "Ian Carew",
+        "name": "Sascha Draeger"
+      }
+    ],
+    "chapters": [
+      "Der siebte Gast",
+      "Der siebte Gast – Inszenierung neuer Geschichten",
+      "Der siebte Gast – Die Worte einer Lügenhexe",
+      "Der siebte Gast – Prinzessin in Champagnerlaune",
+      "Bis um sieben zurück",
+      "Bis um sieben zurück – Kopfschmerzen",
+      "Bis um sieben zurück – Erwischt!",
+      "Bis um sieben zurück – Bobby",
+      "Bobs schwerste Stunde",
+      "Bobs schwerste Stunde – Alles weg!",
+      "Bobs schwerste Stunde – Gruselstimme",
+      "Bobs schwerste Stunde – Aufwendiges Vorhaben",
+      "Die rote Sieben",
+      "Die rote Sieben – Rien ne va plus",
+      "Die rote Sieben – Blutspuren",
+      "Die rote Sieben – Abgekartetes Spiel",
+      "Schutzgeld",
+      "Schutzgeld – Überraschung!",
+      "Schutzgeld – Arges Misstrauen",
+      "Schutzgeld – Sieben harte Stunden",
+      "Die siebte Frau des Leuchters",
+      "Die siebte Frau des Leuchters – Böse Macht im Grab",
+      "Die siebte Frau des Leuchters – Auf dem Geisterschiff",
+      "Die siebte Frau des Leuchters – Freier Wille",
+      "Die verschwundene Torte",
+      "Die verschwundene Torte – In Angst und Schrecken",
+      "Die verschwundene Torte – Gescanntes Areal",
+      "Die verschwundene Torte – Des Rätsels Lösung"
+    ],
+    "parts": [
+      {
+        "title": "Der siebte Gast",
+        "author": "André Minninger",
+        "durationMin": 27
+      },
+      {
+        "title": "Bis um sieben zurück",
+        "author": "Kari Erlhoff",
+        "durationMin": 25
+      },
+      {
+        "title": "Bobs schwerste Stunde",
+        "author": "Hendrik Buchna",
+        "durationMin": 26
+      },
+      {
+        "title": "Die rote Sieben",
+        "author": "Marco Sonnleitner",
+        "durationMin": 20
+      },
+      {
+        "title": "Schutzgeld",
+        "author": "Ben Nevis",
+        "durationMin": 23
+      },
+      {
+        "title": "Die siebte Frau des Leuchters",
+        "author": "Christoph Dittert",
+        "durationMin": 23
+      },
+      {
+        "title": "Die verschwundene Torte",
+        "author": "André Marx",
+        "durationMin": 18
+      }
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf-raetsel-der-sieben.jpeg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/das-ratsel-der-sieben",
+    "metadataSource": "https://dreimetadaten.de/data/Kurzgeschichten/Das-Raetsel-der-Sieben/metadata.json",
+    "metadataId": 210,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/2AEzTekSWfyfzJH56jmhET",
+    "appleMusicUrl": "https://music.apple.com/de/album/1092549930",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534898",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B01CV1AZ64",
+    "amazonUrl": "https://www.amazon.de/gp/product/B00H5DNBKQ",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_vwIe8fywkgK",
+    "deezerUrl": "https://www.deezer.com/de/album/12761844",
+    "metadataCollection": "kurzgeschichten",
+    "searchKeywords": [
+      "Der siebte Gast",
+      "Bis um sieben zurück",
+      "Bobs schwerste Stunde",
+      "Die rote Sieben",
+      "Schutzgeld",
+      "Die siebte Frau des Leuchters",
+      "Die verschwundene Torte"
+    ],
+    "tags": [
+      "Kurzgeschichten",
+      "Spezial"
+    ]
+  },
+  {
+    "nr": 11203,
+    "titel": "und der Zeitgeist",
+    "beschreibung": "Sechs Kurzgeschichten über Zeit, Wiederholung und ungewöhnliche Rätsel.",
+    "rockyRanking": null,
+    "collection": "short",
+    "archiveCategory": "short",
+    "era": "Kurzgeschichten",
+    "completionEligible": false,
+    "author": "Hendrik Buchna, Marco Sonnleitner, André Minninger, Ben Nevis, André Marx, Christoph Dittert, Kari Erlhoff",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2016-03-04",
+    "durationMin": 137,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Hüne",
+      "Marvin Gray",
+      "Nancy McMonigal",
+      "Tom",
+      "Rod",
+      "Joe",
+      "Ben",
+      "Mariann",
+      "TV-Sprecher",
+      "Malcolm Fever",
+      "Lucy Hopkins",
+      "Onkel Titus",
+      "Tante Mathilda",
+      "Professor Selby",
+      "Oberpriesterin",
+      "Kevin",
+      "Mann in Kutte",
+      "Radio",
+      "Mr. Tilton",
+      "Mr. Walsh",
+      "Weise Frau",
+      "Kelly",
+      "Patrick",
+      "Samuel",
+      "Kenneth",
+      "Liz Zapata",
+      "Skinny Norris"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Hüne",
+        "name": "Johannes Semm"
+      },
+      {
+        "role": "Marvin Gray",
+        "name": "Horst Stark"
+      },
+      {
+        "role": "Nancy McMonigal",
+        "name": "Gerlinde Dillge"
+      },
+      {
+        "role": "Tom",
+        "name": "Wolfgang Rositzka"
+      },
+      {
+        "role": "Rod",
+        "name": "Herbert Tennigkeit"
+      },
+      {
+        "role": "Joe",
+        "name": "Olaf Reichmann"
+      },
+      {
+        "role": "Ben",
+        "name": "Stephan Chrzescinski"
+      },
+      {
+        "role": "Mariann",
+        "name": "Simone Ritscher"
+      },
+      {
+        "role": "TV-Sprecher",
+        "name": "Holger Wemhoff"
+      },
+      {
+        "role": "Malcolm Fever",
+        "name": "Tilo Schmitz"
+      },
+      {
+        "role": "Lucy Hopkins",
+        "name": "Topsy Küppers"
+      },
+      {
+        "role": "Onkel Titus",
+        "name": "Andreas E. Beurmann"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Professor Selby",
+        "name": "Claus Wilcke"
+      },
+      {
+        "role": "Oberpriesterin",
+        "name": "Elga Schütz"
+      },
+      {
+        "role": "Kevin",
+        "name": "Patrick Mölleken"
+      },
+      {
+        "role": "Mann in Kutte",
+        "name": "Rüdiger Hellmann"
+      },
+      {
+        "role": "Radio",
+        "name": "Wilhelm Wieben"
+      },
+      {
+        "role": "Mr. Tilton",
+        "name": "Christian Senger"
+      },
+      {
+        "role": "Mr. Walsh",
+        "name": "Christian Rudolf"
+      },
+      {
+        "role": "Weise Frau",
+        "name": "Dorothea Hagena"
+      },
+      {
+        "role": "Kelly",
+        "name": "Juliane Szalay"
+      },
+      {
+        "role": "Patrick",
+        "name": "Nicolas König"
+      },
+      {
+        "role": "Samuel",
+        "name": "Johannes Semm"
+      },
+      {
+        "role": "Kenneth",
+        "name": "Olaf Reichmann"
+      },
+      {
+        "role": "Liz Zapata",
+        "name": "Merete Brettschneider"
+      },
+      {
+        "role": "Skinny Norris",
+        "name": "Michael Harck"
+      }
+    ],
+    "chapters": [
+      "Immer und immer wieder",
+      "Immer und immer wieder – Sieben",
+      "Immer und immer wieder – Variationen",
+      "Immer und immer wieder – Elf",
+      "Der Raub der Zehntausend",
+      "Der Raub der Zehntausend – Der absolute Hammer",
+      "Der Raub der Zehntausend – Die Botschaft",
+      "Der Raub der Zehntausend – Ablenkungsmanöver",
+      "Der verschwundene Zeitgeist",
+      "Der verschwundene Zeitgeist – Ein emotionales Gespräch",
+      "Der verschwundene Zeitgeist – Eindeutiges Foto",
+      "Leaving Nineteen Sixty-four",
+      "Leaving Nineteen Sixty-four – Überraschung",
+      "Leaving Nineteen Sixty-four – Ein schlechter Scherz",
+      "Leaving Nineteen Sixty-four – Ein Ass im Ärmel",
+      "Rückwärtsgang",
+      "Rückwärtsgang – Jetzt",
+      "Rückwärtsgang – Die Aufzeichnung",
+      "Rückwärtsgang – Vorwärts",
+      "Zeit der Opfer, Zeit der Wunder",
+      "Zeit der Opfer, Zeit der Wunder – Die richtige Perspektive",
+      "Zeit der Opfer, Zeit der Wunder – Die nächste Stufe",
+      "Zeit der Opfer, Zeit der Wunder – Einfach galaktisch!",
+      "Zeit der Opfer, Zeit der Wunder – Objekt der Begierde"
+    ],
+    "parts": [
+      {
+        "title": "Immer und immer wieder",
+        "author": "Hendrik Buchna",
+        "durationMin": 16
+      },
+      {
+        "title": "Der Raub der Zehntausend",
+        "author": "Marco Sonnleitner",
+        "durationMin": 20
+      },
+      {
+        "title": "Der verschwundene Zeitgeist",
+        "author": "André Minninger",
+        "durationMin": 25
+      },
+      {
+        "title": "Leaving Nineteen Sixty-four",
+        "author": "Ben Nevis",
+        "durationMin": 29
+      },
+      {
+        "title": "Rückwärtsgang",
+        "author": "André Marx",
+        "durationMin": 19
+      },
+      {
+        "title": "Zeit der Opfer, Zeit der Wunder",
+        "author": "Christoph Dittert, Kari Erlhoff",
+        "durationMin": 28
+      }
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/materna-import/6099874_cover.jpeg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/und-der-zeitgeist-sechs-kurzgeschichten",
+    "metadataSource": "https://dreimetadaten.de/data/Kurzgeschichten/und-der-Zeitgeist/metadata.json",
+    "metadataId": 234,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/4lLOJQU6QBH5cxmERE77La",
+    "appleMusicUrl": "https://music.apple.com/de/album/1149379770",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534852",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B01NCAJJ7H",
+    "amazonUrl": "https://www.amazon.de/gp/product/B019JL70JO",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_urHZhGbeUjq",
+    "deezerUrl": "https://www.deezer.com/de/album/14720692",
+    "metadataCollection": "kurzgeschichten",
+    "searchKeywords": [
+      "Immer und immer wieder",
+      "Der Raub der Zehntausend",
+      "Der verschwundene Zeitgeist",
+      "Leaving Nineteen Sixty-four",
+      "Rückwärtsgang",
+      "Zeit der Opfer, Zeit der Wunder"
+    ],
+    "tags": [
+      "Kurzgeschichten",
+      "Spezial"
+    ]
+  },
+  {
+    "nr": 11204,
+    "titel": "und der schwarze Tag",
+    "beschreibung": "Sechs Kurzgeschichten mit dem gemeinsamen Motiv Schwarz.",
+    "rockyRanking": null,
+    "collection": "short",
+    "archiveCategory": "short",
+    "era": "Kurzgeschichten",
+    "completionEligible": false,
+    "author": "Ben Nevis, André Minninger, Christoph Dittert, Marco Sonnleitner, Kari Erlhoff, Hendrik Buchna",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2018-10-28",
+    "durationMin": 195,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Helen",
+      "Ellen",
+      "Vater",
+      "Tante Mathilda",
+      "Skinny Norris",
+      "Marc Kingstone",
+      "Aaron Kingstone",
+      "Sarah",
+      "Albert",
+      "Kelly Madigan",
+      "Mrs. McGee",
+      "Toby",
+      "Mrs. Wells",
+      "Junge",
+      "Mädchen",
+      "Ericsson",
+      "Sprecher/Moderator",
+      "Tarek Shabana",
+      "Tasha",
+      "Domino Laverna",
+      "Biff Rodgers, Reporter",
+      "Lesley Dimple",
+      "Zeus Zenon Johnson",
+      "Computer",
+      "Off-Sprecher",
+      "Sprecher",
+      "Blacky",
+      "Kassiererin",
+      "Inspektor Cotta"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Axel Milberg"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Helen",
+        "name": "Dorette Hugo"
+      },
+      {
+        "role": "Ellen",
+        "name": "Dorette Hugo"
+      },
+      {
+        "role": "Vater",
+        "name": "Douglas Welbat"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Skinny Norris",
+        "name": "Michael Harck"
+      },
+      {
+        "role": "Marc Kingstone",
+        "name": "Rainer Brandt"
+      },
+      {
+        "role": "Aaron Kingstone",
+        "name": "Tommi Piper"
+      },
+      {
+        "role": "Sarah",
+        "name": "Christiane Leuchtmann"
+      },
+      {
+        "role": "Albert",
+        "name": "Franzisko Löwe"
+      },
+      {
+        "role": "Kelly Madigan",
+        "name": "Juliane Szalay"
+      },
+      {
+        "role": "Mrs. McGee",
+        "name": "Alice Krimmel"
+      },
+      {
+        "role": "Toby",
+        "name": "A. Stengelin"
+      },
+      {
+        "role": "Mrs. Wells",
+        "name": "Heidi Schaffrath"
+      },
+      {
+        "role": "Junge",
+        "name": "Linus Tauber"
+      },
+      {
+        "role": "Mädchen",
+        "name": "Katinka Jaekel"
+      },
+      {
+        "role": "Ericsson",
+        "name": "Detlef Tams"
+      },
+      {
+        "role": "Sprecher/Moderator",
+        "name": "Oliver Böttcher"
+      },
+      {
+        "role": "Tarek Shabana",
+        "name": "Werner Wilkening"
+      },
+      {
+        "role": "Tasha",
+        "name": "Victoria Zöller"
+      },
+      {
+        "role": "Domino Laverna",
+        "name": "Sabine Hahn"
+      },
+      {
+        "role": "Biff Rodgers, Reporter",
+        "name": "Daniel Schütter"
+      },
+      {
+        "role": "Lesley Dimple",
+        "name": "Ann Montenbruck"
+      },
+      {
+        "role": "Zeus Zenon Johnson",
+        "name": "Michael Prelle"
+      },
+      {
+        "role": "Computer",
+        "name": "Peter Bayer"
+      },
+      {
+        "role": "Off-Sprecher",
+        "name": "Frank Roder"
+      },
+      {
+        "role": "Sprecher",
+        "name": "Andreas Birnbaum"
+      },
+      {
+        "role": "Blacky",
+        "name": "Heikedine Körting"
+      },
+      {
+        "role": "Kassiererin",
+        "name": "Angela Stresemann"
+      },
+      {
+        "role": "Inspektor Cotta",
+        "name": "Holger Mahlich"
+      }
+    ],
+    "chapters": [
+      "Das schwarze Verlies",
+      "Das schwarze Verlies – Gefesselt",
+      "Das schwarze Verlies – Betäubt",
+      "Das schwarze Verlies – Verrostet",
+      "Schwarze Seelen",
+      "Schwarze Seelen – Ohne Gewissen",
+      "Schwarze Seelen – Ohne Rücksicht",
+      "Schwarze Seelen – Ohne Reue",
+      "Ein schwarzer Tag für Mr. Kingstone",
+      "Ein schwarzer Tag für Mr. Kingstone – Unverschämter Kerl",
+      "Ein schwarzer Tag für Mr. Kingstone – Dunkelrestaurant",
+      "Ein schwarzer Tag für Mr. Kingstone – Kontaktschranke",
+      "Wer hat Angst vorm Schwarzen Mann",
+      "Wer hat Angst vorm Schwarzen Mann – Albtraum?",
+      "Wer hat Angst vorm Schwarzen Mann – Das Herz von Afrika",
+      "Wer hat Angst vorm Schwarzen Mann – Lasso-Künste",
+      "Die schwarze PhantOma",
+      "Die schwarze PhantOma – Wasserdichte Alibis",
+      "Die schwarze PhantOma – Kriminelle Abwege",
+      "Die schwarze PhantOma – Tägliches Training",
+      "Das schwarze Nest",
+      "Das schwarze Nest – Grabesstille",
+      "Das schwarze Nest – Demokratische Abstimmung",
+      "Das schwarze Nest – Fall gelöst"
+    ],
+    "parts": [
+      {
+        "title": "Das schwarze Verlies",
+        "author": "Ben Nevis",
+        "durationMin": 37
+      },
+      {
+        "title": "Schwarze Seelen",
+        "author": "André Minninger",
+        "durationMin": 31
+      },
+      {
+        "title": "Ein schwarzer Tag für Mr. Kingstone",
+        "author": "Christoph Dittert",
+        "durationMin": 31
+      },
+      {
+        "title": "Wer hat Angst vorm Schwarzen Mann",
+        "author": "Marco Sonnleitner",
+        "durationMin": 29
+      },
+      {
+        "title": "Die schwarze PhantOma",
+        "author": "Kari Erlhoff",
+        "durationMin": 38
+      },
+      {
+        "title": "Das schwarze Nest",
+        "author": "Hendrik Buchna",
+        "durationMin": 29
+      }
+    ],
+    "coverUrl": "https://dreimetadaten.de/data/Kurzgeschichten/und-der-schwarze-Tag/cover.png",
+    "coverSource": "Dreimetadaten",
+    "coverSourceUrl": "https://music.apple.com/de/album/1436692770",
+    "metadataSource": "https://dreimetadaten.de/data/Kurzgeschichten/und-der-schwarze-Tag/metadata.json",
+    "metadataId": 260,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/7ehMwTyKuIM4zdiltMxE4X",
+    "appleMusicUrl": "https://music.apple.com/de/album/1436692770",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/535117",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B07HHCY9S7",
+    "amazonUrl": "https://www.amazon.de/gp/product/B07G1YS992",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_NlJYUFIIM9C",
+    "deezerUrl": "https://www.deezer.com/de/album/73551222",
+    "metadataCollection": "kurzgeschichten",
+    "searchKeywords": [
+      "Das schwarze Verlies",
+      "Schwarze Seelen",
+      "Ein schwarzer Tag für Mr. Kingstone",
+      "Wer hat Angst vorm Schwarzen Mann",
+      "Die schwarze PhantOma",
+      "Das schwarze Nest"
+    ],
+    "tags": [
+      "Kurzgeschichten",
+      "Spezial"
+    ]
+  },
+  {
+    "nr": 11301,
+    "titel": "Das Grab der Inka-Mumie",
+    "beschreibung": "Ein eigenständiger Fall um eine Inka-Mumie, ursprünglich als räumliches Planetariumshörspiel produziert.",
+    "rockyRanking": null,
+    "collection": "planetarium",
+    "archiveCategory": "planetarium",
+    "era": "Planetarium",
+    "completionEligible": false,
+    "author": "Christoph Dittert",
+    "scriptAuthor": "Yona Franke",
+    "releaseDate": "2017-03-24",
+    "durationMin": 90,
+    "characters": [
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Nayra Paredes",
+      "Andrés Paredes",
+      "Mr. Gabriel Paredes",
+      "Tante Mathilda",
+      "Onkel Titus",
+      "Quentin Montgrove",
+      "Emma Miller",
+      "Der Einzige Inka",
+      "Kassiererin im Museum",
+      "Ansagerin im Museum",
+      "Eisdielen-Besitzer",
+      "Alte Frau",
+      "Mann",
+      "Frau 1",
+      "Frau 2",
+      "Frau 3",
+      "Frau 4",
+      "Mädchen",
+      "Kind 1",
+      "Kind 2"
+    ],
+    "speakers": [
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Nayra Paredes",
+        "name": "Sonja Stein"
+      },
+      {
+        "role": "Andrés Paredes",
+        "name": "Tim Kreuer"
+      },
+      {
+        "role": "Mr. Gabriel Paredes",
+        "name": "Urs Affolter"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Onkel Titus",
+        "name": "Andreas E. Beurmann"
+      },
+      {
+        "role": "Quentin Montgrove",
+        "name": "Eberhard Haar"
+      },
+      {
+        "role": "Emma Miller",
+        "name": "Kerstin Draeger"
+      },
+      {
+        "role": "Der Einzige Inka",
+        "name": "Eckart Dux"
+      },
+      {
+        "role": "Kassiererin im Museum",
+        "name": "Merete Brettschneider"
+      },
+      {
+        "role": "Ansagerin im Museum",
+        "name": "Merete Brettschneider"
+      },
+      {
+        "role": "Eisdielen-Besitzer",
+        "name": "Robert Missler"
+      },
+      {
+        "role": "Alte Frau",
+        "name": "Katja Brügger"
+      },
+      {
+        "role": "Mann",
+        "name": "André Gatzke"
+      },
+      {
+        "role": "Frau 1",
+        "name": "Heikedine Körting"
+      },
+      {
+        "role": "Frau 2",
+        "name": "Susan Jarling"
+      },
+      {
+        "role": "Frau 3",
+        "name": "Hella von der Osten-Sacken"
+      },
+      {
+        "role": "Frau 4",
+        "name": "Saskia Weckler"
+      },
+      {
+        "role": "Mädchen",
+        "name": "Theresa Underberg"
+      },
+      {
+        "role": "Kind 1",
+        "name": "Malon Stahlhuth"
+      },
+      {
+        "role": "Kind 2",
+        "name": "Julia Fölster"
+      }
+    ],
+    "chapters": [
+      "Ein Mumienschrein in Rocky Beach",
+      "Doch ein Auftrag",
+      "Ein halber Inka",
+      "Frauengeschichten",
+      "Kein Entkommen",
+      "Einbruch ins Dunkel",
+      "Eine Mumie im Luxusbad",
+      "Willkommen daheim",
+      "Der Einzige Inka",
+      "Stadt, Land, Fluss",
+      "Sommersonnenwendabenteuer",
+      "Tränen des Mondes"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/materna-import/6769771_cover.jpeg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/das-grab-der-inka-mumie",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/Das-Grab-der-Inka-Mumie/metadata.json",
+    "metadataId": 248,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/7osWCNCcvGfqP31G7281iL",
+    "appleMusicUrl": "https://music.apple.com/de/album/1219257238",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/535114",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B06XTBWSKK",
+    "amazonUrl": "https://www.amazon.de/gp/product/B071S3RLL5",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_MtjxLSOwIBC",
+    "deezerUrl": "https://www.deezer.com/de/album/38907271",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "Das Grab der Inka-Mumie"
+    ],
+    "tags": [
+      "Planetarium",
+      "Spezial",
+      "3D-Hörspiel"
+    ]
+  },
+  {
+    "nr": 11302,
+    "titel": "und der Tornadojäger",
+    "beschreibung": "Ein Fall um Tornados und ihre Beobachter, als immersives Hörspiel inszeniert.",
+    "rockyRanking": null,
+    "collection": "planetarium",
+    "archiveCategory": "planetarium",
+    "era": "Planetarium",
+    "completionEligible": false,
+    "author": "Christoph Dittert",
+    "scriptAuthor": "Yona Franke",
+    "releaseDate": "2017-06-23",
+    "durationMin": 72,
+    "characters": [
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Dylan Harvey",
+      "Mrs. Violet Conroy",
+      "Mr. Alex Scott",
+      "Myriel",
+      "Zimmermädchen",
+      "Zimmerjunge",
+      "Mutter im Stadtpark",
+      "Klein Peter",
+      "Kellnerin im Hotel",
+      "Handwerker im Hotel 1",
+      "Handwerker im Hotel 2",
+      "Internetcafébesitzer",
+      "Vortragsbesucher, Parkbesucher, Frühstücksgäste, Nachbarn"
+    ],
+    "speakers": [
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Dylan Harvey",
+        "name": "Stephan Schad"
+      },
+      {
+        "role": "Mrs. Violet Conroy",
+        "name": "Birte Kretschmer"
+      },
+      {
+        "role": "Mr. Alex Scott",
+        "name": "Oliver Böttcher"
+      },
+      {
+        "role": "Myriel",
+        "name": "Undine Ullmer"
+      },
+      {
+        "role": "Zimmermädchen",
+        "name": "Theresa Underberg"
+      },
+      {
+        "role": "Zimmerjunge",
+        "name": "Jannik Endemann"
+      },
+      {
+        "role": "Mutter im Stadtpark",
+        "name": "Saskia Weckler"
+      },
+      {
+        "role": "Klein Peter",
+        "name": "Malon Stahlhuth"
+      },
+      {
+        "role": "Kellnerin im Hotel",
+        "name": "Alexandra Garcia"
+      },
+      {
+        "role": "Handwerker im Hotel 1",
+        "name": "André Gatzke"
+      },
+      {
+        "role": "Handwerker im Hotel 2",
+        "name": "Bent Schönemann"
+      },
+      {
+        "role": "Internetcafébesitzer",
+        "name": "Tim Kreuer"
+      },
+      {
+        "role": "Vortragsbesucher, Parkbesucher, Frühstücksgäste, Nachbarn",
+        "name": "Susan Jarling, Hilla Fitzen, Nina Minninger, Marine Endemann, Zelda Jahreis, Maud Ackermann, Heikedine Körting, Stephanie Damare, Ingeborg Christiansen, Micaëla Kreißler, Theresa Underberg, Kerstin Draeger, Lennardt Krüger, Kjell Wenzel, Norma Draeger, Florian Herkenrath, Jannik Endemann, Dirk Eichhorn, Stephan Benson"
+      }
+    ],
+    "chapters": [
+      "Eine rasante Flucht",
+      "Superhelden der besonderen Art",
+      "Die Lauscherin",
+      "Überraschende Enthüllungen",
+      "Auf Rachefeldzug",
+      "Intrigen überall",
+      "Entführt!",
+      "Schlussfolgerungen",
+      "Schein und Sein",
+      "Licht ins Dunkel",
+      "Ein Paar",
+      "Sonnenklar"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf_sp_cd_tornadojaeger.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/und-der-tornadojager",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/und-der-Tornadojaeger/metadata.json",
+    "metadataId": 250,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/7mH8vdj0TkiPO6fMHBCvYj",
+    "appleMusicUrl": "https://music.apple.com/de/album/1235580462",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534893",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B071Z2WN94",
+    "amazonUrl": "https://www.amazon.de/gp/product/B06Y4HVC62",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_9VEYPMEsL9K",
+    "deezerUrl": "https://www.deezer.com/de/album/41409151",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "und der Tornadojäger"
+    ],
+    "tags": [
+      "Planetarium",
+      "Spezial",
+      "3D-Hörspiel"
+    ]
+  },
+  {
+    "nr": 11303,
+    "titel": "und das kalte Auge",
+    "beschreibung": "Ein eigenständiges, für das Planetarium produziertes Abenteuer der drei Detektive.",
+    "rockyRanking": null,
+    "collection": "planetarium",
+    "archiveCategory": "planetarium",
+    "era": "Planetarium",
+    "completionEligible": false,
+    "author": "Christoph Dittert",
+    "scriptAuthor": "Yona Franke",
+    "releaseDate": "2017-08-25",
+    "durationMin": 84,
+    "characters": [
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Zachary Collister",
+      "Skinny Norris",
+      "Mrs. Hilton",
+      "Mr. Warren",
+      "Luke Havering",
+      "Colin Havering",
+      "MacKenzie",
+      "Erial",
+      "Andy",
+      "Onkel Titus",
+      "Tante Mathilda",
+      "Francine",
+      "Matrose",
+      "Inspektor Cotta",
+      "Mrs. Watson",
+      "Betrunkener",
+      "Kind 1",
+      "Kind 2",
+      "Taxifahrer",
+      "Kartenspieler",
+      "Tochter von Erial",
+      "AB-Ansage-Stimme",
+      "Reporter",
+      "Journalistin"
+    ],
+    "speakers": [
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Zachary Collister",
+        "name": "Stephan Benson"
+      },
+      {
+        "role": "Skinny Norris",
+        "name": "Andreas von der Meden"
+      },
+      {
+        "role": "Mrs. Hilton",
+        "name": "Katja Brügger"
+      },
+      {
+        "role": "Mr. Warren",
+        "name": "Stephan Schwartz"
+      },
+      {
+        "role": "Luke Havering",
+        "name": "Santiago Ziesmer"
+      },
+      {
+        "role": "Colin Havering",
+        "name": "Santiago Ziesmer"
+      },
+      {
+        "role": "MacKenzie",
+        "name": "Traudel Sperber"
+      },
+      {
+        "role": "Erial",
+        "name": "Robert Missler"
+      },
+      {
+        "role": "Andy",
+        "name": "Tim Grobe"
+      },
+      {
+        "role": "Onkel Titus",
+        "name": "Andreas E. Beurmann"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Francine",
+        "name": "Merete Brettschneider"
+      },
+      {
+        "role": "Matrose",
+        "name": "Eberhard Haar"
+      },
+      {
+        "role": "Inspektor Cotta",
+        "name": "Holger Mahlich"
+      },
+      {
+        "role": "Mrs. Watson",
+        "name": "Corinna Wodrich"
+      },
+      {
+        "role": "Betrunkener",
+        "name": "Patrick Bach"
+      },
+      {
+        "role": "Kind 1",
+        "name": "Malon Stahlhuth"
+      },
+      {
+        "role": "Kind 2",
+        "name": "Julia Fölster"
+      },
+      {
+        "role": "Taxifahrer",
+        "name": "Tilman Madaus"
+      },
+      {
+        "role": "Kartenspieler",
+        "name": "Robin Brosch"
+      },
+      {
+        "role": "Tochter von Erial",
+        "name": "Zelda Jahreis"
+      },
+      {
+        "role": "AB-Ansage-Stimme",
+        "name": "Susan Jarling"
+      },
+      {
+        "role": "Reporter",
+        "name": "Ivo Möller"
+      },
+      {
+        "role": "Journalistin",
+        "name": "Birte Kretschmer"
+      }
+    ],
+    "chapters": [
+      "Doppelter Diebstahl",
+      "Mystik und Mythos",
+      "Der Indianer",
+      "Die Zauberzwillinge",
+      "Auftritt: Skinny!",
+      "Der Fall Norris",
+      "Das Phantom, der Diebstahl und die Katze",
+      "Zitrone, Minze oder Birne?",
+      "Auf der richtigen Spur?",
+      "Ohne Hindernisse?",
+      "Der einzige Gewinner"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/materna-import/6822097_cover.jpeg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/und-das-kalte-auge",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/und-das-kalte-Auge/metadata.json",
+    "metadataId": 252,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/3egVVb6Zt0LdS6agBMGsiJ",
+    "appleMusicUrl": "https://music.apple.com/de/album/1263882229",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534823",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B0748HL6XD",
+    "amazonUrl": "https://www.amazon.de/gp/product/B071WXWLY2",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_89YtUrkU8j5",
+    "deezerUrl": "https://www.deezer.com/de/album/45275591",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "und das kalte Auge"
+    ],
+    "tags": [
+      "Planetarium",
+      "Spezial",
+      "3D-Hörspiel"
+    ]
+  },
+  {
+    "nr": 11304,
+    "titel": "Die schwarze Katze (Planetarium-Neuvertonung)",
+    "beschreibung": "Neue Hörspielfassung des klassischen Falls um die schwarze Katze, ursprünglich als 3D-Hörspiel produziert.",
+    "rockyRanking": null,
+    "collection": "planetarium",
+    "archiveCategory": "planetarium",
+    "era": "Planetarium",
+    "completionEligible": false,
+    "author": "William Arden",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2019-02-15",
+    "durationMin": 89,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Andy Carson",
+      "Carson, Andys Vater",
+      "Onkel Titus",
+      "Tante Mathilda",
+      "Gabbo",
+      "Wachmann",
+      "Iwan",
+      "Kommissar Reynolds",
+      "Khan",
+      "Schaustellerin",
+      "Vermieter",
+      "Polizist 1",
+      "Polizist 2 (Prolog)",
+      "Polizist 3 (Prolog)",
+      "Losverkäufer",
+      "Kassiererin",
+      "Feuerschlucker",
+      "Jack"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Andy Carson",
+        "name": "Stefan Schwade"
+      },
+      {
+        "role": "Carson, Andys Vater",
+        "name": "Hans Kahlert"
+      },
+      {
+        "role": "Onkel Titus",
+        "name": "Andreas E. Beurmann"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Gabbo",
+        "name": "Manfred Reddemann"
+      },
+      {
+        "role": "Wachmann",
+        "name": "Till Huster"
+      },
+      {
+        "role": "Iwan",
+        "name": "Urs Affolter"
+      },
+      {
+        "role": "Kommissar Reynolds",
+        "name": "Christian Redl"
+      },
+      {
+        "role": "Khan",
+        "name": "Klaus Dittmann"
+      },
+      {
+        "role": "Schaustellerin",
+        "name": "Ursula Sieg"
+      },
+      {
+        "role": "Vermieter",
+        "name": "Stephan Benson"
+      },
+      {
+        "role": "Polizist 1",
+        "name": "Jürgen Holdorf"
+      },
+      {
+        "role": "Polizist 2 (Prolog)",
+        "name": "Daniel Welbat"
+      },
+      {
+        "role": "Polizist 3 (Prolog)",
+        "name": "Matthias Krauße"
+      },
+      {
+        "role": "Losverkäufer",
+        "name": "Joachim Kretzer"
+      },
+      {
+        "role": "Kassiererin",
+        "name": "Birte Kretschmer"
+      },
+      {
+        "role": "Feuerschlucker",
+        "name": "Robert Missler"
+      },
+      {
+        "role": "Jack",
+        "name": "Timo Alexander Wenzel"
+      }
+    ],
+    "chapters": [
+      "Prolog",
+      "Auf zum Zirkus",
+      "Haltet den Dieb",
+      "Fünf Schuss — fünf Treffer",
+      "Der Löwe ist los",
+      "Eine Pechsträhne",
+      "Andy wundert sich",
+      "Der Mann mit der Tätowierung",
+      "In der Falle",
+      "Justus kombiniert",
+      "Nächtliche Jagd",
+      "Bart ab!",
+      "Ein seltsamer Anblick",
+      "Der Räuber wird entlarvt"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/materna-import/7767398_cover.jpeg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/und-die-schwarze-katze-neufassung",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/und-die-schwarze-Katze/metadata.json",
+    "metadataId": 269,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/39K0Sczt1mIbW33lB5RNer",
+    "appleMusicUrl": "https://music.apple.com/de/album/1456265306",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/535011",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B07PNJXW2H",
+    "amazonUrl": "https://www.amazon.de/gp/product/B07KLS2X5K",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_nICq2qyf9tu",
+    "deezerUrl": "https://www.deezer.com/de/album/90356932",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "und die schwarze Katze"
+    ],
+    "tags": [
+      "Planetarium",
+      "Spezial",
+      "3D-Hörspiel"
+    ],
+    "alternateVersion": true
+  },
+  {
+    "nr": 11305,
+    "titel": "und das versunkene Schiff",
+    "beschreibung": "Ein geheimnisvolles Schiffswrack steht im Mittelpunkt dieser Planetariumsproduktion nach André Marx.",
+    "rockyRanking": null,
+    "collection": "planetarium",
+    "archiveCategory": "planetarium",
+    "era": "Planetarium",
+    "completionEligible": false,
+    "author": "André Marx",
+    "scriptAuthor": "Kai Schwind",
+    "releaseDate": "2019-11-01",
+    "durationMin": 102,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Amanda Ellis",
+      "Jo",
+      "Steve Young",
+      "Ford Follows",
+      "Eric Ellis",
+      "Ricardo Yarbrough",
+      "Bibliothekarin",
+      "Mr. Friedman",
+      "Mann in der Bibliothek",
+      "Sekretärin",
+      "Jackson Cooper",
+      "Mr. Miller"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Amanda Ellis",
+        "name": "Simona Pahl"
+      },
+      {
+        "role": "Jo",
+        "name": "Birte Kretschmer"
+      },
+      {
+        "role": "Steve Young",
+        "name": "Till Huster"
+      },
+      {
+        "role": "Ford Follows",
+        "name": "Stephan Benson"
+      },
+      {
+        "role": "Eric Ellis",
+        "name": "Horst Stark"
+      },
+      {
+        "role": "Ricardo Yarbrough",
+        "name": "Stefan Brönneke"
+      },
+      {
+        "role": "Bibliothekarin",
+        "name": "Rosemarie Wohlbauer"
+      },
+      {
+        "role": "Mr. Friedman",
+        "name": "Douglas Welbat"
+      },
+      {
+        "role": "Mann in der Bibliothek",
+        "name": "Erik Schäffler"
+      },
+      {
+        "role": "Sekretärin",
+        "name": "Christiane Leuchtmann"
+      },
+      {
+        "role": "Jackson Cooper",
+        "name": "Oliver Böttcher"
+      },
+      {
+        "role": "Mr. Miller",
+        "name": "Pierre Brand"
+      }
+    ],
+    "chapters": [
+      "Prolog",
+      "Sandfield",
+      "Brother Jonathan",
+      "Tauchgang",
+      "Hai-Alarm",
+      "Pläne für Sandfield",
+      "Schatzsuche!",
+      "Paprika",
+      "Am Abgrund",
+      "Afrika",
+      "Abbruchgefährdet",
+      "Goldrausch",
+      "Verdacht",
+      "Elaine",
+      "Countdown",
+      "Glück im Unglück"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf_cd_versunkene-schiff-special.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/die-drei-und-das-versunkene-schiff",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/und-das-versunkene-Schiff/metadata.json",
+    "metadataId": 274,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/6UN8m07SmIzyDe63H0oljL",
+    "appleMusicUrl": "https://music.apple.com/de/album/1480675865",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534892",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B07Y6T349V",
+    "amazonUrl": "https://www.amazon.de/gp/product/B07TLPB9SD",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_HhXa9tjuT16",
+    "deezerUrl": "https://www.deezer.com/de/album/111783672",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "und das versunkene Schiff"
+    ],
+    "tags": [
+      "Planetarium",
+      "Spezial",
+      "3D-Hörspiel"
+    ]
+  },
+  {
+    "nr": 11306,
+    "titel": "und der dreiäugige Totenkopf",
+    "beschreibung": "Ein immersives Hörspiel nach der Graphic Novel von Ivar Leon Menger und John Beckmann.",
+    "rockyRanking": null,
+    "collection": "planetarium",
+    "archiveCategory": "planetarium",
+    "era": "Planetarium",
+    "completionEligible": false,
+    "author": "Ivar Leon Menger, John Beckmann",
+    "scriptAuthor": "Ivar Leon Menger, John Beckmann",
+    "releaseDate": "2020-02-07",
+    "durationMin": 96,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Onkel Titus",
+      "Tante Mathilda",
+      "Roger Kind",
+      "Inspektor Cotta",
+      "Regisseur Kushing",
+      "Melanie Shepard",
+      "Laura",
+      "Lara Bix",
+      "Jason Frost",
+      "Kellnerin",
+      "Museumsdame",
+      "Monsterpuppe",
+      "Betty Frost",
+      "Wachmann",
+      "Kameramann",
+      "Tonmann"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Onkel Titus",
+        "name": "Rüdiger Schulzki"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Roger Kind",
+        "name": "Holger Mahlich"
+      },
+      {
+        "role": "Inspektor Cotta",
+        "name": "Holger Mahlich"
+      },
+      {
+        "role": "Regisseur Kushing",
+        "name": "Tim Grobe"
+      },
+      {
+        "role": "Melanie Shepard",
+        "name": "Christiane Leuchtmann"
+      },
+      {
+        "role": "Laura",
+        "name": "Henrike Fehrs"
+      },
+      {
+        "role": "Lara Bix",
+        "name": "Ursula Sieg"
+      },
+      {
+        "role": "Jason Frost",
+        "name": "Robert Missler"
+      },
+      {
+        "role": "Kellnerin",
+        "name": "Simona Pahl"
+      },
+      {
+        "role": "Museumsdame",
+        "name": "Rhea Harder-Vennewald"
+      },
+      {
+        "role": "Monsterpuppe",
+        "name": "Kerstin Draeger"
+      },
+      {
+        "role": "Betty Frost",
+        "name": "Rosemarie Wohlbauer"
+      },
+      {
+        "role": "Wachmann",
+        "name": "Markus Schäfer"
+      },
+      {
+        "role": "Kameramann",
+        "name": "Helge Halvé"
+      },
+      {
+        "role": "Tonmann",
+        "name": "Timo Alexander Wenzel"
+      }
+    ],
+    "chapters": [
+      "Prolog",
+      "Anruf aus Hollywood",
+      "Ein echter Smaragd?",
+      "Wiedersehen am Set",
+      "Monsterpuppen",
+      "Gerald liebt Besuch",
+      "Ein wunder Punkt",
+      "Das Strandhaus",
+      "Im Horrormuseum",
+      "Neuigkeiten für Mr. Kushing"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/ddf_und-der-dreiaeugige-totenkopf_special.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://dreifragezeichen.de/produktwelt/details/und-der-dreiaugige-totenkopf",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/und-der-dreiaeugige-Totenkopf/metadata.json",
+    "metadataId": 277,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/76M62o1rdKEqTN1JIbGdGV",
+    "appleMusicUrl": "https://music.apple.com/de/album/1492053303",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534811",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B082WNJM6Z",
+    "amazonUrl": "https://www.amazon.de/gp/product/B07ZLKTMCG",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_wSTyZjRbMQb",
+    "deezerUrl": "https://www.deezer.com/de/album/125947742",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "und der dreiäugige Totenkopf"
+    ],
+    "tags": [
+      "Planetarium",
+      "Spezial",
+      "3D-Hörspiel"
+    ]
+  },
+  {
+    "nr": 11307,
+    "titel": "und das Grab der Maya",
+    "beschreibung": "Planetariumsadaption des Maya-Abenteuers von André Marx.",
+    "rockyRanking": null,
+    "collection": "planetarium",
+    "archiveCategory": "planetarium",
+    "era": "Planetarium",
+    "completionEligible": false,
+    "author": "André Marx",
+    "scriptAuthor": "Kai Schwind",
+    "releaseDate": "2020-11-20",
+    "durationMin": 113,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Skinny Norris",
+      "Sheryl",
+      "Professor Burnham",
+      "Salvador Pérez",
+      "Tuyucim Florentino Ixmatá",
+      "Tuyucim",
+      "Maria Pérez",
+      "Zachary",
+      "Tante Mathilda",
+      "Conrad Williams",
+      "Nachrichtensprecher"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Axel Milberg"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Skinny Norris",
+        "name": "Tim Kreuer"
+      },
+      {
+        "role": "Sheryl",
+        "name": "Merete Brettschneider"
+      },
+      {
+        "role": "Professor Burnham",
+        "name": "Jürgen Thormann"
+      },
+      {
+        "role": "Salvador Pérez",
+        "name": "Matthias Klimsa"
+      },
+      {
+        "role": "Tuyucim Florentino Ixmatá",
+        "name": "Mario Ramos"
+      },
+      {
+        "role": "Tuyucim",
+        "name": "Nicolás Klimsa"
+      },
+      {
+        "role": "Maria Pérez",
+        "name": "Caroline Kiesewetter"
+      },
+      {
+        "role": "Zachary",
+        "name": "Roman Rossa"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Conrad Williams",
+        "name": "Peter Weis"
+      },
+      {
+        "role": "Nachrichtensprecher",
+        "name": "André Schünke"
+      }
+    ],
+    "chapters": [
+      "Prolog",
+      "Maya-Kunst",
+      "Zufall oder Missverständnis?",
+      "Ein krasser Typ",
+      "Tunchan",
+      "Yaxché",
+      "Schriftzeichen",
+      "Das kalte Tor",
+      "Sheryl",
+      "Zachary",
+      "Sunset Motel",
+      "Die Drei-Teile-Theorie",
+      "Tuyuchim",
+      "Alle für einen?",
+      "Zum Clubhaus",
+      "Überraschender Besuch",
+      "Im Urwald?",
+      "Nach Mexiko",
+      "Blaue Wolke",
+      "Das große Geheimnis"
+    ],
+    "coverUrl": "https://a1.mzstatic.com/r40/Music124/v4/80/ac/b8/80acb833-cbf8-6f17-a96a-fc6e02553e42/886448741374.jpg",
+    "coverSource": "Apple Music",
+    "coverSourceUrl": "https://music.apple.com/de/album/1535920186",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/und-das-Grab-der-Maya/metadata.json",
+    "metadataId": 283,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/4vj4Dq2q7fyvwY7UCj2vin",
+    "appleMusicUrl": "https://music.apple.com/de/album/1535920186",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534816",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B08L83K6DP",
+    "amazonUrl": "https://www.amazon.de/gp/product/B08ZBRS3K2",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_0bOFkwXrX2x",
+    "deezerUrl": "https://www.deezer.com/de/album/179706512",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "und das Grab der Maya"
+    ],
+    "tags": [
+      "Planetarium",
+      "Spezial",
+      "3D-Hörspiel"
+    ]
+  },
+  {
+    "nr": 11308,
+    "titel": "Das Dorf der Teufel",
+    "beschreibung": "Immersive Vertonung der Geschichte von André Marx, später als Audiofassung veröffentlicht.",
+    "rockyRanking": null,
+    "collection": "planetarium",
+    "archiveCategory": "planetarium",
+    "era": "Planetarium",
+    "completionEligible": false,
+    "author": "Ivar Leon Menger, John Beckmann",
+    "scriptAuthor": "Ivar Leon Menger, John Beckmann",
+    "releaseDate": "2025-10-10",
+    "durationMin": 89,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Morton",
+      "Mrs. Vanessa Jacobson",
+      "Mr. Daniel Jacobson",
+      "Mrs. Bates",
+      "Pete",
+      "Frederik",
+      "Durchsage Flughafen",
+      "Brian",
+      "Tim",
+      "Tom",
+      "Frau am Flughafen"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Axel Milberg"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Morton",
+        "name": "Michael Prelle"
+      },
+      {
+        "role": "Mrs. Vanessa Jacobson",
+        "name": "Anja Topf"
+      },
+      {
+        "role": "Mr. Daniel Jacobson",
+        "name": "Joachim Kretzer"
+      },
+      {
+        "role": "Mrs. Bates",
+        "name": "Sandra Keck"
+      },
+      {
+        "role": "Pete",
+        "name": "Armin Schlagwein"
+      },
+      {
+        "role": "Frederik",
+        "name": "Till Hagen"
+      },
+      {
+        "role": "Durchsage Flughafen",
+        "name": "Celine Fontanges"
+      },
+      {
+        "role": "Brian",
+        "name": "Uwe Lauschke"
+      },
+      {
+        "role": "Tim",
+        "name": "Tim Wiese"
+      },
+      {
+        "role": "Tom",
+        "name": "Frank Ulbricht"
+      },
+      {
+        "role": "Frau am Flughafen",
+        "name": "Heikedine Körting"
+      }
+    ],
+    "chapters": [
+      "Prolog",
+      "Das Amulett",
+      "Redwood Falls",
+      "Brüder und Schwestern",
+      "Die Nacht der Teufel",
+      "Modernste Technik",
+      "Der Unfall",
+      "Ein technischer Fehler",
+      "Ungeahnte Talente",
+      "Sie kommen!",
+      "Licht in der Mühle",
+      "Die Teufel und ihre Lügen"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/news/2025/dorf-der-teufel.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://www.dreifragezeichen.de/produktwelt/details/das-dorf-der-teufel",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/Das-Dorf-der-Teufel/metadata.json",
+    "metadataId": 422,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/09pBOlMa7AxGh1JbdXmrgc",
+    "appleMusicUrl": "https://music.apple.com/de/album/1837170319",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/1725291",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B0FPGBYC26",
+    "amazonUrl": "https://www.amazon.de/gp/product/B0FNBYTNVV",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_fmtwhGAUimZ",
+    "deezerUrl": "https://www.deezer.com/de/album/814801351",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "Das Dorf der Teufel"
+    ],
+    "tags": [
+      "Planetarium",
+      "Spezial",
+      "3D-Hörspiel"
+    ]
+  },
+  {
+    "nr": 11309,
+    "titel": "Die singende Schlange (Planetarium-Neuvertonung)",
+    "beschreibung": "Planetariums-Neuvertonung des klassischen Falls um die singende Schlange.",
+    "rockyRanking": null,
+    "collection": "planetarium",
+    "archiveCategory": "planetarium",
+    "era": "Planetarium",
+    "completionEligible": false,
+    "author": "M. V. Carey",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2026-03-13",
+    "durationMin": 90,
+    "characters": [
+      "Erzähler",
+      "Justus Jonas, Erster Detektiv",
+      "Peter Shaw, Zweiter Detektiv",
+      "Bob Andrews, Recherchen und Archiv",
+      "Tante Mathilda",
+      "Onkel Titus",
+      "Allie Jamison",
+      "Marie",
+      "Patricia Osborne",
+      "Madelyn Enderby",
+      "Noxworth",
+      "Asmodi",
+      "Wache",
+      "Morton",
+      "Hendricks",
+      "Landstreicher",
+      "Mara",
+      "Dr. Shaitan",
+      "Barrister/Bentley",
+      "TV-Sprecher",
+      "Mrs. Compton",
+      "Krankenschwester"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Axel Milberg"
+      },
+      {
+        "role": "Justus Jonas, Erster Detektiv",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Shaw, Zweiter Detektiv",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews, Recherchen und Archiv",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Tante Mathilda",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Onkel Titus",
+        "name": "Rüdiger Schulzki"
+      },
+      {
+        "role": "Allie Jamison",
+        "name": "Katrin Fröhlich"
+      },
+      {
+        "role": "Marie",
+        "name": "Susanne Wulkow"
+      },
+      {
+        "role": "Patricia Osborne",
+        "name": "Barbara Focke"
+      },
+      {
+        "role": "Madelyn Enderby",
+        "name": "Caroline Kiesewetter"
+      },
+      {
+        "role": "Noxworth",
+        "name": "Mario Ramos"
+      },
+      {
+        "role": "Asmodi",
+        "name": "Hanns-Jörg Krumpholz"
+      },
+      {
+        "role": "Wache",
+        "name": "Wolfgang Kaven"
+      },
+      {
+        "role": "Morton",
+        "name": "Michael Prelle"
+      },
+      {
+        "role": "Hendricks",
+        "name": "André Beyer"
+      },
+      {
+        "role": "Landstreicher",
+        "name": "Jürgen Thormann"
+      },
+      {
+        "role": "Mara",
+        "name": "Katja Brügger"
+      },
+      {
+        "role": "Dr. Shaitan",
+        "name": "Tim Grobe"
+      },
+      {
+        "role": "Barrister/Bentley",
+        "name": "Douglas Welbat"
+      },
+      {
+        "role": "TV-Sprecher",
+        "name": "Roman Rossa"
+      },
+      {
+        "role": "Mrs. Compton",
+        "name": "Heidi Schaffrath"
+      },
+      {
+        "role": "Krankenschwester",
+        "name": "Sarah Madeleine Tusk"
+      }
+    ],
+    "chapters": [
+      "Das Mädchen auf der Schimmelstute",
+      "Zuflucht bei Nacht",
+      "Die singende Schlange",
+      "Hinter der Mauer",
+      "Ein Opfer der Schlange",
+      "Die goldene Kobra",
+      "Die Diamanten der Kaiserin",
+      "Dr. Shaitans Geister",
+      "Tante Patricia in Bedrängnis",
+      "Ein Opfer der Angst",
+      "Maras weiße Magie",
+      "Schluss mit der Schlangenbeschwörung"
+    ],
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/speical-produkte/ddf-singende-schlange.jpg",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://www.dreifragezeichen.de/produktwelt/details/die-singende-schlange-planetarium-special",
+    "metadataSource": "https://dreimetadaten.de/data/Spezial/und-die-singende-Schlange/metadata.json",
+    "metadataId": 434,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/7pkVk9UgZBBcc2D2ySHaRM",
+    "appleMusicUrl": "https://music.apple.com/de/album/1860827440",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B0G6L23M9X",
+    "amazonUrl": "https://www.amazon.de/gp/product/B0FR7S9WLT",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_sbw29j0PYZG",
+    "deezerUrl": "https://www.deezer.com/de/album/875916842",
+    "metadataCollection": "spezial",
+    "searchKeywords": [
+      "und die singende Schlange"
+    ],
+    "tags": [
+      "Planetarium",
+      "Spezial",
+      "3D-Hörspiel"
+    ],
+    "alternateVersion": true
+  },
+  {
+    "nr": 11310,
+    "titel": "und die Salztote",
+    "beschreibung": "Am Salton Sea untersuchen die Detektive Hinweise auf die verschwundene Salzhexe. Ungewöhnliche Briefe und Spukerscheinungen führen sie zu Professor Barrister.",
+    "rockyRanking": null,
+    "collection": "planetarium",
+    "archiveCategory": "planetarium",
+    "era": "Planetarium",
+    "completionEligible": false,
+    "releaseDate": "2026-11-28",
+    "author": "Kari Erlhoff, Christoph Dittert",
+    "scriptAuthor": "Kai Schwind",
+    "formatNote": "Seit 28.11.2026 als immersives Hörspiel in Planetarien und Dolby-Atmos-Kinos; keine bestätigte separate Audio- oder Streamingveröffentlichung.",
+    "catalogOnly": true,
+    "metadataSource": "https://www.dreifragezeichen.de/live/planetarium",
+    "tags": [
+      "Planetarium",
+      "Mystery",
+      "Spuk"
+    ]
+  },
+  {
+    "nr": 11401,
+    "titel": "Das Seeungeheuer",
+    "beschreibung": "Eigenständiger Fall 1 der von 2006 bis 2007 produzierten Reihe DiE DR3i.",
+    "rockyRanking": null,
+    "collection": "dr3i",
+    "archiveCategory": "dr3i",
+    "era": "DiE DR3i",
+    "completionEligible": false,
+    "author": "Hendrik Buchna",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2006-10-13",
+    "durationMin": 133,
+    "characters": [
+      "Erzähler",
+      "Jupiter Jones",
+      "Peter Crenshaw",
+      "Bob Andrews",
+      "Inspektor Milton",
+      "Mrs. Ashby",
+      "Charles Prendergast",
+      "Richard Crandall",
+      "Kirk Prendergast",
+      "Blacky",
+      "Jonathan Godfrey",
+      "Carlos",
+      "Garrett",
+      "Riteman",
+      "Stanley"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Jupiter Jones",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Crenshaw",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Inspektor Milton",
+        "name": "Holger Mahlich"
+      },
+      {
+        "role": "Mrs. Ashby",
+        "name": "Sabine Hahn"
+      },
+      {
+        "role": "Charles Prendergast",
+        "name": "Rolf Nagel"
+      },
+      {
+        "role": "Richard Crandall",
+        "name": "Konstantin Graudus"
+      },
+      {
+        "role": "Kirk Prendergast",
+        "name": "Wolf Frass"
+      },
+      {
+        "role": "Blacky",
+        "name": "Heikedine Körting"
+      },
+      {
+        "role": "Jonathan Godfrey",
+        "name": "Erik Schäffler"
+      },
+      {
+        "role": "Carlos",
+        "name": "Eduardo Garcia"
+      },
+      {
+        "role": "Garrett",
+        "name": "Dietrich Adam"
+      },
+      {
+        "role": "Riteman",
+        "name": "Till Demtrøder"
+      },
+      {
+        "role": "Stanley",
+        "name": "Lutz Schnell"
+      }
+    ],
+    "chapters": [
+      "Der Phantom-Anwalt",
+      "Der Untergang der Liberty Bell",
+      "Erfolgreiche Recherche",
+      "Folgenschwerer Anruf",
+      "Mysteriöses Testament",
+      "Held ohne Ehre",
+      "Beschattet",
+      "O'Malley's Rock",
+      "Der zweite Fall",
+      "Leviathan",
+      "Das Geisterhaus am Meer",
+      "Ein schreckliches Geheimnis",
+      "Jagd auf den Unbekannten",
+      "Feindbesuch",
+      "Die Geliebte des Globetrotters",
+      "Apelles post tabulam",
+      "Monsterbesuche",
+      "Einbruch in der Zentrale!",
+      "Der Mikrochip",
+      "Die Zeit läuft ab",
+      "Das Seeungeheuer",
+      "Versteck in den Felsen",
+      "Die Falle schnappt zu",
+      "Tödliche Fluten",
+      "Alle vereint",
+      "Das Rätsel aller Rätsel"
+    ],
+    "coverUrl": "https://dreimetadaten.de/data/DiE_DR3i/1/cover.png",
+    "coverSource": "Dreimetadaten",
+    "coverSourceUrl": "https://dreimetadaten.de/data/DiE_DR3i/1/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/DiE_DR3i/1/metadata.json",
+    "metadataId": 125,
+    "metadataCollection": "die_dr3i",
+    "displayNumber": "DiE DR3i 1",
+    "searchKeywords": [
+      "DiE DR3i",
+      "Die Dr3i",
+      "Das Seeungeheuer"
+    ],
+    "tags": [
+      "DiE DR3i"
+    ]
+  },
+  {
+    "nr": 11402,
+    "titel": "Die Pforte zum Jenseits",
+    "beschreibung": "Eigenständiger Fall 2 der von 2006 bis 2007 produzierten Reihe DiE DR3i.",
+    "rockyRanking": null,
+    "collection": "dr3i",
+    "archiveCategory": "dr3i",
+    "era": "DiE DR3i",
+    "completionEligible": false,
+    "author": "André Minninger",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2006-10-13",
+    "durationMin": 77,
+    "characters": [
+      "Erzähler",
+      "Jupiter Jones",
+      "Peter Crenshaw",
+      "Bob Andrews",
+      "Sylvester Meyzel",
+      "Dorothy Winter",
+      "Mr. Hendrik",
+      "Kassiererin",
+      "Inspektor Milton",
+      "Inspektor Tomlin",
+      "Mr. X",
+      "Tao",
+      "Supermarkt-Durchsage"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Jupiter Jones",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Crenshaw",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Sylvester Meyzel",
+        "name": "Wolfgang Völz"
+      },
+      {
+        "role": "Dorothy Winter",
+        "name": "Doris Kunstmann"
+      },
+      {
+        "role": "Mr. Hendrik",
+        "name": "Utz Richter"
+      },
+      {
+        "role": "Kassiererin",
+        "name": "Enie van de Meiklokjes"
+      },
+      {
+        "role": "Inspektor Milton",
+        "name": "Holger Mahlich"
+      },
+      {
+        "role": "Inspektor Tomlin",
+        "name": "Klaus Dittmann"
+      },
+      {
+        "role": "Mr. X",
+        "name": "Dirk Eichhorn"
+      },
+      {
+        "role": "Tao",
+        "name": "Tilman Madaus"
+      },
+      {
+        "role": "Supermarkt-Durchsage",
+        "name": "André Minninger"
+      }
+    ],
+    "chapters": [
+      "Aus den Träumen gerissen",
+      "Vom Blitz getroffen!",
+      "Tödliche Bowle",
+      "Unsichtbarer Mitbewohner",
+      "Spielverderber",
+      "Abgelehnt",
+      "Albtraum",
+      "Schlachtplan",
+      "Film ab!",
+      "Überreagiert",
+      "Erstens kommt es anders …",
+      "… und zweitens, als man denkt"
+    ],
+    "coverUrl": "https://dreimetadaten.de/data/DiE_DR3i/2/cover.png",
+    "coverSource": "Dreimetadaten",
+    "coverSourceUrl": "https://dreimetadaten.de/data/DiE_DR3i/2/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/DiE_DR3i/2/metadata.json",
+    "metadataId": 126,
+    "metadataCollection": "die_dr3i",
+    "displayNumber": "DiE DR3i 2",
+    "searchKeywords": [
+      "DiE DR3i",
+      "Die Dr3i",
+      "Die Pforte zum Jenseits"
+    ],
+    "tags": [
+      "DiE DR3i"
+    ]
+  },
+  {
+    "nr": 11403,
+    "titel": "Verschollen in der Zeit",
+    "beschreibung": "Eigenständiger Fall 3 der von 2006 bis 2007 produzierten Reihe DiE DR3i.",
+    "rockyRanking": null,
+    "collection": "dr3i",
+    "archiveCategory": "dr3i",
+    "era": "DiE DR3i",
+    "completionEligible": false,
+    "author": "Hendrik Buchna",
+    "scriptAuthor": "Hendrik Buchna",
+    "releaseDate": "2006-10-13",
+    "durationMin": 69,
+    "characters": [
+      "Erzähler",
+      "Jupiter Jones",
+      "Peter Crenshaw",
+      "Bob Andrews",
+      "James Taylor",
+      "Ray Wells",
+      "Frank Caspian",
+      "Jonathan Grant",
+      "Christy Grant",
+      "George Drummond",
+      "Tom Drummond"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Jupiter Jones",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Crenshaw",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "James Taylor",
+        "name": "Wanja Mues"
+      },
+      {
+        "role": "Ray Wells",
+        "name": "Dietrich Adam"
+      },
+      {
+        "role": "Frank Caspian",
+        "name": "Christian Redl"
+      },
+      {
+        "role": "Jonathan Grant",
+        "name": "Bernd Stephan"
+      },
+      {
+        "role": "Christy Grant",
+        "name": "Anja Topf"
+      },
+      {
+        "role": "George Drummond",
+        "name": "Eberhard Haar"
+      },
+      {
+        "role": "Tom Drummond",
+        "name": "Patrick Bach"
+      }
+    ],
+    "chapters": [
+      "Start in den Traumurlaub",
+      "Unsanftes Erwachen",
+      "Notlandung im Nirgendwo",
+      "Das Bermuda-Dreieck",
+      "Ein unheimliches Haus",
+      "Schockierende Erkenntnis",
+      "Verschollen in der Zeit",
+      "Flucht in den Dschungel",
+      "Die rätselhafte Uniform",
+      "Triumph der Logik",
+      "Der Hinterhalt",
+      "Die Maske fällt",
+      "Zurück in der Gegenwart"
+    ],
+    "coverUrl": "https://dreimetadaten.de/data/DiE_DR3i/3/cover.png",
+    "coverSource": "Dreimetadaten",
+    "coverSourceUrl": "https://dreimetadaten.de/data/DiE_DR3i/3/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/DiE_DR3i/3/metadata.json",
+    "metadataId": 127,
+    "metadataCollection": "die_dr3i",
+    "displayNumber": "DiE DR3i 3",
+    "searchKeywords": [
+      "DiE DR3i",
+      "Die Dr3i",
+      "Verschollen in der Zeit"
+    ],
+    "tags": [
+      "DiE DR3i"
+    ]
+  },
+  {
+    "nr": 11404,
+    "titel": "Zug um Zug",
+    "beschreibung": "Eigenständiger Fall 4 der von 2006 bis 2007 produzierten Reihe DiE DR3i.",
+    "rockyRanking": null,
+    "collection": "dr3i",
+    "archiveCategory": "dr3i",
+    "era": "DiE DR3i",
+    "completionEligible": false,
+    "author": "Tim Wenderoth",
+    "scriptAuthor": "Moritz von Fulmenstöcker, Tim Wenderoth, Yona Franke",
+    "releaseDate": "2006-11-24",
+    "durationMin": 79,
+    "characters": [
+      "Erzähler",
+      "Jupiter Jones",
+      "Peter Crenshaw",
+      "Bob Andrews",
+      "Onkel Titus Jones",
+      "Tante Mathilda Jones",
+      "Inspektor Milton",
+      "Kommissar Reynolds",
+      "Mr. Walker",
+      "Donald Forthland",
+      "Shane Montana",
+      "Jim",
+      "Doc Brown",
+      "Finnegan"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Jupiter Jones",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Crenshaw",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Onkel Titus Jones",
+        "name": "Andreas E. Beurmann"
+      },
+      {
+        "role": "Tante Mathilda Jones",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Inspektor Milton",
+        "name": "Holger Mahlich"
+      },
+      {
+        "role": "Kommissar Reynolds",
+        "name": "Wolfgang Draeger"
+      },
+      {
+        "role": "Mr. Walker",
+        "name": "Gustav-Adolph Artz"
+      },
+      {
+        "role": "Donald Forthland",
+        "name": "Günter Lüdke"
+      },
+      {
+        "role": "Shane Montana",
+        "name": "Jürgen Thormann"
+      },
+      {
+        "role": "Jim",
+        "name": "Wolfgang Berger"
+      },
+      {
+        "role": "Doc Brown",
+        "name": "Tim Wenderoth"
+      },
+      {
+        "role": "Finnegan",
+        "name": "Fabian Harloff"
+      }
+    ],
+    "chapters": [
+      "Der gelöste Kriminalfall",
+      "Neue Spuren?",
+      "Besuch bei Mr. Walker",
+      "Ein leeres Blatt Papier",
+      "Der alte Bahnhofsvorsteher",
+      "Unter den Gleisen",
+      "Der unbekannte Sohn",
+      "CC-DC-DC-OA 14, AAH-CI-CA-EC 23",
+      "Doc Brown",
+      "Lebenslänglich für drei Detektive",
+      "Jeden Tag eine gute Tat"
+    ],
+    "coverUrl": "https://dreimetadaten.de/data/DiE_DR3i/4/cover.png",
+    "coverSource": "Dreimetadaten",
+    "coverSourceUrl": "https://dreimetadaten.de/data/DiE_DR3i/4/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/DiE_DR3i/4/metadata.json",
+    "metadataId": 131,
+    "metadataCollection": "die_dr3i",
+    "displayNumber": "DiE DR3i 4",
+    "searchKeywords": [
+      "DiE DR3i",
+      "Die Dr3i",
+      "Zug um Zug"
+    ],
+    "tags": [
+      "DiE DR3i"
+    ]
+  },
+  {
+    "nr": 11405,
+    "titel": "Das Haus der 1.000 Rätsel",
+    "beschreibung": "Eigenständiger Fall 5 der von 2006 bis 2007 produzierten Reihe DiE DR3i.",
+    "rockyRanking": null,
+    "collection": "dr3i",
+    "archiveCategory": "dr3i",
+    "era": "DiE DR3i",
+    "completionEligible": false,
+    "author": "Hendrik Buchna",
+    "scriptAuthor": "Hendrik Buchna",
+    "releaseDate": "2007-02-09",
+    "durationMin": 73,
+    "characters": [
+      "Erzähler",
+      "Jupiter Jones",
+      "Peter Crenshaw",
+      "Bob Andrews",
+      "Jack Doolan",
+      "Harold",
+      "Miss Lana",
+      "Mademoiselle Nadine",
+      "Toby Grissom",
+      "Frank Mortimer"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Jupiter Jones",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Crenshaw",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Jack Doolan",
+        "name": "Eckart Dux"
+      },
+      {
+        "role": "Harold",
+        "name": "Gernot Endemann"
+      },
+      {
+        "role": "Miss Lana",
+        "name": "Sabine Schmidt-Kirchner"
+      },
+      {
+        "role": "Mademoiselle Nadine",
+        "name": "Jennie Appel"
+      },
+      {
+        "role": "Toby Grissom",
+        "name": "Lothar Grützner"
+      },
+      {
+        "role": "Frank Mortimer",
+        "name": "Karl-Friedrich Gerster"
+      }
+    ],
+    "chapters": [
+      "Ein Star braucht Hilfe",
+      "Gürtel, Karte, Taste",
+      "Die Fährte nach Marokko",
+      "Eine legendäre Bar",
+      "Der rätselhafte Drink",
+      "Salon Moskva",
+      "Mademoiselle Nadine",
+      "Bobs Frisuren-Trauma",
+      "Smith & Wesson weisen den Weg",
+      "Showdown in der Finsternis",
+      "Lektion für den Meisterdetektiv"
+    ],
+    "coverUrl": "https://dreimetadaten.de/data/DiE_DR3i/5/cover.png",
+    "coverSource": "Dreimetadaten",
+    "coverSourceUrl": "https://dreimetadaten.de/data/DiE_DR3i/5/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/DiE_DR3i/5/metadata.json",
+    "metadataId": 132,
+    "metadataCollection": "die_dr3i",
+    "displayNumber": "DiE DR3i 5",
+    "searchKeywords": [
+      "DiE DR3i",
+      "Die Dr3i",
+      "Das Haus der 1.000 Rätsel"
+    ],
+    "tags": [
+      "DiE DR3i"
+    ]
+  },
+  {
+    "nr": 11406,
+    "titel": "Tödliche Regie",
+    "beschreibung": "Eigenständiger Fall 6 der von 2006 bis 2007 produzierten Reihe DiE DR3i.",
+    "rockyRanking": null,
+    "collection": "dr3i",
+    "archiveCategory": "dr3i",
+    "era": "DiE DR3i",
+    "completionEligible": false,
+    "author": "André Minninger",
+    "scriptAuthor": "André Minninger",
+    "releaseDate": "2007-03-23",
+    "durationMin": 65,
+    "characters": [
+      "Erzähler",
+      "Jupiter Jones",
+      "Peter Crenshaw",
+      "Bob Andrews",
+      "Ellen Maxell",
+      "Audrey Moonshadow",
+      "Sandy Stryker",
+      "Mandy Honeyball",
+      "Mars Chaplin",
+      "Inspektor Milton",
+      "Assistent"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Jupiter Jones",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Crenshaw",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Ellen Maxell",
+        "name": "Traudel Sperber"
+      },
+      {
+        "role": "Audrey Moonshadow",
+        "name": "Judy Winter"
+      },
+      {
+        "role": "Sandy Stryker",
+        "name": "Martina Regenhardt"
+      },
+      {
+        "role": "Mandy Honeyball",
+        "name": "Celine Fontanges"
+      },
+      {
+        "role": "Mars Chaplin",
+        "name": "Rainer Schmitt"
+      },
+      {
+        "role": "Inspektor Milton",
+        "name": "Holger Mahlich"
+      },
+      {
+        "role": "Assistent",
+        "name": "Dirk Bach"
+      }
+    ],
+    "chapters": [
+      "Gewonnen!",
+      "Attentat",
+      "Kreidebleich",
+      "Spiegel der Seele",
+      "Attacke",
+      "Vollgas",
+      "Gage",
+      "Überwacht",
+      "Verhaftet",
+      "Endspiel"
+    ],
+    "coverUrl": "https://dreimetadaten.de/data/DiE_DR3i/6/cover.png",
+    "coverSource": "Dreimetadaten",
+    "coverSourceUrl": "https://dreimetadaten.de/data/DiE_DR3i/6/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/DiE_DR3i/6/metadata.json",
+    "metadataId": 133,
+    "metadataCollection": "die_dr3i",
+    "displayNumber": "DiE DR3i 6",
+    "searchKeywords": [
+      "DiE DR3i",
+      "Die Dr3i",
+      "Tödliche Regie"
+    ],
+    "tags": [
+      "DiE DR3i"
+    ]
+  },
+  {
+    "nr": 11407,
+    "titel": "und der kopflose Reiter",
+    "beschreibung": "Eigenständiger Fall 7 der von 2006 bis 2007 produzierten Reihe DiE DR3i.",
+    "rockyRanking": null,
+    "collection": "dr3i",
+    "archiveCategory": "dr3i",
+    "era": "DiE DR3i",
+    "completionEligible": false,
+    "author": "Tim Wenderoth",
+    "scriptAuthor": "Tim Wenderoth",
+    "releaseDate": "2007-11-30",
+    "durationMin": 65,
+    "characters": [
+      "Erzähler",
+      "Jupiter Jones",
+      "Peter Crenshaw",
+      "Bob Andrews",
+      "Tante Mathilda Jones",
+      "Onkel Titus Jones",
+      "Marty Stevens",
+      "Joshua Apeh",
+      "Claudia Salazar",
+      "Ralf Dempsey",
+      "Marvin Cox",
+      "Anna",
+      "George",
+      "Hapa",
+      "Lastwagenfahrer"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Jupiter Jones",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Crenshaw",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Tante Mathilda Jones",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Onkel Titus Jones",
+        "name": "Andreas E. Beurmann"
+      },
+      {
+        "role": "Marty Stevens",
+        "name": "Lutz Harder"
+      },
+      {
+        "role": "Joshua Apeh",
+        "name": "Achim Schülke"
+      },
+      {
+        "role": "Claudia Salazar",
+        "name": "Marion Elskis"
+      },
+      {
+        "role": "Ralf Dempsey",
+        "name": "Robin Brosch"
+      },
+      {
+        "role": "Marvin Cox",
+        "name": "Jörg Gillner"
+      },
+      {
+        "role": "Anna",
+        "name": "Micaëla Kreißler"
+      },
+      {
+        "role": "George",
+        "name": "Erik Schäffler"
+      },
+      {
+        "role": "Hapa",
+        "name": "Michael Weckler"
+      },
+      {
+        "role": "Lastwagenfahrer",
+        "name": "Tim Wenderoth"
+      }
+    ],
+    "chapters": [
+      "Nebel",
+      "Ashoona",
+      "Geisterstunde",
+      "Erdbeben",
+      "Treffen im Wald",
+      "Fehlende Seiten",
+      "Im Filmstudio",
+      "Der Plan",
+      "Explosion",
+      "Ashoonas Schatz"
+    ],
+    "coverUrl": "https://dreimetadaten.de/data/DiE_DR3i/7/cover.png",
+    "coverSource": "Dreimetadaten",
+    "coverSourceUrl": "https://dreimetadaten.de/data/DiE_DR3i/7/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/DiE_DR3i/7/metadata.json",
+    "metadataId": 134,
+    "metadataCollection": "die_dr3i",
+    "displayNumber": "DiE DR3i 7",
+    "searchKeywords": [
+      "DiE DR3i",
+      "Die Dr3i",
+      "und der kopflose Reiter"
+    ],
+    "tags": [
+      "DiE DR3i"
+    ]
+  },
+  {
+    "nr": 11408,
+    "titel": "Der Jahrhundertstein",
+    "beschreibung": "Eigenständiger Fall 8 der von 2006 bis 2007 produzierten Reihe DiE DR3i.",
+    "rockyRanking": null,
+    "collection": "dr3i",
+    "archiveCategory": "dr3i",
+    "era": "DiE DR3i",
+    "completionEligible": false,
+    "author": "Markus Winter",
+    "scriptAuthor": "Markus Winter",
+    "releaseDate": "2007-11-30",
+    "durationMin": 77,
+    "characters": [
+      "Erzähler",
+      "Jupiter Jones",
+      "Peter Crenshaw",
+      "Bob Andrews",
+      "Taro Togati",
+      "Officer Hunter",
+      "Türsteher",
+      "Motelangestellter",
+      "Museumsdirektor",
+      "Tante Mathilda Jones",
+      "Harvey Denton",
+      "Mrs. Fox",
+      "Inspektor Milton",
+      "Arthur Heatherly",
+      "Melissa Heatherly"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Jupiter Jones",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Crenshaw",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Taro Togati",
+        "name": "Stefan Brönneke"
+      },
+      {
+        "role": "Officer Hunter",
+        "name": "Jürgen Kluckert"
+      },
+      {
+        "role": "Türsteher",
+        "name": "Arndt Schmöle"
+      },
+      {
+        "role": "Motelangestellter",
+        "name": "Jelko von Tiele-Winckler"
+      },
+      {
+        "role": "Museumsdirektor",
+        "name": "Rainer Schmitt"
+      },
+      {
+        "role": "Tante Mathilda Jones",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Harvey Denton",
+        "name": "Klaus Herm"
+      },
+      {
+        "role": "Mrs. Fox",
+        "name": "Nana Spier"
+      },
+      {
+        "role": "Inspektor Milton",
+        "name": "Holger Mahlich"
+      },
+      {
+        "role": "Arthur Heatherly",
+        "name": "Rainer Brandt"
+      },
+      {
+        "role": "Melissa Heatherly",
+        "name": "Stephanie Damare"
+      }
+    ],
+    "chapters": [
+      "Nächtliche Begegnung",
+      "Ein Geist in der Zentrale",
+      "Gut versichert!",
+      "Les Centuries",
+      "Dunkle Vorahnungen",
+      "Ausgetrickst",
+      "Erklärungen",
+      "Blick in die Zukunft"
+    ],
+    "coverUrl": "https://dreimetadaten.de/data/DiE_DR3i/8/cover.png",
+    "coverSource": "Dreimetadaten",
+    "coverSourceUrl": "https://dreimetadaten.de/data/DiE_DR3i/8/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/DiE_DR3i/8/metadata.json",
+    "metadataId": 135,
+    "metadataCollection": "die_dr3i",
+    "displayNumber": "DiE DR3i 8",
+    "searchKeywords": [
+      "DiE DR3i",
+      "Die Dr3i",
+      "Der Jahrhundertstein"
+    ],
+    "tags": [
+      "DiE DR3i"
+    ]
+  },
+  {
+    "nr": 11409,
+    "titel": "Hotel Luxury End",
+    "beschreibung": "Interaktiver Mitratefall der Reihe DiE DR3i.",
+    "rockyRanking": null,
+    "collection": "dr3i",
+    "archiveCategory": "dr3i",
+    "era": "DiE DR3i",
+    "completionEligible": false,
+    "author": "Ivar Leon Menger",
+    "scriptAuthor": "Ivar Leon Menger",
+    "releaseDate": "2006-11-24",
+    "durationMin": 152,
+    "characters": [
+      "Erzähler",
+      "Jupiter Jones",
+      "Peter Crenshaw",
+      "Bob Andrews",
+      "Tante Mathilda Jones",
+      "Mr. Overlook",
+      "Portier Stanley",
+      "Liftboy Jack",
+      "Barkeeper Lloyd",
+      "Mr. Torrance",
+      "Mrs. Torrance",
+      "Shelley Torrance",
+      "Stuart",
+      "Danny",
+      "Police Officer",
+      "Nachrichtensprecher"
+    ],
+    "speakers": [
+      {
+        "role": "Erzähler",
+        "name": "Thomas Fritsch"
+      },
+      {
+        "role": "Jupiter Jones",
+        "name": "Oliver Rohrbeck"
+      },
+      {
+        "role": "Peter Crenshaw",
+        "name": "Jens Wawrczeck"
+      },
+      {
+        "role": "Bob Andrews",
+        "name": "Andreas Fröhlich"
+      },
+      {
+        "role": "Tante Mathilda Jones",
+        "name": "Karin Lieneweg"
+      },
+      {
+        "role": "Mr. Overlook",
+        "name": "Joachim Kerzel"
+      },
+      {
+        "role": "Portier Stanley",
+        "name": "Lutz Mackensy"
+      },
+      {
+        "role": "Liftboy Jack",
+        "name": "Jan-David Rönfeldt"
+      },
+      {
+        "role": "Barkeeper Lloyd",
+        "name": "Roman Kretschmer"
+      },
+      {
+        "role": "Mr. Torrance",
+        "name": "Holger Löwenberg"
+      },
+      {
+        "role": "Mrs. Torrance",
+        "name": "Katja Brügger"
+      },
+      {
+        "role": "Shelley Torrance",
+        "name": "Saskia Weckler"
+      },
+      {
+        "role": "Stuart",
+        "name": "Nicolas König"
+      },
+      {
+        "role": "Danny",
+        "name": "Patrick Bach"
+      },
+      {
+        "role": "Police Officer",
+        "name": "Jürgen Thormann"
+      },
+      {
+        "role": "Nachrichtensprecher",
+        "name": "Bernd Klose"
+      }
+    ],
+    "chapters": [
+      "Zimmer",
+      "Zimmer – Intro",
+      "Zimmer – Ankunft Hotel",
+      "Zimmer – Entscheidung: Zimmer oder Restaurant",
+      "Zimmer – Zimmer",
+      "Zimmer – Entscheidung: Tür offen oder Klimaanlage",
+      "Zimmer – Tür offen",
+      "Zimmer – Entscheidung: Tür schließen oder Flur",
+      "Zimmer – Tür schließen",
+      "Zimmer – Entscheidung: Mr. Stanley oder Auto holen",
+      "Zimmer – Mr. Stanley",
+      "Zimmer – Auto holen",
+      "Zimmer – Flur",
+      "Zimmer – Entscheidung: Flucht oder Ausrede",
+      "Zimmer – Flucht",
+      "Zimmer – Ausrede",
+      "Zimmer – Klimaanlage",
+      "Zimmer – Entscheidung: Annehmen oder Ablehnen",
+      "Zimmer – Annehmen",
+      "Zimmer – Entscheidung: Essen oder Auflegen",
+      "Zimmer – Essen",
+      "Zimmer – Auflegen",
+      "Zimmer – Ablehnen",
+      "Zimmer – Entscheidung: Befreien oder Fragen stellen",
+      "Zimmer – Befreien",
+      "Zimmer – Fragen stellen",
+      "Restaurant",
+      "Restaurant – Intro",
+      "Restaurant – Ankunft Hotel",
+      "Restaurant – Entscheidung: Zimmer oder Restaurant",
+      "Restaurant – Restaurant",
+      "Restaurant – Entscheidung: Gästebuch oder Sachen holen",
+      "Restaurant – Gästebuch",
+      "Restaurant – Entscheidung: Zimmer 113 oder Flucht",
+      "Restaurant – Zimmer 113",
+      "Restaurant – Entscheidung: Verstecken oder Polizei",
+      "Restaurant – Verstecken",
+      "Restaurant – Polizei",
+      "Restaurant – Flucht",
+      "Restaurant – Entscheidung: Laufen oder Ausleihen",
+      "Restaurant – Laufen",
+      "Restaurant – Ausleihen",
+      "Restaurant – Sachen holen",
+      "Restaurant – Entscheidung: 7. Stock oder Zimmer",
+      "Restaurant – 7. Stock",
+      "Restaurant – Entscheidung: Hilferuf oder Autoschlüssel",
+      "Restaurant – Hilferuf",
+      "Restaurant – Autoschlüssel",
+      "Restaurant – Zimmer",
+      "Restaurant – Entscheidung: Wecken oder KO schlagen",
+      "Restaurant – Wecken",
+      "Restaurant – KO schlagen"
+    ],
+    "parts": [
+      {
+        "title": "Zimmer",
+        "author": "Ivar Leon Menger",
+        "durationMin": 72
+      },
+      {
+        "title": "Restaurant",
+        "author": "Ivar Leon Menger",
+        "durationMin": 80
+      }
+    ],
+    "coverUrl": "https://dreimetadaten.de/data/DiE_DR3i/Hotel-Luxury-End/cover.png",
+    "coverSource": "Dreimetadaten",
+    "coverSourceUrl": "https://dreimetadaten.de/data/DiE_DR3i/Hotel-Luxury-End/metadata.json",
+    "metadataSource": "https://dreimetadaten.de/data/DiE_DR3i/Hotel-Luxury-End/metadata.json",
+    "metadataId": 128,
+    "metadataCollection": "die_dr3i",
+    "displayNumber": "DiE DR3i · Special",
+    "searchKeywords": [
+      "DiE DR3i",
+      "Die Dr3i",
+      "Hotel Luxury End"
+    ],
+    "tags": [
+      "DiE DR3i",
+      "Mitmachfall"
+    ]
+  },
+  {
+    "nr": 11501,
+    "titel": "Das Geheimnis der Geisterinsel (Kino-Hörspiel)",
+    "beschreibung": "Eigenständiges Original-Hörspiel zur Kinoverfilmung „Das Geheimnis der Geisterinsel“. Nicht identisch mit der regulären EUROPA-Hörspielreihe.",
+    "rockyRanking": null,
+    "collection": "film",
+    "archiveCategory": "film",
+    "era": "Kino-Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 2007,
+    "formatNote": "Original-Hörspiel zum Kinofilm",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Kino-Hörspiele"
+    ]
+  },
+  {
+    "nr": 11502,
+    "titel": "Das verfluchte Schloss (Kino-Hörspiel)",
+    "beschreibung": "Eigenständiges Original-Hörspiel zur Kinoverfilmung „Das verfluchte Schloss“. Nicht identisch mit der regulären EUROPA-Hörspielreihe.",
+    "rockyRanking": null,
+    "collection": "film",
+    "archiveCategory": "film",
+    "era": "Kino-Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 2009,
+    "formatNote": "Original-Hörspiel zum Kinofilm",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Kino-Hörspiele"
+    ]
+  },
+  {
+    "nr": 11503,
+    "titel": "Erbe des Drachen (Kino-Hörspiel)",
+    "beschreibung": "Eigenständiges Original-Hörspiel zur Kinoverfilmung „Erbe des Drachen“. Nicht identisch mit der regulären EUROPA-Hörspielreihe.",
+    "rockyRanking": null,
+    "collection": "film",
+    "archiveCategory": "film",
+    "era": "Kino-Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 2023,
+    "formatNote": "Original-Hörspiel zum Kinofilm",
+    "metadataSource": "https://www.dreifragezeichen.de/produktwelt/details/erbe-des-drachen-das-offizielle-horspiel-zum-kino-film",
+    "tags": [
+      "Kino-Hörspiele"
+    ]
+  },
+  {
+    "nr": 11504,
+    "titel": "Der Karpatenhund (Kino-Hörspiel)",
+    "beschreibung": "Eigenständiges Original-Hörspiel zur Kinoverfilmung „Der Karpatenhund“. Nicht identisch mit der regulären EUROPA-Hörspielreihe.",
+    "rockyRanking": null,
+    "collection": "film",
+    "archiveCategory": "film",
+    "era": "Kino-Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 2025,
+    "formatNote": "Original-Hörspiel zum Kinofilm",
+    "metadataSource": "https://www.dreifragezeichen.de/produktwelt/details/der-karpatenhund-das-horspiel-zum-kino-film",
+    "tags": [
+      "Kino-Hörspiele"
+    ]
+  },
+  {
+    "nr": 11505,
+    "titel": "Toteninsel (Kino-Hörspiel)",
+    "beschreibung": "Eigenständiges Original-Hörspiel zur Kinoverfilmung „Toteninsel“. Nicht identisch mit der regulären EUROPA-Hörspielreihe.",
+    "rockyRanking": null,
+    "collection": "film",
+    "archiveCategory": "film",
+    "era": "Kino-Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 2026,
+    "formatNote": "Original-Hörspiel zum Kinofilm",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Kino-Hörspiele"
+    ]
+  },
+  {
+    "nr": 11601,
+    "titel": "Der grüne Geist (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der grüne Geist“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der grüne Geist",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11602,
+    "titel": "Die Geisterinsel (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Die Geisterinsel“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Die Geisterinsel",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11603,
+    "titel": "Der Phantomsee (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der Phantomsee“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der Phantomsee",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11604,
+    "titel": "Der Super-Papagei (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der Super-Papagei“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der Super-Papagei",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11605,
+    "titel": "Der Karpatenhund (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der Karpatenhund“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der Karpatenhund",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11606,
+    "titel": "Das Gespensterschloss (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Das Gespensterschloss“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Das Gespensterschloss",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11607,
+    "titel": "Der tanzende Teufel (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der tanzende Teufel“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der tanzende Teufel",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11608,
+    "titel": "Der magische Kreis (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der magische Kreis“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der magische Kreis",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11609,
+    "titel": "Der seltsame Wecker (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der seltsame Wecker“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der seltsame Wecker",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11610,
+    "titel": "Der Fluch des Rubins (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der Fluch des Rubins“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der Fluch des Rubins",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11611,
+    "titel": "Der lachende Schatten (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der lachende Schatten“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der lachende Schatten",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11612,
+    "titel": "Die singende Schlange (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Die singende Schlange“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Die singende Schlange",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11613,
+    "titel": "Der Ameisenmensch (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der Ameisenmensch“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der Ameisenmensch",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11614,
+    "titel": "Der Zauberspiegel (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der Zauberspiegel“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der Zauberspiegel",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11615,
+    "titel": "Die schwarze Katze (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Die schwarze Katze“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Die schwarze Katze",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11616,
+    "titel": "Der gestohlene Preis (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der gestohlene Preis“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der gestohlene Preis",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11617,
+    "titel": "Der sprechende Totenkopf (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der sprechende Totenkopf“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der sprechende Totenkopf",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11618,
+    "titel": "Die flüsternde Mumie (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Die flüsternde Mumie“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Die flüsternde Mumie",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11619,
+    "titel": "Die silberne Spinne (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Die silberne Spinne“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Die silberne Spinne",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11620,
+    "titel": "Der Höhlenmensch (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der Höhlenmensch“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der Höhlenmensch",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11621,
+    "titel": "Die gefährliche Erbschaft (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Die gefährliche Erbschaft“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Die gefährliche Erbschaft",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11622,
+    "titel": "Die rätselhaften Bilder (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Die rätselhaften Bilder“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Die rätselhaften Bilder",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11623,
+    "titel": "Der schrullige Millionär (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der schrullige Millionär“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der schrullige Millionär",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11624,
+    "titel": "Das Bergmonster (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Das Bergmonster“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Das Bergmonster",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11625,
+    "titel": "Der weinende Sarg (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der weinende Sarg“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der weinende Sarg",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11626,
+    "titel": "Der Hexengarten (Lesung)",
+    "beschreibung": "Ungekürzte Hörbuch-Lesung des Buchklassikers „Der Hexengarten“; separat vom regulären Hörspiel geführt.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Lesung, kein reguläres Hörspiel",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "searchKeywords": [
+      "Der Hexengarten",
+      "Hörbuch",
+      "Lesung"
+    ],
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11627,
+    "titel": "Die drei ??? und die Welt der Hörspiele",
+    "beschreibung": "Ein Hörbuch über die Hörspielserie und ihre Entstehung.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Sachhörbuch",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11628,
+    "titel": "Die Auferstehung (Hörbuch)",
+    "beschreibung": "Vertonung des Romans aus der Welt der drei ???.",
+    "rockyRanking": null,
+    "collection": "reading",
+    "archiveCategory": "reading",
+    "era": "Lesungen & Hörbücher",
+    "completionEligible": false,
+    "formatNote": "Hörbuch",
+    "metadataSource": "https://www.3fragezeichen.de/Hoerbuch_uebersicht.php",
+    "tags": [
+      "Lesungen & Hörbücher"
+    ]
+  },
+  {
+    "nr": 11701,
+    "titel": "Rocky Beach Crimes – Tödliche Törtchen",
+    "beschreibung": "Ein eigenständiger Krimi aus Rocky Beach, in dem Tante Mathilda ermittelt.",
+    "rockyRanking": null,
+    "collection": "crimes",
+    "archiveCategory": "crimes",
+    "era": "Rocky Beach Crimes",
+    "completionEligible": false,
+    "releaseDate": "2026-01-02",
+    "formatNote": "Hörbuch / Spin-off",
+    "featuredCharacters": [
+      "Tante Mathilda"
+    ],
+    "metadataSource": "https://www.dreifragezeichen.de/produktwelt/rocky-beach-crimes",
+    "tags": [
+      "Rocky Beach Crimes"
+    ]
+  },
+  {
+    "nr": 11702,
+    "titel": "Rocky Beach Crimes – Mord unter Palmen",
+    "beschreibung": "Ein eigenständiger Krimi aus Rocky Beach, in dem Victor Hugenay ermittelt.",
+    "rockyRanking": null,
+    "collection": "crimes",
+    "archiveCategory": "crimes",
+    "era": "Rocky Beach Crimes",
+    "completionEligible": false,
+    "releaseDate": "2026-01-02",
+    "formatNote": "Hörbuch / Spin-off",
+    "featuredCharacters": [
+      "Victor Hugenay"
+    ],
+    "metadataSource": "https://www.dreifragezeichen.de/produktwelt/rocky-beach-crimes",
+    "tags": [
+      "Rocky Beach Crimes"
+    ]
+  },
+  {
+    "nr": 11703,
+    "titel": "Rocky Beach Crimes – Eiskalter Rausch",
+    "beschreibung": "Ein eigenständiger Krimi aus Rocky Beach, in dem Kommissar Reynolds ermittelt.",
+    "rockyRanking": null,
+    "collection": "crimes",
+    "archiveCategory": "crimes",
+    "era": "Rocky Beach Crimes",
+    "completionEligible": false,
+    "releaseDate": "2026-01-02",
+    "formatNote": "Hörbuch / Spin-off",
+    "featuredCharacters": [
+      "Kommissar Reynolds"
+    ],
+    "metadataSource": "https://www.dreifragezeichen.de/produktwelt/rocky-beach-crimes",
+    "tags": [
+      "Rocky Beach Crimes"
+    ]
+  },
+  {
+    "nr": 11801,
+    "titel": "Rocky Beach Radio Show",
+    "beschreibung": "Eine musikalische Geschichte mit kurzen Hörspielszenen rund um einen Radiosender in Rocky Beach.",
+    "rockyRanking": null,
+    "collection": "other",
+    "archiveCategory": "other",
+    "era": "Weitere Audio-Specials",
+    "completionEligible": false,
+    "releaseDate": "1999-08-23",
+    "coverUrl": "https://a1.mzstatic.com/r40/Music128/v4/e6/11/26/e611263b-b551-493f-b005-87afbbe70a1e/743216946327.jpg",
+    "coverSource": "Apple Music",
+    "coverSourceUrl": "https://music.apple.com/de/album/283573096",
+    "metadataSource": "https://dreimetadaten.de/data/Sonstige/Rocky-Beach-Radio-Show/metadata.json",
+    "metadataId": 414,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/6GzVkk2Z68W4nhu4W9is7e",
+    "appleMusicUrl": "https://music.apple.com/de/album/283573096",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B0029Y3WYQ",
+    "amazonUrl": "https://www.amazon.de/gp/product/B00002DF5U",
+    "metadataCollection": "sonstige",
+    "formatNote": "Musik-Hörspiel / Audio-Special",
+    "tags": [
+      "Weitere Audio-Specials"
+    ]
+  },
+  {
+    "nr": 11802,
+    "titel": "Die Welt der drei ???",
+    "beschreibung": "Eine Audio-Veröffentlichung über die Welt der drei Detektive.",
+    "rockyRanking": null,
+    "collection": "other",
+    "archiveCategory": "other",
+    "era": "Weitere Audio-Specials",
+    "completionEligible": false,
+    "releaseDate": "2019-08-23",
+    "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/news/2019/ddf-rodenwald-news.png",
+    "coverSource": "EUROPA",
+    "coverSourceUrl": "https://www.dreifragezeichen.de/produktwelt/die-welt-der-drei-fragezeichen",
+    "metadataSource": "https://dreimetadaten.de/data/Sonstige/Die-Welt-der-drei-/metadata.json",
+    "metadataId": 415,
+    "spotifyUrl": "https://open.spotify.com/intl-de/album/7M0B7obT3Yne87GsGAvB4r",
+    "appleMusicUrl": "https://music.apple.com/de/album/1473823449",
+    "bookbeatUrl": "https://www.bookbeat.com/de/book/534556",
+    "amazonMusicUrl": "https://music.amazon.de/albums/B07VHQX6BV",
+    "amazonUrl": "https://www.amazon.de/gp/product/B07VZ3QHDC",
+    "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_sL7uwWhB7Y3",
+    "deezerUrl": "https://www.deezer.com/de/album/105012832",
+    "metadataCollection": "sonstige",
+    "formatNote": "Hörbuch / Feature",
+    "tags": [
+      "Weitere Audio-Specials"
+    ]
+  },
+  {
+    "nr": 11803,
+    "titel": "Jupiter vs. Justus – Die DR3i geben auf",
+    "beschreibung": "Kurzes Hörspiel zum Ende von DiE DR3i mit Oliver Rohrbeck in einer Doppelrolle.",
+    "rockyRanking": null,
+    "collection": "other",
+    "archiveCategory": "other",
+    "era": "Weitere Audio-Specials",
+    "completionEligible": false,
+    "formatNote": "Mini-Hörspiel",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Weitere Audio-Specials"
+    ]
+  },
+  {
+    "nr": 11804,
+    "titel": "Die drei ??? im Kosmos",
+    "beschreibung": "Kurzhörspiel, aufgeführt nach der Record Release Party zum dreiTag im ehemaligen Berliner Kino Kosmos.",
+    "rockyRanking": null,
+    "collection": "other",
+    "archiveCategory": "other",
+    "era": "Weitere Audio-Specials",
+    "completionEligible": false,
+    "releaseDate": "2010-09-26",
+    "formatNote": "Live-Kurzhörspiel",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Weitere Audio-Specials"
+    ]
+  },
+  {
+    "nr": 11805,
+    "titel": "und die geheimen Steine",
+    "beschreibung": "Fortlaufendes Fan-Hörspiel aus dem Umfeld der Record Release Partys mit Beteiligung von Oliver Rohrbeck.",
+    "rockyRanking": null,
+    "collection": "other",
+    "archiveCategory": "other",
+    "era": "Weitere Audio-Specials",
+    "completionEligible": false,
+    "formatNote": "Fortlaufendes Fan-Hörspiel, kein abgeschlossenes reguläres Album.",
+    "catalogOnly": true,
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Weitere Audio-Specials"
+    ]
+  },
+  {
+    "nr": 11901,
+    "titel": "Das Gespensterschloss (Schweizer Hörspiel)",
+    "beschreibung": "Eigenständige schweizerdeutsche Hörspielproduktion von Tudor aus dem Jahr 1989.",
+    "rockyRanking": null,
+    "collection": "foreign",
+    "archiveCategory": "foreign",
+    "era": "Internationale Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 1989,
+    "displayNumber": "Schweiz 1",
+    "formatNote": "Schweizerdeutsche Dialektfassung",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Internationale Hörspiele"
+    ]
+  },
+  {
+    "nr": 11902,
+    "titel": "Das Riff der Haie (Schweizer Hörspiel)",
+    "beschreibung": "Eigenständige schweizerdeutsche Hörspielproduktion von Tudor aus dem Jahr 1989.",
+    "rockyRanking": null,
+    "collection": "foreign",
+    "archiveCategory": "foreign",
+    "era": "Internationale Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 1989,
+    "displayNumber": "Schweiz 2",
+    "formatNote": "Schweizerdeutsche Dialektfassung",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Internationale Hörspiele"
+    ]
+  },
+  {
+    "nr": 11903,
+    "titel": "Der rasende Löwe (Schweizer Hörspiel)",
+    "beschreibung": "Eigenständige schweizerdeutsche Hörspielproduktion von Tudor aus dem Jahr 1991.",
+    "rockyRanking": null,
+    "collection": "foreign",
+    "archiveCategory": "foreign",
+    "era": "Internationale Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 1991,
+    "displayNumber": "Schweiz 3",
+    "formatNote": "Schweizerdeutsche Dialektfassung",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Internationale Hörspiele"
+    ]
+  },
+  {
+    "nr": 11904,
+    "titel": "Der Super-Papagei (Schweizer Hörspiel)",
+    "beschreibung": "Eigenständige schweizerdeutsche Hörspielproduktion von Tudor aus dem Jahr 1991.",
+    "rockyRanking": null,
+    "collection": "foreign",
+    "archiveCategory": "foreign",
+    "era": "Internationale Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 1991,
+    "displayNumber": "Schweiz 4",
+    "formatNote": "Schweizerdeutsche Dialektfassung",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Internationale Hörspiele"
+    ]
+  },
+  {
+    "nr": 11905,
+    "titel": "Der Ameisenmensch (Schweizer Hörspiel)",
+    "beschreibung": "Eigenständige schweizerdeutsche Hörspielproduktion von Tudor aus dem Jahr 1991.",
+    "rockyRanking": null,
+    "collection": "foreign",
+    "archiveCategory": "foreign",
+    "era": "Internationale Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 1991,
+    "displayNumber": "Schweiz 5",
+    "formatNote": "Schweizerdeutsche Dialektfassung",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Internationale Hörspiele"
+    ]
+  },
+  {
+    "nr": 11906,
+    "titel": "Der unheimliche Drache (Schweizer Hörspiel)",
+    "beschreibung": "Eigenständige schweizerdeutsche Hörspielproduktion von Tudor aus dem Jahr 1991.",
+    "rockyRanking": null,
+    "collection": "foreign",
+    "archiveCategory": "foreign",
+    "era": "Internationale Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 1991,
+    "displayNumber": "Schweiz 6",
+    "formatNote": "Schweizerdeutsche Dialektfassung",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Internationale Hörspiele"
+    ]
+  },
+  {
+    "nr": 11907,
+    "titel": "Die flammende Spur (Schweizer Hörspiel)",
+    "beschreibung": "Eigenständige schweizerdeutsche Hörspielproduktion von Tudor aus dem Jahr 1992.",
+    "rockyRanking": null,
+    "collection": "foreign",
+    "archiveCategory": "foreign",
+    "era": "Internationale Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 1992,
+    "displayNumber": "Schweiz 7",
+    "formatNote": "Schweizerdeutsche Dialektfassung",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Internationale Hörspiele"
+    ]
+  },
+  {
+    "nr": 11908,
+    "titel": "Der magische Kreis (Schweizer Hörspiel)",
+    "beschreibung": "Eigenständige schweizerdeutsche Hörspielproduktion von Tudor aus dem Jahr 1992.",
+    "rockyRanking": null,
+    "collection": "foreign",
+    "archiveCategory": "foreign",
+    "era": "Internationale Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 1992,
+    "displayNumber": "Schweiz 8",
+    "formatNote": "Schweizerdeutsche Dialektfassung",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Internationale Hörspiele"
+    ]
+  },
+  {
+    "nr": 11921,
+    "titel": "Secret of Terror Castle",
+    "beschreibung": "Englischsprachiges Hörspiel von Rainbow Communications, eigenständige Kassettenproduktion aus dem Jahr 1984.",
+    "rockyRanking": null,
+    "collection": "foreign",
+    "archiveCategory": "foreign",
+    "era": "Internationale Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 1984,
+    "formatNote": "Englischsprachige Hörspielfassung",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Internationale Hörspiele"
+    ]
+  },
+  {
+    "nr": 11922,
+    "titel": "The Mystery of the Stuttering Parrot",
+    "beschreibung": "Englischsprachiges Hörspiel von Rainbow Communications, eigenständige Kassettenproduktion aus dem Jahr 1984.",
+    "rockyRanking": null,
+    "collection": "foreign",
+    "archiveCategory": "foreign",
+    "era": "Internationale Hörspiele",
+    "completionEligible": false,
+    "releaseYear": 1984,
+    "formatNote": "Englischsprachige Hörspielfassung",
+    "metadataSource": "https://de.wikipedia.org/wiki/Die_drei_%3F%3F%3F_(H%C3%B6rspiel)",
+    "tags": [
+      "Internationale Hörspiele"
     ]
   }
 ]
