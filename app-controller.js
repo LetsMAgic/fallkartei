@@ -584,7 +584,7 @@ function detailCoverMarkup(episode) {
   return `<section class="detail-cover-hero">
     ${artworkControl}
     <div class="detail-cover-copy">
-      <p>${info||'Keine weiteren Angaben'}</p>
+      ${info?`<p>${info}</p>`:''}
       ${episode.releaseDate?`<small>Veröffentlicht ${formatDate(episode.releaseDate)}</small>`:''}
     </div>
   </section>`;
@@ -1622,12 +1622,14 @@ function otherStoryKnown(episode){
 function relatedEditionHtml(episode){
   const key=storyKey(episode);
   const items=appState.catalog.filter(e=>e.nr!==episode.nr&&storyKey(e)===key).sort((a,b)=>(a.collection==='main'?0:episodeGroup(a)==='archive'?2:1)-(b.collection==='main'?0:episodeGroup(b)==='archive'?2:1)||a.nr-b.nr);
-  if(!items.length)return '';
-  return `<section class="detail-section"><h3>Andere Fassungen</h3><div class="fk-edition-links">${items.map(e=>{
+  const main=episode.collection==='main'?episode.nr:episode.relatedMainNr;
+  const adaptations=main?appState.catalog.filter(e=>e.nr!==episode.nr&&storyKey(e)!==key&&(e.nr===main||e.relatedMainNr===main)): [];
+  const renderRow=e=>{
     const st=statusOf(e.nr),meta=[episodeTypeLabel(e),e.year,e.durationMin?formatDuration(e.durationMin):null,AVAILABILITY_LABELS[episodeAvailability(e)]].filter(Boolean).join(' · ');
     const state=[st.heard?'✓ Gehört':'Noch nicht gehört',st.rating?symbols[st.rating]+' '+RATING_LABELS[st.rating]:null].filter(Boolean).join(' · ');
-    return `<button type="button" class="fk-edition-row" data-open-episode="${e.nr}"><span class="fk-edition-copy"><strong>${esc(e.titel)}</strong><small>${esc(meta)}</small><small class="${st.heard?'fk-edition-heard':''}">${esc(state)}</small></span><span aria-hidden="true">›</span></button>`;
-  }).join('')}</div></section>`;
+    return `<button type="button" class="fk-edition-row" data-open-episode="${e.nr}"><span class="fk-edition-thumb" aria-hidden="true"><span>✦</span>${coverImageMarkup(e)}</span><span class="fk-edition-copy"><strong>${esc(e.titel)}</strong><small>${esc(meta)}</small><small class="${st.heard?'fk-edition-heard':''}">${esc(state)}</small></span><span aria-hidden="true">›</span></button>`;
+  };
+  return (items.length?`<section class="detail-section"><h3>Andere Fassungen</h3><div class="fk-edition-links">${items.map(renderRow).join('')}</div></section>`:'')+(adaptations.length?`<section class="detail-section"><h3>Verwandte Adaptionen</h3><p class="detail-section-caption">Eigenständige Fassungen mit abweichender Handlung möglich.</p><div class="fk-edition-links">${adaptations.map(renderRow).join('')}</div></section>`:'');
 }
 function sourceDisclosureHtml(episode,opened){
   const safe=value=>{try{const u=new URL(value);return u.protocol==='https:'||u.protocol==='http:'?u:null;}catch{return null;}};
