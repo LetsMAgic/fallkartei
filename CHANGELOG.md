@@ -2,6 +2,14 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.12 – 2026-12-13
+
+- Figurenpräferenzen unterscheiden zwischen bloßer Besetzung und belegter Handlungsrelevanz. Mehrere bewertete Geschichten, die persönliche Bewertungsbasis und eigene Favoriten werden berücksichtigt.
+- Allgemeine Themen wie Ermittlungen und Rätsel bleiben filterbar, werden für die persönliche Geschmacksanzeige jedoch nicht als spezifische Vorlieben hervorgehoben.
+- Favoriten und meistgehörte Folge erhalten feste quadratische Coverflächen mit ausreichend Platz für lange Titel.
+- PNG-Export mit einheitlichen Bewertungsfarben, klar bezeichnetem Gesamtfortschritt, ausgewogenen Abständen und kompakteren Karten.
+- Doppelte Geschmacksanzeigen entfernt. Bestehende persönliche Daten und Einstellungen bleiben erhalten.
+
 ## 1.6.11 – 2026-12-13
 
 - Überarbeitetes Hörprofil mit getrennten Fortschritten für Hauptreihe, Specials und Neuvertonungen, Bewertungsverteilung und persönlichen Vorlieben.
