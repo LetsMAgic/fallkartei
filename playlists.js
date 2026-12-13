@@ -1,4 +1,4 @@
-import { appState, availableEpisode, recommendableEpisode, clamp, getEpisode, nowIso, saveUser, uid } from './core.js';
+import { appState, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, clamp, getEpisode, nowIso, saveUser, uid } from './core.js';
 import { moodMatches } from './catalog.js';
 import { buildTasteProfile, recommendationScore, similarEpisodes } from './recommendations.js';
 
@@ -117,8 +117,9 @@ function normalizeProposalRounds(recentProposals=[],previousEpisodeNrs=[]) {
   }
   return rounds.slice(-2);
 }
-function filteredSmartPool({status,mood,author,excludedNrs=new Set()}) {
+function filteredSmartPool({status,mood,author,collection='central',tags=[],mode='and',includeSecondary=false,excludedNrs=new Set()}) {
   return appState.catalog.filter(recommendableEpisode)
+    .filter(episode=>matchesArchiveGroup(episode,collection)&&matchesEpisodeTags(episode,tags,mode,includeSecondary))
     .filter((episode)=>status==='mixed'||(status==='heard')===Boolean(appState.user.episodes?.[episode.nr]?.heard))
     .filter((episode)=>mood==='any'||moodMatches(episode,mood))
     .filter((episode)=>author==='all'||episode.author===author)
@@ -295,7 +296,7 @@ function weightedSmartChoice(candidates) {
   return pool[0];
 }
 export function generateSmartPlaylist(
-  {name,targetMinutes,mood='any',status='unheard',author='all',continuity=true},
+  {name,targetMinutes,mood='any',status='unheard',author='all',continuity=true,collection='central',tags=[],mode='and',includeSecondary=false},
   {recentProposals=[],previousEpisodeNrs=[]}={}
 ) {
   const target=Math.max(20,Number(targetMinutes)||120);
@@ -315,7 +316,7 @@ export function generateSmartPlaylist(
 
   for(const pass of passes) {
     const pool=filteredSmartPool({
-      status,mood,author,
+      status,mood,author,collection,tags,mode,includeSecondary,
       excludedNrs:pass.excludedNrs,
     });
     if(!pool.length) continue;
@@ -386,7 +387,7 @@ export function generateSmartPlaylist(
         ?`Automatisch geplant für ungefähr ${target} Minuten · Zusammenhang: ${selected.continuity.title}.`
         :`Automatisch geplant für ungefähr ${target} Minuten.`,
       targetMinutes:target,
-      options:{mood,status,author,continuity},
+      options:{mood,status,author,continuity,collection,tags,mode,includeSecondary},
       episodeNrs:selected.episodes.map((episode)=>episode.nr),
       ...selected,
     };

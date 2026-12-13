@@ -1,4 +1,4 @@
-import { appState, asArray, availableEpisode, CATALOG_KEY, dbDelete, dbGet, dbSet, LEGACY_CATALOG_KEYS, normalizeText, unique } from './core.js';
+import { appState, asArray, availableEpisode, CATALOG_KEY, dbDelete, dbGet, dbSet, LEGACY_CATALOG_KEYS, normalizeText, unique, matchesEpisodeTags } from './core.js';
 
 const META_URL = 'https://dreimetadaten.de/data/Serie.json';
 const EXTRA_META = { spezial:'https://dreimetadaten.de/data/Spezial.json', kurzgeschichten:'https://dreimetadaten.de/data/Kurzgeschichten.json', die_dr3i:'https://dreimetadaten.de/data/DiE_DR3i.json', sonstige:'https://dreimetadaten.de/data/Sonstige.json' };
@@ -35,9 +35,11 @@ const link = (value) => {
   return url ? url.replace(/^http:\/\//i,'https://') : '';
 };
 function deriveTags(raw) {
-  const haystack = normalizeText([raw.titel,raw.beschreibung,asArray(raw.tags).join(' '),asArray(raw.characters).join(' '),asArray(raw.featuredCharacters).join(' ')].join(' '));
-  const tags = unique(asArray(raw.tags).map((tag) => String(tag).replace(/(^|\s)\S/g,(char) => char.toUpperCase())));
-  for (const [label,keywords] of TAG_RULES) if (keywords.some((keyword) => haystack.includes(normalizeText(keyword)))) tags.push(label);
+  // Neue, noch nicht redaktionell bearbeitete Ausgaben: konservativer Fallback.
+  // Keine Figurenlisten, keine Tags als rekursive Belege und keine Teilworttreffer.
+  const haystack=' '+normalizeText([raw.titel,raw.beschreibung].join(' '))+' ';
+  const tags=unique(asArray(raw.tags).map(tag=>String(tag).replace(/(^|\s)\S/g,char=>char.toUpperCase())));
+  for(const [label,keywords] of TAG_RULES)if(keywords.some(keyword=>haystack.includes(' '+normalizeText(keyword)+' ')))tags.push(label);
   return unique(tags);
 }
 export function normalizeEpisode(raw = {}) {
@@ -77,7 +79,9 @@ export function normalizeEpisode(raw = {}) {
     deezer: episode.deezerUrl,
     amazon: episode.amazonUrl,
   };
-  episode.tags = deriveTags(episode);
+  episode.themeTags=Array.isArray(raw.themeTags)?unique(raw.themeTags):deriveTags(episode);
+  episode.secondaryTags=unique(asArray(raw.secondaryTags)).filter(t=>!episode.themeTags.some(x=>normalizeText(x)===normalizeText(t)));
+  episode.tags=unique([...episode.themeTags,...episode.secondaryTags]);
   episode.year = releaseDate && !Number.isNaN(new Date(releaseDate).getTime()) ? new Date(releaseDate).getFullYear() : (Number.isInteger(raw.releaseYear)?raw.releaseYear:null);
   episode.searchFields = {
     title: normalizeText(`${episode.collection==='main'?episode.nr:episode.displayNumber||''} ${episode.titel}`), featured: normalizeText(episode.featuredCharacters.join(' ')),
@@ -248,7 +252,7 @@ export async function loadCatalog() {
   if (!seed.length) { try { seed = await fetch('./episodes.json').then((response) => response.json()); } catch { seed = []; } }
   let catalog = catalogFrom(seed); let cached = await dbGet(CATALOG_KEY);
   if (!cached) { for (const key of LEGACY_CATALOG_KEYS) { cached = await dbGet(key); if (cached) break; } }
-  if (cached?.episodes?.length) {
+  if (cached?.catalogRevision==='1.6.1'&&cached.episodes?.length) {
     const extras = new Map(catalogFrom(cached.episodes).map((episode) => [episode.nr,episode]));
     catalog = catalog.map((episode) => sameCatalogIdentity(episode,extras.get(episode.nr)) ? mergeEpisode(episode,!cached.catalogRevision&&episode.collection==='main'&&episode.nr>=242&&episode.releaseDate?{...extras.get(episode.nr),releaseDate:episode.releaseDate}:extras.get(episode.nr)) : episode);
     appState.metadataUpdatedAt = cached.updatedAt || null;
@@ -262,7 +266,7 @@ export async function refreshMetadata({ force = false } = {}) {
   const age = cached?.updatedAt ? Date.now() - new Date(cached.updatedAt).getTime() : Infinity;
   let metadataUpdated=false;
   let metadataError=null;
-  if (force || age >= META_MAX_AGE) {
+  if (force || cached?.catalogRevision!=='1.6.1' || age >= META_MAX_AGE) {
     try {
       const sources=await Promise.allSettled([['main',META_URL],...Object.entries(EXTRA_META)].map(async ([kind,url])=>[kind,await fetchWithTimeout(url,7000)]));
       let matched=0;
@@ -292,7 +296,7 @@ export async function refreshMetadata({ force = false } = {}) {
       }
       if(!matched)throw new Error('Keine zuordenbaren Metadaten empfangen.');
       const updatedAt = new Date().toISOString();
-      await dbSet(CATALOG_KEY,{updatedAt,episodes:appState.catalog,catalogRevision:'1.6.0'});
+      await dbSet(CATALOG_KEY,{updatedAt,episodes:appState.catalog,catalogRevision:'1.6.1'});
       appState.metadataUpdatedAt = updatedAt;
       metadataUpdated=true;
     } catch(error) {
@@ -364,13 +368,17 @@ export function searchScore(episode,query) {
 }
 
 export function timeMatches(episode,time) {
-  if (time === 'any') return true; const d = Number(episode.durationMin); if (!Number.isFinite(d)) return false;
+  if (time === 'any') return true; const d = Number(episode.durationMin); if (!Number.isFinite(d)||d<=0) return false;
   if (time === 'short') return d <= 50; if (time === 'medium') return d > 50 && d <= 75; if (time === 'long') return d > 75; return true;
 }
 export function moodMatches(episode,mood) {
-  if (mood === 'any') return true; const hay = normalizeText(`${episode.titel} ${episode.beschreibung} ${episode.tags.join(' ')} ${episode.featuredCharacters.join(' ')}`);
-  const rules = { grusel:['grusel','geist','spuk','fluch','mystery'], klassiker:['originalserie','klassiker'], familie:['familie','tante mathilda','onkel titus','ben peck'], hugenay:['hugenay'], meer:['meer','insel','schiff','wasser'], kunst:['kunst','gemalde','museum'], skinny:['skinny'] };
-  return (rules[mood] || [mood]).some((term) => hay.includes(normalizeText(term)));
+  if(mood==='any')return true;
+  const tags={grusel:'Grusel',familie:'Familie',meer:'Meer & Insel',kunst:'Kunst',psycho:'Psycho-Thriller',verbrechen:'Verbrechen',mystery:'Mystery'};
+  if(tags[mood])return matchesEpisodeTags(episode,[tags[mood]]);
+  if(mood==='klassiker')return episode.collection==='main'&&episode.nr<=39;
+  const people=normalizeText([...(episode.featuredCharacters||[]),...(episode.characters||[]),episode.beschreibung].join(' '));
+  if(mood==='hugenay'||mood==='skinny')return people.split(' ').includes(mood);
+  return matchesEpisodeTags(episode,[mood]);
 }
 export function catalogValidation() {
   const issues = []; const seen = new Set();

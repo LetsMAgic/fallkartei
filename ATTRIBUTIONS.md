@@ -51,3 +51,7 @@ Für das am 13.11.2026 veröffentlichte Adventskalender-Hörspiel `O Geisterbaum
 ## Ergänzungen ab 1.6.0
 
 Für zusätzliche Sammlungen wurden strukturierte Metadaten aus [Dreimetadaten (YourMJK)](https://github.com/YourMJK/dreimetadaten) übernommen und für den Fallkartei-Katalog bearbeitet (Auswahl, Zuordnung, normalisierte Felder, Kategorien und eigene Kurzbeschreibungen). Für entsprechend lizenzierte Metadaten gilt [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); Rechte an eingebundenen Drittinhalten bleiben unberührt. Weitere Quellen sind in den einzelnen Katalogeinträgen verlinkt, darunter offizielle EUROPA-Produktinformationen und öffentlich zugängliche Hörspielverzeichnisse. Nicht bestätigte Angaben werden nicht als vollständig verifiziert ausgegeben.
+
+## Ergänzungen ab 1.6.1
+
+Weitere Ausgabedaten und Coververweise beruhen auf Dreimetadaten, öffentlich zugänglichen Produktinformationen von EUROPA, dem Hörbucharchiv von 3Fragezeichen.de sowie MusicBrainz und dem Cover Art Archive. Quellen sind, soweit vorhanden, je Eintrag als `metadataSource` und `coverSourceUrl` hinterlegt. Externe Cover bleiben Eigentum der jeweiligen Rechteinhaber; Links bedeuten keine Übertragung von Bildrechten. Redaktionelle Kurzbeschreibungen, Hauptthemen und Nebenmotive sind eigene Zuordnungen anhand der verfügbaren Inhaltsangaben; unbekannte Angaben bleiben offen.

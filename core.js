@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.6.0';
+export const APP_VERSION = '1.6.1';
 // Der bisherige Datenbankname bleibt absichtlich erhalten, damit vorhandene lokale Daten übernommen werden.
 export const DB_NAME = 'ddf-tracker';
 export const DB_VERSION = 1;
@@ -23,7 +23,7 @@ export const RATING_VALUES = { minus: -1.7, neutral: 0, plus: 1, super: 2.15 };
 
 export const appState = {
   catalog: [], user: null, page: 'home', detailNr: null, recommendationNr: null,
-  filter: 'all', collectionFilter: 'all', authorFilter: 'all', eraFilter: 'all', yearFilter: 'all', sort: 'nr',
+  filter: 'all', groupFilter:'central', collectionFilter: 'all', availabilityFilter:'all', tagFilters:{episodes:{tags:[],mode:'and',includeSecondary:false},recommendation:{tags:[],mode:'and',includeSecondary:false},smart:{tags:[],mode:'and',includeSecondary:false}}, recommendationGroup:'central', authorFilter: 'all', eraFilter: 'all', yearFilter: 'all', sort: 'nr',
   search: '', time: 'any', mood: 'any', recommendationStatus: 'unheard', recommendationAuthor: 'all', recommendationEra: 'all', recommendationSessionHistory: [], ranking: 'rocky', playlistTab: 'essentials',
   episodeRenderLimit: 40, quickRateQueue: [], quickRateIndex: 0, quickRateHistory: [], importCandidate: null,
   metadataUpdatedAt: null, rockyUpdatedAt: null, currentPlaylistId: null, playlistSearch: '', smartPlaylistDraft: null, smartPlaylistOptions: null, smartPlaylistHistory: [], debugArchivePreview: false, scrollPositions: {},
@@ -137,7 +137,7 @@ export function defaultUser() {
     settings: {
       preferredService: DEFAULT_STREAMING_SERVICE, tutorialCompleted: false, episodeView: 'compact', playlistTab: 'essentials',
       recommendationHistory: [], snoozedRecommendations: {}, hiddenRecommendations: [], featureFeedback: {}, queue: [],
-      filters: { filter:'all', collection:'all', author:'all', era:'all', year:'all', sort:'nr' },
+      filters: { filter:'all', group:'central', collection:'all', availability:'all', tags:[], tagMode:'and', includeSecondary:false, author:'all', era:'all', year:'all', sort:'nr' },
       lastBackupAt: null, lastBackupActivityCount: 0, backupReminderDismissedAt: null, lastVersionSeen: APP_VERSION,
       profileName: '', profileFavoriteNrs: [], profileSetupSeen: false,
       archiveUnlockedAt: null, archiveUnlockTotal: 0, archiveCelebrationSeen: false,
@@ -205,6 +205,7 @@ export function normalizeUser(raw = {}) {
       user.history.push({ id: uid('listen'), nr: Number(nr), at: status.heardAt });
     }
   }
+  if(!rawSettings.filters?.group){const old=rawSettings.filters?.collection||'all';user.settings.filters.group=old==='main'?'main':old==='all'?'central':'all';if(old==='main')user.settings.filters.collection='all';}
   user.history.sort((a,b) => new Date(b.at) - new Date(a.at));
   // Migrate the verified old preview order; only versioned old local state or backups.
   if(['1.5.13','1.5.14'].includes(source.version)) {
@@ -404,7 +405,27 @@ export function moveQueueItem(nr,direction) {
 export const ARCHIVE_CATEGORIES = Object.freeze({"main":"Hauptreihe","advent":"Adventskalender","special":"Sonderhörspiele","topsecret":"Top Secret Edition","short":"Kurzgeschichten","planetarium":"Planetarium","live":"Live-Hörspiele","remake":"Neuvertonungen","dr3i":"DiE DR3i","film":"Kino-Hörspiele","reading":"Lesungen & Hörbücher","crimes":"Rocky Beach Crimes","foreign":"Internationale Hörspiele","other":"Weitere Audio-Specials"});
 export function episodeCategory(episode) { return episode?.archiveCategory || (episode?.nr>=10007&&episode?.nr<=10013?'advent':episode?.collection||'main'); }
 export function episodeCategoryLabel(episode) { return ARCHIVE_CATEGORIES[episodeCategory(episode)]||'Sonderhörspiel'; }
-export function recommendableEpisode(episode) { return availableEpisode(episode)&&!episode.catalogOnly&&(episode.collection==='main'||Number(episode.durationMin)>0); }
+export const ARCHIVE_GROUPS=Object.freeze({central:'Sammlung',main:'Hauptreihe',specials:'Specials',archive:'Archiv',all:'Alles'});
+export const AVAILABILITY_LABELS=Object.freeze({streaming:'Streaming',physical:'CD / Kassette / DVD',event:'Veranstaltung',historical:'Historische Ausgabe',announced:'Angekündigt',unknown:'Nicht bestätigt'});
+export function episodeAvailability(episode){
+  if(episodeCategory(episode)==='main'&&!availableEpisode(episode))return'announced';
+  if(episode.availability==='announced'&&availableEpisode(episode))return episode.spotifyUrl||episode.appleMusicUrl?'streaming':'unknown';
+  return Object.hasOwn(AVAILABILITY_LABELS,episode.availability)?episode.availability:(episode.spotifyUrl||episode.appleMusicUrl?'streaming':'unknown');
+}
+export function episodeGroup(episode){
+  if(episodeCategory(episode)==='main')return'main';
+  if(['specials','archive'].includes(episode.archiveGroup))return episode.archiveGroup;
+  return ['advent','special','topsecret','short','planetarium','live','remake'].includes(episodeCategory(episode))&&['streaming','event'].includes(episodeAvailability(episode))?'specials':'archive';
+}
+export function matchesArchiveGroup(episode,group='central'){return group==='all'||(group==='central'?episodeGroup(episode)!=='archive':episodeGroup(episode)===group);}
+export function normalizeTagFilter(raw={}){return{tags:unique(asArray(raw.tags).filter(t=>typeof t==='string').map(t=>t.trim()).filter(Boolean)).slice(0,40),mode:raw.mode==='or'?'or':'and',includeSecondary:raw.includeSecondary===true};}
+export function matchesEpisodeTags(episode,tags=[],mode='and',includeSecondary=false){
+  if(!tags.length)return true;
+  const actual=new Set([...(episode.themeTags??episode.tags??[]),...(includeSecondary?episode.secondaryTags??[]:[])].map(normalizeText));
+  return mode==='or'?tags.some(t=>actual.has(normalizeText(t))):tags.every(t=>actual.has(normalizeText(t)));
+}
+export function matchesEpisodeCollection(episode,{group='central',collection='all',availability='all'}={}){return matchesArchiveGroup(episode,group)&&(collection==='all'||(collection==='extras'?episodeCategory(episode)!=='main':episodeCategory(episode)===collection))&&(availability==='all'||episodeAvailability(episode)===availability);}
+export function recommendableEpisode(episode) { return availableEpisode(episode)&&!episode.catalogOnly&&matchesArchiveGroup(episode,'central')&&episodeAvailability(episode)==='streaming'&&Number(episode.durationMin)>0; }
 export function getEpisode(nr) { return appState.catalog.find((episode) => episode.nr === Number(nr)) || null; }
 export function availableEpisode(episode) { if (!episode) return false; if (!episode.releaseDate) return episode.collection!=='main'||episode.completionEligible===true; const date = new Date(episode.releaseDate); return Number.isNaN(date.getTime()) || date <= new Date(); }
 export function completionEligibleEpisode(episode) {
@@ -418,14 +439,14 @@ export function completionEligibleEpisode(episode) {
 export function activityCount(user = appState.user) { return Object.values(user?.episodes || {}).filter((status) => status.heard || status.rating || status.note).length + (user?.playlists?.length || 0) + (user?.history?.length || 0); }
 export function profileRatingCount() { return Object.values(appState.user?.episodes || {}).filter((status) => status.rating).length; }
 export function persistFilters() {
-  appState.user.settings.filters = { filter: appState.filter, collection:appState.collectionFilter, author: appState.authorFilter, era: appState.eraFilter, year: appState.yearFilter, sort: appState.sort }; saveUser();
+  appState.user.settings.filters = { filter: appState.filter, group:appState.groupFilter, collection:appState.collectionFilter, availability:appState.availabilityFilter, tags:appState.tagFilters.episodes.tags, tagMode:appState.tagFilters.episodes.mode, includeSecondary:appState.tagFilters.episodes.includeSecondary, author: appState.authorFilter, era: appState.eraFilter, year: appState.yearFilter, sort: appState.sort }; saveUser();
 }
 export function setStoredFilters() {
-  const filters = appState.user?.settings?.filters || {}; appState.filter = filters.filter || 'all'; appState.collectionFilter=filters.collection||'all'; appState.authorFilter = filters.author || 'all'; appState.eraFilter = filters.era || 'all'; appState.yearFilter = filters.year || 'all'; appState.sort = filters.sort || 'nr';
+  const filters = appState.user?.settings?.filters || {}; appState.filter = filters.filter || 'all'; appState.groupFilter=Object.hasOwn(ARCHIVE_GROUPS,filters.group)?filters.group:'central'; appState.collectionFilter=filters.collection||'all'; appState.availabilityFilter=Object.hasOwn(AVAILABILITY_LABELS,filters.availability)?filters.availability:'all'; appState.tagFilters.episodes=normalizeTagFilter({tags:filters.tags,mode:filters.tagMode,includeSecondary:filters.includeSecondary}); appState.authorFilter = filters.author || 'all'; appState.eraFilter = filters.era || 'all'; appState.yearFilter = filters.year || 'all'; appState.sort = filters.sort || 'nr';
 }
 export function resetRuntimeState() {
   appState.detailNr = null; appState.recommendationNr = null; appState.search = '';
-  appState.time='any'; appState.mood='any'; appState.recommendationStatus='unheard'; appState.recommendationAuthor='all'; appState.recommendationEra='all'; appState.recommendationSessionHistory=[];
+  appState.tagFilters.recommendation=normalizeTagFilter(); appState.tagFilters.smart=normalizeTagFilter(); appState.recommendationGroup='central'; appState.time='any'; appState.mood='any'; appState.recommendationStatus='unheard'; appState.recommendationAuthor='all'; appState.recommendationEra='all'; appState.recommendationSessionHistory=[];
   appState.quickRateQueue = []; appState.quickRateIndex = 0; appState.quickRateHistory = [];
   appState.currentPlaylistId = null; appState.playlistSearch = ''; appState.smartPlaylistDraft = null; appState.smartPlaylistOptions = null; appState.smartPlaylistHistory = [];
 }

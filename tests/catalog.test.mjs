@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import {appState,defaultUser,normalizeUser,setStoredFilters,episodeGroup,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
+import {normalizeEpisode,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
+import {recommendationCandidates,buildTasteProfile,recommendationScore} from '../recommendations.js';
+import {generateSmartPlaylist} from '../playlists.js';
+
+const read = name=>readFile(new URL('../'+name,import.meta.url),'utf8');
+const rows=JSON.parse(await read('episodes.json'));
+const context={window:{}};
+vm.runInNewContext(await read('episodes-seed.js'),context);
+const episodes=rows.map(normalizeEpisode);
+const byNr=new Map(episodes.map(e=>[e.nr,e]));
+const reset=()=>{appState.catalog=episodes;appState.user=defaultUser();setStoredFilters();appState.search='';};
+reset();
+
+test('Katalog und Offline-Seed sind identisch; Hauptreihe und bekannte Archiv-IDs bleiben erhalten',()=>{
+  assert.equal(JSON.stringify(context.window.DDF_EPISODES_SEED),JSON.stringify(rows));
+  assert.equal(byNr.size,rows.length);
+  for(let n=1;n<=248;n++)assert.ok(byNr.has(n),'Hauptfolge '+n);
+  for(const n of [10007,10008,10009,10010,10011,10012,10013,10101,10102,10103,11401,11921,11922])assert.ok(byNr.has(n),'Bestands-ID '+n);
+  assert.ok(catalogValidation().ok);
+});
+test('Sammlung, Hauptreihe, Specials und Archiv bilden eindeutige Gruppen',()=>{
+  const counts={main:0,specials:0,archive:0};
+  for(const e of episodes){assert.ok(Object.hasOwn(counts,episodeGroup(e)));counts[episodeGroup(e)]++;}
+  assert.equal(counts.main+counts.specials+counts.archive,episodes.length);
+  assert.equal(episodes.filter(e=>matchesArchiveGroup(e,'central')).length,counts.main+counts.specials);
+  assert.equal(episodes.filter(e=>matchesEpisodeCollection(e,{group:'all',collection:'dr3i'})).length,9);
+  assert.ok(episodes.filter(e=>matchesEpisodeCollection(e,{group:'main'})).every(e=>e.collection==='main'));
+  assert.ok(!matchesArchiveGroup(byNr.get(11921),'central'));
+});
+test('Hauptthemen, UND/ODER und Nebenmotive',()=>{
+  assert.ok(matchesEpisodeTags(byNr.get(76),['Psycho-Thriller','Hypnose']));
+  assert.ok(matchesEpisodeTags(byNr.get(163),['Psycho-Thriller','Verbrechen']));
+  assert.ok(!matchesEpisodeTags(byNr.get(29),['Verbrechen']));
+  assert.ok(!matchesEpisodeTags(byNr.get(76),['Psycho-Thriller','Musik']));
+  assert.ok(matchesEpisodeTags(byNr.get(76),['Psycho-Thriller','Musik'],'or'));
+  const e=episodes.find(e=>e.secondaryTags.includes('Verbrechen')&&!e.themeTags.includes('Verbrechen'));
+  assert.ok(e);assert.ok(!matchesEpisodeTags(e,['Verbrechen']));assert.ok(matchesEpisodeTags(e,['Verbrechen'],'and',true));
+  const editorial=normalizeEpisode({nr:99999,titel:'Musik',beschreibung:'Geister und Morde',themeTags:['Musik'],secondaryTags:[]});
+  assert.deepEqual(editorial.tags,['Musik']);
+});
+test('Historische Produktionen und Veranstaltungen werden nicht automatisch vorgeschlagen',()=>{
+  assert.ok(!recommendableEpisode(byNr.get(11921)));
+  assert.ok(!recommendableEpisode(byNr.get(11310)));
+  assert.ok(!completionEligibleEpisode(byNr.get(11921)));
+  assert.ok(!timeMatches({durationMin:null},'short'));
+  for(const e of episodes.filter(e=>e.relatedMainNr))assert.equal(byNr.get(e.relatedMainNr)?.collection,'main');
+});
+test('Empfehlungen und Smart Playlists beachten Themen und Sammlung',()=>{
+  reset();
+  const options={tags:['Psycho-Thriller','Verbrechen'],mode:'and',collection:'main',time:'any',mood:'any',status:'all',timeMatcher:timeMatches,moodMatcher:moodMatches};
+  const candidates=recommendationCandidates(options);
+  assert.ok(candidates.length);
+  assert.ok(candidates.every(x=>matchesArchiveGroup(x.episode??x,'main')&&matchesEpisodeTags(x.episode??x,options.tags)));
+  const playlist=generateSmartPlaylist({...options,name:'Test',targetMinutes:120,continuity:false,status:'mixed'});
+  assert.ok(playlist?.episodes?.length);
+  assert.ok(playlist.episodes.every(e=>matchesArchiveGroup(e,'main')&&matchesEpisodeTags(e,options.tags)));
+});
+test('Alte Kategorie, Hörstände und Datenbank bleiben erhalten',()=>{
+  const old=defaultUser();old.version='1.6.0';old.settings.filters={collection:'dr3i',filter:'unheard',author:'all',era:'all',year:'all',sort:'nr'};
+  const migrated=normalizeUser(old);assert.equal(migrated.settings.filters.group,'all');assert.equal(migrated.settings.filters.collection,'dr3i');
+  assert.equal(DB_NAME,'ddf-tracker');assert.equal(DB_VERSION,1);
+  assert.deepEqual(RATING_ORDER,['super','plus','neutral','minus']);
+  appState.user=migrated;setStoredFilters();assert.equal(appState.groupFilter,'all');assert.equal(appState.collectionFilter,'dr3i');
+});
+test('Originaler Controllerfilter: DiE DR3i, Hauptreihe und UND-Themen',async()=>{
+  reset();const src=await read('app-controller.js');
+  const body=src.slice(src.indexOf('function filteredEpisodes()'),src.indexOf('function renderGroupFilters'));
+  const actual=new Function('appState','buildTasteProfile','searchScore','relationSearchScore','statusOf','recommendationScore','RATING_ORDER','matchesEpisodeCollection','matchesEpisodeTags',body+'\nreturn filteredEpisodes;')(appState,buildTasteProfile,searchScore,()=>0,()=>({}),recommendationScore,RATING_ORDER,matchesEpisodeCollection,matchesEpisodeTags);
+  appState.groupFilter='all';appState.collectionFilter='dr3i';assert.equal(actual().length,9);
+  appState.groupFilter='main';appState.collectionFilter='all';assert.equal(actual().length,episodes.filter(e=>e.collection==='main').length);
+  appState.tagFilters.episodes={tags:['Psycho-Thriller','Verbrechen'],mode:'and',includeSecondary:false};
+  assert.ok(actual().length);assert.ok(actual().every(e=>matchesEpisodeTags(e,appState.tagFilters.episodes.tags)));
+});

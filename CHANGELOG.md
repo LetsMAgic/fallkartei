@@ -2,6 +2,30 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.1 – 2026-12-13
+
+### Sammlung & Archiv
+
+- Hauptreihe und Specials als zentrale Sammlung; separates Archiv sowie Gesamtansicht.
+- Kategorien- und Verfügbarkeitsfilter überarbeitet; bestehende Filtereinstellungen migriert.
+- Ausgabedaten, Quellen, Coververweise und alternative Fassungen ergänzt, soweit dokumentiert.
+- Fortschritte getrennt anzeigen; bestehende Archiv-Freischaltung bleibt unverändert.
+- Historische und nicht als Audio verfügbare Ausgaben von automatischen Empfehlungen und Hörplänen getrennt.
+
+### Themen
+
+- Hauptthemen und Nebenmotive für den Katalog redaktionell neu eingeordnet; Psycho-Thriller, Hypnose und Manipulation ergänzt.
+- Mehrfachauswahl mit UND/ODER, optionale Nebenmotive, anklickbare Tags.
+- Sammlung und Tags auch in Empfehlungen und Smart Playlists.
+- Alte automatisch erzeugte Tags überschreiben die redaktionelle Zuordnung nicht.
+
+### Technik
+
+- CSS-Fix gegen doppelte Such-Löschknöpfe übernommen (PR #5, Tim).
+- Katalog-, Filter-, Migrations- und Empfehlungstests sowie GitHub-Actions-Prüfung ergänzt.
+- Offline-Seed, Versionshinweise und Service-Worker-Cache aktualisiert.
+- Noch nicht belegte Metadaten bleiben offen; kein vollständiger Browser-/PWA-End-to-End-Test durchgeführt.
+
 ## 1.6.0 – 2026-12-13
 
 ### Erweitertes Hörspielarchiv
