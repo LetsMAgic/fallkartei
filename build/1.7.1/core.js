@@ -1,0 +1,605 @@
+/* fallkartei-build:1.7.1 */
+export const APP_VERSION = '1.7.1';
+// Der bisherige Datenbankname bleibt absichtlich erhalten, damit vorhandene lokale Daten übernommen werden.
+export const DB_NAME = 'ddf-tracker';
+export const DB_VERSION = 1;
+export const STORE_NAME = 'kv';
+export const USER_KEY = 'appStateV2';
+export const LEGACY_USER_KEY='appState';
+export const CATALOG_KEY = 'enrichedCatalogV1';
+export const LEGACY_CATALOG_KEYS = ['enrichedCatalogV16_2','enrichedCatalogV16','enrichedCatalogV15','enrichedCatalogV14','enrichedCatalogV13','enrichedCatalogV10','enrichedCatalogV9','enrichedCatalogV8','enrichedCatalogV7','enrichedCatalogV6','enrichedCatalogV5','enrichedCatalogV4'];
+export const LEGACY_USER_KEYS = ['user-state','userState','state'];
+export const STREAMING_SERVICES = [
+  { id:'spotify', label:'Spotify' },
+  { id:'appleMusic', label:'Apple Music' },
+  { id:'bookbeat', label:'BookBeat' },
+  { id:'amazonMusic', label:'Amazon Music' },
+  { id:'youtubeMusic', label:'YouTube Music' },
+  { id:'deezer', label:'Deezer' },
+  { id:'amazon', label:'Amazon' },
+];
+export const DEFAULT_STREAMING_SERVICE = 'spotify';
+export const RATING_ORDER = ['super','plus','neutral','minus'];
+export const RATING_LABELS = { minus: 'Minus', neutral: 'Neutral', plus: 'Plus', super: 'Super' };
+export const RATING_VALUES = { minus: -1.7, neutral: 0, plus: 1, super: 2.15 };
+
+export const appState = {
+  catalog: [], user: null, page: 'home', detailNr: null, recommendationNr: null,
+  filter: 'all', groupFilter:'central', collectionFilter: 'all', availabilityFilter:'all', tagFilters:{episodes:{tags:[],mode:'and',includeSecondary:false},recommendation:{tags:[],mode:'and',includeSecondary:false},smart:{tags:[],mode:'and',includeSecondary:false}}, recommendationGroup:'central', authorFilter: 'all', eraFilter: 'all', yearFilter: 'all', sort: 'nr',
+  search: '', time: 'any', mood: 'any', recommendationStatus: 'unheard', recommendationAuthor: 'all', recommendationEra: 'all', recommendationSessionHistory: [], ranking: 'rocky', playlistTab: 'essentials',
+  episodeRenderLimit: 40, quickRateQueue: [], quickRateIndex: 0, quickRateHistory: [], importCandidate: null,
+  metadataUpdatedAt: null, rockyUpdatedAt: null, currentPlaylistId: null, playlistSearch: '', smartPlaylistDraft: null, smartPlaylistOptions: null, smartPlaylistHistory: [], debugArchivePreview: false, scrollPositions: {},
+};
+
+export const nowIso = () => new Date().toISOString();
+export const uid = (prefix = 'id') => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
+export const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+export const esc = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+export const normalizeText = (value) => String(value ?? '').toLocaleLowerCase('de-DE').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+export const cleanProfileName = (value) => String(value ?? '').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,24);
+export const profileInitials = (value) => { const name=cleanProfileName(value); if(!name)return''; const words=name.split(/\s+/).filter(Boolean).slice(0,2); return words.map((word)=>Array.from(word)[0]?.toLocaleUpperCase('de-DE')||'').join(''); };
+export const unique = (values) => {
+  const seen = new Set(); const out = [];
+  for (const item of asArray(values).flat(Infinity)) {
+    const clean = String(item ?? '').trim(); const key = normalizeText(clean);
+    if (!clean || seen.has(key)) continue; seen.add(key); out.push(clean);
+  }
+  return out;
+};
+export const formatDuration = (minutes) => {
+  const value = Number(minutes); if (!Number.isFinite(value) || value <= 0) return 'Dauer unbekannt';
+  const h = Math.floor(value / 60); const m = Math.round(value % 60);
+  return h ? `${h} Std.${m ? ` ${m} Min.` : ''}` : `${m} Min.`;
+};
+export const formatDate = (value, fallback = '—') => {
+  if (!value) return fallback; const date = new Date(value); if (Number.isNaN(date.getTime())) return fallback;
+  return new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}).format(date);
+};
+export const formatRelativeDate = (value) => {
+  if (!value) return 'noch nie'; const date = new Date(value); if (Number.isNaN(date.getTime())) return 'unbekannt';
+  const days = Math.floor((Date.now() - date.getTime()) / 86400000);
+  if (days <= 0) return 'heute'; if (days === 1) return 'gestern'; if (days < 7) return `vor ${days} Tagen`; return formatDate(value);
+};
+export const downloadBlob = (blob, filename) => {
+  const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = filename;
+  document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+let dbPromise;
+export function openDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve,reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains(STORE_NAME)) request.result.createObjectStore(STORE_NAME); };
+    request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
+  });
+  return dbPromise;
+}
+export async function dbGet(key) {
+  const db = await openDB(); return new Promise((resolve,reject) => {
+    const request = db.transaction(STORE_NAME).objectStore(STORE_NAME).get(key);
+    request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
+  });
+}
+export async function dbSet(key,value) {
+  const db = await openDB(); return new Promise((resolve,reject) => {
+    const tx = db.transaction(STORE_NAME,'readwrite'); tx.objectStore(STORE_NAME).put(value,key);
+    tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+  });
+}
+export async function dbDelete(key) {
+  const db = await openDB(); return new Promise((resolve,reject) => {
+    const tx = db.transaction(STORE_NAME,'readwrite'); tx.objectStore(STORE_NAME).delete(key);
+    tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+  });
+}
+
+function normalizeRating(value) {
+  if (['minus','neutral','plus','super'].includes(value)) return value;
+  if (value === '-' || value === -1 || value === 'negative') return 'minus';
+  if (value === '0' || value === 0 || value === 'okay') return 'neutral';
+  if (value === '+' || value === 1 || value === 'positive') return 'plus';
+  if (value === '++' || value === 2 || value === 'favorite' || value === 'favourite') return 'super';
+  return null;
+}
+function normalizeEpisodeState(raw = {}) {
+  const rating = normalizeRating(raw.rating ?? raw.bewertung ?? raw.vote);
+  const heard = Boolean(raw.heard ?? raw.gehoert ?? raw.listened ?? rating);
+  const heardAt = raw.heardAt || raw.lastHeardAt || raw.gehoertAm || null;
+  return {
+    heard, rating: heard ? rating : null, heardAt: heard ? heardAt : null,
+    listenCount: Math.max(heard ? 1 : 0, Number(raw.listenCount || raw.heardCount || raw.count || 0) || 0),
+    note: String(raw.note ?? raw.notes ?? raw.notiz ?? ''), updatedAt: raw.updatedAt || heardAt || null,
+  };
+}
+function normalizePlaylist(raw = {}, index = 0) {
+  const episodeNrs = asArray(raw.episodeNrs ?? raw.numbers ?? raw.episodes ?? raw.items)
+    .map((item) => Number(typeof item === 'object' ? item.nr ?? item.number : item)).filter(Number.isFinite);
+  return {
+    id: String(raw.id || uid(`playlist-${index}`)), name: String(raw.name || raw.title || `Playlist ${index + 1}`).trim().slice(0,60),
+    description: String(raw.description || raw.beschreibung || '').trim().slice(0,240), episodeNrs: [...new Set(episodeNrs)],
+    createdAt: raw.createdAt || nowIso(), updatedAt: raw.updatedAt || raw.createdAt || nowIso(), generated: Boolean(raw.generated),
+  };
+}
+function normalizeHistory(rawHistory = [], episodes = {}) {
+  const seen = new Set(); const result = [];
+  for (const item of asArray(rawHistory)) {
+    const nr = Number(typeof item === 'object' ? item.nr ?? item.number ?? item.episodeNr : item); if (!Number.isFinite(nr)) continue;
+    const sourceAt = typeof item === 'object' ? item.at || item.heardAt || item.date || item.timestamp : episodes[nr]?.heardAt;
+    const at = sourceAt && !Number.isNaN(new Date(sourceAt).getTime()) ? new Date(sourceAt).toISOString() : nowIso();
+    const id = typeof item === 'object' && item.id ? String(item.id) : `legacy-${nr}-${at}`; if(seen.has(id))continue;seen.add(id);result.push({id,nr,at});
+  }
+  return result.sort((a,b) => new Date(b.at) - new Date(a.at));
+}
+export function defaultUser() {
+  return {
+    version: APP_VERSION, episodes: {}, playlists: [], pinned: [], history: [],
+    settings: {
+      preferredService: DEFAULT_STREAMING_SERVICE, tutorialCompleted: false, episodeView: 'compact', playlistTab: 'essentials',
+      recommendationHistory: [], snoozedRecommendations: {}, hiddenRecommendations: [], featureFeedback: {}, queue: [],
+      filters: { filter:'all', group:'central', collection:'all', availability:'all', tags:[], tagMode:'and', includeSecondary:false, author:'all', era:'all', year:'all', sort:'nr' },
+      lastBackupAt: null, lastBackupActivityCount: 0, backupReminderDismissedAt: null, lastVersionSeen: APP_VERSION,
+      profileName: '', profileFavoriteNrs: [], profileSetupSeen: false, noteConflicts:{},
+      archiveUnlockedAt: null, archiveUnlockTotal: 0, archiveCelebrationSeen: false,
+      archiveDossierFoundAt: null, archiveShareStyle: 'normal', archiveCodeValue: '',
+      fourthQuestionMarkUnlockedAt: null,
+    }, updatedAt: null,
+  };
+}
+export function normalizeUser(raw = {}) {
+  const base = defaultUser(); const source = raw?.data && typeof raw.data === 'object' ? raw.data : raw;
+  const rawEpisodes = source.episodes || source.episodeStates || source.ratings || {};
+  const episodes = {};
+  if (Array.isArray(rawEpisodes)) {
+    for (const item of rawEpisodes) { const nr = Number(item.nr ?? item.number); if (Number.isFinite(nr)) episodes[nr] = normalizeEpisodeState(item); }
+  } else {
+    for (const [key,value] of Object.entries(rawEpisodes || {})) { const nr = Number(key); if (Number.isFinite(nr)) episodes[nr] = normalizeEpisodeState(value); }
+  }
+  const rawSettings = source.settings || {};
+  const noteConflicts={};for(const [nr,values] of Object.entries(rawSettings.noteConflicts||{})){if(!Number.isSafeInteger(Number(nr))||Number(nr)<=0||!Array.isArray(values))continue;const alternatives=[...new Set(values.filter(v=>typeof v==='string'))];if(alternatives.length>1)noteConflicts[nr]=alternatives;}
+  const hidden = asArray(rawSettings.hiddenRecommendations).map(Number).filter(Number.isFinite);
+  const snoozed = {};
+  for (const [key,value] of Object.entries(rawSettings.snoozedRecommendations || {})) {
+    const nr = Number(key); if (Number.isFinite(nr) && value) snoozed[nr] = String(value);
+  }
+  const feedback = {};
+  for (const [key,value] of Object.entries(rawSettings.featureFeedback || {})) {
+    const number = Number(value); if (key && Number.isFinite(number) && number !== 0) feedback[key] = clamp(number,-5,5);
+  }
+  const queue = asArray(rawSettings.queue).map(Number).filter(Number.isFinite);
+  const profileName=cleanProfileName(rawSettings.profileName);
+  const favoriteSeen=new Set();const profileFavoriteNrs=asArray(rawSettings.profileFavoriteNrs).slice(0,3).map(v=>{const n=Number(v);if(!Number.isSafeInteger(n)||n<=0||favoriteSeen.has(n))return 0;favoriteSeen.add(n);return n;});
+  const archiveDossierFoundAt=rawSettings.archiveDossierFoundAt&&!Number.isNaN(new Date(rawSettings.archiveDossierFoundAt).getTime())
+    ?new Date(rawSettings.archiveDossierFoundAt).toISOString()
+    :null;
+  const archiveCodeValue=/^RB-\d{3,4}-[A-Z0-9]{7}$/.test(String(rawSettings.archiveCodeValue||'').toUpperCase())
+    ?String(rawSettings.archiveCodeValue).toUpperCase()
+    :'';
+  const fourthQuestionMarkUnlockedAt=rawSettings.fourthQuestionMarkUnlockedAt&&!Number.isNaN(new Date(rawSettings.fourthQuestionMarkUnlockedAt).getTime())
+    ?new Date(rawSettings.fourthQuestionMarkUnlockedAt).toISOString()
+    :null;
+  const user = {
+    version: APP_VERSION, episodes,
+    playlists: asArray(source.playlists).map(normalizePlaylist),
+    pinned: [...new Set(asArray(source.pinned || source.favorites).map(Number).filter(Number.isFinite))],
+    history: normalizeHistory(source.history || source.listenHistory, episodes),
+    settings: {
+      ...base.settings, ...rawSettings, noteConflicts,
+      preferredService: STREAMING_SERVICES.some((service) => service.id === rawSettings.preferredService) ? rawSettings.preferredService : DEFAULT_STREAMING_SERVICE,
+      episodeView: ['compact','detailed','cover'].includes(rawSettings.episodeView) ? rawSettings.episodeView : 'compact',
+      recommendationHistory: asArray(rawSettings.recommendationHistory).map(Number).filter(Number.isFinite).slice(-30),
+      snoozedRecommendations: snoozed, hiddenRecommendations: [...new Set(hidden)], featureFeedback: feedback,
+      queue: [...new Set(queue)], filters: { ...base.settings.filters, ...(rawSettings.filters || {}) },
+      profileName, profileFavoriteNrs, profileSetupSeen: Boolean(rawSettings.profileSetupSeen || profileName || profileFavoriteNrs.some(Boolean)),
+      archiveUnlockedAt: rawSettings.archiveUnlockedAt && !Number.isNaN(new Date(rawSettings.archiveUnlockedAt).getTime())
+        ? new Date(rawSettings.archiveUnlockedAt).toISOString() : null,
+      archiveUnlockTotal: Math.max(0,Number(rawSettings.archiveUnlockTotal)||0),
+      archiveCelebrationSeen: Boolean(rawSettings.archiveCelebrationSeen),
+      archiveDossierFoundAt,
+      archiveShareStyle: archiveDossierFoundAt&&rawSettings.archiveShareStyle==='gold'?'gold':'normal',
+      archiveCodeValue: archiveDossierFoundAt?archiveCodeValue:'',
+      fourthQuestionMarkUnlockedAt: archiveDossierFoundAt?fourthQuestionMarkUnlockedAt:null,
+    }, updatedAt: source.updatedAt || null,
+  };
+  for (const [nr,status] of Object.entries(user.episodes)) {
+    if (status.heard && status.heardAt && !user.history.some((item) => item.nr === Number(nr))) {
+      user.history.push({ id: `legacy-${nr}-${status.heardAt}`, nr: Number(nr), at: status.heardAt });
+    }
+  }
+  if(!rawSettings.filters?.group){const old=rawSettings.filters?.collection||'all';user.settings.filters.group=old==='main'?'main':old==='all'?'central':'all';if(old==='main')user.settings.filters.collection='all';}
+  user.history.sort((a,b) => new Date(b.at) - new Date(a.at));
+  // Migrate the verified old preview order; only versioned old local state or backups.
+  if(['1.5.13','1.5.14'].includes(source.version)) {
+    const move=nr=>({243:244,244:245,245:243}[Number(nr)]||Number(nr));
+    const moveList=list=>list.map(move);
+    user.episodes=Object.fromEntries(Object.entries(user.episodes).map(([nr,value])=>[move(nr),value]));
+    user.playlists=user.playlists.map(p=>({...p,episodeNrs:moveList(p.episodeNrs)}));
+    user.pinned=moveList(user.pinned);
+    user.history=user.history.map(item=>({...item,nr:move(item.nr)}));
+    for(const field of ['queue','profileFavoriteNrs','recommendationHistory','hiddenRecommendations'])user.settings[field]=moveList(user.settings[field]);
+    user.settings.snoozedRecommendations=Object.fromEntries(Object.entries(user.settings.snoozedRecommendations).map(([nr,value])=>[move(nr),value]));
+  }
+  return user;
+}
+const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function rememberNoteConflict(user,nr,...values){
+  if(!user?.settings)return;
+  const conflicts=user.settings.noteConflicts||(user.settings.noteConflicts={});
+  const alternatives=[...new Set([...(conflicts[nr]||[]),...values.filter(v=>typeof v==='string')])];
+  if(alternatives.length>1)conflicts[nr]=alternatives;
+}
+function preserveConcurrentNotes(base,local,latest,merged){
+  for(const [nr,status] of Object.entries(local.episodes||{})){
+    const before=base?.episodes?.[nr]?.note||'',a=status?.note||'',b=latest?.episodes?.[nr]?.note||'';
+    if(a!==before&&b!==before&&a!==b)rememberNoteConflict(merged,nr,a,b,...(latest.settings?.noteConflicts?.[nr]||[]));
+  }
+  return merged;
+}
+export function mergeFavoriteSlots(base,local,latest){
+  const slots=Array.from({length:3},(_,i)=>sameData(base[i]||0,local[i]||0)?latest[i]||0:local[i]||0);
+  if(new Set(slots.filter(Boolean)).size!==slots.filter(Boolean).length)throw new Error('Zwei Favoritenänderungen widersprechen sich. Bitte wähle die Plätze erneut.');
+  return slots;
+}
+export function mergeOrderedMembers(base,local,latest){
+  const removed=new Set(base.filter(v=>!local.includes(v)));
+  const added=local.filter(v=>!base.includes(v));
+  const result=latest.filter(v=>!removed.has(v));
+  for(const v of added)if(!result.includes(v))result.push(v);
+  const localCommon=local.filter(v=>base.includes(v)&&result.includes(v));
+  const baseCommon=base.filter(v=>local.includes(v)&&result.includes(v));
+  if(!sameData(localCommon,baseCommon)){
+    let i=0;return result.map(v=>localCommon.includes(v)?localCommon[i++]:v);
+  }
+  return result;
+}
+const objectData=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+export function mergeLocalChanges(base,local,latest,path='') {
+  if(base===undefined&&/^episodes\.\d+$/.test(path)&&objectData(local)&&objectData(latest))base=normalizeEpisodeState({});
+  if(sameData(base,local))return cloneUserData(latest);
+  if(sameData(base,latest))return cloneUserData(local);
+  if(Array.isArray(base)&&Array.isArray(local)&&Array.isArray(latest)){
+    if(path==='settings.profileFavoriteNrs')return mergeFavoriteSlots(base,local,latest);
+    if(path==='playlists.item.episodeNrs')return mergeOrderedMembers(base,local,latest);
+    if(path==='history'||path==='playlists'){
+      const bm=new Map(base.map(v=>[v.id,v])),lm=new Map(local.map(v=>[v.id,v])),rm=new Map(latest.map(v=>[v.id,v]));
+      for(const id of new Set([...bm.keys(),...lm.keys()])){
+        if(sameData(bm.get(id),lm.get(id)))continue;
+        if(!lm.has(id))rm.delete(id);
+        else if(path==='history'&&!bm.has(id)&&String(id).startsWith('initial-')&&latest.some(v=>v.nr===lm.get(id).nr&&!bm.has(v.id)&&String(v.id).startsWith('initial-')))continue;
+        else rm.set(id,mergeLocalChanges(bm.get(id),lm.get(id),rm.get(id),path+'.item'));
+      }
+      return [...rm.values()];
+    }
+    if(['pinned','settings.queue','settings.hiddenRecommendations'].includes(path)){
+      const removed=new Set(base.filter(v=>!local.includes(v)));
+      const additions=latest.filter(v=>!base.includes(v)&&!local.includes(v));
+      return [...new Set([...local.filter(v=>!base.includes(v)||latest.includes(v)),...additions])].filter(v=>!removed.has(v));
+    }
+  }
+  if(objectData(local)&&objectData(latest)&&(objectData(base)||base===undefined)){
+    const out=cloneUserData(latest),b=base||{};
+    for(const k of new Set([...Object.keys(b),...Object.keys(local)])){
+      if(['__proto__','constructor','prototype'].includes(k))continue;
+      if(sameData(b[k],local[k]))continue;
+      if(!Object.hasOwn(local,k))delete out[k];
+      else out[k]=mergeLocalChanges(b[k],local[k],latest[k],path?path+'.'+k:k);
+    }
+    return path===''?preserveConcurrentNotes(base,local,latest,out):out;
+  }
+  return cloneUserData(local);
+}
+export function reconcileHistory(user){
+  const counts=new Map();
+  for(const item of user.history){const old=counts.get(item.nr);counts.set(item.nr,{count:(old?.count||0)+1,at:!old||item.at>old.at?item.at:old.at});}
+  for(const [nr,entry] of counts){const status=user.episodes[nr]||(user.episodes[nr]=normalizeEpisodeState({}));status.heard=true;status.listenCount=Math.max(entry.count,Number(status.listenCount)||0);if(!status.heardAt||entry.at>status.heardAt)status.heardAt=entry.at;}
+  user.history.sort((a,b)=>new Date(b.at)-new Date(a.at));return user;
+}
+export function completionPercent(heard,total){if(!total||!heard)return 0;if(heard>=total)return 100;return Math.min(99.9,Math.max(0.1,Math.round(heard/total*1000)/10));}
+const EPOCH_KEY='userWriteEpochV2',RECOVERY_KEY='userRecoveryBeforeReplaceV2',NOTE_PREFIX='fallkartei-v2-note-draft:';
+let localBaseline=null,localEpoch=0,writeQueue=Promise.resolve(),pendingWrites=0,writeChannel=null,lastWriteError=null;
+const noteTabId=uid('tab');const recoveredDrafts=new Map();const FAILED_PREFIX='fallkartei-v2-unsaved:';const FAILED_KEY=FAILED_PREFIX+noteTabId;
+function keepFailedWrite(base,local){try{localStorage.setItem(FAILED_KEY,JSON.stringify({epoch:localEpoch,base,local}));}catch(error){console.warn('Unsaved snapshot could not be cached',error);}}
+export function pendingRecovery(){const result=[];try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith(FAILED_PREFIX))continue;const raw=localStorage.getItem(key),v=JSON.parse(raw);if(v.epoch===localEpoch&&v.base&&v.local)result.push({key,raw,...v});}}catch(error){console.warn(error);}return result;}
+export async function retryPendingRecovery(){const drafts=pendingRecovery();for(const d of drafts){const next=mergeLocalChanges(d.base,d.local,appState.user);appState.user=next;await saveUser(true);try{if(localStorage.getItem(d.key)===d.raw)localStorage.removeItem(d.key);}catch{}}if(!drafts.length)await saveUser(true);return appState.user;}
+function storageFailure(error){console.error(error);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-storage-error',{detail:{name:error?.name||'Error',message:String(error?.message||error)}}));}
+async function userTransaction(transform){
+  const db=await openDB();return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE_NAME,'readwrite'),store=tx.objectStore(STORE_NAME);
+    let result,failure;const current=store.get(USER_KEY),epoch=store.get(EPOCH_KEY),legacy=store.get(LEGACY_USER_KEY);
+    legacy.onsuccess=()=>{try{result=transform(current.result,Number(epoch.result)||0,store,legacy.result);if(result.write)store.put(result.user,USER_KEY);}catch(e){failure=e;tx.abort();}};
+    tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(failure||tx.error);tx.onabort=()=>reject(failure||tx.error||new Error('Speicherung abgebrochen.'));
+  });
+}
+function noteDrafts(user){
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);if(!key?.startsWith(NOTE_PREFIX))continue;
+      const raw=localStorage.getItem(key),draft=JSON.parse(raw);
+      if(draft.epoch!==localEpoch||!Number.isSafeInteger(draft.nr)||draft.nr<=0||typeof draft.note!=='string')continue;
+      const st=user.episodes[draft.nr]||(user.episodes[draft.nr]=normalizeEpisodeState({}));
+      if(typeof draft.baseNote==='string'&&st.note!==draft.baseNote&&st.note!==draft.note)rememberNoteConflict(user,draft.nr,st.note,draft.note);
+      if(st.note===draft.baseNote||!st.updatedAt||draft.at>=st.updatedAt){st.note=draft.note;st.updatedAt=draft.at;}
+      recoveredDrafts.set(key,raw);
+    }
+  }catch(error){storageFailure(error);}return user;
+}
+async function synchronizeUser(){
+  if(pendingWrites||appState.debugArchivePreview||!localBaseline||!sameData(appState.user,localBaseline))return;
+  const previous=appState.user;const result=await userTransaction((raw,epoch)=>({user:normalizeUser(raw||{}),epoch,write:false}));
+  if(pendingWrites||appState.user!==previous||!sameData(appState.user,localBaseline))return;
+  if(result.epoch!==localEpoch){storageFailure(new Error('Daten wurden in einem anderen Tab ersetzt. Bitte neu laden.'));return;}
+  if(!sameData(result.user,appState.user)){appState.user=result.user;localBaseline=cloneUserData(result.user);if(typeof window!=='undefined')window.dispatchEvent(new Event('fallkartei-user-synced'));}
+}
+export async function loadUser() {
+  let legacy=null;
+  if(!await dbGet(USER_KEY)){for(const key of LEGACY_USER_KEYS){legacy=await dbGet(key);if(legacy)break;}}
+  const result=await userTransaction((raw,epoch,store,legacyState)=>{localEpoch=epoch;const source=raw||legacyState||legacy;if(source&&source.version!==APP_VERSION)store.put({at:nowIso(),data:source},'userRecoveryBeforeMigration');return {user:reconcileHistory(noteDrafts(normalizeUser(source||{}))),epoch,write:true};});
+  appState.user=result.user;localBaseline=cloneUserData(result.user);localEpoch=result.epoch;
+  try{for(const [key,value] of recoveredDrafts){if(localStorage.getItem(key)===value)localStorage.removeItem(key);}}catch(error){storageFailure(error);}recoveredDrafts.clear();
+  if(typeof window!=='undefined'&&!writeChannel){if(typeof BroadcastChannel==='function'){writeChannel=new BroadcastChannel('fallkartei-user-v2');writeChannel.onmessage=()=>synchronizeUser().catch(storageFailure);}window.addEventListener('focus',()=>synchronizeUser().catch(storageFailure));}
+  return appState.user;
+}
+let archiveDebugUserSnapshot=null;
+function cloneUserData(value) {
+  if(value===undefined)return undefined;
+  if(typeof structuredClone==='function') return structuredClone(value);
+  return JSON.parse(JSON.stringify(value));
+}
+export function beginArchiveDebugSession() {
+  if(!appState.user) return false;
+  if(!archiveDebugUserSnapshot) archiveDebugUserSnapshot=cloneUserData(appState.user);
+  appState.debugArchivePreview=true;
+  return true;
+}
+export function endArchiveDebugSession() {
+  if(archiveDebugUserSnapshot) appState.user=cloneUserData(archiveDebugUserSnapshot);
+  archiveDebugUserSnapshot=null;
+  appState.debugArchivePreview=false;
+  return appState.user;
+}
+export function saveUser(immediate=false,{replace=false}={}) {
+  if(!appState.user||appState.debugArchivePreview)return Promise.resolve();
+  appState.user.version=APP_VERSION;appState.user.updatedAt=nowIso();
+  const snapshot=cloneUserData(appState.user);pendingWrites++;
+  const job=writeQueue.then(async()=>{
+    const result=await userTransaction((raw,epoch,store)=>{
+      if(epoch!==localEpoch)throw new Error('Daten wurden in einem anderen Tab ersetzt. Bitte neu laden.');
+      let user;
+      if(replace){store.put({at:nowIso(),data:raw||defaultUser()},RECOVERY_KEY);store.put(epoch+1,EPOCH_KEY);user=snapshot;}
+      else user=mergeLocalChanges(localBaseline||defaultUser(),snapshot,raw?normalizeUser(raw):defaultUser());
+      user=reconcileHistory(user);user.version=APP_VERSION;
+      return {user,epoch:replace?epoch+1:epoch,write:true};
+    });
+    localEpoch=result.epoch;lastWriteError=null;try{localStorage.removeItem(FAILED_KEY);}catch{}
+    if(pendingWrites===1&&sameData(appState.user,snapshot)){appState.user=result.user;localBaseline=cloneUserData(result.user);}
+    else localBaseline=snapshot;
+    writeChannel?.postMessage({updated:true});if(typeof window!=='undefined'&&pendingWrites===1)window.dispatchEvent(new Event('fallkartei-user-synced'));return result.user;
+  });
+  const settled=job.finally(()=>{pendingWrites--;});
+  writeQueue=settled.catch(error=>{lastWriteError=error;if(!replace)keepFailedWrite(localBaseline||defaultUser(),appState.user);storageFailure(error);});return settled;
+}
+export async function syncUser(){await writeQueue;await synchronizeUser();}
+export async function flushUser(){await writeQueue;if(lastWriteError)throw lastWriteError;await synchronizeUser();return appState.user;}
+export async function clearRecoveryData(){await dbDelete(RECOVERY_KEY);await dbDelete('userRecoveryBeforeMigration');}
+export async function recoverLegacyData(){return await dbGet(LEGACY_USER_KEY)||null;}
+export async function recoverPersonalData(){const backup=await dbGet(RECOVERY_KEY)||await dbGet('userRecoveryBeforeMigration');return backup?.data||null;}
+function createArchiveCode(settings) {
+  const total=Math.max(0,Number(settings.archiveUnlockTotal)||0);
+  const source=`${settings.archiveUnlockedAt||''}|${total}|DIE-FALLKARTEI`;
+  let hash=2166136261;
+  for(const char of source) {
+    hash^=char.charCodeAt(0);
+    hash=Math.imul(hash,16777619);
+  }
+  const code=Math.abs(hash>>>0).toString(36).toUpperCase().padStart(7,'0').slice(-7);
+  return `RB-${String(total).padStart(3,'0')}-${code}`;
+}
+export function getArchiveCode() {
+  const settings=appState.user?.settings;
+  if(!settings?.archiveDossierFoundAt) return '';
+  if(!/^RB-\d{3,4}-[A-Z0-9]{7}$/.test(String(settings.archiveCodeValue||''))) {
+    settings.archiveCodeValue=createArchiveCode(settings);
+    saveUser(true);
+  }
+  return settings.archiveCodeValue;
+}
+export function unlockArchiveDossier() {
+  if(!appState.user?.settings?.archiveUnlockedAt&&!appState.debugArchivePreview) {
+    return {first:false,unlocked:false,foundAt:null,style:'normal',code:''};
+  }
+  const settings=appState.user.settings;
+  const first=!settings.archiveDossierFoundAt;
+  if(first) {
+    settings.archiveDossierFoundAt=nowIso();
+    settings.archiveShareStyle='gold';
+  }
+  const code=getArchiveCode();
+  if(first) saveUser(true);
+  return {
+    first,
+    unlocked:Boolean(settings.archiveDossierFoundAt),
+    foundAt:settings.archiveDossierFoundAt,
+    style:settings.archiveShareStyle==='gold'?'gold':'normal',
+    code,
+  };
+}
+export function setArchiveShareStyle(style) {
+  const settings=appState.user?.settings;
+  if(!settings?.archiveDossierFoundAt) {
+    if(settings) settings.archiveShareStyle='normal';
+    return 'normal';
+  }
+  settings.archiveShareStyle=style==='gold'?'gold':'normal';
+  saveUser();
+  return settings.archiveShareStyle;
+}
+export function unlockFourthQuestionMark() {
+  const settings=appState.user?.settings;
+  if(!settings?.archiveDossierFoundAt) {
+    return {first:false,unlocked:false,unlockedAt:null};
+  }
+  const first=!settings.fourthQuestionMarkUnlockedAt;
+  if(first) {
+    settings.fourthQuestionMarkUnlockedAt=nowIso();
+    saveUser(true);
+  }
+  return {
+    first,
+    unlocked:Boolean(settings.fourthQuestionMarkUnlockedAt),
+    unlockedAt:settings.fourthQuestionMarkUnlockedAt,
+  };
+}
+export function episodeState(nr) {
+  const key = Number(nr); if (!appState.user.episodes[key]) appState.user.episodes[key] = normalizeEpisodeState({});
+  return appState.user.episodes[key];
+}
+function removeCompletedFromQueue(nr) {
+  const number=Number(nr);
+  const queue=appState.user?.settings?.queue;
+  if (!Array.isArray(queue)||!queue.includes(number)) return false;
+  appState.user.settings.queue=queue.filter((item)=>item!==number);
+  return true;
+}
+export function setHeard(nr, heard, { addHistory = true } = {}) {
+  const status = episodeState(nr);
+  if (heard) {
+    const wasHeard = status.heard;
+    const at = nowIso(); status.heard = true; status.heardAt = at;
+    removeCompletedFromQueue(nr);
+    if (addHistory&&!wasHeard) appState.user.history.unshift({ id: uid('initial'), nr: Number(nr), at });
+    status.listenCount = addHistory ? Math.max(1,Number(status.listenCount)||0,appState.user.history.filter((item) => item.nr === Number(nr)).length) : Math.max(1,Number(status.listenCount)||0,wasHeard?1:0);
+  } else {
+    status.heard = false; status.rating = null; status.heardAt = null; status.listenCount = 0;
+    appState.user.history = appState.user.history.filter((item) => item.nr !== Number(nr));
+  }
+  status.updatedAt = nowIso(); saveUser(); return status;
+}
+export function addListen(nr) {
+  const status = episodeState(nr); const previousCount=Number(status.listenCount)||0; const at = nowIso(); status.heard = true; status.heardAt = at;
+  removeCompletedFromQueue(nr);
+  appState.user.history.unshift({ id: uid('listen'), nr: Number(nr), at }); status.listenCount = Math.max(previousCount+1,appState.user.history.filter((item) => item.nr === Number(nr)).length);
+  status.updatedAt = at; saveUser(); return status;
+}
+export function removeListen(id) {
+  const listenId=String(id||'');
+  const index=appState.user.history.findIndex((item)=>String(item.id)===listenId);
+  if(index<0) return null;
+
+  const [removed]=appState.user.history.splice(index,1);
+  const status=episodeState(removed.nr);
+  const remaining=appState.user.history.filter((item)=>item.nr===Number(removed.nr));
+  status.listenCount=remaining.length;
+
+  if(remaining.length) {
+    status.heard=true;
+    status.heardAt=remaining.reduce(
+      (latest,item)=>new Date(item.at)>new Date(latest)?item.at:latest,
+      remaining[0].at
+    );
+  } else {
+    status.heard=false;
+    status.rating=null;
+    status.heardAt=null;
+  }
+
+  status.updatedAt=nowIso();
+  saveUser();
+  return {removed,status,remaining:remaining.length};
+}
+export function setRating(nr, rating) {
+  const status = episodeState(nr); const normalized = normalizeRating(rating);
+  if (normalized && !status.heard) setHeard(nr,true);
+  status.rating = status.rating === normalized ? null : normalized;
+  status.heard = status.heard || Boolean(status.rating);
+  if (status.heard) removeCompletedFromQueue(nr);
+  status.updatedAt = nowIso(); saveUser(); return status;
+}
+export function setNote(nr,note,{baseNote}={}) {
+  const status=episodeState(nr),previous=String(status.note||''),next=String(note??'').slice(0,10000);
+  if(typeof baseNote==='string'&&baseNote!==previous&&next!==previous)rememberNoteConflict(appState.user,nr,previous,next);
+  status.note=next;status.updatedAt=nowIso();
+  const key=NOTE_PREFIX+Number(nr)+':'+noteTabId,draft=JSON.stringify({nr:Number(nr),baseNote:baseNote??previous,note:status.note,at:status.updatedAt,epoch:localEpoch});
+  if(!appState.debugArchivePreview){try{localStorage.setItem(key,draft);}catch(error){storageFailure(error);}}
+  const saved=saveUser(true);saved.then(()=>{try{if(localStorage.getItem(key)===draft)localStorage.removeItem(key);}catch(error){storageFailure(error);}},()=>{});
+  return saved;
+}
+export async function resolveNoteConflict(nr,note){const status=episodeState(nr);status.note=String(note??'').slice(0,10000);status.updatedAt=nowIso();delete appState.user.settings.noteConflicts?.[nr];await saveUser(true);return status;}
+export function togglePinned(nr) {
+  const number = Number(nr); const list = appState.user.pinned; const index = list.indexOf(number);
+  if (index >= 0) list.splice(index,1); else list.unshift(number); saveUser(); return index < 0;
+}
+export function toggleQueue(nr) {
+  const number = Number(nr); const list = appState.user.settings.queue; const index = list.indexOf(number);
+  if (index >= 0) list.splice(index,1); else list.push(number); saveUser(); return index < 0;
+}
+export function removeFromQueue(nr) { appState.user.settings.queue = appState.user.settings.queue.filter((item) => item !== Number(nr)); saveUser(); }
+export function addManyToQueue(nrs) { const queue = appState.user.settings.queue; for (const nr of nrs.map(Number)) if (Number.isFinite(nr) && !queue.includes(nr)) queue.push(nr); saveUser(); }
+export function moveQueueItem(nr,direction) {
+  const queue = appState.user.settings.queue; const index = queue.indexOf(Number(nr)); const next = clamp(index + direction,0,queue.length - 1);
+  if (index < 0 || index === next) return; [queue[index],queue[next]] = [queue[next],queue[index]]; saveUser();
+}
+export const ARCHIVE_CATEGORIES = Object.freeze({"main":"Hauptreihe","advent":"Adventskalender","special":"Sonderhörspiele","topsecret":"Top Secret Edition","short":"Kurzgeschichten","planetarium":"Planetarium","live":"Live-Hörspiele","remake":"Neuvertonungen","dr3i":"DiE DR3i","film":"Kino-Hörspiele","reading":"Lesungen & Hörbücher","crimes":"Rocky Beach Crimes","foreign":"Internationale Hörspiele","other":"Weitere Audio-Specials"});
+export function episodeCategory(episode) { return episode?.archiveCategory || (episode?.nr>=10007&&episode?.nr<=10013?'advent':episode?.collection||'main'); }
+export function episodeCategoryLabel(episode) { return ARCHIVE_CATEGORIES[episodeCategory(episode)]||'Sonderhörspiel'; }
+export const ARCHIVE_GROUPS=Object.freeze({central:'Sammlung',main:'Hauptreihe',specials:'Specials',remakes:'Neuvertonungen',archive:'Archiv',all:'Alles'});
+export const AVAILABILITY_LABELS=Object.freeze({streaming:'Streaming',physical:'CD / Kassette / DVD',event:'Veranstaltung',historical:'Historische Ausgabe',announced:'Angekündigt',unknown:'Nicht bestätigt'});
+export function episodeAvailability(episode){
+  if(episodeCategory(episode)==='main'&&!availableEpisode(episode))return'announced';
+  if(episode.availability==='announced'&&availableEpisode(episode))return episode.spotifyUrl||episode.appleMusicUrl?'streaming':'unknown';
+  return Object.hasOwn(AVAILABILITY_LABELS,episode.availability)?episode.availability:(episode.spotifyUrl||episode.appleMusicUrl?'streaming':'unknown');
+}
+export function episodeGroup(episode){
+  if(episodeCategory(episode)==='main')return'main';
+  if(episode.archiveGroup==='archive')return'archive';
+  if(episodeCategory(episode)==='remake'||(episode.relatedMainNr&&episode.archiveGroup==='specials'))return'remakes';
+  if(episode.archiveGroup==='specials')return'specials';
+  return ['advent','special','topsecret','short','planetarium','live','remake'].includes(episodeCategory(episode))&&['streaming','event'].includes(episodeAvailability(episode))?'specials':'archive';
+}
+export function matchesArchiveGroup(episode,group='central'){return group==='all'||(group==='central'?episodeGroup(episode)!=='archive':episodeGroup(episode)===group);}
+// A shared story ID is distinct from an individual recording's ID.
+export function storyKey(episode){
+  if(!episode)return '';
+  const category=episodeCategory(episode);
+  const sameStory=episode.relatedMainNr&&['remake','planetarium','live','reading','foreign'].includes(category);
+  return String(sameStory?episode.relatedMainNr:episode.nr);
+}
+export function knownStoryKeys(user=appState.user,catalog=appState.catalog){
+  return new Set(catalog.filter(e=>user?.episodes?.[e.nr]?.heard||user?.episodes?.[e.nr]?.rating).map(storyKey));
+}
+export function isStoryKnown(episode,keys=knownStoryKeys()){return keys.has(storyKey(episode));}
+export function matchesDiscovery(episode,collection='central',status='unheard',known=knownStoryKeys()){
+  return status!=='unheard'||collection==='remakes'||!isStoryKnown(episode,known);
+}
+export function normalizeTagFilter(raw={}){return{tags:unique(asArray(raw.tags).filter(t=>typeof t==='string').map(t=>t.trim()).filter(Boolean)).slice(0,40),mode:raw.mode==='or'?'or':'and',includeSecondary:raw.includeSecondary===true};}
+export function matchesEpisodeTags(episode,tags=[],mode='and',includeSecondary=false){
+  if(!tags.length)return true;
+  const actual=new Set([...(episode.themeTags??episode.tags??[]),...(includeSecondary?episode.secondaryTags??[]:[])].map(normalizeText));
+  return mode==='or'?tags.some(t=>actual.has(normalizeText(t))):tags.every(t=>actual.has(normalizeText(t)));
+}
+export function matchesEpisodeCollection(episode,{group='central',collection='all',availability='all'}={}){return matchesArchiveGroup(episode,group)&&(collection==='all'||(collection==='extras'?episodeCategory(episode)!=='main':episodeCategory(episode)===collection))&&(availability==='all'||episodeAvailability(episode)===availability);}
+export function recommendableEpisode(episode) { return availableEpisode(episode)&&!episode.catalogOnly&&matchesArchiveGroup(episode,'central')&&episodeAvailability(episode)==='streaming'&&Number(episode.durationMin)>0; }
+export function getEpisode(nr) { return appState.catalog.find((episode) => episode.nr === Number(nr)) || null; }
+export function availableEpisode(episode) { if (!episode) return false; if (!episode.releaseDate) return episode.collection!=='main'||episode.completionEligible===true; const date = new Date(episode.releaseDate); return Number.isNaN(date.getTime()) || date <= new Date(); }
+export function completionEligibleEpisode(episode) {
+  if(!episode||episode.completionEligible===false) return false;
+  if(episode.completionEligible===true) return availableEpisode(episode);
+  // Reguläre Platzhalter ohne bestätigtes Veröffentlichungsdatum bleiben im
+  // Katalog sichtbar, zählen aber noch nicht zum 100%-Fortschritt.
+  if(!episode.releaseDate) return false;
+  return availableEpisode(episode);
+}
+export function activityCount(user = appState.user) { return Object.values(user?.episodes || {}).filter((status) => status.heard || status.rating || status.note).length + (user?.playlists?.length || 0) + (user?.history?.length || 0); }
+export function profileRatingCount() { return Object.values(appState.user?.episodes || {}).filter((status) => status.rating).length; }
+export function persistFilters() {
+  appState.user.settings.filters = { filter: appState.filter, group:appState.groupFilter, collection:appState.collectionFilter, availability:appState.availabilityFilter, tags:appState.tagFilters.episodes.tags, tagMode:appState.tagFilters.episodes.mode, includeSecondary:appState.tagFilters.episodes.includeSecondary, author: appState.authorFilter, era: appState.eraFilter, year: appState.yearFilter, sort: appState.sort }; saveUser();
+}
+export function setStoredFilters() {
+  const filters = appState.user?.settings?.filters || {}; appState.filter = filters.filter || 'all'; appState.groupFilter=Object.hasOwn(ARCHIVE_GROUPS,filters.group)?filters.group:'central'; appState.collectionFilter=filters.collection||'all'; appState.availabilityFilter=Object.hasOwn(AVAILABILITY_LABELS,filters.availability)?filters.availability:'all'; appState.tagFilters.episodes=normalizeTagFilter({tags:filters.tags,mode:filters.tagMode,includeSecondary:filters.includeSecondary}); appState.authorFilter = filters.author || 'all'; appState.eraFilter = filters.era || 'all'; appState.yearFilter = filters.year || 'all'; appState.sort = filters.sort || 'nr';
+}
+export function resetRuntimeState() {
+  appState.detailNr = null; appState.recommendationNr = null; appState.search = '';
+  appState.tagFilters.recommendation=normalizeTagFilter(); appState.tagFilters.smart=normalizeTagFilter(); appState.recommendationGroup='central'; appState.time='any'; appState.mood='any'; appState.recommendationStatus='unheard'; appState.recommendationAuthor='all'; appState.recommendationEra='all'; appState.recommendationSessionHistory=[];
+  appState.quickRateQueue = []; appState.quickRateIndex = 0; appState.quickRateHistory = [];
+  appState.currentPlaylistId = null; appState.playlistSearch = ''; appState.smartPlaylistDraft = null; appState.smartPlaylistOptions = null; appState.smartPlaylistHistory = [];
+}

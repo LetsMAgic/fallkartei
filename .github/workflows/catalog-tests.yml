@@ -16,3 +16,22 @@ jobs:
       - run: |
           for f in core.js catalog.js recommendations.js playlists.js app-controller.js backup.js app.js sw.js; do node --check --experimental-default-type=module "$f"; done
           node --experimental-default-type=module --test tests/catalog.test.mjs
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node --experimental-default-type=module scripts/quality-browser.mjs
+        env:
+          QA_BROWSER: ${{ matrix.engine }}

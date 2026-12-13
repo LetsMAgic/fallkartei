@@ -392,9 +392,10 @@ function levenshtein(a,b) {
   return row[b.length];
 }
 export function searchScore(episode,query) {
-  let q=normalizeText(query); if(!q) return 1; q=ALIASES.get(q)||q; const fields=episode.searchFields;
+  let q=normalizeText(query); if(!q) return String(query??'').trim()?0:1; const number=q.match(/^(?:folge\s+)?0*(\d+)$/); if(number)return Number(number[1])===Number(episode.nr)?1000:0; q=ALIASES.get(q)||q; const fields=episode.searchFields;
   const weights=[['title',150],['featured',130],['keywords',122],['characters',108],['chapters',92],['tags',78],['description',72],['people',60]];
   let score=0;
+  const title=normalizeText(episode.titel||'');if(q.length>=5&&Math.abs(q.length-title.length)<=2){const distance=levenshtein(q,title);if(distance<=Math.min(2,Math.max(1,Math.floor(q.length*.15))))score=200-distance*8;}
   for(const [key,weight] of weights) if(fields[key].includes(q)) score=Math.max(score,weight);
   // Zusammengeschriebene Titel bleiben auch bei eingegebenen Leerzeichen auffindbar:
   // „Feuer mond“ -> „Feuermond“.
@@ -409,18 +410,19 @@ export function searchScore(episode,query) {
   let matched=0,fuzzyMatched=0;
   const words=episode.searchText.split(' ').filter(Boolean);
   for(const token of tokens) {
-    if(episode.searchText.includes(token)){matched+=1;continue;}
-    if(token.length>=3&&words.some((word)=>word.startsWith(token)||token.startsWith(word))){matched+=1;continue;}
+    if(token.length<3?words.includes(token):episode.searchText.includes(token)){matched+=1;continue;}
+    if(token.length>=3&&words.some((word)=>word.startsWith(token)||(word.length>=4&&token.startsWith(word)))){matched+=1;continue;}
     if(token.length>=4) {
       const limit=Math.max(1,Math.floor(token.length*.24));
       if(words.some((word)=>Math.abs(word.length-token.length)<=limit&&levenshtein(token,word)<=limit)) fuzzyMatched+=1;
     }
   }
-  if(tokens.length&&(matched||fuzzyMatched)) {
+  if(tokens.length&&matched+fuzzyMatched===tokens.length&&(matched||fuzzyMatched)) {
     const ratio=(matched+fuzzyMatched*.72)/tokens.length;
     score=Math.max(score,35+ratio*55);
   }
-  if(!score&&q.length>=4) {
+  if(q.length>=4&&tokens.length===1){const important=fields.title.split(' ').filter(word=>word.length>=4);const distance=Math.min(...important.map(word=>levenshtein(q,word)),99);if(distance<=Math.max(1,Math.floor(q.length*.2)))score=Math.max(score,115-distance*5);}
+  if(!score&&q.length>=4&&tokens.length===1) {
     const important=fields.title.split(' ').concat(fields.featured.split(' ')).filter((word)=>word.length>=4);
     const distance=Math.min(...important.map((word)=>levenshtein(q,word)),99);
     if(distance<=Math.max(1,Math.floor(q.length*.25))) score=28-distance;

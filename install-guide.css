@@ -516,3 +516,5 @@ body.install-guide-pending #app {
   stroke-linecap:round;
   stroke-linejoin:round;
 }
+
+body:has(#updateBanner:not(.hidden)) #installGuideReopen{display:none!important;}

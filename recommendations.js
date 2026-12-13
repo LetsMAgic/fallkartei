@@ -317,7 +317,7 @@ export function matchPresentation(episode,profile=buildTasteProfile(),score=reco
   // Match measures preference, not the temporary re-listen or variety boost.
   const scoreValue=Math.round(clamp(50+45*score.matchIndex,5,95));
   const count=profile.ratingCount;
-  const level=count<2?'Allgemeiner Tipp':scoreValue>=82?'Sehr hohe Passung':scoreValue>=70?'Hohe Passung':scoreValue>=58?'Gute Passung':scoreValue>=45?'Offene Passung':'Eher geringe Passung';
+  const level=count<5?'Allgemeiner Tipp':scoreValue>=82?'Sehr hohe Passung':scoreValue>=70?'Hohe Passung':scoreValue>=58?'Gute Passung':scoreValue>=45?'Offene Passung':'Eher geringe Passung';
   const strength=count>=40?'Hoch':count>=15?'Mittel':count>=2?'Im Aufbau':'Noch allgemein';
   const reasons=unique(score.matches.filter(f=>f.value>.004&&f.type!=='duration').map(f=>f.label)).slice(0,4);
   if(!reasons.length&&score.quality>.3)reasons.push('Gute Community-Wertung');

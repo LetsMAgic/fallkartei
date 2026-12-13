@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {appState,defaultUser,normalizeUser,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
+import {appState,defaultUser,normalizeUser,normalizeText,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
 import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,mergeEpisode,sourceDescription,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
 import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS,recurringCharacterFeatures,topProfileInsights} from '../recommendations.js';
 import {generateSmartPlaylist} from '../playlists.js';
@@ -71,7 +71,7 @@ test('Alte Kategorie, Hörstände und Datenbank bleiben erhalten',()=>{
 test('Originaler Controllerfilter: DiE DR3i, Hauptreihe und UND-Themen',async()=>{
   reset();const src=await read('app-controller.js');
   const body=src.slice(src.indexOf('function filteredEpisodes()'),src.indexOf('function renderGroupFilters'));
-  const actual=new Function('appState','buildTasteProfile','searchScore','relationSearchScore','statusOf','recommendationScore','RATING_ORDER','matchesEpisodeCollection','matchesEpisodeTags',body+'\nreturn filteredEpisodes;')(appState,buildTasteProfile,searchScore,()=>0,()=>({}),recommendationScore,RATING_ORDER,matchesEpisodeCollection,matchesEpisodeTags);
+  const actual=new Function('appState','buildTasteProfile','searchScore','relationSearchScore','statusOf','recommendationScore','RATING_ORDER','matchesEpisodeCollection','matchesEpisodeTags','normalizeText',body+'\nreturn filteredEpisodes;')(appState,buildTasteProfile,searchScore,()=>0,()=>({}),recommendationScore,RATING_ORDER,matchesEpisodeCollection,matchesEpisodeTags,normalizeText);
   appState.groupFilter='all';appState.collectionFilter='dr3i';assert.equal(actual().length,9);
   appState.groupFilter='main';appState.collectionFilter='all';assert.equal(actual().length,episodes.filter(e=>e.collection==='main').length);
   appState.tagFilters.episodes={tags:['Psycho-Thriller','Verbrechen'],mode:'and',includeSecondary:false};
@@ -323,3 +323,6 @@ test('HD-Coverauswahl vergleicht gemessene Bildgröße und bevorzugt geeignete q
  const src=await read('app-controller.js'),part=src.slice(src.indexOf('function profileCoverUrls('),src.indexOf('async function profileExportCover('));const small={naturalWidth:200,naturalHeight:200},large={naturalWidth:600,naturalHeight:600},rect={naturalWidth:900,naturalHeight:600};const f=new Function('coverCandidates',part+';return {profileCoverUrls,bestProfileCover};')(()=>['https://is1-ssl.mzstatic.com/image/thumb/Music/test.jpg/100x100bb.jpg','https://example.com/image.jpg']);assert.equal(f.bestProfileCover([small,rect,large]),large);assert.equal(f.bestProfileCover([null,small]),small);assert.equal(f.bestProfileCover([null]),null);assert.ok(f.profileCoverUrls({}).includes('https://is1-ssl.mzstatic.com/image/thumb/Music/test.jpg/1200x1200bb.jpg'));assert.ok(f.profileCoverUrls({}).includes('https://example.com/image.jpg'));assert.ok(src.includes('ctx.scale(scale,scale)'));assert.ok(src.includes('imageSmoothingQuality=\'high\''));
 });
 test('Profil und Export zeigen dieselbe einzelne Figur und getrennte Adventssammlung',async()=>{const src=await read('app-controller.js');assert.ok(src.includes("['Bevorzugte Figur',ins.characters[0]?.label]"));assert.ok(src.includes("['BEVORZUGTE FIGUR',data.insights.characters[0]?.label]"));assert.ok(src.includes("['Adventskalender',e=>episodeCategory(e)==='advent'"));assert.ok(src.includes("episodeCategory(e)!=='advent'&&availableEpisode(e)"));});
+
+// Include the release reliability suite in the existing CI entrypoint.
+import './quality.test.mjs';

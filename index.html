@@ -1,8 +1,9 @@
 <!doctype html>
+<!-- fallkartei-build:1.7.4 -->
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#08090c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,11 +24,11 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="install-guide.css">
+  <link rel="stylesheet" href="build/1.7.4/style.css">
+  <link rel="stylesheet" href="build/1.7.4/install-guide.css">
   <title>Die Fallkartei – persönlicher Hörspielbegleiter</title>
 </head>
-<body class="install-guide-pending">
+<body>
 
   <div id="installGuide" class="install-guide" aria-hidden="true">
     <div class="install-guide-shade" aria-hidden="true"></div>
@@ -46,12 +47,13 @@
 
   <div id="app" class="app-shell">
     <header class="topbar">
-      <button class="brand" data-go="home" aria-label="Startseite"><img src="icon-192.png" alt=""><span><strong>Die Fallkartei</strong><small>Persönlicher Hörspielbegleiter</small></span></button>
-      <button id="profileButton" class="profile-button" aria-label="Hörprofil öffnen"><span id="profileProgress">0 %</span><small>Profil</small></button>
+      <button class="brand" data-go="home"><img src="icon-192.png" alt=""><span><strong>Die Fallkartei</strong><small>Persönlicher Hörspielbegleiter</small></span></button>
+      <button id="profileButton" class="profile-button" aria-label="Profil öffnen"><span id="profileProgress">0 %</span><small>Profil</small></button>
     </header>
 
-    <div id="updateBanner" class="update-banner hidden"><span><strong>Eine neue Version ist verfügbar.</strong><small>Deine Daten bleiben erhalten.</small></span><button id="applyUpdate">Jetzt aktualisieren</button></div>
+    <div id="updateBanner" class="update-banner hidden"><span><strong>Eine neue Version ist verfügbar.</strong><small>Sichere zuerst deine Daten und schließe andere offene App-Tabs.</small></span><button id="applyUpdate">Jetzt aktualisieren</button></div>
 
+    <section id="storageWarning" class="storage-warning hidden" role="alert"><strong id="storageWarningMessage"></strong><div><button id="retryStorage" class="button secondary">Erneut speichern</button><button id="emergencyBackup" class="button secondary">Notfall-Backup</button></div></section>
     <main>
       <section class="page active" data-page="home">
         <section class="hero">
@@ -74,7 +76,7 @@
       <section class="page" data-page="episodes">
         <div class="page-title fk-catalog-title"><h1>Alle Folgen</h1></div>
         <label class="search-box"><span>⌕</span><input id="episodeSearch" type="search" placeholder="z. B. Hugenay, Peters Opa, Insel …" autocomplete="off"><button id="clearSearch" class="hidden" aria-label="Suche leeren">×</button></label>
-        <div class="filter-scroll" id="statusFilters"><button data-filter="all" class="active">Alle</button><button data-filter="unheard">Offen</button><button data-filter="heard">Gehört</button><button data-filter="rated">Bewertet</button><button data-filter="super">★ Super</button><button data-filter="plus">Plus</button><button data-filter="neutral">Neutral</button><button data-filter="minus">Minus</button><button data-filter="notes">Mit Notiz</button><button data-filter="reheard">Mehrfach gehört</button></div>
+        <div class="filter-scroll" id="statusFilters"><button data-filter="all" class="active">Alle</button><button data-filter="unheard">Offen</button><button data-filter="heard">Gehört</button><button data-filter="rated">Bewertet</button><button data-filter="super">★ Super</button><button data-filter="plus">Plus</button><button data-filter="neutral">Neutral</button><button data-filter="minus">Minus</button><button data-filter="notes">Mit Notiz</button><button data-filter="reheard">Mehrfach gehört</button><button type="button" id="moreStatusFilters" aria-expanded="false">Weitere</button></div>
         <div class="fk-catalog-controls"><label class="fk-group-control"><span class="fk-sr-only">Sammlung auswählen</span><select id="archiveGroupSelect"><option value="central">Sammlung</option><option value="main">Hauptreihe</option><option value="specials">Specials</option><option value="remakes">Neuvertonungen</option><option value="archive">Archiv</option><option value="all">Alles</option></select></label><button type="button" class="fk-catalog-control" id="openEpisodeFilters" aria-haspopup="dialog" aria-controls="episodeFiltersDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--surface-2)"/><circle cx="15" cy="17" r="2" fill="var(--surface-2)"/></svg><span>Filter</span><span id="episodeFilterCount" class="fk-filter-count hidden"></span></button><label class="fk-catalog-control fk-sort-control" id="episodeSortControl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M4 11h9M4 16h6M19 5v14m-3-3 3 3 3-3"/></svg><span class="fk-sort-label">Sortieren</span><select id="episodeSort" aria-label="Sortierung"><option value="nr">Nummer aufsteigend</option><option value="nr-desc">Nummer absteigend</option><option value="title">Titel</option><option value="author">Autor</option><option value="duration-asc">Kurz zuerst</option><option value="duration-desc">Lang zuerst</option><option value="rocky-best">Rocky-Beach: beste</option><option value="recommendation">Persönliche Passung</option><option value="own">Eigene Bewertung</option></select></label></div><div id="activeFilters" class="active-filters fk-catalog-chips hidden" aria-label="Aktive erweiterte Filter"></div>
         <div class="catalog-toolbar"><strong id="episodeCount">0 Folgen</strong><div class="segmented compact" id="episodeViewToggle"><button data-episode-view="compact">Kompakt</button><button data-episode-view="detailed">Details</button><button data-episode-view="cover">Cover</button></div></div>
         <div id="episodeList" class="episode-list"></div><button id="loadMoreEpisodes" class="button secondary full hidden">Mehr laden</button>
@@ -82,7 +84,7 @@
 
       <section class="page" data-page="ranking">
         <div class="page-title"><h1>Rankings</h1></div>
-        <div class="segmented" id="rankingMode"><button data-ranking="rocky" class="active">Community</button><button data-ranking="mine">Meine Bewertungen</button><button data-ranking="match">Empfehlungen</button></div>
+        <div class="segmented" id="rankingMode"><button data-ranking="rocky" class="active">Community</button><button data-ranking="mine">Meine</button><button data-ranking="match">Für dich</button></div>
         <div id="rankingList" class="ranking-list"></div>
       </section>
 
@@ -100,11 +102,11 @@
         <section class="settings-group"><span class="eyebrow">Daten</span><article id="backupStatusCard" class="settings-status-card" aria-label="Backup-Status"></article><article class="settings-list"><button id="exportBackup"><span><strong>Daten exportieren</strong><small>Alle persönlichen Daten sichern</small></span><b>↓</b></button><button id="importBackup"><span><strong>Daten importieren</strong><small>Prüfen, zusammenführen oder ersetzen</small></span><b>›</b></button><input id="backupFile" type="file" accept="application/json,.json" hidden></article></section>
         <section class="settings-group"><span class="eyebrow">Empfehlungen</span><article class="settings-list"><button id="restoreRecommendations"><span><strong>Ausgeblendete Empfehlungen zurücksetzen</strong><small>„Heute nicht“ und dauerhaft ausgeblendete Folgen wieder zulassen</small></span><b>↻</b></button></article></section>
         <section class="settings-group"><span class="eyebrow">Inhalte</span><article id="catalogStatusCard" class="settings-status-card" aria-label="Katalogstatus"></article><article class="settings-list"><button id="refreshMetadata"><span><strong>Folgenwissen aktualisieren</strong><small>Laufzeiten, Beschreibungen und Streaming-Links prüfen</small></span><b><svg class="fk-refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.2 5.7"/><path d="M20 4v7h-7"/></svg></b></button><button id="resetCatalog"><span><strong>Eingebauten Katalog neu laden</strong><small>Lokalen Metadaten-Cache verwerfen</small></span><b><svg class="fk-refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.2 5.7"/><path d="M20 4v7h-7"/></svg></b></button></article></section>
-        <section class="settings-group"><span class="eyebrow">Hilfe</span><article class="settings-list"><button id="startTutorial"><span><strong>Kurze Einführung starten</strong><small>Die wichtigsten Funktionen kurz erklärt</small></span><b>›</b></button><button id="openHelp"><span><strong>Kurzanleitung öffnen</strong><small>Bewertungen, Empfehlungen, Warteschlange und Backups</small></span><b>›</b></button><button id="openWhatsNew"><span><strong>Was ist neu?</strong><small>Änderungen der aktuellen Version ansehen</small></span><b>›</b></button><button id="openFaq"><span><strong>FAQ auf GitHub</strong><small>Häufige Fragen und ausführliche Antworten</small></span><b>↗</b></button></article></section>
+        <section class="settings-group"><span class="eyebrow">Hilfe</span><article class="settings-list"><button id="startTutorial"><span><strong>Kurze Einführung starten</strong><small>Die wichtigsten Funktionen kurz erklärt</small></span><b>›</b></button><button id="openInstallGuide"><span><strong>App installieren</strong><small>Installationshilfe für iOS, Android und Desktop</small></span><b>›</b></button><button id="openHelp"><span><strong>Kurzanleitung öffnen</strong><small>Bewertungen, Empfehlungen, Warteschlange und Backups</small></span><b>›</b></button><button id="openWhatsNew"><span><strong>Was ist neu?</strong><small>Änderungen der aktuellen Version ansehen</small></span><b>›</b></button><button id="openFaq"><span><strong>FAQ auf GitHub</strong><small>Häufige Fragen und ausführliche Antworten</small></span><b>↗</b></button></article></section>
         <section class="settings-group"><span class="eyebrow">Rechtliches</span><article class="settings-list"><button id="openImprint"><span><strong>Impressum</strong><small>Anbieter, Kontakt und Hinweise für Rechteinhaber</small></span><b>›</b></button><button id="openPrivacy"><span><strong>Datenschutz</strong><small>Lokale Daten, Hosting und externe Dienste</small></span><b>›</b></button><button id="openAttributions"><span><strong>Quellen & Rechte auf GitHub</strong><small>Metadaten, Cover und Quellenangaben</small></span><b>↗</b></button></article></section>
         <section class="settings-group"><span class="eyebrow">Diagnose</span><article class="settings-list"><button id="validateCatalog"><span><strong>Katalog prüfen</strong><small>Katalog auf Unstimmigkeiten untersuchen</small></span><b>›</b></button><button id="copyDiagnostics"><span><strong>Diagnose kopieren</strong><small>Technische Details für die Fehlersuche</small></span><b>›</b></button></article><details class="fk-diagnostic-toggle"><summary>Diagnose anzeigen</summary><article id="diagnosticsCard" class="diagnostics-card"></article></details></section>
-        <section id="developerSettings" class="settings-group hidden"><span class="eyebrow">Archivprüfung</span><article class="settings-list"><button id="openArchiveDebug"><span><strong>Versteckten 100%-Test öffnen</strong><small>Temporäre Vorschau ohne Änderung deiner Hörstände</small></span><b>›</b></button><button id="stopArchiveDebug" class="hidden"><span><strong>Debug-Vorschau beenden</strong><small>Normale Profil- und Fortschrittsanzeige wiederherstellen</small></span><b>×</b></button></article></section><section class="settings-group"><span class="eyebrow">Zurücksetzen</span><article class="settings-list danger-list"><button id="resetPersonalData"><span><strong>Persönliche Daten zurücksetzen</strong><small>Hörstatus, Bewertungen, Listen und Verlauf löschen</small></span><b><svg class="fk-trash-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7m4-7v7"/></svg></b></button></article></section>
-        <section id="aboutCard" class="about-card" tabindex="0" role="button" aria-label="Über Die Fallkartei"><img src="icon-192.png" alt="App-Icon"><div><strong>Die Fallkartei</strong><span>Version 1.6.13 · Offline-fähig</span><small>Inoffizielles, nicht-kommerzielles Fanprojekt. Trackingdaten bleiben lokal; externe Inhalte können Online-Verbindungen erzeugen. Marken, Titelbilder und Illustrationen gehören den jeweiligen Rechteinhabern.</small></div></section>
+        <section id="developerSettings" class="settings-group hidden"><span class="eyebrow">Archivprüfung</span><article class="settings-list"><button id="openArchiveDebug"><span><strong>Versteckten 100%-Test öffnen</strong><small>Temporäre Vorschau ohne Änderung deiner Hörstände</small></span><b>›</b></button><button id="stopArchiveDebug" class="hidden"><span><strong>Debug-Vorschau beenden</strong><small>Normale Profil- und Fortschrittsanzeige wiederherstellen</small></span><b>×</b></button></article></section><section class="settings-group"><span class="eyebrow">Zurücksetzen</span><article class="settings-list danger-list"><button id="exportLegacyData"><span><strong>Älteren lokalen Stand exportieren</strong><small>Nur der letzte Altstand. Vor dem Wechsel alle alten Tabs einzeln sichern und schließen.</small></span><b>›</b></button><button id="exportRecoveryData"><span><strong>Letzte lokale Sicherung exportieren</strong><small>Wiederherstellungskopie vor Import, Reset oder Migration</small></span><b>›</b></button><button id="clearRecoveryData"><span><strong>Lokale Sicherungen löschen</strong><small>Aktuelles Profil bleibt erhalten</small></span><b>›</b></button><button id="resetPersonalData"><span><strong>Persönliche Daten zurücksetzen</strong><small>Hörstatus, Bewertungen, Listen und Verlauf löschen</small></span><b><svg class="fk-trash-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7m4-7v7"/></svg></b></button></article></section>
+        <section id="aboutCard" class="about-card" tabindex="0" role="button" aria-label="Über Die Fallkartei"><img src="icon-192.png" alt="App-Icon"><div><strong>Die Fallkartei</strong><span>Version 1.7.4 · Offline-fähig</span><small>Inoffizielles, nicht-kommerzielles Fanprojekt. Trackingdaten bleiben lokal; externe Inhalte können Online-Verbindungen erzeugen. Marken, Titelbilder und Illustrationen gehören den jeweiligen Rechteinhabern.</small></div></section>
       </section>
     </main>
 
@@ -185,8 +187,8 @@
 
   <dialog id="confirmDialog" class="confirm-dialog"><div><span id="confirmEyebrow" class="eyebrow">Bestätigen</span><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="button-row"><button id="confirmCancel" class="button secondary">Abbrechen</button><button id="confirmAccept" class="button danger">Bestätigen</button></div></div></dialog>
 
-  <script src="install-guide.js"></script>
-  <script src="episodes-seed.js"></script>
-  <script type="module" src="app.js"></script>
+  <script src="build/1.7.4/install-guide.js"></script>
+  <script src="build/1.7.4/episodes-seed.js"></script>
+  <script type="module" src="build/1.7.4/app.js"></script>
 </body>
 </html>

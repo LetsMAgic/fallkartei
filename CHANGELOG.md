@@ -2,6 +2,33 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.7.4 – Wiederherstellung im Detail
+
+- Konfliktfreie Änderungen separat sichern und nur ungelöste Entwurfsänderungen zurückhalten.
+- Vollständige Konfliktübersicht und präzisere Hinweise bei historischen Hörzählern.
+
+## 1.7.3 – Sichere Wiederherstellung
+
+- Ältere Wiederherstellungsentwürfe überschreiben keine neueren gespeicherten Änderungen.
+- Verständliche Meldungen bei Transaktionsabbruch, strengere Prüfung und optimierte Rückmeldungen.
+
+## 1.7.2 – Zuverlässige Datentransaktionen
+
+- Import und Reset erst nach erfolgreicher atomarer Speicherung übernehmen.
+- Versionsprüfung bei Notizentscheidungen, strengere Playlist- und Backupvalidierung, verbesserte Wiederherstellung und Bedienung.
+
+## 1.7.1 – Datensicherheit und Zuverlässigkeit
+
+- Separater, einmalig migrierter Nutzerdatenstand; unabhängige Änderungen an Listen und Favoriten zusammenführen.
+- Konsistentere Ersthörtermine, strengere Backupprüfung und kleinere Bedienkorrekturen.
+
+## 1.7.0 – Quality & Reliability
+
+- Robuste Speicherung von Notizen und Hörverläufen, Zusammenführung unabhängiger Änderungen und lokale Wiederherstellungskopien.
+- Konsistente App-Updates, versionierte Pflichtressourcen und hilfreiche Ladefehler.
+- Präzisere Suche, Fortschrittswerte, Favoriten, Listenlaufzeiten und Empfehlungen.
+- Verbesserte Barrierefreiheit, schmale Displays, Installationshilfe, Navigation und Bildexport.
+
 ## 1.6.13 – 2026-12-13
 
 - HD-Profilbild mit 2160 Pixeln Breite und doppelter vertikaler Auflösung; feinere Typografie und Abstände.
