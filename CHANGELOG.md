@@ -2,6 +2,13 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.7.0 – Quality & Reliability
+
+- Robuste Speicherung von Notizen und Hörverläufen, Zusammenführung unabhängiger Änderungen und lokale Wiederherstellungskopien.
+- Konsistente App-Updates, versionierte Pflichtressourcen und hilfreiche Ladefehler.
+- Präzisere Suche, Fortschrittswerte, Favoriten, Listenlaufzeiten und Empfehlungen.
+- Verbesserte Barrierefreiheit, schmale Displays, Installationshilfe, Navigation und Bildexport.
+
 ## 1.6.13 – 2026-12-13
 
 - HD-Profilbild mit 2160 Pixeln Breite und doppelter vertikaler Auflösung; feinere Typografie und Abstände.

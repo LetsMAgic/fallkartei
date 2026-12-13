@@ -11,3 +11,6 @@ test('reject unrelated JSON',()=>{assert.throws(()=>parseBackupText('{}'));asser
 test('exact episode numbers and non-text queries',()=>{const e=normalizeEpisode({nr:1,titel:'Super-Papagei'});assert.equal(searchScore(e,'001'),1000);assert.equal(searchScore(e,'002'),0);assert.equal(searchScore(e,'😀'),0);});
 
 test('concurrent note and rating on a new episode preserve both',()=>{const base=defaultUser(),a=structuredClone(base),b=structuredClone(base);a.episodes[1]={heard:false,rating:null,heardAt:null,listenCount:0,note:'Notiz',updatedAt:'2026-01-01'};b.episodes[1]={heard:true,rating:'plus',heardAt:'2026-01-01',listenCount:1,note:'',updatedAt:'2026-01-01'};const r=mergeLocalChanges(base,a,b);assert.equal(r.episodes[1].rating,'plus');assert.equal(r.episodes[1].note,'Notiz');});
+
+import {readFile} from 'node:fs/promises';
+test('current immutable build equals root source',async()=>{const paths=["style.css","install-guide.css","install-guide.js","app.js","episodes-seed.js","core.js","catalog.js","recommendations.js","playlists.js","backup.js","app-controller.js"];for(const p of paths){const root=await readFile(new URL('../'+p,import.meta.url),'utf8'),built=await readFile(new URL('../build/1.7.0/'+p,import.meta.url),'utf8');assert.equal(built,'/* fallkartei-build:1.7.0 */\n'+root,p);}});
