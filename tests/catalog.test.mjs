@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {appState,defaultUser,normalizeUser,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
 import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,mergeEpisode,sourceDescription,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
-import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS} from '../recommendations.js';
+import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS,recurringCharacterFeatures,topProfileInsights} from '../recommendations.js';
 import {generateSmartPlaylist} from '../playlists.js';
 
 const read = name=>readFile(new URL('../'+name,import.meta.url),'utf8');
@@ -265,4 +265,41 @@ test('Leere Online-Texte und alter Cache überschreiben keine gültige Beschreib
 });
 test('Neuvertonung verwendet weiterhin die Beschreibung der Originalfolge',()=>{
  const base=byNr.get(11309),main=byNr.get(25);const remote=normalizeEpisode({nr:base.nr,titel:base.titel,beschreibung:'Ausgabespezifischer Text'});const merged=mergeEpisode(base,remote);assert.equal(merged.beschreibung,main.beschreibung);
+});
+
+
+test('Figuren aus dem Katalog normalisiert, keine generischen Rollen oder Hauptdetektive',()=>{
+ const recognized=episodes.map(e=>recurringCharacterFeatures(e));assert.equal(recognized.length,339);assert.ok(recognized.filter(x=>x.length).length>100);assert.ok(recurringCharacterFeatures(byNr.get(125)).some(x=>x.label==='Victor Hugenay'));assert.ok(recurringCharacterFeatures(byNr.get(76)).some(x=>x.label==='Clarissa Franklin'));assert.deepEqual(recurringCharacterFeatures({characters:['Justus Jonas, Erster Detektiv','Erzähler','Polizist','Mann 1','Hugenay','Victor Hugenay'],speakers:[{role:'Hugenay'}]}),[{label:'Victor Hugenay',weight:.7}]);
+});
+test('Figurenpräferenz braucht mindestens zwei unterschiedliche bewertete Geschichten',()=>{
+ reset();appState.user.episodes[25]={heard:true,rating:'super'};appState.user.episodes[11309]={heard:true,rating:'super'};assert.ok(!topProfileInsights().characters.length);reset();for(const e of episodes.filter(e=>e.collection==='main'&&recurringCharacterFeatures(e).some(x=>x.label==='Victor Hugenay')))appState.user.episodes[e.nr]={heard:true,rating:'super'};for(const e of episodes.filter(e=>e.collection==='main'&&!recurringCharacterFeatures(e).some(x=>x.label==='Victor Hugenay')).slice(0,15))appState.user.episodes[e.nr]={heard:true,rating:'neutral'};assert.ok(topProfileInsights().characters.some(x=>x.label==='Victor Hugenay'));reset();
+});
+
+
+test('Exportlayout passt sich dem vorhandenen Profil an und bleibt konsistent',async()=>{
+  const src=await read('app-controller.js'),part=src.slice(src.indexOf('function profileExportLayout(data)'),src.indexOf('async function profileImageBlob()'));
+  const layout=new Function(part+';return profileExportLayout;')();
+  const basic={insights:{tags:[],authors:[],characters:[]},collections:[],ratings:0,favorites:[],mostListened:null,archiveUnlocked:false};
+  const empty=layout(basic);assert.deepEqual(empty.blocks,{});assert.equal(empty.height,585);
+  const full={...basic,insights:{tags:[{label:'Mystery'}],authors:[{label:'Autor'}],characters:[]},collections:[{label:'Hauptreihe',total:248},{label:'Specials',total:26}],ratings:129,favorites:[1,2,3],mostListened:{count:2}};
+  const regular=layout(full);assert.equal(regular.taste.length,2);assert.ok(regular.height>empty.height);assert.ok(regular.blocks.favorites>regular.blocks.taste);assert.ok(regular.blocks.most>regular.blocks.favorites);assert.ok(regular.height>regular.blocks.most+80);
+  for(const flags of [{archiveUnlocked:true},{archiveUnlocked:true,archiveGoldBackgroundUnlocked:true,archiveShareStyle:'gold'},{archiveUnlocked:true,fourthQuestionMarkUnlocked:true}]){const extended=layout({...full,...flags});assert.ok(extended.height>regular.height);assert.ok(extended.blocks.badges>regular.blocks.most);}
+  assert.ok(src.includes("img.crossOrigin='anonymous'"));assert.ok(src.includes('ctx.getImageData(0,0,1,1)'));assert.ok(src.includes('coverCandidates(episode).slice(0,3)'));assert.ok(!part.includes('Noch offen'));
+});
+
+
+test('PNG-Erzeugung funktioniert bei kurzen und langen Profilen sowie allen vorhandenen Designzuständen',async()=>{
+ const src=await read('app-controller.js');
+ const code=src.slice(src.indexOf('function roundedRect('),src.indexOf('function dataNameForShare()'));
+ const base={displayName:'Test',initials:'T',heard:127,total:248,percent:51,ratings:129,hours:168,reheard:1,ratingCounts:{minus:9,neutral:20,plus:50,super:50},insights:{tags:[{label:'Psycho-Thriller'},{label:'Mystery'},{label:'Grusel'}],authors:[{label:'André Marx'}],characters:[{label:'Victor Hugenay'}]},collections:[{label:'Hauptreihe',heard:127,total:248,percent:51},{label:'Specials',heard:3,total:26,percent:12},{label:'Neuvertonungen',heard:1,total:3,percent:33}],favorites:[byNr.get(175),byNr.get(125),byNr.get(237)],mostListened:{episode:byNr.get(125),count:2}};
+ for(const state of [{},{archiveUnlocked:true},{archiveUnlocked:true,archiveGoldBackgroundUnlocked:true,archiveShareStyle:'gold'},{archiveUnlocked:true,fourthQuestionMarkUnlocked:true},{archiveUnlocked:true,debugArchive:true},{ratings:0,favorites:[],mostListened:null,collections:[],insights:{tags:[],authors:[],characters:[]}}]){
+   const data={...base,...state},drawn=[],grad={addColorStop(){}};
+   const ctx={measureText(v){return {width:String(v).length*12};},fillText(v,x,y){drawn.push({v,x,y});},createLinearGradient(){return grad;},createRadialGradient(){return grad;},beginPath(){},moveTo(){},arcTo(){},closePath(){},fill(){},stroke(){},fillRect(){},arc(){},save(){},restore(){},clip(){},translate(){},rotate(){},drawImage(){},getImageData(){return {};}};
+   const canvas={width:0,height:0,getContext:()=>ctx,toBlob(cb){cb({type:'image/png'});}};
+   const document={createElement(){return canvas;}};
+   const fn=new Function('profileSnapshot','document','coverCandidates','episodeTypeLabel','RATING_LABELS',code+';return profileImageBlob;')(()=>data,document,()=>[],e=>'Folge '+e.nr,{minus:'Minus',neutral:'Neutral',plus:'Plus',super:'Super'});
+   assert.equal((await fn()).type,'image/png');assert.equal(canvas.width,1080);assert.ok(canvas.height>=585);assert.ok(drawn.some(x=>x.v==='DIE FALLKARTEI'));assert.ok(!drawn.some(x=>x.v==='Noch offen'));assert.ok(drawn.some(x=>x.v==='letsmagic.github.io/fallkartei'));
+   if(!data.archiveUnlocked)assert.ok(!drawn.some(x=>x.v==='ARCHIVGOLD'));
+   if(data.favorites.length)assert.ok(drawn.some(x=>x.v==='AKTE 175'));
+ }
 });

@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.6.11':{title:'Dein Hörprofil im neuen Look',intro:'Persönlichere Empfehlungen und ein neu gestaltetes Statistikbild.',items:[['Figuren','Wiederkehrende Figuren werden aus vorhandenen Besetzungsdaten erkannt.'],['Hörprofil','Getrennte Sammlungsfortschritte und aussagekräftige Statistiken.'],['Profilbild','Cover deiner Favoriten, Bewertungsverteilung und ein flexibles Layout.']]},
   '1.6.10':{title:'Originale Online-Inhaltsangaben',intro:'Der gesamte Katalog nutzt verfügbare vollständige Online-Beschreibungen.',items:[['Metadaten','Hauptreihe, Specials, Kurzgeschichten und DiE DR3i bevorzugen die vollständige Beschreibung aus der Quelle.'],['Andere Fassungen','Die Beschreibung der Originalgeschichte bleibt maßgeblich.'],['Offline','Die vorhandenen Texte bleiben als Ersatz erhalten, wenn keine Online-Beschreibung verfügbar ist.']]},
   '1.6.9':{title:'Vertraute Detailansicht',intro:'Titel und Kategorie stehen wieder neben dem Cover.',items:[['Detailansicht','Das vertraute Layout mit Titel, Kategorie und Metadaten ist zurück.'],['Inhaltsangabe','Das Dorf der Teufel nutzt die bereitgestellte Originalbeschreibung.'],['Fassungen & Quellen','Die Verbesserungen aus 1.6.8 bleiben erhalten.']]},
   '1.6.8':{title:'Ein Fall, mehrere Fassungen',intro:'Einheitliche Inhaltsangaben, klarere Detailansichten und getrennte Vertonungen.',items:[['Originalfolgen','Gemeinsame Geschichten teilen Beschreibung und Themen.'],['Detailansicht','Andere Fassungen mit Hörstatus und Quellen im Folgenwissen.'],['Empfehlungen','Mehrere Vertonungen zählen als eine Geschichte, Hörspielarten bleiben separat.']]},
@@ -1212,6 +1213,10 @@ function resolvedProfileFavorites() {
   const automatic=automaticProfileFavorites().filter((episode)=>!selected.has(episode.nr));
   return [...manual,...automatic].slice(0,3);
 }
+function collectionProgressData(){
+  const groups=[['Hauptreihe',e=>episodeCategory(e)==='main'&&completionEligibleEpisode(e)],['Specials',e=>episodeGroup(e)==='specials'&&availableEpisode(e)],['Neuvertonungen',e=>episodeGroup(e)==='remakes'&&availableEpisode(e)],['Archiv (freiwillig)',e=>episodeGroup(e)==='archive']];
+  return groups.map(([label,match])=>{const items=appState.catalog.filter(match),heard=items.filter(e=>statusOf(e.nr).heard).length;return {label,heard,total:items.length,percent:items.length?Math.round(heard/items.length*100):0};});
+}
 function profileSnapshot() {
   const profile=buildTasteProfile(),insights=topProfileInsights(profile),available=appState.catalog.filter(completionEligibleEpisode);
   const statuses=Object.values(appState.user.episodes),actualHeard=available.filter((episode)=>statusOf(episode.nr).heard).length;
@@ -1226,6 +1231,8 @@ function profileSnapshot() {
     profile,insights,heard,actualHeard,total:available.length,
     percent:available.length?Math.round(heard/available.length*100):0,
     ratings,listens,reheard,hours,ratingCounts,favorites,displayName,initials,
+    collections:collectionProgressData(),
+    mostListened:appState.catalog.map(e=>({episode:e,count:Number(statusOf(e.nr).listenCount)||0})).filter(x=>x.count>1).sort((a,b)=>b.count-a.count||a.episode.nr-b.episode.nr)[0]||null,
     archiveUnlocked:archiveUnlocked(),
     archiveUnlockedAt:archiveDate(),
     archiveUnlockTotal:appState.debugArchivePreview?available.length:appState.user.settings.archiveUnlockTotal,
@@ -1247,184 +1254,84 @@ function drawWrappedText(ctx,text,x,y,maxWidth,lineHeight,maxLines=3) {
   if(line)lines.push(line); if(lines.length>maxLines){lines=lines.slice(0,maxLines);while(ctx.measureText(`${lines[maxLines-1]}…`).width>maxWidth&&lines[maxLines-1].length>1)lines[maxLines-1]=lines[maxLines-1].slice(0,-1);lines[maxLines-1]+='…';}
   lines.forEach((entry,index)=>ctx.fillText(entry,x,y+index*lineHeight)); return lines.length*lineHeight;
 }
+async function profileExportCover(episode){
+  // Never draw an unverified cross-origin image onto the final canvas.
+  const urls=coverCandidates(episode).slice(0,3).filter(u=>/^https?:\/\//i.test(u));
+  const attempts=urls.map(url=>new Promise(resolve=>{
+    const img=new Image();let settled=false;
+    const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;resolve(value);};
+    const timer=setTimeout(()=>finish(null),2500);
+    img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';
+    img.onload=()=>{try{const probe=document.createElement('canvas');probe.width=probe.height=1;const ctx=probe.getContext('2d');ctx.drawImage(img,0,0,1,1);ctx.getImageData(0,0,1,1);finish(img);}catch{finish(null);}};
+    img.onerror=()=>finish(null);img.src=url;
+  }));
+  return (await Promise.all(attempts)).find(Boolean)||null;
+}
+function profileExportLayout(data){
+  const taste=[['LIEBLINGSTHEMEN',data.insights.tags.slice(0,3).map(x=>x.label).join(' · ')],['LIEBLINGSAUTOR',data.insights.authors[0]?.label],['LIEBLINGSFIGUR',data.insights.characters[0]?.label]].filter(([,v])=>v);
+  const collections=data.collections.filter(p=>p.label!=='Archiv (freiwillig)'&&p.total>0);
+  let y=505;
+  const blocks={};
+  if(collections.length){blocks.collections=y;y+=46+collections.length*50+20;}
+  if(data.ratings){blocks.ratings=y;y+=151;}
+  if(taste.length){blocks.taste=y;y+=179;}
+  if(data.favorites.length){blocks.favorites=y;y+=365;}
+  if(data.mostListened){blocks.most=y;y+=95;}
+  if(data.archiveUnlocked){blocks.badges=y;y+=210;}
+  return {taste,collections,blocks,height:y+80};
+}
 async function profileImageBlob() {
-  const data=profileSnapshot(),canvas=document.createElement('canvas');
-  canvas.width=1080; canvas.height=1350;
-  const ctx=canvas.getContext('2d');
-  if(!ctx) throw new Error('Canvas wird von diesem Browser nicht unterstützt.');
-
-  const archive=data.archiveUnlocked;
-  const goldBackground=archive&&data.archiveGoldBackgroundUnlocked&&data.archiveShareStyle==='gold';
-
-  const outerLine=goldBackground?'#a98339':'#344255';
-  const innerLine=goldBackground?'rgba(221,186,101,.24)':'rgba(121,145,180,.13)';
-  const sectionColor=goldBackground?'#d0b675':'#eef1f5';
-  const muted=goldBackground?'#aaa083':'#9ba4b2';
-  const cardFill=goldBackground?'rgba(30,27,20,.92)':'rgba(20,24,32,.92)';
-  const cardStroke=goldBackground?'#574827':'#303a49';
-
-  // Hintergrund – bewusst näher am älteren, ruhigeren Profilbild.
-  const background=ctx.createLinearGradient(0,0,1080,1350);
-  if(goldBackground){
-    background.addColorStop(0,'#201a0e');
-    background.addColorStop(.46,'#090a0d');
-    background.addColorStop(1,'#151108');
-  } else {
-    background.addColorStop(0,'#151b26');
-    background.addColorStop(.48,'#090b10');
-    background.addColorStop(1,'#0d1118');
+  const data=profileSnapshot(),layout=profileExportLayout(data),{height,blocks}=layout;
+  const covers=await Promise.all(data.favorites.slice(0,3).map(profileExportCover));
+  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=height;
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas wird von diesem Browser nicht unterstützt.');
+  const archive=data.archiveUnlocked,goldBackground=archive&&data.archiveGoldBackgroundUnlocked&&data.archiveShareStyle==='gold';
+  const outerLine=goldBackground?'#a98339':'#344255',innerLine=goldBackground?'rgba(221,186,101,.24)':'rgba(121,145,180,.13)',sectionColor=goldBackground?'#e1c47d':'#eef1f5',muted=goldBackground?'#b1a384':'#a7b2c2',cardFill=goldBackground?'#201c15':'#161e2a',cardStroke=goldBackground?'#574827':'#303e50',accent=goldBackground?'#e1c47d':'#9ab8e2';
+  const font='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  const draw=(value,x,y,size=23,weight=650,color='#eef1f5',maxWidth=928)=>{
+    ctx.fillStyle=color;ctx.font=weight+' '+size+'px '+font;
+    let str=String(value??'');if(ctx.measureText(str).width>maxWidth){while(str.length>1&&ctx.measureText(str+'…').width>maxWidth)str=str.slice(0,-1);str=str.trimEnd()+'…';}
+    ctx.fillText(str,x,y);
+  };
+  const heading=(label,y)=>draw(label,76,y,23,850,sectionColor);
+  const bar=(x,y,w,h,percent)=>{roundedRect(ctx,x,y,w,h,h/2,cardStroke);const fill=w*Math.max(0,Math.min(100,percent))/100;if(fill>0)roundedRect(ctx,x,y,fill,h,Math.min(h/2,fill/2),accent);};
+  const bg=ctx.createLinearGradient(0,0,1080,height);bg.addColorStop(0,goldBackground?'#252014':'#172235');bg.addColorStop(.5,'#090c12');bg.addColorStop(1,goldBackground?'#18140b':'#101722');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,height);
+  const glow=ctx.createRadialGradient(960,70,0,960,70,650);glow.addColorStop(0,goldBackground?'rgba(207,160,57,.22)':'rgba(59,104,174,.22)');glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,1080,650);
+  roundedRect(ctx,25,25,1030,height-50,38,'rgba(0,0,0,0)',outerLine);roundedRect(ctx,39,39,1002,height-78,31,'rgba(0,0,0,0)',innerLine);
+  draw(data.displayName?'HÖRPROFIL VON '+data.displayName.toLocaleUpperCase('de-DE'):'MEIN HÖRPROFIL',76,88,21,800,muted,780);
+  draw('DIE FALLKARTEI',76,149,53,900,'#f7f8fa',780);
+  draw('Persönliche Hörstatistik',78,187,23,600,muted,780);
+  if(data.initials){roundedRect(ctx,892,72,108,108,54,cardFill,outerLine);ctx.textAlign='center';draw(data.initials,946,140,38,900);ctx.textAlign='left';}
+  const cx=174,cy=279,radius=75;
+  ctx.lineWidth=13;ctx.lineCap='round';ctx.strokeStyle=cardStroke;ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.stroke();
+  if(data.percent>0){ctx.strokeStyle=accent;ctx.beginPath();ctx.arc(cx,cy,radius,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(100,data.percent)/100);ctx.stroke();}
+  ctx.lineCap='butt';ctx.textAlign='center';draw(data.percent+'%',cx,cy+14,44,900);ctx.textAlign='left';
+  draw(data.heard+' / '+data.total,292,260,52,900);draw('Verfügbare Folgen gehört',294,301,25,650,muted);
+  draw(Math.max(0,data.total-data.heard)+' noch offen',294,337,23,650,accent);
+  const stats=[['Bewertet',data.ratings],['Hörstunden',data.hours],['Wiedergehört',data.reheard]];
+  stats.forEach(([label,value],i)=>{const x=76+i*318;roundedRect(ctx,x,378,292,100,19,cardFill,cardStroke);draw(value,x+22,424,36,900);draw(label,x+22,455,19,650,muted);});
+  if(blocks.collections!=null){const y=blocks.collections;heading('SAMMLUNGSFORTSCHRITT',y);
+    layout.collections.forEach((p,i)=>{const yy=y+40+i*50;draw(p.label,76,yy,21,700);ctx.textAlign='right';draw(p.heard+' / '+p.total+' · '+p.percent+' %',1004,yy,20,650,muted);ctx.textAlign='left';bar(76,yy+11,928,7,p.percent);});
   }
-  ctx.fillStyle=background;
-  ctx.fillRect(0,0,1080,1350);
-
-  const glow=ctx.createRadialGradient(920,62,0,920,62,540);
-  glow.addColorStop(0,goldBackground?'rgba(207,160,57,.20)':'rgba(44,99,176,.18)');
-  glow.addColorStop(1,goldBackground?'rgba(207,160,57,0)':'rgba(44,99,176,0)');
-  ctx.fillStyle=glow;
-  ctx.fillRect(0,0,1080,610);
-
-  if(goldBackground){
-    ctx.save();
-    ctx.globalAlpha=.07;
-    ctx.strokeStyle='#c79b43';
-    ctx.lineWidth=1;
-    for(let x=-240;x<1300;x+=64){
-      ctx.beginPath();
-      ctx.moveTo(x,0);
-      ctx.lineTo(x+480,1350);
-      ctx.stroke();
-    }
-    ctx.restore();
+  if(blocks.ratings!=null){const y=blocks.ratings;heading('MEINE BEWERTUNGEN',y);const keys=['minus','neutral','plus','super'],colors=['#bc777b','#8595aa','#79b29c','#d7b56d'];let offset=76;
+    ctx.save();roundedRect(ctx,76,y+20,928,18,9,cardStroke);ctx.clip();
+    keys.forEach((k,i)=>{const w=928*data.ratingCounts[k]/data.ratings;ctx.fillStyle=colors[i];ctx.fillRect(offset,y+20,w,18);offset+=w;});ctx.restore();
+    keys.forEach((k,i)=>{const x=76+i*232;roundedRect(ctx,x,y+57,12,12,6,colors[i]);draw(RATING_LABELS[k],x+22,y+69,19,650,muted);draw(data.ratingCounts[k],x+22,y+101,25,850);});
   }
-
-  roundedRect(ctx,25,25,1030,1300,38,'rgba(0,0,0,0)',outerLine);
-  roundedRect(ctx,39,39,1002,1272,31,'rgba(0,0,0,0)',innerLine);
-
-  // Kopf – wie beim alten Lieblingslayout.
-  const heading=data.displayName
-    ?`HÖRPROFIL VON ${data.displayName.toLocaleUpperCase('de-DE')}`
-    :'MEIN HÖRPROFIL';
-  ctx.fillStyle=goldBackground?'#c9b57d':'#b7bec9';
-  ctx.font='800 20px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  ctx.letterSpacing='4px';
-  ctx.fillText(heading,76,88);
-  ctx.letterSpacing='0px';
-
-  ctx.fillStyle='#f6f7f9';
-  ctx.font='900 52px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  ctx.fillText('DIE FALLKARTEI',76,154);
-
-  ctx.fillStyle=muted;
-  ctx.font='600 20px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  ctx.fillText(
-    data.displayName?`Persönliches Hörprofil von ${data.displayName}`:'Persönliches Hörprofil',
-    78,198
-  );
-
-  if(data.initials){
-    roundedRect(
-      ctx,892,72,108,108,54,
-      goldBackground?'rgba(55,44,25,.95)':'rgba(27,33,45,.96)',
-      goldBackground?'#a98a48':'#526078'
-    );
-    ctx.fillStyle='#f7f8fa';
-    ctx.font='900 38px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-    ctx.textAlign='center';
-    ctx.fillText(data.initials,946,140);
-    ctx.textAlign='left';
+  if(blocks.taste!=null){const y=blocks.taste;heading('MEIN GESCHMACK',y);const w=(928-(layout.taste.length-1)*18)/layout.taste.length;
+    layout.taste.forEach(([label,value],i)=>{const x=76+i*(w+18);roundedRect(ctx,x,y+22,w,123,18,cardFill,cardStroke);draw(label,x+18,y+50,15,800,muted,w-36);ctx.fillStyle='#f1f3f6';ctx.font='800 24px '+font;drawWrappedText(ctx,value,x+18,y+81,w-36,26,3);});
   }
-
-  // Fortschritt.
-  ctx.fillStyle='#f7f8fa';
-  ctx.font='900 112px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  ctx.fillText(`${data.percent} %`,76,329);
-
-  ctx.fillStyle=muted;
-  ctx.font='600 27px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  ctx.fillText(`${data.heard} von ${data.total} verfügbaren Folgen gehört`,80,378);
-
-  // Drei Kernwerte aus der älteren Karte.
-  const statY=430,statW=288,statH=126,gap=30;
-  const statData=[
-    ['Bewertet',data.ratings],
-    ['Hörstunden',data.hours],
-    ['Wiedergehört',data.reheard],
-  ];
-  statData.forEach(([label,value],index)=>{
-    const x=76+index*(statW+gap);
-    roundedRect(ctx,x,statY,statW,statH,24,cardFill,cardStroke);
-    ctx.fillStyle='#f4f6f8';
-    ctx.font='900 44px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-    ctx.fillText(String(value),x+26,statY+58);
-    ctx.fillStyle=goldBackground?'#9d916f':'#929aa7';
-    ctx.font='700 17px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-    ctx.fillText(label,x+26,statY+96);
-  });
-
-  // Geschmack direkt nach oben – Bewertungen-Balken entfallen vollständig.
-  ctx.fillStyle=sectionColor;
-  ctx.font='850 22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  ctx.fillText('MEIN GESCHMACK',76,622);
-
-  const taste=[
-    ['THEMA',data.insights.tags[0]?.label||'Noch offen'],
-    ['AUTOR',data.insights.authors[0]?.label||'Noch offen'],
-    ['FIGUR',data.insights.characters[0]?.label||'Noch offen'],
-  ];
-  const tasteY=650,tasteH=118;
-  taste.forEach(([label,value],index)=>{
-    const x=76+index*(statW+gap);
-    roundedRect(ctx,x,tasteY,statW,tasteH,22,cardFill,cardStroke);
-    ctx.fillStyle=goldBackground?'#9c906f':'#8993a2';
-    ctx.font='800 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-    ctx.letterSpacing='1.1px';
-    ctx.fillText(label,x+22,tasteY+31);
-    ctx.letterSpacing='0px';
-    ctx.fillStyle='#f2f4f7';
-    ctx.font='800 23px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-    drawWrappedText(ctx,value,x+22,tasteY+70,statW-44,27,2);
-  });
-
-  // Favoriten wieder als ruhige Liste statt großer Karten.
-  ctx.fillStyle=sectionColor;
-  ctx.font='850 22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  ctx.fillText('MEINE FAVORITEN',76,826);
-
-  const favoriteStartY=854;
-  if(data.favorites.length){
-    data.favorites.slice(0,3).forEach((episode,index)=>{
-      const y=favoriteStartY+index*48;
-
-      if(index>0){
-        ctx.strokeStyle=goldBackground?'rgba(178,151,86,.13)':'rgba(128,145,168,.13)';
-        ctx.lineWidth=1;
-        ctx.beginPath();
-        ctx.moveTo(76,y-13);
-        ctx.lineTo(1004,y-13);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle=goldBackground?'#c6aa67':'#89a1c2';
-      ctx.font='850 18px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
-      const numberText=episode.nr>=10000?'✦':String(episode.nr);
-      ctx.fillText(numberText,78,y+20);
-
-      ctx.fillStyle='#f1f3f6';
-      ctx.font='750 22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-      const title=String(episode.titel||'');
-      let shown=title;
-      const maxWidth=820;
-      while(ctx.measureText(shown).width>maxWidth&&shown.length>2) shown=shown.slice(0,-1);
-      if(shown!==title) shown=shown.trimEnd()+'…';
-      ctx.fillText(shown,145,y+20);
+  if(blocks.favorites!=null){const y=blocks.favorites;heading('MEINE TOP '+data.favorites.length,y);const w=292;
+    data.favorites.slice(0,3).forEach((e,i)=>{const x=(1080-(data.favorites.length*w+(data.favorites.length-1)*26))/2+i*(w+26),top=y+22;roundedRect(ctx,x,top,w,310,18,cardFill,cardStroke);
+      const ix=x+18,iy=top+14,size=196;
+      roundedRect(ctx,ix,iy,w-36,size,12,goldBackground?'#15120d':'#101722',cardStroke);
+      const img=covers[i];if(img){const scale=Math.min((w-36)/img.naturalWidth,size/img.naturalHeight);const iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;ctx.drawImage(img,ix+(w-36-iw)/2,iy+(size-ih)/2,iw,ih);}
+      else{ctx.textAlign='center';draw('AKTE '+(e.nr>=10000?'✦':e.nr),x+w/2,iy+108,27,850,accent,w-50);ctx.textAlign='left';}
+      draw(episodeTypeLabel(e),x+18,top+238,18,750,accent,w-36);ctx.fillStyle='#f2f4f7';ctx.font='800 23px '+font;drawWrappedText(ctx,e.titel,x+18,top+266,w-36,25,2);
     });
-  } else {
-    ctx.fillStyle=muted;
-    ctx.font='600 19px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-    ctx.fillText('Noch keine Favoriten ausgewählt.',78,favoriteStartY+22);
   }
-
-  // Auszeichnungen – nur zeigen, wenn es wirklich mindestens eine gibt.
+  if(blocks.most!=null){const y=blocks.most;heading('MEISTGEHÖRT',y);draw(data.mostListened.episode.titel,76,y+38,23,800,'#f2f4f7',700);ctx.textAlign='right';draw(data.mostListened.count+'× gehört',1004,y+38,22,650,accent,210);ctx.textAlign='left';}
+  if(archive){ctx.save();ctx.translate(0,blocks.badges-1035);
   if(archive){
     ctx.fillStyle=sectionColor;
     ctx.font='850 22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
@@ -1512,10 +1419,12 @@ async function profileImageBlob() {
     }
   }
 
+
+  ctx.restore();}
   // Debug-Wasserzeichen.
   if(data.debugArchive){
     ctx.save();
-    ctx.translate(540,674);
+    ctx.translate(540,height/2);
     ctx.rotate(-.22);
     ctx.globalAlpha=.9;
     roundedRect(ctx,-390,-55,780,110,26,'rgba(27,18,4,.94)','#f0c75d');
@@ -1528,23 +1437,11 @@ async function profileImageBlob() {
     ctx.restore();
   }
 
-  // Footer.
-  ctx.fillStyle=goldBackground?'#897a55':'#657080';
-  ctx.font='600 18px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  ctx.fillText(
-    data.displayName?`${data.displayName} · Die Fallkartei`:'Die Fallkartei · inoffizielles Fanprojekt',
-    76,1293
-  );
-  ctx.textAlign='right';
-  ctx.fillText('letsmagic.github.io/fallkartei',1004,1293);
-  ctx.textAlign='left';
 
-  return await new Promise((resolve,reject)=>canvas.toBlob(
-    (blob)=>blob?resolve(blob):reject(new Error('Bild konnte nicht erzeugt werden.')),
-    'image/png',
-    .95
-  ));
+  ctx.fillStyle=muted;ctx.font='600 17px '+font;draw(data.displayName?data.displayName+' · Die Fallkartei':'Die Fallkartei',76,height-43,17,600,muted,440);ctx.textAlign='right';draw('letsmagic.github.io/fallkartei',1004,height-43,17,600,muted,440);ctx.textAlign='left';
+  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Bild konnte nicht erzeugt werden.')),'image/png',.95));
 }
+
 function dataNameForShare(){const name=cleanProfileName(appState.user.settings.profileName);return name?`Hörprofil von ${name} – Die Fallkartei`:'';}
 async function shareProfileImage() {
   try {
@@ -1583,13 +1480,21 @@ function profileIdentityHtml(data) {
 function profileFavoritesHtml(data) {
   if(!data.favorites.length)return`<section class="profile-favorites"><div class="profile-section-heading"><div><span class="eyebrow">Deine Top 3</span><h3>Noch keine Favoriten</h3></div><button class="text-button" data-action="edit-profile">Auswählen</button></div><p class="muted">Bewerte Folgen oder wähle deine Lieblingsfolgen selbst aus.</p></section>`;
   const manual=new Set((appState.user.settings.profileFavoriteNrs||[]).map(Number));
-  return `<section class="profile-favorites"><div class="profile-section-heading"><div><span class="eyebrow">Deine Top 3</span><h3>Lieblingsfolgen</h3></div><button class="text-button" data-action="edit-profile">Bearbeiten</button></div><div class="profile-favorite-list">${data.favorites.map((episode,index)=>`<button data-open-episode="${episode.nr}"><span>${index+1}</span><div><strong>${esc(episode.titel)}</strong><small>${episodeTypeLabel(episode)} · ${manual.has(episode.nr)?'selbst gewählt':'automatisch ergänzt'}</small></div><b>›</b></button>`).join('')}</div></section>`;
+  return `<section class="profile-favorites"><div class="profile-section-heading"><div><span class="eyebrow">Deine Top 3</span><h3>Lieblingsfolgen</h3></div><button class="text-button" data-action="edit-profile">Bearbeiten</button></div><div class="profile-favorite-list">${data.favorites.map((episode,index)=>`<button data-open-episode="${episode.nr}"><span class="fk-profile-favorite-thumb"><span>${index+1}</span>${coverImageMarkup(episode)}</span><div><strong>${esc(episode.titel)}</strong><small>${episodeTypeLabel(episode)} · ${manual.has(episode.nr)?'selbst gewählt':'automatisch ergänzt'}</small></div><b>›</b></button>`).join('')}</div></section>`;
 }
 function categoryProgressHtml() {
-  const progress=(items)=>{const heard=items.filter(episode=>statusOf(episode.nr).heard).length;return {heard,total:items.length,percent:items.length?Math.round(heard/items.length*100):0};};
-  const main=progress(appState.catalog.filter(episode=>episodeCategory(episode)==='main'&&completionEligibleEpisode(episode)));
-  const extra=progress(appState.catalog.filter(episode=>['specials','remakes'].includes(episodeGroup(episode))&&availableEpisode(episode))); const archive=progress(appState.catalog.filter(episode=>episodeGroup(episode)==='archive'));
-  return '<section class="insight-block fk-archive-progress"><h3>Sammlungsfortschritt</h3>'+[['Hauptreihe',main],['Specials',extra],['Archiv (freiwillig)',archive]].map(([label,p])=>'<div class="fk-archive-progress-row"><span>'+label+'</span><strong>'+p.heard+' / '+p.total+' · '+p.percent+' %</strong><div class="progress-track"><span style="width:'+p.percent+'%"></span></div></div>').join('')+'<small class="muted">Der bisherige Archiv-Erfolg (Hauptreihe und Adventskalender) bleibt davon unberührt.</small></section>';
+  return '<section class="insight-block fk-archive-progress"><h3>Sammlungsfortschritt</h3>'+collectionProgressData().map(p=>'<div class="fk-archive-progress-row"><span>'+esc(p.label)+'</span><strong>'+p.heard+' / '+p.total+' · '+p.percent+' %</strong><div class="progress-track"><span style="width:'+p.percent+'%"></span></div></div>').join('')+'</section>';
+}
+function profileRatingDistribution(data){
+  const total=data.ratings||0;
+  if(!total)return '';
+  return `<section class="insight-block fk-profile-ratings"><h3>Meine Bewertungen</h3><div class="fk-profile-rating-bar" role="img" aria-label="${esc(['minus','neutral','plus','super'].map(k=>RATING_LABELS[k]+': '+data.ratingCounts[k]).join(', '))}">${['minus','neutral','plus','super'].map(k=>`<span class="fk-profile-rating-${k}" style="width:${100*data.ratingCounts[k]/total}%"></span>`).join('')}</div><div class="fk-profile-rating-legend">${['minus','neutral','plus','super'].map(k=>`<span><i class="fk-profile-rating-${k}"></i>${esc(RATING_LABELS[k])} <b>${data.ratingCounts[k]}</b></span>`).join('')}</div></section>`;
+}
+function profileTasteSummary(data){
+  const ins=data.insights;
+  const items=[['Lieblingsthemen',ins.tags.slice(0,3).map(x=>x.label).join(' · ')],['Lieblingsautor',ins.authors[0]?.label],['Lieblingsfigur',ins.characters[0]?.label]].filter(([,v])=>v);
+  if(!items.length)return '';
+  return `<section class="insight-block fk-profile-taste"><h3>Mein Geschmack</h3><div class="fk-profile-taste-grid">${items.map(([label,value])=>`<div><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`).join('')}</div></section>`;
 }
 function tasteDetailsHtml(insights){
   const rows=insights.categories.slice(0,8);
@@ -1598,7 +1503,7 @@ function tasteDetailsHtml(insights){
 }
 function renderProfile() {
   const data=profileSnapshot(),{profile,insights,heard,hours,ratings}=data;
-  $('profileContent').innerHTML=`${profileIdentityHtml(data)}<div class="profile-stats"><div class="profile-stat"><strong>${heard}</strong><span>gehört</span></div><div class="profile-stat"><strong>${ratings}</strong><span>bewertet</span></div><div class="profile-stat"><strong>${hours}</strong><span>Hörstunden</span></div></div>${archiveBadgeHtml(data)}${categoryProgressHtml()}${fourthQuestionMarkBannerHtml(data)}${archiveShareStyleHtml(data)}<p class="profile-summary">${esc(profileSummary(insights,profile.ratingCount))}</p><button class="profile-share-button ${data.archiveShareStyle==='gold'?'archive-gold':''}" data-action="share-profile"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg></span><span><strong>Statistik als Bild teilen</strong><small>Als Bild speichern oder teilen</small></span><b>›</b></button>${profileFavoritesHtml(data)}${tasteDetailsHtml(insights)}<div class="insight-block"><h3>Das magst du</h3><div class="chips">${[...insights.tags,...insights.characters,...insights.authors].slice(0,9).map((item)=>`<span>${esc(item.label)}</span>`).join('')||'<span>Noch zu wenig Daten</span>'}</div></div>${insights.negativeTags.length||insights.negativeAuthors.length?`<div class="insight-block"><h3>Passt eher nicht</h3><div class="chips">${[...insights.negativeTags,...insights.negativeAuthors].slice(0,6).map((item)=>`<span>${esc(item.label)}</span>`).join('')}</div></div>`:''}<div class="profile-actions"><div class="button-row"><button class="button primary" data-action="open-quick-rate">Schnell bewerten</button><button class="button secondary" data-action="open-my-ratings">Meine Bewertungen</button></div></div>`; openDialog('profileDialog');
+  $('profileContent').innerHTML=`${profileIdentityHtml(data)}<div class="profile-stats"><div class="profile-stat"><strong>${heard}</strong><span>gehört</span></div><div class="profile-stat"><strong>${ratings}</strong><span>bewertet</span></div><div class="profile-stat"><strong>${hours}</strong><span>Hörstunden</span></div></div>${archiveBadgeHtml(data)}${categoryProgressHtml()}${fourthQuestionMarkBannerHtml(data)}${archiveShareStyleHtml(data)}<p class="profile-summary">${esc(profileSummary(insights,profile.ratingCount))}</p><button class="profile-share-button ${data.archiveShareStyle==='gold'?'archive-gold':''}" data-action="share-profile"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg></span><span><strong>Statistik als Bild teilen</strong><small>Als Bild speichern oder teilen</small></span><b>›</b></button>${profileTasteSummary(data)}${profileRatingDistribution(data)}${profileFavoritesHtml(data)}${data.mostListened?`<section class="insight-block"><h3>Meistgehört</h3>${miniRow(data.mostListened.episode)}<small class="muted">${data.mostListened.count} Hörvorgänge</small></section>`:''}${tasteDetailsHtml(insights)}<div class="insight-block"><h3>Das magst du</h3><div class="chips">${[...insights.tags,...insights.characters,...insights.authors].slice(0,9).map((item)=>`<span>${esc(item.label)}</span>`).join('')||'<span>Noch zu wenig Daten</span>'}</div></div>${insights.negativeTags.length||insights.negativeAuthors.length?`<div class="insight-block"><h3>Passt eher nicht</h3><div class="chips">${[...insights.negativeTags,...insights.negativeAuthors].slice(0,6).map((item)=>`<span>${esc(item.label)}</span>`).join('')}</div></div>`:''}<div class="profile-actions"><div class="button-row"><button class="button primary" data-action="open-quick-rate">Schnell bewerten</button><button class="button secondary" data-action="open-my-ratings">Meine Bewertungen</button></div></div>`; openDialog('profileDialog');
 }
 function openProfileEntry() { if(!appState.user.settings.profileSetupSeen){openProfileEditor({returnTo:'profile',firstOpen:true});return;} renderProfile(); }
 function detailNeighbors(nr) { const current=getEpisode(nr);const available=appState.catalog.filter(e=>current&&episodeGroup(e)===episodeGroup(current)); const index=available.findIndex((episode)=>episode.nr===Number(nr)); return {prev:available[index-1],next:available[index+1]}; }
