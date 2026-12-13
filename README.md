@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.6.0" src="https://img.shields.io/badge/Version-1.6.0-f2f3f5?style=flat-square&labelColor=11141a&color=f2f3f5">
+  <img alt="Version 1.6.1" src="https://img.shields.io/badge/Version-1.6.1-f2f3f5?style=flat-square&labelColor=11141a&color=f2f3f5">
   <img alt="Progressive Web App" src="https://img.shields.io/badge/PWA-installierbar-2980ff?style=flat-square&labelColor=11141a">
   <img alt="Offline-first" src="https://img.shields.io/badge/Offline-first-38a169?style=flat-square&labelColor=11141a">
   <img alt="Kein Backend" src="https://img.shields.io/badge/Backend-keins-e53935?style=flat-square&labelColor=11141a">
@@ -47,7 +47,10 @@ Aus den eigenen Bewertungen entsteht ausschließlich lokal auf dem Gerät ein Ge
 
 ### Finden und entdecken
 
-- 339 Katalogeinträge einschließlich Hauptreihe, Vorschaufolgen, Specials, Kurzgeschichten, Planetarium, Live-Fällen und weiteren Audioformaten
+- 339 Katalogeinträge: Hauptreihe und Specials in der Sammlung; historische und alternative Ausgaben im separaten Archiv
+- Mehrfach-Themenfilter (UND/ODER), Hauptthemen und optionale Nebenmotive, anklickbare Tags
+- Themen- und Sammlungsauswahl für Empfehlungen und Smart Playlists
+- Verfügbarkeit, Ausgabedaten und Verweise auf alternative Fassungen
 - Kategorienfilter für Hauptreihe und zusätzliche Formate; separater Sammlungsfortschritt im Hörprofil
 - persönliche Empfehlungen mit Gründen und Profilstärke
 - Suche nach Titel, Nummer, Figuren, Handlung, Kapiteln, Themen und Autoren
@@ -167,7 +170,7 @@ update-rocky-rankings.mjs geprüfter Rocky-Beach-Abgleich
 
 ## Projektstatus
 
-**Version 1.6.0** ist der aktuelle stabile Release. **Version 1.0.0** war der erste konsolidierte Release unter dem Namen **Die Fallkartei**. Der Quellcode ist im Repository einsehbar; die App wird über GitHub Pages bereitgestellt.
+**Version 1.6.1** ist der aktuelle stabile Release. **Version 1.0.0** war der erste konsolidierte Release unter dem Namen **Die Fallkartei**. Der Quellcode ist im Repository einsehbar; die App wird über GitHub Pages bereitgestellt.
 
 Metadaten können unvollständig, veraltet oder fehlerhaft sein. Hinweise können über GitHub Issues gemeldet werden, sofern sie für das Repository aktiviert sind.
 
@@ -184,3 +187,7 @@ Vollständige Anbieterangaben: [IMPRESSUM.md](./IMPRESSUM.md)
 ## Lizenz
 
 Für dieses Repository wird derzeit keine Open-Source-Lizenz erteilt. Der Quellcode wird öffentlich zur technischen Bereitstellung und Nachvollziehbarkeit der App gehostet. Alle Rechte an den selbst erstellten Projektbestandteilen bleiben vorbehalten.
+
+## Katalogtests
+
+Bei Änderungen an Katalog oder Filterlogik lokal mit Node.js 22 ausführen: `node --experimental-default-type=module --test tests/catalog.test.mjs`. GitHub Actions führt die Prüfungen auch bei Pull Requests aus. Die Tests ersetzen keinen vollständigen Browser- oder PWA-Test.
