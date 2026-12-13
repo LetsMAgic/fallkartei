@@ -159,12 +159,19 @@ try{
   await failure.locator('#retryStorage').evaluate(e=>e.click());
   await failure.waitForFunction(async path=>{const c=await import(path);return (await c.dbGet(c.USER_KEY)).episodes[46]?.rating==='plus';},corePath);
   assert.equal((await state(failure)).episodes[46].rating,'plus');
+  // Database commit precedes local cleanup. Wait for the user-visible operation
+  // to finish before starting a separate test, not just for its first write.
+  await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
+  await failure.locator('#storageWarning').waitFor({state:'hidden'});
   console.log('PASS quota failure recovery after reload');
   await failure.evaluate(async path=>{const c=await import(path);c.setRating(77,'plus');await c.flushUser();const original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY)throw new DOMException('Test quota','QuotaExceededError');return original.apply(this,arguments);};try{c.setRating(77,'super');await c.flushUser();}catch{}finally{IDBObjectStore.prototype.put=original;}c.setRating(77,'minus');await c.flushUser();},corePath);
+  assert.equal((await state(failure)).episodes[77].rating,'minus');
+  assert.ok(await failure.evaluate(async path=>(await import(path)).pendingRecovery().some(d=>d.local.episodes[77]?.rating==='super'),corePath),'failed super draft exists before reload');
   await failure.reload();await loaded(failure);
   if(await failure.locator('#episodeDialog').isVisible()){await failure.locator('[data-close-dialog="episodeDialog"]').click();await failure.locator('#episodeDialog').waitFor({state:'hidden'});}
+  assert.ok(await failure.evaluate(async path=>(await import(path)).pendingRecovery().some(d=>d.local.episodes[77]?.rating==='super'),corePath),'failed super draft exists after reload');
   await failure.locator('#retryStorage').click();
-  await failure.locator('#confirmDialog').waitFor({state:'visible'});assert.equal(await failure.locator('#confirmTitle').textContent(),'Neuere Änderungen vorhanden');
+  try{await failure.locator('#confirmDialog').waitFor({state:'visible'});}catch(e){console.error('Recovery diagnostic',await failure.locator('#storageWarningMessage').textContent(),await failure.locator('#toast').textContent(),await failure.evaluate(async path=>({drafts:(await import(path)).pendingRecovery().length,rating:(await (await import(path)).dbGet((await import(path)).USER_KEY)).episodes[77]?.rating}),corePath));throw e;}assert.equal(await failure.locator('#confirmTitle').textContent(),'Neuere Änderungen vorhanden');
   assert.match(await failure.locator('#confirmText').textContent(),/Minus.*Super/s);
   await failure.locator('#confirmCancel').click();await failure.locator('#confirmDialog').waitFor({state:'hidden'});
   assert.equal((await state(failure)).episodes[77].rating,'minus');
