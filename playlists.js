@@ -100,7 +100,7 @@ export function movePlaylistEpisode(id,nr,direction) { const playlist = appState
 export function playlistStats(episodes) {
   const total = episodes.length; const heard = episodes.filter((episode) => appState.user.episodes?.[episode.nr]?.heard).length;
   const duration = episodes.reduce((sum,episode) => sum + (Number(episode.durationMin) || 0),0); const remaining = episodes.filter((episode) => !appState.user.episodes?.[episode.nr]?.heard).reduce((sum,episode) => sum + (Number(episode.durationMin) || 0),0);
-  return { total,heard,duration,remaining };
+  return { total,heard,duration,remaining,unknown:episodes.filter(e=>!(Number(e.durationMin)>0)).length,unknownRemaining:episodes.filter(e=>!appState.user.episodes?.[e.nr]?.heard&&!(Number(e.durationMin)>0)).length };
 }
 function proposalSignature(values=[]) {
   return [...new Set(values.map(Number).filter(Number.isFinite))].sort((a,b)=>a-b).join(',');

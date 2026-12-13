@@ -2454,3 +2454,11 @@ html{
 
 /* Hörprofil: letzte Karte nutzt die volle Zeile, statt eine leere Spalte zu lassen. */
 .fk-profile-taste-grid>div:last-child:nth-child(odd){grid-column:1/-1}.fk-profile-taste-grid>div{align-content:start}.fk-profile-taste-grid strong{line-height:1.35}
+
+/* Quality: narrow screens and long names */
+#rankingMode { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%; }
+#rankingMode button { min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:4px; }
+#playlistDialogTitle,.fk-inline-heading,.fk-inline-heading h2,.fk-inline-desc,.fk-inline-desc p { min-width:0;overflow-wrap:anywhere; }
+.fk-inline-heading h2,.fk-inline-desc p { flex:1; }
+.profile-stats>.profile-stat:last-child:nth-child(odd) { grid-column:1/-1; }
+@media (max-width:360px){ #rankingMode button{font-size:11px;} }

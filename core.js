@@ -126,10 +126,9 @@ function normalizeHistory(rawHistory = [], episodes = {}) {
     const nr = Number(typeof item === 'object' ? item.nr ?? item.number ?? item.episodeNr : item); if (!Number.isFinite(nr)) continue;
     const sourceAt = typeof item === 'object' ? item.at || item.heardAt || item.date || item.timestamp : episodes[nr]?.heardAt;
     const at = sourceAt && !Number.isNaN(new Date(sourceAt).getTime()) ? new Date(sourceAt).toISOString() : nowIso();
-    const key = `${nr}|${at}`; if (seen.has(key)) continue; seen.add(key);
-    result.push({ id: typeof item === 'object' && item.id ? String(item.id) : uid('listen'), nr, at });
+    const id = typeof item === 'object' && item.id ? String(item.id) : `legacy-${nr}-${at}`; if(seen.has(id))continue;seen.add(id);result.push({id,nr,at});
   }
-  return result.sort((a,b) => new Date(b.at) - new Date(a.at)).slice(0,3000);
+  return result.sort((a,b) => new Date(b.at) - new Date(a.at));
 }
 export function defaultUser() {
   return {
@@ -202,7 +201,7 @@ export function normalizeUser(raw = {}) {
   };
   for (const [nr,status] of Object.entries(user.episodes)) {
     if (status.heard && status.heardAt && !user.history.some((item) => item.nr === Number(nr))) {
-      user.history.push({ id: uid('listen'), nr: Number(nr), at: status.heardAt });
+      user.history.push({ id: `legacy-${nr}-${status.heardAt}`, nr: Number(nr), at: status.heardAt });
     }
   }
   if(!rawSettings.filters?.group){const old=rawSettings.filters?.collection||'all';user.settings.filters.group=old==='main'?'main':old==='all'?'central':'all';if(old==='main')user.settings.filters.collection='all';}
@@ -220,16 +219,78 @@ export function normalizeUser(raw = {}) {
   }
   return user;
 }
-export async function loadUser() {
-  let raw = await dbGet(USER_KEY);
-  if (!raw) {
-    for (const key of LEGACY_USER_KEYS) { raw = await dbGet(key); if (raw) break; }
+const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const objectData=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+export function mergeLocalChanges(base,local,latest,path='') {
+  if(sameData(base,local))return cloneUserData(latest);
+  if(sameData(base,latest))return cloneUserData(local);
+  if(Array.isArray(base)&&Array.isArray(local)&&Array.isArray(latest)){
+    if(path==='history'||path==='playlists'){
+      const bm=new Map(base.map(v=>[v.id,v])),lm=new Map(local.map(v=>[v.id,v])),rm=new Map(latest.map(v=>[v.id,v]));
+      for(const id of new Set([...bm.keys(),...lm.keys()])){
+        if(sameData(bm.get(id),lm.get(id)))continue;
+        if(!lm.has(id))rm.delete(id);
+        else rm.set(id,mergeLocalChanges(bm.get(id),lm.get(id),rm.get(id),path+'.item'));
+      }
+      return [...rm.values()];
+    }
+    if(['pinned','settings.queue','settings.hiddenRecommendations'].includes(path)){
+      const removed=new Set(base.filter(v=>!local.includes(v)));
+      const additions=latest.filter(v=>!base.includes(v)&&!local.includes(v));
+      return [...new Set([...local.filter(v=>!base.includes(v)||latest.includes(v)),...additions])].filter(v=>!removed.has(v));
+    }
   }
-  appState.user = normalizeUser(raw || {}); await dbSet(USER_KEY, appState.user); return appState.user;
+  if(objectData(local)&&objectData(latest)&&(objectData(base)||base===undefined)){
+    const out=cloneUserData(latest),b=base||{};
+    for(const k of new Set([...Object.keys(b),...Object.keys(local)])){
+      if(['__proto__','constructor','prototype'].includes(k))continue;
+      if(sameData(b[k],local[k]))continue;
+      if(!Object.hasOwn(local,k))delete out[k];
+      else out[k]=mergeLocalChanges(b[k],local[k],latest[k],path?path+'.'+k:k);
+    }
+    return out;
+  }
+  return cloneUserData(local);
 }
-let saveTimer;
+export function reconcileHistory(user){
+  const counts=new Map();
+  for(const item of user.history){const old=counts.get(item.nr);counts.set(item.nr,{count:(old?.count||0)+1,at:!old||item.at>old.at?item.at:old.at});}
+  for(const [nr,entry] of counts){const status=user.episodes[nr]||(user.episodes[nr]=normalizeEpisodeState({}));status.heard=true;status.listenCount=Math.max(entry.count,Number(status.listenCount)||0);if(!status.heardAt||entry.at>status.heardAt)status.heardAt=entry.at;}
+  user.history.sort((a,b)=>new Date(b.at)-new Date(a.at));return user;
+}
+export function completionPercent(heard,total){if(!total||!heard)return 0;if(heard>=total)return 100;return Math.min(99.9,Math.max(0.1,Math.round(heard/total*1000)/10));}
+const EPOCH_KEY='userWriteEpoch',RECOVERY_KEY='userRecoveryBeforeReplace',NOTE_PREFIX='fallkartei-note-draft:';
+let localBaseline=null,localEpoch=0,writeQueue=Promise.resolve(),pendingWrites=0,writeChannel=null;
+function storageFailure(error){console.error(error);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-storage-error',{detail:String(error?.message||error)}));}
+async function userTransaction(transform){
+  const db=await openDB();return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE_NAME,'readwrite'),store=tx.objectStore(STORE_NAME);
+    let result,failure;const current=store.get(USER_KEY),epoch=store.get(EPOCH_KEY);
+    epoch.onsuccess=()=>{try{result=transform(current.result,Number(epoch.result)||0,store);if(result.write)store.put(result.user,USER_KEY);}catch(e){failure=e;tx.abort();}};
+    tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(failure||tx.error);tx.onabort=()=>reject(failure||tx.error||new Error('Speicherung abgebrochen.'));
+  });
+}
+function noteDrafts(user){
+  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith(NOTE_PREFIX))continue;const draft=JSON.parse(localStorage.getItem(key));if(draft.epoch!==localEpoch||!Number.isFinite(draft.nr))continue;const st=user.episodes[draft.nr]||(user.episodes[draft.nr]=normalizeEpisodeState({}));if(!st.updatedAt||draft.at>=st.updatedAt){st.note=draft.note;st.updatedAt=draft.at;}}}catch(error){storageFailure(error);}return user;
+}
+async function synchronizeUser(){
+  if(pendingWrites||appState.debugArchivePreview||!localBaseline||!sameData(appState.user,localBaseline))return;
+  const previous=appState.user;const result=await userTransaction((raw,epoch)=>({user:normalizeUser(raw||{}),epoch,write:false}));
+  if(pendingWrites||appState.user!==previous||!sameData(appState.user,localBaseline))return;
+  if(result.epoch!==localEpoch){storageFailure(new Error('Daten wurden in einem anderen Tab ersetzt. Bitte neu laden.'));return;}
+  if(!sameData(result.user,appState.user)){appState.user=result.user;localBaseline=cloneUserData(result.user);if(typeof window!=='undefined')window.dispatchEvent(new Event('fallkartei-user-synced'));}
+}
+export async function loadUser() {
+  let legacy=null;
+  if(!await dbGet(USER_KEY)){for(const key of LEGACY_USER_KEYS){legacy=await dbGet(key);if(legacy)break;}}
+  const result=await userTransaction((raw,epoch)=>{localEpoch=epoch;return {user:reconcileHistory(noteDrafts(normalizeUser(raw||legacy||{}))),epoch,write:true};});
+  appState.user=result.user;localBaseline=cloneUserData(result.user);localEpoch=result.epoch;
+  if(typeof window!=='undefined'&&!writeChannel){if(typeof BroadcastChannel==='function'){writeChannel=new BroadcastChannel('fallkartei-user');writeChannel.onmessage=()=>synchronizeUser().catch(storageFailure);}window.addEventListener('focus',()=>synchronizeUser().catch(storageFailure));}
+  return appState.user;
+}
 let archiveDebugUserSnapshot=null;
 function cloneUserData(value) {
+  if(value===undefined)return undefined;
   if(typeof structuredClone==='function') return structuredClone(value);
   return JSON.parse(JSON.stringify(value));
 }
@@ -245,17 +306,29 @@ export function endArchiveDebugSession() {
   appState.debugArchivePreview=false;
   return appState.user;
 }
-export function saveUser(immediate = false) {
-  if (!appState.user || appState.debugArchivePreview) return Promise.resolve();
-  appState.user.version = APP_VERSION;
-  appState.user.updatedAt = nowIso();
-  const snapshot=cloneUserData(appState.user);
-  clearTimeout(saveTimer);
-  if (immediate) return dbSet(USER_KEY,snapshot);
-  return new Promise((resolve) => {
-    saveTimer = setTimeout(() => dbSet(USER_KEY,snapshot).then(resolve).catch((error) => { console.error(error); resolve(); }), 100);
+export function saveUser(immediate=false,{replace=false}={}) {
+  if(!appState.user||appState.debugArchivePreview)return Promise.resolve();
+  appState.user.version=APP_VERSION;appState.user.updatedAt=nowIso();
+  const snapshot=cloneUserData(appState.user);pendingWrites++;
+  const job=writeQueue.then(async()=>{
+    const result=await userTransaction((raw,epoch,store)=>{
+      if(epoch!==localEpoch)throw new Error('Daten wurden in einem anderen Tab ersetzt. Bitte neu laden.');
+      let user;
+      if(replace){store.put({at:nowIso(),data:raw||defaultUser()},RECOVERY_KEY);store.put(epoch+1,EPOCH_KEY);user=snapshot;}
+      else user=mergeLocalChanges(localBaseline||defaultUser(),snapshot,raw?normalizeUser(raw):defaultUser());
+      user=reconcileHistory(user);user.version=APP_VERSION;
+      return {user,epoch:replace?epoch+1:epoch,write:true};
+    });
+    localEpoch=result.epoch;
+    if(pendingWrites===1&&sameData(appState.user,snapshot)){appState.user=result.user;localBaseline=cloneUserData(result.user);}
+    else localBaseline=snapshot;
+    writeChannel?.postMessage({updated:true});return result.user;
   });
+  const settled=job.finally(()=>{pendingWrites--;});
+  writeQueue=settled.catch(storageFailure);return settled;
 }
+export async function flushUser(){await writeQueue;return appState.user;}
+export async function recoverPersonalData(){const backup=await dbGet(RECOVERY_KEY);return backup?.data||null;}
 function createArchiveCode(settings) {
   const total=Math.max(0,Number(settings.archiveUnlockTotal)||0);
   const source=`${settings.archiveUnlockedAt||''}|${total}|DIE-FALLKARTEI`;
@@ -387,7 +460,13 @@ export function setRating(nr, rating) {
   if (status.heard) removeCompletedFromQueue(nr);
   status.updatedAt = nowIso(); saveUser(); return status;
 }
-export function setNote(nr,note) { const status = episodeState(nr); status.note = String(note ?? '').slice(0,10000); status.updatedAt = nowIso(); saveUser(); return status; }
+export function setNote(nr,note) {
+  const status=episodeState(nr);status.note=String(note??'').slice(0,10000);status.updatedAt=nowIso();
+  const key=NOTE_PREFIX+Number(nr),draft=JSON.stringify({nr:Number(nr),note:status.note,at:status.updatedAt,epoch:localEpoch});
+  if(!appState.debugArchivePreview){try{localStorage.setItem(key,draft);}catch(error){storageFailure(error);}}
+  const saved=saveUser(true);saved.then(()=>{try{if(localStorage.getItem(key)===draft)localStorage.removeItem(key);}catch(error){storageFailure(error);}},()=>{});
+  return saved;
+}
 export function togglePinned(nr) {
   const number = Number(nr); const list = appState.user.pinned; const index = list.indexOf(number);
   if (index >= 0) list.splice(index,1); else list.unshift(number); saveUser(); return index < 0;
