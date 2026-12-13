@@ -186,6 +186,20 @@ try{
   await failure.evaluate(async path=>{const c=await import(path);for(const d of c.pendingRecovery())c.discardRecoveryDraft(d);},corePath);
   await parallel.close();
   console.log('PASS two tabs recovering the same mixed draft preserve both outcomes');
+  // LocalStorage can fail after IndexedDB already committed safe fields. A
+  // persisted receipt must prevent replay even if a newer value equals the old base.
+  await failure.evaluate(async path=>{const c=await import(path);await c.setNote(14,'base 14');await c.setNote(15,'base 15');const base=structuredClone(c.appState.user),local=structuredClone(base);local.episodes[14].note='draft 14';local.episodes[15].note='draft 15';localStorage.setItem('fallkartei-v2-unsaved:receipt-test',JSON.stringify({epoch:await c.dbGet('userWriteEpochV2')||0,base,local}));await c.setNote(14,'new 14');},corePath);
+  const localFailure=await failure.evaluate(async path=>{const c=await import(path),original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='fallkartei-v2-unsaved:receipt-test')throw new DOMException('Draft narrowing failed','QuotaExceededError');return original.apply(this,arguments);};try{await c.retryPendingRecovery();return false;}catch{return true;}finally{Storage.prototype.setItem=original;}},corePath);
+  assert.equal(localFailure,true);assert.equal((await state(failure)).episodes[15].note,'draft 15');
+  await failure.evaluate(async path=>{await (await import(path)).setNote(15,'base 15');},corePath);
+  await failure.reload();await loaded(failure);
+  await failure.locator('#retryStorage').click();await failure.locator('#confirmDialog').waitFor({state:'visible'});
+  assert.match(await failure.locator('#confirmText').textContent(),/new 14.*draft 14/s);
+  assert.equal((await state(failure)).episodes[15].note,'base 15');
+  await failure.locator('#confirmAccept').click();await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
+  assert.equal((await state(failure)).episodes[15].note,'base 15');
+  console.log('PASS durable recovery receipt prevents replay after failed draft narrowing');
+
 
   const atomic=await migration.newPage();await atomic.goto(url);await loaded(atomic);
   for(const mode of ['reset','replace','merge']){

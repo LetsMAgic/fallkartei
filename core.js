@@ -388,14 +388,23 @@ function narrowRecoveryDraft(d,remaining){
 export async function retryPendingRecovery(){
   const drafts=pendingRecovery(),blocked=[];let restored=0;
   for(const d of drafts){
-    let plan;
-    const committed=await commitUserChange(current=>{
-      if(d.epoch!==localEpoch)throw conflictError('Der Entwurf gehört zu einem älteren Profil.');
-      plan=planRecovery(d.base,d.local,current);return plan.next;
-    },{allowFailedWrite:true});
+    let plan,remaining;
+    const recoveryKey=d.key===null?null:'recoveryReceipt:'+d.key;
+    await commitUserChange((current,{store,receipt,epoch})=>{
+      if(d.epoch!==epoch)throw conflictError('Der Entwurf gehört zu einem älteren Profil.');
+      if(d.key!==null&&localStorage.getItem(d.key)!==d.raw)throw conflictError('Der Entwurf wurde inzwischen geändert. Bitte prüfe ihn erneut.');
+      if(receipt&&receipt.epoch!==epoch)throw conflictError('Der Entwurf gehört zu einem älteren Profil.');
+      // The key is unique to one failed write. A prior receipt is authoritative,
+      // including after a crash or a failed LocalStorage update.
+      const source=receipt?receipt.remaining:d;
+      plan=source?planRecovery(source.base,source.local,current):{next:current,safe:[],held:[]};
+      remaining=plan.held.length?residualRecovery(plan.next,plan.held):null;
+      if(recoveryKey)store.put({epoch,remaining},recoveryKey);
+      return plan.next;
+    },{allowFailedWrite:true,recoveryKey});
     restored+=plan.safe.length;
     if(plan.held.length){
-      const residual=narrowRecoveryDraft(d,residualRecovery(committed,plan.held));
+      const residual=narrowRecoveryDraft(d,remaining);
       blocked.push({draft:residual,conflicts:plan.held});
     }else if(!discardRecoveryDraft(d))throw new Error('Änderungen wurden gespeichert. Der Entwurf konnte nicht entfernt werden und bleibt zur Sicherheit erhalten.');
   }
@@ -404,11 +413,11 @@ export async function retryPendingRecovery(){
 }
 function storageFailure(error){console.error(error);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-storage-error',{detail:{name:error?.name||'Error',message:String(error?.message||error),atomic:Boolean(error?.atomic),volatile:hasVolatileRecovery()}}));}
 function transactionError(error){return error instanceof Error||error instanceof DOMException?error:new Error(error?.message||'Speicherung abgebrochen.');}
-async function userTransaction(transform){
+async function userTransaction(transform,extraKey=null){
   const db=await openDB();return new Promise((resolve,reject)=>{
     const tx=db.transaction(STORE_NAME,'readwrite'),store=tx.objectStore(STORE_NAME);
-    let result,failure;const current=store.get(USER_KEY),epoch=store.get(EPOCH_KEY),legacy=store.get(LEGACY_USER_KEY);
-    legacy.onsuccess=()=>{try{result=transform(current.result,Number(epoch.result)||0,store,legacy.result);if(result.write)store.put(result.user,USER_KEY);}catch(e){failure=transactionError(e);try{tx.abort();}catch{}}};
+    let result,failure;const current=store.get(USER_KEY),epoch=store.get(EPOCH_KEY),legacy=store.get(LEGACY_USER_KEY),extra=extraKey?store.get(extraKey):null;
+    (extra||legacy).onsuccess=()=>{try{result=transform(current.result,Number(epoch.result)||0,store,legacy.result,extra?.result);if(result.write)store.put(result.user,USER_KEY);}catch(e){failure=transactionError(e);try{tx.abort();}catch{}}};
     tx.oncomplete=()=>resolve(result);tx.onerror=event=>{failure=failure||event.target?.error||tx.error;};tx.onabort=()=>reject(transactionError(failure||tx.error));
   });
 }
@@ -461,7 +470,7 @@ export function endArchiveDebugSession() {
 }
 // Staged mutations are built from the committed snapshot inside the write transaction.
 // A failed destructive operation is never exposed to appState or queued for retry.
-export async function commitUserChange(transform,{replace=false,allowFailedWrite=false}={}){
+export async function commitUserChange(transform,{replace=false,allowFailedWrite=false,recoveryKey=null}={}){
   if(atomicPending)throw conflictError('Ein anderer Speichervorgang läuft bereits.');
   if(appState.debugArchivePreview)throw conflictError('Dieser Vorgang ist in der Vorschau nicht möglich.');
   atomicPending=true;
@@ -471,14 +480,14 @@ export async function commitUserChange(transform,{replace=false,allowFailedWrite
     if(lastWriteError&&!allowFailedWrite)throw lastWriteError;
     pendingWrites++;
     try{
-      const result=await userTransaction((raw,epoch,store)=>{
+      const result=await userTransaction((raw,epoch,store,legacy,receipt)=>{
         if(epoch!==localEpoch)throw conflictError('Daten wurden in einem anderen Tab ersetzt. Bitte neu laden.');
         const current=reconcileHistory(normalizeUser(raw||{}));
-        const user=reconcileHistory(normalizeUser(transform(cloneUserData(current))));
+        const user=reconcileHistory(normalizeUser(transform(cloneUserData(current),{store,receipt,epoch})));
         user.version=APP_VERSION;user.updatedAt=nowIso();
         if(replace){store.put({at:nowIso(),data:raw||defaultUser()},RECOVERY_KEY);store.put(epoch+1,EPOCH_KEY);}
         return {user,epoch:replace?epoch+1:epoch,write:true};
-      });
+      },recoveryKey);
       localEpoch=result.epoch;localBaseline=cloneUserData(result.user);appState.user=result.user;
       lastWriteError=null;writeChannel?.postMessage({updated:true});
       if(typeof window!=='undefined')window.dispatchEvent(new Event('fallkartei-user-synced'));
