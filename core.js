@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.7.2';
+export const APP_VERSION = '1.7.3';
 // Der bisherige Datenbankname bleibt absichtlich erhalten, damit vorhandene lokale Daten übernommen werden.
 export const DB_NAME = 'ddf-tracker';
 export const DB_VERSION = 1;
@@ -321,14 +321,46 @@ function keepFailedWrite(base,local){
 }
 export function hasVolatileRecovery(){return Boolean(volatileRecovery);}
 export function pendingRecovery(){const result=volatileRecovery&&volatileRecovery.epoch===localEpoch?[{...volatileRecovery,key:null,raw:null}]:[];try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith(FAILED_PREFIX))continue;const raw=localStorage.getItem(key),v=JSON.parse(raw);if(v.epoch===localEpoch&&v.base&&v.local)result.push({key,raw,...v});}}catch(error){console.warn(error);}return result;}
-export async function retryPendingRecovery(){const drafts=pendingRecovery();for(const d of drafts){const next=mergeLocalChanges(d.base,d.local,appState.user);appState.user=next;await saveUser(true);if(d.key===null)volatileRecovery=null;else try{if(localStorage.getItem(d.key)===d.raw)localStorage.removeItem(d.key);}catch{}}if(!drafts.length)await saveUser(true);return appState.user;}
+// Recovery is deliberately stricter than ordinary concurrent editing: never
+// replay a stale draft over a field that has since been changed successfully.
+export function recoveryConflicts(base,draft,current,path=''){
+  if(sameData(base,draft)||sameData(base,current)||sameData(draft,current))return [];
+  if(path==='updatedAt'||path==='version'||path.endsWith('.updatedAt'))return [];
+  if(objectData(draft)&&objectData(current)&&(base===undefined||objectData(base))){
+    const old=base||{};return [...new Set([...Object.keys(old),...Object.keys(draft)])].filter(k=>!['__proto__','constructor','prototype'].includes(k)).flatMap(k=>recoveryConflicts(old[k],draft[k],current[k],path?path+'.'+k:k));
+  }
+  return [{path,current:cloneUserData(current),draft:cloneUserData(draft)}];
+}
+export function discardRecoveryDraft(d){
+  if(d.epoch!==localEpoch)return false;
+  if(d.key===null){if(!volatileRecovery||!sameData(d.local,volatileRecovery.local)||!sameData(d.base,volatileRecovery.base))return false;volatileRecovery=null;}
+  else{try{if(localStorage.getItem(d.key)!==d.raw)return false;localStorage.removeItem(d.key);}catch{return false;}}
+  if(!pendingRecovery().length)lastWriteError=null;
+  return true;
+}
+export async function retryPendingRecovery(){
+  const drafts=pendingRecovery();
+  for(const d of drafts){
+    await commitUserChange(current=>{
+      if(d.epoch!==localEpoch)throw conflictError('Der Entwurf gehört zu einem älteren Profil.');
+      const conflicts=recoveryConflicts(d.base,d.local,current);
+      if(conflicts.length){const error=conflictError('Der gespeicherte Stand hat sich seit dem Entwurf geändert.');error.name='RecoveryConflictError';error.conflicts=conflicts;error.draft=d;throw error;}
+      const next=mergeLocalChanges(d.base,d.local,current);
+      for(const [nr,status] of Object.entries(next.episodes||{}))if(!sameData(status,current.episodes?.[nr]))status.updatedAt=nowIso();
+      return next;
+    },{allowFailedWrite:true});
+    discardRecoveryDraft(d);
+  }
+  return appState.user;
+}
 function storageFailure(error){console.error(error);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-storage-error',{detail:{name:error?.name||'Error',message:String(error?.message||error),atomic:Boolean(error?.atomic),volatile:hasVolatileRecovery()}}));}
+function transactionError(error){return error instanceof Error||error instanceof DOMException?error:new Error(error?.message||'Speicherung abgebrochen.');}
 async function userTransaction(transform){
   const db=await openDB();return new Promise((resolve,reject)=>{
     const tx=db.transaction(STORE_NAME,'readwrite'),store=tx.objectStore(STORE_NAME);
     let result,failure;const current=store.get(USER_KEY),epoch=store.get(EPOCH_KEY),legacy=store.get(LEGACY_USER_KEY);
-    legacy.onsuccess=()=>{try{result=transform(current.result,Number(epoch.result)||0,store,legacy.result);if(result.write)store.put(result.user,USER_KEY);}catch(e){failure=e;tx.abort();}};
-    tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(failure||tx.error);tx.onabort=()=>reject(failure||tx.error||new Error('Speicherung abgebrochen.'));
+    legacy.onsuccess=()=>{try{result=transform(current.result,Number(epoch.result)||0,store,legacy.result);if(result.write)store.put(result.user,USER_KEY);}catch(e){failure=transactionError(e);try{tx.abort();}catch{}}};
+    tx.oncomplete=()=>resolve(result);tx.onerror=event=>{failure=failure||event.target?.error||tx.error;};tx.onabort=()=>reject(transactionError(failure||tx.error));
   });
 }
 function noteDrafts(user){
@@ -380,14 +412,14 @@ export function endArchiveDebugSession() {
 }
 // Staged mutations are built from the committed snapshot inside the write transaction.
 // A failed destructive operation is never exposed to appState or queued for retry.
-export async function commitUserChange(transform,{replace=false}={}){
+export async function commitUserChange(transform,{replace=false,allowFailedWrite=false}={}){
   if(atomicPending)throw conflictError('Ein anderer Speichervorgang läuft bereits.');
   if(appState.debugArchivePreview)throw conflictError('Dieser Vorgang ist in der Vorschau nicht möglich.');
   atomicPending=true;
   if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-atomic-busy',{detail:true}));
   try{
     await writeQueue;
-    if(lastWriteError)throw lastWriteError;
+    if(lastWriteError&&!allowFailedWrite)throw lastWriteError;
     pendingWrites++;
     try{
       const result=await userTransaction((raw,epoch,store)=>{
@@ -404,7 +436,7 @@ export async function commitUserChange(transform,{replace=false}={}){
       return result.user;
     }finally{pendingWrites--;}
   }catch(error){
-    if(error?.name!=='ConflictError'){error.atomic=true;storageFailure(error);}
+    if(!['ConflictError','RecoveryConflictError'].includes(error?.name)){const normalized=transactionError(error);normalized.atomic=true;storageFailure(normalized);throw normalized;}
     throw error;
   }finally{atomicPending=false;if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-atomic-busy',{detail:false}));}
 }

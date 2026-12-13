@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.7.3 – Sichere Wiederherstellung
+
+- Ältere Wiederherstellungsentwürfe überschreiben keine neueren gespeicherten Änderungen.
+- Verständliche Meldungen bei Transaktionsabbruch, strengere Prüfung und optimierte Rückmeldungen.
+
 ## 1.7.2 – Zuverlässige Datentransaktionen
 
 - Import und Reset erst nach erfolgreicher atomarer Speicherung übernehmen.

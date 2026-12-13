@@ -28,7 +28,7 @@ export function parseBackupText(text) {
   const entries=Array.isArray(states)?states.map(v=>[v?.nr??v?.number,v]):Object.entries(states);
   const statusFields=['heard','gehoert','listened','rating','bewertung','vote','heardAt','lastHeardAt','gehoertAm','listenCount','heardCount','count','note','notes','notiz','updatedAt'];
   const heardFlags=['heard','gehoert','listened'],ratingFields=['rating','bewertung','vote'],noteFields=['note','notes','notiz'],countFields=['listenCount','heardCount','count'];
-  const heardByNr=new Map(),countByNr=new Map(),seenNr=new Set();
+  const heardByNr=new Map(),countByNr=new Map(),dateByNr=new Map(),seenNr=new Set();
   for(const [nr,value] of entries){
     if(!validNr(nr)||!object(value)||seenNr.has(Number(nr))||!statusFields.some(k=>Object.hasOwn(value,k)))fail();seenNr.add(Number(nr));
     for(const k of heardFlags)if(Object.hasOwn(value,k)&&typeof value[k]!=='boolean')fail();
@@ -39,7 +39,7 @@ export function parseBackupText(text) {
     const heard=value.heard??value.gehoert??value.listened,count=value.listenCount??value.heardCount??value.count;
     if(heard===false&&(Number(count)>0||ratingFields.some(k=>Object.hasOwn(value,k)&&value[k]!==null)||['heardAt','lastHeardAt','gehoertAm'].some(k=>value[k])))fail();
     if(heard===true&&count===0)fail();
-    heardByNr.set(Number(nr),heard);countByNr.set(Number(nr),count);
+    heardByNr.set(Number(nr),heard);countByNr.set(Number(nr),count);dateByNr.set(Number(nr),value.heardAt||value.lastHeardAt||value.gehoertAm||null);
   }
   if(Object.hasOwn(candidate,'settings')&&!object(candidate.settings))fail();
   for(const k of ['playlists','history','listenHistory','pinned','favorites'])if(Object.hasOwn(candidate,k)&&!Array.isArray(candidate[k]))fail();
@@ -48,7 +48,9 @@ export function parseBackupText(text) {
   for(const item of candidate.history||candidate.listenHistory||[]){
     const nr=Number(object(item)?item.nr??item.number??item.episodeNr:item);
     if(!validNr(nr)||heardByNr.get(nr)===false)fail();
-    if(object(item)){const at=item.at??item.heardAt??item.date??item.timestamp;if(at!=null&&Number.isNaN(new Date(at).getTime()))fail();
+    const at=object(item)?(item.at??item.heardAt??item.date??item.timestamp??dateByNr.get(nr)):dateByNr.get(nr);
+    if(at==null||Number.isNaN(new Date(at).getTime()))throw new Error('Das Backup enthält einen Hörtermin ohne gültigen Zeitpunkt. Keine Daten wurden übernommen.');
+    if(object(item)){
       if(item.id!=null){if(typeof item.id!=='string'||!item.id)fail();if(eventIds.has(item.id)&&eventIds.get(item.id)!==JSON.stringify(item))fail();if(eventIds.has(item.id))continue;eventIds.set(item.id,JSON.stringify(item));}}
     eventCounts.set(nr,(eventCounts.get(nr)||0)+1);
   }

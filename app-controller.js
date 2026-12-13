@@ -1,6 +1,6 @@
 import {
   APP_VERSION, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, AVAILABILITY_LABELS, episodeCategory, episodeCategoryLabel, episodeGroup, episodeAvailability, storyKey, knownStoryKeys, matchesDiscovery, matchesArchiveGroup, matchesEpisodeCollection, matchesEpisodeTags, normalizeTagFilter, recommendableEpisode, STREAMING_SERVICES, appState, RATING_LABELS, RATING_ORDER, activityCount, addListen, addManyToQueue, availableEpisode, beginArchiveDebugSession, completionEligibleEpisode,
-  cleanProfileName, completionPercent, mergeLocalChanges, mergeFavoriteSlots, syncUser, flushUser, commitUserChange, noteConflictRevision, hasVolatileRecovery, recoverPersonalData, clearRecoveryData, recoverLegacyData, pendingRecovery, retryPendingRecovery, resolveNoteConflict, downloadBlob, esc, formatDate, formatDuration, formatRelativeDate, getArchiveCode, getEpisode, loadUser, moveQueueItem, nowIso, persistFilters,
+  cleanProfileName, completionPercent, mergeLocalChanges, mergeFavoriteSlots, syncUser, flushUser, commitUserChange, noteConflictRevision, hasVolatileRecovery, recoverPersonalData, clearRecoveryData, recoverLegacyData, pendingRecovery, retryPendingRecovery, discardRecoveryDraft, resolveNoteConflict, downloadBlob, esc, formatDate, formatDuration, formatRelativeDate, getArchiveCode, getEpisode, loadUser, moveQueueItem, nowIso, persistFilters,
   endArchiveDebugSession, normalizeText, profileInitials, profileRatingCount, removeFromQueue, removeListen, resetRuntimeState, saveUser, setArchiveShareStyle, setHeard, setNote, setRating, setStoredFilters,
   togglePinned, toggleQueue, unlockArchiveDossier, unlockFourthQuestionMark,
 } from './core.js';
@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.7.3':{title:'Sichere Wiederherstellung',intro:'Neuere gespeicherte Änderungen sind vor älteren Entwürfen geschützt.',items:[['Wiederherstellung','Konflikte werden vor dem Speichern geprüft.'],['Stabilität','Abgebrochene Speichertransaktionen werden verständlich gemeldet.']]},
   '1.7.2':{title:'Zuverlässige Datentransaktionen',intro:'Persönliche Daten werden erst nach erfolgreicher Speicherung übernommen.',items:[['Sicherheit','Import und Reset werden atomar übernommen oder vollständig abgebrochen.'],['Konflikte','Neuere Notizfassungen bleiben bei einer veralteten Auswahl geschützt.'],['Bedienung','Verbesserte Validierung und kompaktere Hinweise.']]},
   '1.7.1':{title:'Datensicherheit und Zuverlässigkeit',intro:'Robustere Migration, parallele Bearbeitung und Updateprüfung.',items:[['Daten','Ein eigenständiger Datenspeicher schützt neue Änderungen vor alten Versionen.'],['Listen','Unabhängige Ergänzungen und Favoritenplätze werden getrennt zusammengeführt.'],['Bedienung','Kleine Korrekturen bei Anzeigen und Rückmeldungen.']]},
   '1.7.0':{title:'Quality & Reliability',intro:'Zuverlässigere Datenspeicherung, klarere Bedienung und stabilere Aktualisierungen.',items:[['Deine Daten','Notizen, Verlauf und Sicherungen werden robuster verarbeitet.'],['Suche & Profil','Präzisere Suche, korrekte Fortschrittswerte und aussagekräftigere Favoriten.'],['Bedienung','Verbesserte Ansichten auf kleinen Displays, besserer Fokus und Bildexport.']]},
@@ -107,8 +108,11 @@ function mountToastLayer() {
   const node=$('toast');
   if(!node) return;
   const dialog=topOpenDialog();
-  const target=dialog||document.body;
-  if(node.parentElement!==target) target.append(node);
+  const inline=dialog?.classList.contains('sheet-dialog')&&node.dataset.type==='default'&&!node.classList.contains('has-action');
+  const target=inline?dialog:dialog||document.body;
+  if(inline){const body=dialog.querySelector('.dialog-body');if(body&&node.nextElementSibling!==body)dialog.insertBefore(node,body);else if(!body&&node.parentElement!==target)target.append(node);}
+  else if(node.parentElement!==target||node.classList.contains('inline-toast'))target.append(node);
+  node.classList.toggle('inline-toast',Boolean(inline));
   node.classList.toggle('in-dialog',Boolean(dialog));
 }
 function hideToast(token=null) {
@@ -118,7 +122,7 @@ function hideToast(token=null) {
   node.classList.add('hidden');
   node.classList.remove('has-action');
   if(node.parentElement!==document.body) document.body.append(node);
-  node.classList.remove('in-dialog');
+  node.classList.remove('in-dialog','inline-toast');
 }
 function toast(message,type='default',action=null) {
   const node=$('toast');
@@ -2029,7 +2033,7 @@ function bindDelegatedEvents() {
     const quickRating=event.target.closest('[data-quick-rating]'); if(quickRating){const episode=appState.quickRateQueue[appState.quickRateIndex];if(episode){captureQuickRateStep(episode);setRating(episode.nr,quickRating.dataset.quickRating);if(profileRatingCount()%5===0)toast('Dein Geschmacksprofil wurde verbessert.');advanceQuickRate();renderHome();renderRanking();}return;}
     const quickAction=event.target.closest('[data-quick-action]'); if(quickAction){if(quickAction.dataset.quickAction==='back'){restoreQuickRateStep();return;}const episode=appState.quickRateQueue[appState.quickRateIndex];if(!episode)return;captureQuickRateStep(episode);if(quickAction.dataset.quickAction==='unheard'&&statusOf(episode.nr).heard)setHeard(episode.nr,false);advanceQuickRate();renderHome();renderRanking();return;}
     const feedback=event.target.closest('[data-feedback-key]'); if(feedback){adjustFeatureFeedback(feedback.dataset.feedbackKey,Number(feedback.dataset.feedbackDirection));closeDialog('feedbackDialog');pickRecommendation();toast('Deine Präferenz wurde gespeichert.');return;}
-    const importButton=event.target.closest('[data-import-mode]'); if(importButton){const mode=importButton.dataset.importMode;try{if(mode==='replace')await exportBackup({forceDownload:true});await applyImport(appState.importCandidate,mode);}catch(error){toast(error.message||'Import fehlgeschlagen.','error');return;}closeDialog('importDialog');setStoredFilters();populateSelects();renderAll();toast(mode==='replace'?'Backup ersetzt aktuellen Stand.':'Backup wurde zusammengeführt.');return;}
+    const importButton=event.target.closest('[data-import-mode]'); if(importButton){const mode=importButton.dataset.importMode;try{if(mode==='replace')await exportBackup({forceDownload:true});await applyImport(appState.importCandidate,mode);}catch(error){toast(error?.message||'Import abgebrochen. Dein bisheriger Stand bleibt erhalten.','error');return;}closeDialog('importDialog');setStoredFilters();populateSelects();renderAll();toast(mode==='replace'?'Backup ersetzt aktuellen Stand.':'Backup wurde zusammengeführt.');return;}
     const tutorialProfileSave=event.target.closest('[data-tutorial-profile-save]');if(tutorialProfileSave){appState.user.settings.profileName=cleanProfileName($('tutorialProfileName')?.value);appState.user.settings.profileSetupSeen=true;saveUser();renderTutorial(1);return;}
     if(event.target.closest('[data-tutorial-profile-skip]')){appState.user.settings.profileSetupSeen=true;saveUser();renderTutorial(1);return;}
     const tutorialNext=event.target.closest('[data-tutorial-next]'); if(tutorialNext){const step=Number(tutorialNext.dataset.tutorialNext);if(step>=3){appState.user.settings.tutorialCompleted=true;saveUser();closeDialog('tutorialDialog');}else renderTutorial(step+1);return;}
@@ -2382,7 +2386,30 @@ export async function startApp() {
   function emergencyBackup(){const drafts=pendingRecovery(),data=drafts.length?drafts[drafts.length-1].local:appState.user;downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),data},null,2)],{type:'application/json'}),'fallkartei-notfall-backup.json');}
   window.addEventListener('fallkartei-storage-error',e=>showStorageWarning(e.detail));
   if(pendingRecovery().length){$('storageWarningMessage').textContent='Es gibt ungesicherte Änderungen aus einer früheren Sitzung. Du kannst sie erneut speichern oder als Notfall-Backup sichern.';storageWarning.classList.remove('hidden');}
-  $('retryStorage').addEventListener('click',async()=>{try{await retryPendingRecovery();storageWarning.classList.add('hidden');renderAll();toast('Änderungen gespeichert.');}catch(error){showStorageWarning({name:error.name,message:error.message});}});
+  const recoveryValue=(value,path)=>{
+    if(path.endsWith('.rating'))return ({super:'Super',plus:'Plus',neutral:'Neutral',minus:'Minus'})[value]||'Keine Bewertung';
+    if(value===undefined||value===null||value==='')return 'Leer / nicht vorhanden';
+    const str=typeof value==='object'?JSON.stringify(value):String(value);return str.length>180?str.slice(0,177)+'…':str;
+  };
+  $('retryStorage').addEventListener('click',async()=>{
+    const button=$('retryStorage');if(button.disabled)return;button.disabled=true;
+    try{
+      const hadDrafts=pendingRecovery().length>0;await retryPendingRecovery();
+      storageWarning.classList.add('hidden');renderAll();toast(hadDrafts?'Änderungen gespeichert.':'Keine ausstehenden Entwürfe.');
+    }catch(error){
+      if(error?.name==='RecoveryConflictError'){
+        const conflicts=error.conflicts.slice().sort((a,b)=>Number(b.path.endsWith('.rating'))-Number(a.path.endsWith('.rating')));
+        const lines=conflicts.slice(0,8).map(x=>{
+          const match=x.path.match(/^episodes\.(\d+)\.(.+)$/);const label=match?'Folge '+match[1]+' · '+({rating:'Bewertung',note:'Notiz',heard:'Hörstatus'}[match[2]]||match[2]):x.path;
+          return label+': Gespeichert: '+recoveryValue(x.current,x.path)+' / Entwurf: '+recoveryValue(x.draft,x.path);
+        });
+        if(conflicts.length>8)lines.push('Weitere '+(conflicts.length-8)+' Abweichungen.');
+        const discard=await confirmAction({title:'Neuere Änderungen vorhanden',text:'Der aktuelle Stand bleibt unverändert. '+lines.join('\n')+'\nDu kannst den Entwurf behalten und als Notfall-Backup sichern oder ihn ausdrücklich verwerfen. Ein automatisches Überschreiben findet nicht statt.',accept:'Entwurf verwerfen',eyebrow:'Wiederherstellung'});
+        if(discard&&discardRecoveryDraft(error.draft)){if(!pendingRecovery().length)storageWarning.classList.add('hidden');toast('Aktueller Stand bleibt erhalten. Entwurf verworfen.');}
+        else{$('storageWarningMessage').textContent='Der Entwurf wurde nicht übernommen. Dein neuerer Stand bleibt erhalten. Du kannst den Entwurf als Notfall-Backup sichern.';storageWarning.classList.remove('hidden');}
+      }else showStorageWarning({name:error?.name,message:error?.message||'Speicherung abgebrochen.'});
+    }finally{button.disabled=false;}
+  });
   $('emergencyBackup').addEventListener('click',()=>{const drafts=pendingRecovery();if(drafts.length){for(const [index,d] of drafts.entries())downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),data:d.local},null,2)],{type:'application/json'}),'fallkartei-notfall-'+(index+1)+'.json');}else emergencyBackup();});
   window.addEventListener('fallkartei-user-synced',()=>{renderProfileProgress();if($('episodeDialog')?.open&&$('noteConflictArea'))$('noteConflictArea').innerHTML=noteConflictHtml(appState.detailNr);if(!document.querySelector('dialog[open]'))renderAll();else externalRefreshPending=true;});
   setStoredFilters();appState.playlistTab=appState.user.settings.playlistTab||'essentials';populateSelects();bindStaticEvents();setupSheetInteractions();renderAll();
