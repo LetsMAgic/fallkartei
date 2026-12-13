@@ -7,14 +7,19 @@ import {readFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {execFileSync} from 'node:child_process';
 
 const candidate=fileURLToPath(new URL('../',import.meta.url));
 let root=candidate;
-let blocked='';
+let blocked='',corrupt='';
+const legacyCore=execFileSync('git',['show','a229c130bfafa0a69f418d107cc70a17cd688281:core.js'],{cwd:candidate,encoding:'utf8'});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8'};
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    if(pathname==='/legacy-core.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(legacyCore);return;}
+    if(pathname==='/test-blank'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<!doctype html><title>Regression fixture</title>');return;}
+    if(corrupt&&pathname.endsWith(corrupt)){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end('/* fallkartei-build:1.7.1 */');return;}
     if(blocked&&pathname.endsWith(blocked)){res.writeHead(503);res.end('blocked');return;}
     const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
     if(!file.startsWith(resolve(root)+sep)){res.writeHead(403);res.end();return;}
@@ -72,4 +77,49 @@ try{
   await offline.setOffline(true);await p.reload();await loaded(p);
   assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.7.1');console.log('PASS coherent offline build');
   await offline.close();
+
+  // An actual legacy core module remains open while the new app migrates the same database.
+  const migration=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+  await migration.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
+  const old=await migration.newPage();await old.goto(url+'test-blank');
+  await old.evaluate(async()=>{const c=await import('/legacy-core.js');await c.loadUser();c.setRating(1,'plus');await c.saveUser(true);});
+  const modern=await migration.newPage();await detail(modern,87);
+  assert.equal((await state(modern)).episodes[1].rating,'plus');
+  await rate(modern,87);
+  await old.evaluate(async()=>{const c=await import('/legacy-core.js');c.setRating(88,'plus');await c.saveUser(true);});
+  await modern.reload();await loaded(modern);
+  assert.equal((await state(modern)).episodes[87].rating,'plus');
+  await modern.evaluate(async path=>{const c=await import(path);c.appState.user=c.defaultUser();await c.saveUser(true,{replace:true});},corePath);
+  await old.evaluate(async()=>{const c=await import('/legacy-core.js');c.setRating(89,'plus');await c.saveUser(true);});
+  await modern.reload();await loaded(modern);
+  assert.equal(Object.keys((await state(modern)).episodes).length,0);
+  console.log('PASS legacy writes cannot overwrite migration or resurrect reset data');
+  await old.close();
+  await modern.evaluate(async path=>{const c=await import(path);c.appState.user.playlists=[{id:'p',name:'Abend',description:'',episodeNrs:[1,4,50],createdAt:c.nowIso(),updatedAt:c.nowIso(),generated:false}];c.appState.user.settings.profileFavoriteNrs=[1,5,9];await c.saveUser(true);},corePath);
+  const tabs=await Promise.all(Array.from({length:5},async()=>{const p=await migration.newPage();await p.goto(url);await loaded(p);return p;}));
+  await Promise.all(tabs.map((p,i)=>p.evaluate(async({path,n})=>{const c=await import(path),lists=await import('/build/1.7.1/playlists.js');lists.addEpisodeToPlaylist('p',n);await c.flushUser();},{path:corePath,n:[2,3,6,7,8][i]})));
+  assert.deepEqual((await state(modern)).playlists[0].episodeNrs.slice().sort((a,b)=>a-b),[1,2,3,4,6,7,8,50]);
+  console.log('PASS five simultaneous playlist additions');
+  await Promise.all(tabs.slice(0,2).map((p,i)=>p.evaluate(async({path,i})=>{const c=await import(path);c.appState.user.settings.profileFavoriteNrs[i]=[2,3][i];await c.saveUser(true);},{path:corePath,i})));
+  assert.deepEqual((await state(modern)).settings.profileFavoriteNrs,[2,3,9]);
+  console.log('PASS independent favorite slots');
+  await Promise.all(tabs.slice(0,2).map(p=>rate(p,21)));
+  assert.equal((await state(modern)).history.filter(x=>x.nr===21).length,1);
+  await Promise.all(tabs.slice(0,2).map(p=>p.evaluate(async path=>{const c=await import(path);c.addListen(21);await c.flushUser();},corePath)));
+  assert.equal((await state(modern)).history.filter(x=>x.nr===21).length,3);
+  console.log('PASS one initial hearing, two explicit repeats');
+  await migration.close();
+
+  // A correct version comment with truncated bytes must not install a worker.
+  const damaged=await browser.newContext({serviceWorkers:'allow'});
+  const q=await damaged.newPage();await q.goto(url+'test-blank');
+  corrupt='/build/1.7.1/app-controller.js';
+  const rejected=await q.evaluate(async()=>{
+    const r=await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}),w=r.installing;
+    if(!w)return !r.active&&!r.waiting;
+    return new Promise(resolve=>{const check=()=>{if(w.state==='redundant')resolve(true);else if(['installed','activated'].includes(w.state))resolve(false);};w.addEventListener('statechange',check);check();setTimeout(()=>resolve(false),15000);});
+  });
+  assert.equal(rejected,true);corrupt='';
+  console.log('PASS truncated JavaScript rejected before activation');
+  await damaged.close();
 }finally{await browser.close();await new Promise(r=>server.close(r));}
