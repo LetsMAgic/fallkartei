@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.7.5':{title:'Kompaktere Rankings',intro:'Deine persönlichen Empfehlungen stehen noch direkter im Mittelpunkt.',items:[['Ranking','Weniger Erklärungstext, mehr Platz für Folgen.']]},
   '1.7.4':{title:'Wiederherstellung im Detail',intro:'Konfliktfreie Änderungen können separat gesichert werden.',items:[['Wiederherstellung','Nur ungelöste Änderungsfelder bleiben im Restentwurf.'],['Übersicht','Vollständige Konfliktdetails und verständlichere Hinweise zu alten Sicherungen.']]},
   '1.7.3':{title:'Sichere Wiederherstellung',intro:'Neuere gespeicherte Änderungen sind vor älteren Entwürfen geschützt.',items:[['Wiederherstellung','Konflikte werden vor dem Speichern geprüft.'],['Stabilität','Abgebrochene Speichertransaktionen werden verständlich gemeldet.']]},
   '1.7.2':{title:'Zuverlässige Datentransaktionen',intro:'Persönliche Daten werden erst nach erfolgreicher Speicherung übernommen.',items:[['Sicherheit','Import und Reset werden atomar übernommen oder vollständig abgebrochen.'],['Konflikte','Neuere Notizfassungen bleiben bei einer veralteten Auswahl geschützt.'],['Bedienung','Verbesserte Validierung und kompaktere Hinweise.']]},
@@ -1030,7 +1031,7 @@ function renderRanking() {
     const list=appState.catalog.filter((episode)=>recommendableEpisode(episode)&&!statusOf(episode.nr).heard&&matchesDiscovery(episode,'central','unheard',known)).map((episode)=>({episode,score:recommendationScore(episode,profile,{useDiversity:false})})).sort((a,b)=>b.score.total-a.score.total).slice(0,100);
     html=`<div class="ranking-header" aria-hidden="true"><span>Platz</span><span>Folge</span><span>Passung</span></div>`+(list.map((entry,index)=>{const match=matchPresentation(entry.episode,profile,entry.score);return`<article class="ranking-row"><span>${index+1}</span><button data-open-episode="${entry.episode.nr}"><strong>${esc(episodeTitle(entry.episode))}</strong><small>${match.reasons.map(esc).join(' · ')||metaLine(entry.episode)}</small></button><span class="ranking-value">${profile.ratingCount<5?'Tipp':match.scoreValue}</span></article>`;}).join('')||'<div class="info-card">Keine ungehörten Folgen verfügbar.</div>');
   }
-  $('rankingList').innerHTML=(appState.ranking==='match'?`<p class="ranking-source-note">${profile.ratingCount<5?'Bewerte mindestens fünf unterschiedliche Geschichten für persönliche Passungswerte. Bis dahin zeigen wir allgemeine Tipps.':'Der Passungsindex ist eine Schätzung, keine Wahrscheinlichkeit. Gleiche Werte bilden gleich passende Gruppen; die Reihenfolge innerhalb einer Gruppe ist keine Rangfolge persönlicher Vorlieben. Die Gründe helfen bei der Auswahl.'}</p>`:'')+html;
+  $('rankingList').innerHTML=(appState.ranking==='match'&&profile.ratingCount<5?'<p class="ranking-source-note">Bewerte mindestens fünf unterschiedliche Geschichten für persönliche Passungswerte. Bis dahin zeigen wir allgemeine Tipps.</p>':'')+html;
 }
 
 // fk-ui-symbiose-v1: Optimierte Liste ohne Entfernen kuratierter Sammlungen.

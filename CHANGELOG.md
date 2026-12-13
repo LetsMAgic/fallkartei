@@ -2,6 +2,10 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.7.5 – Kompaktere Rankings
+
+- Erklärungstext bei personalisierten Rankings entfernt. Die kurze Einstiegshilfe für neue Hörprofile bleibt erhalten.
+
 ## 1.7.4 – Wiederherstellung im Detail
 
 - Konfliktfreie Änderungen separat sichern und nur ungelöste Entwurfsänderungen zurückhalten.
