@@ -423,6 +423,20 @@ Bei Änderungen an Katalogdaten oder Folgen-Zusammenhängen sind nachvollziehbar
 
 ---
 
+## Erweitertes Hörspielarchiv (ab 1.6.0)
+
+### Welche Ausgaben sind enthalten?
+
+Neben der Hauptreihe und den Adventskalendern sind Sonderhörspiele, Top Secret Edition, Kurzgeschichtensammlungen, Planetarium, Live-Hörspiele, Neuvertonungen, DiE DR3i, Kino-Hörspiele, Lesungen, Rocky Beach Crimes, internationale Hörspiele und weitere Audio-Specials erfasst. Über den Kategorienfilter lässt sich die Anzeige einschränken. Die Geschichten mehrteiliger Sammlungen stehen bei der jeweiligen Ausgabe.
+
+### Warum fehlen bei manchen Einträgen Anbieterlinks oder Metadaten?
+
+Nicht alle Produktionen sind separat als Audio veröffentlicht oder bei den üblichen Streamingdiensten verfügbar. Fehlende Angaben bleiben offen; es werden keine Laufzeiten oder direkten Anbieterlinks erfunden. Reine Katalogeinträge und Sonderausgaben ohne bekannte Laufzeit werden nicht in die automatischen Hörpläne aufgenommen.
+
+### Was passiert mit meinem Fortschritt und meinen Daten?
+
+Die bisherigen Voraussetzungen für den Archiv-Erfolg (Hauptreihe und Adventskalender) bleiben bestehen. Das Hörprofil zeigt zusätzlich den getrennten Sammlungsfortschritt. Angekündigte Hauptfolgen zählen erst ab bestätigter Veröffentlichung. Bei einem Update von 1.5.13 oder 1.5.14 werden bereits gespeicherte Zuordnungen zu den korrigierten Vorschaufolgen 243–245 zusammen mit ihren Bewertungen, Notizen und Listenreferenzen auf die richtigen Folgennummern übertragen. Bestehende Daten werden nicht zurückgesetzt.
+
 ## Weitere Informationen
 
 - [App öffnen](https://letsmagic.github.io/fallkartei/)
