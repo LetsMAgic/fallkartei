@@ -2440,3 +2440,6 @@ html{
 
 /* v1.6.7: compact, optional taste details */
 .fk-taste-profile{margin:12px 0}.fk-taste-profile h4{margin:12px 0 8px;font-size:13px}.fk-taste-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin:9px 0;font-size:13px}.fk-taste-row small{color:var(--muted);font-size:11px}.fk-taste-row .progress-track{grid-column:1/-1;height:5px}.fk-known-story{font-size:12px;margin:0 0 9px}
+
+/* v1.6.8: a single title in the dialog header, compact metadata and edition links. */
+.detail-cover-copy>p{margin-top:0;font-size:15px;line-height:1.45}.detail-cover-copy>small{line-height:1.4}.fk-edition-links .fk-edition-row{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.fk-edition-copy{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}.fk-edition-copy small{display:block;color:var(--muted)}.fk-edition-copy .fk-edition-heard{color:inherit}.fk-known-story{padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:13px!important;line-height:1.4}.fk-disclosure-content .fk-description-source{overflow-wrap:anywhere}
