@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.6.4':{title:'Archivcover & Feinschliff',intro:'Historische Ausgaben erhalten zusätzliche Originalmotive; die Oberfläche wird weiter aufgeräumt.',items:[['Archivcover','28 weitere belegte Coververweise für Schweizer Hörspiele, englische Kassetten, Filmhörspiele und Lesungen.'],['Kompakte Leiste','Sortierung neutral und sauber zentriert.'],['iPhone','Deckender Hintergrund der Kopfzeile statt Unschärfe.']]},
   '1.6.3':{title:'Deine Folgen im Mittelpunkt',intro:'Die Folgenübersicht ist kompakter. Alle erweiterten Filter sind weiterhin verfügbar.',items:[['Kompakte Filterleiste','Sammlung, Filter und Sortierung direkt erreichen.'],['Filter auf Abruf','Kategorie, Verfügbarkeit, Autor, Ära, Jahr und Themen in einem eigenen Fenster.'],['Direktes Feedback','Aktive Filter und die Anzahl passender Folgen auf einen Blick.']]},
   '1.6.2':{title:'Mehr Übersicht, weniger Ballast',intro:'Deine Hörspiele und dein Hörstatus stehen wieder stärker im Mittelpunkt.',items:[['Kompaktere Folgendetails','Besetzung, Figuren und Kapitel lassen sich bei Bedarf aufklappen.'],['Cover','Alternative Bildquellen werden versucht, bevor ein Platzhalter erscheint.'],['Archiv','Nur vorhandene Angaben werden angezeigt.']]},
   '1.6.1':{title:'Sammlung, Archiv & Themen',intro:'Hauptreihe und Specials gehören jetzt in eine gemeinsame Sammlung. Historische Fassungen haben einen eigenen Bereich.',items:[['Sammlung und Archiv','Hauptreihe, Specials und historische Ausgaben getrennt filtern.'],['Themenfilter','Tags mit UND/ODER verbinden; Hauptthemen und Nebenmotive unterscheiden.'],['Psycho-Thriller','Gezielt psychologisch geprägte Fälle finden, auch in Empfehlungen und Smart Playlists.'],['Ausgaben und Verfügbarkeit','Erweiterte Metadaten und Verweise auf andere Fassungen.'],['Bedienung','Filter verbessert; doppeltes Such-X behoben (PR #5 von Tim).']]},
@@ -492,7 +493,7 @@ function detailedCard(episode) {
 }
 function coverImageMarkup(episode,loading='lazy') {
   const url=coverCandidates(episode)[0];
-  return url?`<img src="${esc(url)}" alt="Cover zu ${esc(episode.titel)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer" data-cover-image data-cover-nr="${episode.nr}">`:'';
+  return url?`<img src="${esc(url)}" alt="Cover zu ${esc(episode.titel)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer" data-cover-image data-cover-nr="${episode.nr}"${episode.archiveCategory==='foreign'?' class="fk-foreign-artwork"':''}>`:'';
 }
 async function recoverCover(image) {
   const episode=getEpisode(Number(image.dataset.coverNr));
@@ -924,7 +925,7 @@ function renderActiveFilters(total){
   $('archiveGroupSelect').value=appState.groupFilter;
   const sort=$('episodeSort');sort.value=appState.sort;
   $('episodeSortControl').title='Sortierung: '+(sort.selectedOptions[0]?.textContent||'');
-  $('episodeSortControl').classList.toggle('is-filtered',appState.sort!=='nr');
+  $('episodeSortControl').classList.remove('is-filtered');
   $('showFilteredEpisodes').textContent=total===1?'1 Folge anzeigen':total+' Folgen anzeigen';
   const reset=Boolean(count||appState.groupFilter!=='central'||appState.filter!=='all'||appState.search);
   $('activeFilters').classList.toggle('hidden',!reset);
