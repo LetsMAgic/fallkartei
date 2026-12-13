@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.7.1 – Datensicherheit und Zuverlässigkeit
+
+- Separater, einmalig migrierter Nutzerdatenstand; unabhängige Änderungen an Listen und Favoriten zusammenführen.
+- Konsistentere Ersthörtermine, strengere Backupprüfung und kleinere Bedienkorrekturen.
+
 ## 1.7.0 – Quality & Reliability
 
 - Robuste Speicherung von Notizen und Hörverläufen, Zusammenführung unabhängiger Änderungen und lokale Wiederherstellungskopien.

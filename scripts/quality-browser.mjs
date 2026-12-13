@@ -26,7 +26,7 @@ const url='http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
 await context.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
-const corePath='/build/1.7.0/core.js';
+const corePath='/build/1.7.1/core.js';
 const state=page=>page.evaluate(async path=>{const c=await import(path);return await c.dbGet(c.USER_KEY);},corePath);
 const loaded=page=>page.locator('#loadingScreen').waitFor({state:'hidden',timeout:20000});
 const detail=async(page,nr)=>{await page.goto(url+'#episode-'+nr);await loaded(page);await page.locator('#episodeNote').waitFor({state:'visible',timeout:15000});};
@@ -53,7 +53,7 @@ try{
   assert.equal((await state(a)).episodes[4].rating,'plus');assert.equal((await state(b)).episodes[3].rating,'plus');console.log('PASS two-tab independent ratings');
   await b.close();
   const imported=await a.evaluate(async path=>{
-    const c=await import(path),backup=await import('/build/1.7.0/backup.js');const u=c.defaultUser();
+    const c=await import(path),backup=await import('/build/1.7.1/backup.js');const u=c.defaultUser();
     u.episodes[1]={heard:true,rating:'plus',heardAt:'2026-01-01T00:00:00.000Z',listenCount:3005,note:''};
     u.history=Array.from({length:3005},(_,i)=>({id:'history-'+i,nr:1,at:new Date(1e12+i*86400000).toISOString()}));
     await backup.applyImport(backup.parseBackupText(JSON.stringify({app:'die-fallkartei',data:u})),'replace');
@@ -68,8 +68,8 @@ try{
   const p=await offline.newPage();await p.goto(url);await loaded(p);
   await p.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
   const build=await p.evaluate(async()=>{const reg=navigator.serviceWorker.controller;return await new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=e=>resolve(e.data.build);reg.postMessage({type:'GET_BUILD'},[channel.port2]);});});
-  assert.equal(build,'1.7.0');
+  assert.equal(build,'1.7.1');
   await offline.setOffline(true);await p.reload();await loaded(p);
-  assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.7.0');console.log('PASS coherent offline build');
+  assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.7.1');console.log('PASS coherent offline build');
   await offline.close();
 }finally{await browser.close();await new Promise(r=>server.close(r));}

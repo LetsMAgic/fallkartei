@@ -1,9 +1,10 @@
-export const APP_VERSION = '1.7.0';
+export const APP_VERSION = '1.7.1';
 // Der bisherige Datenbankname bleibt absichtlich erhalten, damit vorhandene lokale Daten übernommen werden.
 export const DB_NAME = 'ddf-tracker';
 export const DB_VERSION = 1;
 export const STORE_NAME = 'kv';
-export const USER_KEY = 'appState';
+export const USER_KEY = 'appStateV2';
+export const LEGACY_USER_KEY='appState';
 export const CATALOG_KEY = 'enrichedCatalogV1';
 export const LEGACY_CATALOG_KEYS = ['enrichedCatalogV16_2','enrichedCatalogV16','enrichedCatalogV15','enrichedCatalogV14','enrichedCatalogV13','enrichedCatalogV10','enrichedCatalogV9','enrichedCatalogV8','enrichedCatalogV7','enrichedCatalogV6','enrichedCatalogV5','enrichedCatalogV4'];
 export const LEGACY_USER_KEYS = ['user-state','userState','state'];
@@ -166,7 +167,7 @@ export function normalizeUser(raw = {}) {
   }
   const queue = asArray(rawSettings.queue).map(Number).filter(Number.isFinite);
   const profileName=cleanProfileName(rawSettings.profileName);
-  const profileFavoriteNrs=[...new Set(asArray(rawSettings.profileFavoriteNrs).map(Number).filter(Number.isFinite))].slice(0,3);
+  const favoriteSeen=new Set();const profileFavoriteNrs=asArray(rawSettings.profileFavoriteNrs).slice(0,3).map(v=>{const n=Number(v);if(!Number.isSafeInteger(n)||n<=0||favoriteSeen.has(n))return 0;favoriteSeen.add(n);return n;});
   const archiveDossierFoundAt=rawSettings.archiveDossierFoundAt&&!Number.isNaN(new Date(rawSettings.archiveDossierFoundAt).getTime())
     ?new Date(rawSettings.archiveDossierFoundAt).toISOString()
     :null;
@@ -188,7 +189,7 @@ export function normalizeUser(raw = {}) {
       recommendationHistory: asArray(rawSettings.recommendationHistory).map(Number).filter(Number.isFinite).slice(-30),
       snoozedRecommendations: snoozed, hiddenRecommendations: [...new Set(hidden)], featureFeedback: feedback,
       queue: [...new Set(queue)], filters: { ...base.settings.filters, ...(rawSettings.filters || {}) },
-      profileName, profileFavoriteNrs, profileSetupSeen: Boolean(rawSettings.profileSetupSeen || profileName || profileFavoriteNrs.length),
+      profileName, profileFavoriteNrs, profileSetupSeen: Boolean(rawSettings.profileSetupSeen || profileName || profileFavoriteNrs.some(Boolean)),
       archiveUnlockedAt: rawSettings.archiveUnlockedAt && !Number.isNaN(new Date(rawSettings.archiveUnlockedAt).getTime())
         ? new Date(rawSettings.archiveUnlockedAt).toISOString() : null,
       archiveUnlockTotal: Math.max(0,Number(rawSettings.archiveUnlockTotal)||0),
@@ -220,17 +221,37 @@ export function normalizeUser(raw = {}) {
   return user;
 }
 const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+export function mergeFavoriteSlots(base,local,latest){
+  const slots=Array.from({length:3},(_,i)=>sameData(base[i]||0,local[i]||0)?latest[i]||0:local[i]||0);
+  if(new Set(slots.filter(Boolean)).size!==slots.filter(Boolean).length)throw new Error('Zwei Favoritenänderungen widersprechen sich. Bitte wähle die Plätze erneut.');
+  return slots;
+}
+export function mergeOrderedMembers(base,local,latest){
+  const removed=new Set(base.filter(v=>!local.includes(v)));
+  const added=local.filter(v=>!base.includes(v));
+  const result=latest.filter(v=>!removed.has(v));
+  for(const v of added)if(!result.includes(v))result.push(v);
+  const localCommon=local.filter(v=>base.includes(v)&&result.includes(v));
+  const baseCommon=base.filter(v=>local.includes(v)&&result.includes(v));
+  if(!sameData(localCommon,baseCommon)){
+    let i=0;return result.map(v=>localCommon.includes(v)?localCommon[i++]:v);
+  }
+  return result;
+}
 const objectData=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 export function mergeLocalChanges(base,local,latest,path='') {
   if(base===undefined&&/^episodes\.\d+$/.test(path)&&objectData(local)&&objectData(latest))base=normalizeEpisodeState({});
   if(sameData(base,local))return cloneUserData(latest);
   if(sameData(base,latest))return cloneUserData(local);
   if(Array.isArray(base)&&Array.isArray(local)&&Array.isArray(latest)){
+    if(path==='settings.profileFavoriteNrs')return mergeFavoriteSlots(base,local,latest);
+    if(path==='playlists.item.episodeNrs')return mergeOrderedMembers(base,local,latest);
     if(path==='history'||path==='playlists'){
       const bm=new Map(base.map(v=>[v.id,v])),lm=new Map(local.map(v=>[v.id,v])),rm=new Map(latest.map(v=>[v.id,v]));
       for(const id of new Set([...bm.keys(),...lm.keys()])){
         if(sameData(bm.get(id),lm.get(id)))continue;
         if(!lm.has(id))rm.delete(id);
+        else if(path==='history'&&!bm.has(id)&&String(id).startsWith('initial-')&&latest.some(v=>v.nr===lm.get(id).nr&&!bm.has(v.id)&&String(v.id).startsWith('initial-')))continue;
         else rm.set(id,mergeLocalChanges(bm.get(id),lm.get(id),rm.get(id),path+'.item'));
       }
       return [...rm.values()];
@@ -260,14 +281,14 @@ export function reconcileHistory(user){
   user.history.sort((a,b)=>new Date(b.at)-new Date(a.at));return user;
 }
 export function completionPercent(heard,total){if(!total||!heard)return 0;if(heard>=total)return 100;return Math.min(99.9,Math.max(0.1,Math.round(heard/total*1000)/10));}
-const EPOCH_KEY='userWriteEpoch',RECOVERY_KEY='userRecoveryBeforeReplace',NOTE_PREFIX='fallkartei-note-draft:';
+const EPOCH_KEY='userWriteEpochV2',RECOVERY_KEY='userRecoveryBeforeReplaceV2',NOTE_PREFIX='fallkartei-v2-note-draft:';
 let localBaseline=null,localEpoch=0,writeQueue=Promise.resolve(),pendingWrites=0,writeChannel=null,lastWriteError=null;
 function storageFailure(error){console.error(error);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-storage-error',{detail:String(error?.message||error)}));}
 async function userTransaction(transform){
   const db=await openDB();return new Promise((resolve,reject)=>{
     const tx=db.transaction(STORE_NAME,'readwrite'),store=tx.objectStore(STORE_NAME);
-    let result,failure;const current=store.get(USER_KEY),epoch=store.get(EPOCH_KEY);
-    epoch.onsuccess=()=>{try{result=transform(current.result,Number(epoch.result)||0,store);if(result.write)store.put(result.user,USER_KEY);}catch(e){failure=e;tx.abort();}};
+    let result,failure;const current=store.get(USER_KEY),epoch=store.get(EPOCH_KEY),legacy=store.get(LEGACY_USER_KEY);
+    legacy.onsuccess=()=>{try{result=transform(current.result,Number(epoch.result)||0,store,legacy.result);if(result.write)store.put(result.user,USER_KEY);}catch(e){failure=e;tx.abort();}};
     tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(failure||tx.error);tx.onabort=()=>reject(failure||tx.error||new Error('Speicherung abgebrochen.'));
   });
 }
@@ -284,9 +305,9 @@ async function synchronizeUser(){
 export async function loadUser() {
   let legacy=null;
   if(!await dbGet(USER_KEY)){for(const key of LEGACY_USER_KEYS){legacy=await dbGet(key);if(legacy)break;}}
-  const result=await userTransaction((raw,epoch,store)=>{localEpoch=epoch;const source=raw||legacy;if(source&&source.version!==APP_VERSION)store.put({at:nowIso(),data:source},'userRecoveryBeforeMigration');return {user:reconcileHistory(noteDrafts(normalizeUser(source||{}))),epoch,write:true};});
+  const result=await userTransaction((raw,epoch,store,legacyState)=>{localEpoch=epoch;const source=raw||legacyState||legacy;if(source&&source.version!==APP_VERSION)store.put({at:nowIso(),data:source},'userRecoveryBeforeMigration');return {user:reconcileHistory(noteDrafts(normalizeUser(source||{}))),epoch,write:true};});
   appState.user=result.user;localBaseline=cloneUserData(result.user);localEpoch=result.epoch;
-  if(typeof window!=='undefined'&&!writeChannel){if(typeof BroadcastChannel==='function'){writeChannel=new BroadcastChannel('fallkartei-user');writeChannel.onmessage=()=>synchronizeUser().catch(storageFailure);}window.addEventListener('focus',()=>synchronizeUser().catch(storageFailure));}
+  if(typeof window!=='undefined'&&!writeChannel){if(typeof BroadcastChannel==='function'){writeChannel=new BroadcastChannel('fallkartei-user-v2');writeChannel.onmessage=()=>synchronizeUser().catch(storageFailure);}window.addEventListener('focus',()=>synchronizeUser().catch(storageFailure));}
   return appState.user;
 }
 let archiveDebugUserSnapshot=null;
@@ -323,11 +344,12 @@ export function saveUser(immediate=false,{replace=false}={}) {
     localEpoch=result.epoch;lastWriteError=null;
     if(pendingWrites===1&&sameData(appState.user,snapshot)){appState.user=result.user;localBaseline=cloneUserData(result.user);}
     else localBaseline=snapshot;
-    writeChannel?.postMessage({updated:true});return result.user;
+    writeChannel?.postMessage({updated:true});if(typeof window!=='undefined'&&pendingWrites===1)window.dispatchEvent(new Event('fallkartei-user-synced'));return result.user;
   });
   const settled=job.finally(()=>{pendingWrites--;});
   writeQueue=settled.catch(error=>{lastWriteError=error;storageFailure(error);});return settled;
 }
+export async function syncUser(){await writeQueue;await synchronizeUser();}
 export async function flushUser(){await writeQueue;if(lastWriteError)throw lastWriteError;await synchronizeUser();return appState.user;}
 export async function clearRecoveryData(){await dbDelete(RECOVERY_KEY);await dbDelete('userRecoveryBeforeMigration');}
 export async function recoverPersonalData(){const backup=await dbGet(RECOVERY_KEY)||await dbGet('userRecoveryBeforeMigration');return backup?.data||null;}
@@ -414,8 +436,8 @@ export function setHeard(nr, heard, { addHistory = true } = {}) {
     const wasHeard = status.heard;
     const at = nowIso(); status.heard = true; status.heardAt = at;
     removeCompletedFromQueue(nr);
-    if (addHistory) appState.user.history.unshift({ id: uid('listen'), nr: Number(nr), at });
-    status.listenCount = addHistory ? appState.user.history.filter((item) => item.nr === Number(nr)).length : Math.max(1,Number(status.listenCount)||0,wasHeard?1:0);
+    if (addHistory&&!wasHeard) appState.user.history.unshift({ id: uid('initial'), nr: Number(nr), at });
+    status.listenCount = addHistory ? Math.max(1,Number(status.listenCount)||0,appState.user.history.filter((item) => item.nr === Number(nr)).length) : Math.max(1,Number(status.listenCount)||0,wasHeard?1:0);
   } else {
     status.heard = false; status.rating = null; status.heardAt = null; status.listenCount = 0;
     appState.user.history = appState.user.history.filter((item) => item.nr !== Number(nr));

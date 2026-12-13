@@ -2473,3 +2473,5 @@ html{
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
 
 .detail-cover-copy>small{color:#aab3c0;font-size:12px;line-height:1.35;}
+
+@media(max-width:360px){.catalog-toolbar{flex-wrap:wrap;gap:6px;}.catalog-toolbar #episodeViewToggle{flex:1 0 100%;width:100%;}.catalog-toolbar #episodeViewToggle button{flex:1;min-width:0;white-space:nowrap;}.catalog-toolbar #episodeCount{white-space:nowrap;}}
