@@ -449,3 +449,11 @@ Die bisherigen Voraussetzungen für den Archiv-Erfolg (Hauptreihe und Adventskal
 ---
 
 *Die Fallkartei ist ein inoffizielles, nicht-kommerzielles Fanprojekt.*
+
+## Sammlung, Archiv und Themen (ab 1.6.1)
+
+**Sammlung** zeigt Hauptreihe und Specials; **Archiv** die separat geführten historischen, fremdsprachigen, alternativen und weiteren Ausgaben. Über **Alles** ist der vollständige Katalog auffindbar. Kategorien und Verfügbarkeit lassen sich zusätzlich filtern. Historische und nicht direkt als Audio verfügbare Ausgaben bleiben recherchierbar und manuell bewertbar, werden aber nicht automatisch für Hörsessions empfohlen. Der bisherige Archiv-Erfolg bleibt unverändert; die zusätzlichen Sammlungsfortschritte werden getrennt angezeigt.
+
+Unter **Themen / Tags** können mehrere Tags kombiniert werden. UND verlangt alle ausgewählten Hauptthemen; ODER mindestens eines. Nebenmotive sind optional. Ein Tipp auf einen Tag in den Folgendetails öffnet den passenden Themenfilter. Die gleichen Kriterien stehen bei Empfehlungen und Smart Playlists zur Verfügung. Tags sind redaktionelle Erstzuordnungen anhand verfügbarer Inhaltsangaben, keine objektiven Genreklassifikationen.
+
+Bei seltenen Ausgaben können trotz erweiterter Metadaten Cover, Laufzeiten oder bestätigte Anbieterlinks fehlen. Solche Angaben bleiben offen. Quellen, Anbietersuchen und Veranstaltungsinfos werden getrennt von direkten Hörlinks ausgewiesen.
