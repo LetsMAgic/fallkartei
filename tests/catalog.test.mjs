@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {appState,defaultUser,normalizeUser,setStoredFilters,episodeGroup,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
-import {normalizeEpisode,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
+import {coverCandidates,normalizeEpisode,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
 import {recommendationCandidates,buildTasteProfile,recommendationScore} from '../recommendations.js';
 import {generateSmartPlaylist} from '../playlists.js';
 
@@ -75,4 +75,12 @@ test('Originaler Controllerfilter: DiE DR3i, Hauptreihe und UND-Themen',async()=
   appState.groupFilter='main';appState.collectionFilter='all';assert.equal(actual().length,episodes.filter(e=>e.collection==='main').length);
   appState.tagFilters.episodes={tags:['Psycho-Thriller','Verbrechen'],mode:'and',includeSecondary:false};
   assert.ok(actual().length);assert.ok(actual().every(e=>matchesEpisodeTags(e,appState.tagFilters.episodes.tags)));
+});
+
+test('Cover-Alternativen behalten Original und moderne Apple-Thumbnail-URL',()=>{
+  const e=normalizeEpisode({nr:10101,coverUrl:'https://a1.mzstatic.com/r40/Music69/v4/70/72/c3/7072c380-c667-6b96-e17f-28e20a71b5cd/886445749342.jpg',coverItunesUrl:'https://example.com/alt.jpg'});
+  const urls=coverCandidates(e);
+  assert.equal(urls[0],'https://is1-ssl.mzstatic.com/image/thumb/Music69/v4/70/72/c3/7072c380-c667-6b96-e17f-28e20a71b5cd/886445749342.jpg/600x600bb.jpg');
+  assert.ok(urls.includes(e.coverUrl));assert.ok(urls.includes('https://example.com/alt.jpg'));
+  assert.deepEqual(coverCandidates(normalizeEpisode({nr:99999})),[]);
 });

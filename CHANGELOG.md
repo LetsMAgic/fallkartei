@@ -2,6 +2,13 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.2 – 2026-12-13
+
+- Besetzung, zusätzliche Figuren und Kapitel sind standardmäßig eingeklappt; der Zustand bleibt bei Statusänderungen innerhalb derselben Folge erhalten.
+- Unbekannte Angaben und pauschale Metadatenhinweise werden nicht mehr angezeigt; Ausgabenwissen steht nach den Tracker-Aktionen.
+- Bestehende Cover-URLs bleiben erhalten. Alternative Metadaten- und Apple-Artwork-URLs werden bei Bildfehlern versucht.
+- Filterlayout unverändert (separater Designentscheid).
+
 ## 1.6.1 – 2026-12-13
 
 ### Sammlung & Archiv

@@ -34,6 +34,14 @@ const link = (value) => {
   const url = text(value);
   return url ? url.replace(/^http:\/\//i,'https://') : '';
 };
+// Preserve the original artwork and other known URLs when metadata is refreshed.
+export function coverCandidates(episode={}) {
+  const values=unique([episode.coverUrl,...asArray(episode.coverAlternates),episode.coverDdfUrl,episode.coverItunesUrl,episode.cover_dreifragezeichen,episode.cover_itunes,episode.links?.cover_dreifragezeichen,episode.links?.cover_itunes].map(link).filter(Boolean));
+  return unique(values.flatMap(url=>{
+    const legacy=url.match(/^https:\/\/a\d+\.mzstatic\.com\/r\d+\/(Music[^?#]+\.(?:jpg|jpeg|png))(?:[?#].*)?$/i);
+    return legacy?['https://is1-ssl.mzstatic.com/image/thumb/'+legacy[1]+'/600x600bb.jpg',url]:[url];
+  }));
+}
 function deriveTags(raw) {
   // Neue, noch nicht redaktionell bearbeitete Ausgaben: konservativer Fallback.
   // Keine Figurenlisten, keine Tags als rekursive Belege und keine Teilworttreffer.
@@ -64,6 +72,7 @@ export function normalizeEpisode(raw = {}) {
     deezerUrl: link(raw.deezerUrl ?? raw.deezer ?? links.deezer),
     amazonUrl: link(raw.amazonUrl ?? raw.amazon ?? links.amazon),
     coverUrl: link(raw.coverUrl) || officialDdfCover || officialAppleCover,
+    coverAlternates:unique([...(asArray(raw.coverAlternates)),officialDdfCover,officialAppleCover].map(link).filter(Boolean)),
     coverSource: text(raw.coverSource) || (officialDdfCover ? 'dreifragezeichen.de' : officialAppleCover ? 'Apple Music' : ''),
     coverSourceUrl: link(raw.coverSourceUrl) || (officialDdfCover ? link(links.dreifragezeichen) : officialAppleCover ? link(raw.appleMusicUrl ?? raw.appleMusic ?? raw.apple ?? links.appleMusic) : ''),
     characters: unique(asArray(raw.characters ?? raw.figuren ?? raw.roles ?? raw.sprechrollen).map((item) => typeof item === 'object' ? item.rolle || item.name || '' : item)), chapters: unique(asArray(raw.chapters ?? raw.kapitel).map((item) => typeof item === 'object' ? item.titel || item.title || '' : item)),
@@ -107,9 +116,10 @@ function mergeEpisode(base,extra) {
     youtubeMusicUrl: extra.youtubeMusicUrl || base.youtubeMusicUrl,
     deezerUrl: extra.deezerUrl || base.deezerUrl,
     amazonUrl: extra.amazonUrl || base.amazonUrl,
-    coverUrl: extra.coverUrl || base.coverUrl,
-    coverSource: extra.coverSource || base.coverSource,
-    coverSourceUrl: extra.coverSourceUrl || base.coverSourceUrl,
+    coverUrl: base.coverUrl || extra.coverUrl,
+    coverAlternates:unique([...coverCandidates(base),...coverCandidates(extra)]),
+    coverSource: base.coverUrl ? base.coverSource : extra.coverSource,
+    coverSourceUrl: base.coverUrl ? base.coverSourceUrl : extra.coverSourceUrl,
     characters: extra.characters?.length ? extra.characters : base.characters,
     chapters: extra.chapters?.length ? extra.chapters : base.chapters,
     featuredCharacters: base.featuredCharacters?.length ? base.featuredCharacters : extra.featuredCharacters,
@@ -159,7 +169,8 @@ function largeAppleArtwork(url='') {
 function applySpecialArtwork(catalog,covers={}) {
   return catalog.map((episode)=>{
     const cover=link(covers?.[episode.nr]);
-    if(!cover||episode.coverUrl) return episode;
+    if(!cover) return episode;
+    if(episode.coverUrl) return normalizeEpisode({...episode,coverAlternates:unique([...coverCandidates(episode),cover])});
     return normalizeEpisode({
       ...episode,
       coverUrl:cover,
@@ -167,6 +178,21 @@ function applySpecialArtwork(catalog,covers={}) {
       coverSourceUrl:episode.appleMusicUrl,
     });
   });
+}
+const artworkRequests=new Map();
+export async function lookupEpisodeArtwork(episode) {
+  const id=appleLookupId(episode?.appleMusicUrl);
+  if(!id)return '';
+  if(!artworkRequests.has(id)){
+    artworkRequests.set(id,(async()=>{
+      try{
+        const data=await fetchWithTimeout('https://itunes.apple.com/lookup?id='+id+'&country=DE',7000);
+        const row=asArray(data?.results).find(r=>Number(r.collectionId)===id||Number(r.trackId)===id);
+        return largeAppleArtwork(row?.artworkUrl600||row?.artworkUrl512||row?.artworkUrl100||row?.artworkUrl60);
+      }catch{return '';}
+    })());
+  }
+  return artworkRequests.get(id);
 }
 export async function refreshSpecialArtwork({force=false}={}) {
   const cached=await dbGet(SPECIAL_ARTWORK_KEY);
