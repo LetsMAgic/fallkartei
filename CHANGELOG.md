@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.7.2 – Zuverlässige Datentransaktionen
+
+- Import und Reset erst nach erfolgreicher atomarer Speicherung übernehmen.
+- Versionsprüfung bei Notizentscheidungen, strengere Playlist- und Backupvalidierung, verbesserte Wiederherstellung und Bedienung.
+
 ## 1.7.1 – Datensicherheit und Zuverlässigkeit
 
 - Separater, einmalig migrierter Nutzerdatenstand; unabhängige Änderungen an Listen und Favoriten zusammenführen.

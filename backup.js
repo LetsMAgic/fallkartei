@@ -1,4 +1,4 @@
-import { APP_VERSION, activityCount, appState, defaultUser, downloadBlob, normalizeUser, nowIso, saveUser, flushUser, reconcileHistory, uid } from './core.js';
+import { APP_VERSION, activityCount, appState, defaultUser, downloadBlob, normalizeUser, nowIso, saveUser, flushUser, reconcileHistory, commitUserChange, uid } from './core.js';
 
 function payload() { return { app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),data:appState.user }; }
 export async function exportBackup({forceDownload=false} = {}) {
@@ -19,7 +19,8 @@ export function parseBackupText(text) {
   if(raw.app&&!['die-fallkartei','ddf-tracker','spurzeichen'].includes(raw.app))fail();
   if(Object.hasOwn(raw,'data')&&!object(raw.data))fail();
   const candidate=raw.data||raw;
-  for(const v of [raw.version,candidate.version])if(v!=null&&(!/^\d+\.\d+(?:\.\d+)?$/.test(String(v))||Number(String(v).split('.')[0])>Number(APP_VERSION.split('.')[0])))fail();
+  const newerVersion=v=>{const a=String(v).split('.').map(Number),z=APP_VERSION.split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)!==z[i])return (a[i]||0)>z[i];}return false;};
+  for(const v of [raw.version,candidate.version])if(v!=null&&(!/^\d+\.\d+(?:\.\d+)?$/.test(String(v))||newerVersion(v)))fail();
   const episodeKey=['episodes','episodeStates','ratings'].find(k=>Object.hasOwn(candidate,k));
   if(!episodeKey)fail();
   const states=candidate[episodeKey],validNr=n=>Number.isSafeInteger(Number(n))&&Number(n)>0;
@@ -29,11 +30,12 @@ export function parseBackupText(text) {
   const heardFlags=['heard','gehoert','listened'],ratingFields=['rating','bewertung','vote'],noteFields=['note','notes','notiz'],countFields=['listenCount','heardCount','count'];
   const heardByNr=new Map(),countByNr=new Map(),seenNr=new Set();
   for(const [nr,value] of entries){
-    if(!validNr(nr)||!object(value)||seenNr.has(Number(nr))||(!statusFields.some(k=>Object.hasOwn(value,k))&&Object.keys(value).length))fail();seenNr.add(Number(nr));
+    if(!validNr(nr)||!object(value)||seenNr.has(Number(nr))||!statusFields.some(k=>Object.hasOwn(value,k)))fail();seenNr.add(Number(nr));
     for(const k of heardFlags)if(Object.hasOwn(value,k)&&typeof value[k]!=='boolean')fail();
     for(const k of ratingFields)if(Object.hasOwn(value,k)&&value[k]!==null&&!['minus','neutral','plus','super','-','0','+','++',-1,0,1,2,'negative','okay','positive','favorite','favourite'].includes(value[k]))fail();
     for(const k of noteFields)if(Object.hasOwn(value,k)&&typeof value[k]!=='string')fail();
     for(const k of countFields)if(Object.hasOwn(value,k)&&(!Number.isSafeInteger(value[k])||value[k]<0))fail();
+    for(const k of ['heardAt','lastHeardAt','gehoertAm','updatedAt'])if(value[k]!=null&&(typeof value[k]!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value[k])||Number.isNaN(Date.parse(value[k]))))fail();
     const heard=value.heard??value.gehoert??value.listened,count=value.listenCount??value.heardCount??value.count;
     if(heard===false&&(Number(count)>0||ratingFields.some(k=>Object.hasOwn(value,k)&&value[k]!==null)||['heardAt','lastHeardAt','gehoertAm'].some(k=>value[k])))fail();
     if(heard===true&&count===0)fail();
@@ -41,7 +43,7 @@ export function parseBackupText(text) {
   }
   if(Object.hasOwn(candidate,'settings')&&!object(candidate.settings))fail();
   for(const k of ['playlists','history','listenHistory','pinned','favorites'])if(Object.hasOwn(candidate,k)&&!Array.isArray(candidate[k]))fail();
-  for(const p of candidate.playlists||[]){if(!object(p)||!['episodeNrs','numbers','episodes','items'].some(k=>Array.isArray(p[k])))fail();}
+  const listIds=new Set();for(const p of candidate.playlists||[]){if(!object(p)||!['episodeNrs','numbers','episodes','items'].some(k=>Array.isArray(p[k])))fail();if(p.id!=null){if(typeof p.id!=='string'||!p.id.trim()||listIds.has(p.id))throw new Error('Das Backup enthält ungültige oder doppelte Playlist-IDs. Keine Daten wurden übernommen.');listIds.add(p.id);}}
   const eventCounts=new Map(),eventIds=new Map();
   for(const item of candidate.history||candidate.listenHistory||[]){
     const nr=Number(object(item)?item.nr??item.number??item.episodeNr:item);
@@ -53,7 +55,8 @@ export function parseBackupText(text) {
   for(const [nr,count] of eventCounts)if(countByNr.get(nr)!=null&&countByNr.get(nr)<count)fail();
   if(!raw.app&&!candidate.version&&!raw.version&&!entries.length&&!['settings','playlists','history','listenHistory','pinned','favorites'].some(k=>Object.hasOwn(candidate,k)))fail();
   const source={...candidate,version:candidate.version||raw.version};
-  return {raw,user:normalizeUser(source),exportedAt:raw.exportedAt||raw.createdAt||null,version:raw.version||candidate.version||'unbekannt'};
+  const warnings=[];for(const [nr,count] of countByNr)if(count!=null&&count>(eventCounts.get(nr)||0)&&count>1)warnings.push('Folge '+nr+': '+count+' Hörvorgänge, aber nur '+(eventCounts.get(nr)||0)+' datierte Termine. Die fehlenden Zeiten werden nicht erfunden.');
+  return {raw,user:reconcileHistory(normalizeUser(source)),warnings,exportedAt:raw.exportedAt||raw.createdAt||null,version:raw.version||candidate.version||'unbekannt'};
 }
 function episodeConflict(a,b) { return Boolean(a && b && JSON.stringify(a) !== JSON.stringify(b)); }
 export function backupPreview(candidate) {
@@ -76,5 +79,5 @@ function mergeUsers(current,incoming) {
   const profileName=incoming.settings.profileName||merged.settings.profileName||''; const profileFavoriteNrs=incoming.settings.profileFavoriteNrs?.some(Boolean)?incoming.settings.profileFavoriteNrs:merged.settings.profileFavoriteNrs; const profileSetupSeen=Boolean(merged.settings.profileSetupSeen||incoming.settings.profileSetupSeen||profileName||profileFavoriteNrs?.length);
   merged.settings = { ...merged.settings,...incoming.settings,queue,hiddenRecommendations,snoozedRecommendations,featureFeedback,filters:{...merged.settings.filters,...incoming.settings.filters},profileName,profileFavoriteNrs,profileSetupSeen }; merged.updatedAt = nowIso(); return reconcileHistory(normalizeUser(merged));
 }
-export async function applyImport(candidate,mode='merge') { await saveUser(true); appState.user = mode === 'replace' ? normalizeUser(candidate.user) : mergeUsers(appState.user,candidate.user); appState.user.settings.lastBackupAt = nowIso(); appState.user.settings.lastBackupActivityCount = activityCount(); await saveUser(true,{replace:mode==='replace'}); return appState.user; }
+export async function applyImport(candidate,mode='merge') {if(!['merge','replace'].includes(mode))throw new Error('Unbekannter Importmodus.');return commitUserChange(current=>{const next=mode==='replace'?normalizeUser(candidate.user):mergeUsers(current,candidate.user);next.settings.lastBackupAt=nowIso();next.settings.lastBackupActivityCount=activityCount(next);return next;},{replace:mode==='replace'});}
 export function emptyPersonalData() { return defaultUser(); }
