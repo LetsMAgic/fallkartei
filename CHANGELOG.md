@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.7.4 – Wiederherstellung im Detail
+
+- Konfliktfreie Änderungen separat sichern und nur ungelöste Entwurfsänderungen zurückhalten.
+- Vollständige Konfliktübersicht und präzisere Hinweise bei historischen Hörzählern.
+
 ## 1.7.3 – Sichere Wiederherstellung
 
 - Ältere Wiederherstellungsentwürfe überschreiben keine neueren gespeicherten Änderungen.

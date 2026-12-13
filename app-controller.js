@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.7.4':{title:'Wiederherstellung im Detail',intro:'Konfliktfreie Änderungen können separat gesichert werden.',items:[['Wiederherstellung','Nur ungelöste Änderungsfelder bleiben im Restentwurf.'],['Übersicht','Vollständige Konfliktdetails und verständlichere Hinweise zu alten Sicherungen.']]},
   '1.7.3':{title:'Sichere Wiederherstellung',intro:'Neuere gespeicherte Änderungen sind vor älteren Entwürfen geschützt.',items:[['Wiederherstellung','Konflikte werden vor dem Speichern geprüft.'],['Stabilität','Abgebrochene Speichertransaktionen werden verständlich gemeldet.']]},
   '1.7.2':{title:'Zuverlässige Datentransaktionen',intro:'Persönliche Daten werden erst nach erfolgreicher Speicherung übernommen.',items:[['Sicherheit','Import und Reset werden atomar übernommen oder vollständig abgebrochen.'],['Konflikte','Neuere Notizfassungen bleiben bei einer veralteten Auswahl geschützt.'],['Bedienung','Verbesserte Validierung und kompaktere Hinweise.']]},
   '1.7.1':{title:'Datensicherheit und Zuverlässigkeit',intro:'Robustere Migration, parallele Bearbeitung und Updateprüfung.',items:[['Daten','Ein eigenständiger Datenspeicher schützt neue Änderungen vor alten Versionen.'],['Listen','Unabhängige Ergänzungen und Favoritenplätze werden getrennt zusammengeführt.'],['Bedienung','Kleine Korrekturen bei Anzeigen und Rückmeldungen.']]},
@@ -1879,7 +1880,7 @@ function populateSelects() {
   $('episodeSort').value=appState.sort;
 }
 function renderImportPreview(candidate) {
-  appState.importCandidate=candidate; const preview=backupPreview(candidate); $('importPreview').innerHTML=`<p>Backup ${preview.exportedAt?`vom <strong>${formatDate(preview.exportedAt)}</strong>`:'ohne Datumsangabe'} · Version ${esc(preview.version)}</p><div class="import-summary"><div><strong>${preview.episodeStates}</strong><span>Folgenstände</span></div><div><strong>${preview.playlists}</strong><span>Playlists</span></div><div><strong>${preview.pinned}</strong><span>Anheftungen</span></div><div><strong>${preview.history}</strong><span>Verlaufseinträge</span></div></div><p class="muted">${preview.conflicts} Einträge unterscheiden sich vom aktuellen Stand.</p>${candidate.warnings?.length?`<p class="muted">Hinweise zur Sicherung: ${esc(candidate.warnings.slice(0,5).join(' · '))}${candidate.warnings.length>5?' · Weitere '+(candidate.warnings.length-5)+' Abweichungen':''}. Übernimm diese Daten nur, wenn du den Unterschied akzeptierst.</p>`:''}<div class="button-row"><button class="button primary" data-import-mode="merge">Zusammenführen</button><button class="button danger" data-import-mode="replace">Ersetzen</button></div><p class="muted">Beim Ersetzen wird vorher automatisch dein aktueller Stand heruntergeladen und lokal gesichert.${preview.episodeStates===0&&preview.history===0?' Diese Sicherung enthält keine Hörstände. Beim Ersetzen werden bestehende Hörstände aus dem aktuellen Profil entfernt.':''}</p>`; openDialog('importDialog');
+  appState.importCandidate=candidate; const preview=backupPreview(candidate); $('importPreview').innerHTML=`<p>Backup ${preview.exportedAt?`vom <strong>${formatDate(preview.exportedAt)}</strong>`:'ohne Datumsangabe'} · Version ${esc(preview.version)}</p><div class="import-summary"><div><strong>${preview.episodeStates}</strong><span>Folgenstände</span></div><div><strong>${preview.playlists}</strong><span>Playlists</span></div><div><strong>${preview.pinned}</strong><span>Anheftungen</span></div><div><strong>${preview.history}</strong><span>Verlaufseinträge</span></div></div><p class="muted">${preview.conflicts} Einträge unterscheiden sich vom aktuellen Stand.</p>${candidate.warnings?.length?`<p class="muted">Hinweise zur Sicherung: ${esc(candidate.warnings.join(' · '))}. Übernimm diese Daten nur, wenn du den Unterschied akzeptierst.</p>`:''}<div class="button-row"><button class="button primary" data-import-mode="merge">Zusammenführen</button><button class="button danger" data-import-mode="replace">Ersetzen</button></div><p class="muted">Beim Ersetzen wird vorher automatisch dein aktueller Stand heruntergeladen und lokal gesichert.${preview.episodeStates===0&&preview.history===0?' Diese Sicherung enthält keine Hörstände. Beim Ersetzen werden bestehende Hörstände aus dem aktuellen Profil entfernt.':''}</p>`; openDialog('importDialog');
 }
 function releaseVersionParts(version) {
   return String(version||'').split('.').map((part)=>Number(part)||0);
@@ -2386,10 +2387,22 @@ export async function startApp() {
   function emergencyBackup(){const drafts=pendingRecovery(),data=drafts.length?drafts[drafts.length-1].local:appState.user;downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),data},null,2)],{type:'application/json'}),'fallkartei-notfall-backup.json');}
   window.addEventListener('fallkartei-storage-error',e=>showStorageWarning(e.detail));
   if(pendingRecovery().length){$('storageWarningMessage').textContent='Es gibt ungesicherte Änderungen aus einer früheren Sitzung. Du kannst sie erneut speichern oder als Notfall-Backup sichern.';storageWarning.classList.remove('hidden');}
+  const recoveryLabels={rating:'Bewertung',note:'Notiz',heard:'Hörstatus',heardAt:'Letzter Hörtermin',listenCount:'Anzahl Hörvorgänge',history:'Hörverlauf',playlists:'Playlists',episodeNrs:'Folgen',pinned:'Anheftungen',queue:'Warteschlange',profileFavoriteNrs:'Lieblingsfolgen',preferredService:'Streamingdienst',profileName:'Profilname',settings:'Einstellungen',name:'Name',description:'Beschreibung',nr:'Folge',at:'Zeitpunkt',id:'Kennung',updatedAt:'Geändert am',createdAt:'Erstellt am',generated:'Automatisch erstellt',noteConflicts:'Notizfassungen',episodeView:'Katalogansicht',filters:'Filter'};
+  const recoveryLabel=path=>{const parts=path.split('.');if(parts[0]==='episodes'){const nr=parts[1],ep=getEpisode(Number(nr));return 'Folge '+nr+(ep?' – '+ep.titel:'')+' · '+(parts[2]?recoveryLabels[parts[2]]||parts[2]:'Folgenstand');}return parts.map(p=>recoveryLabels[p]||p).join(' · ');};
   const recoveryValue=(value,path)=>{
-    if(path.endsWith('.rating'))return ({super:'Super',plus:'Plus',neutral:'Neutral',minus:'Minus'})[value]||'Keine Bewertung';
+    const field=path.split('.').pop();
+    if(field==='rating')return ({super:'Super',plus:'Plus',neutral:'Neutral',minus:'Minus'})[value]||'Keine Bewertung';
     if(value===undefined||value===null||value==='')return 'Leer / nicht vorhanden';
-    const str=typeof value==='object'?JSON.stringify(value):String(value);return str.length>180?str.slice(0,177)+'…':str;
+    if(typeof value==='boolean')return value?'Ja':'Nein';
+    if((field==='at'||field==='heardAt'||field==='updatedAt'||field==='createdAt')&&!Number.isNaN(Date.parse(value)))return new Date(value).toLocaleString('de-DE')+' ('+value+')';
+    if(Array.isArray(value)){
+      if(!value.length)return 'Leer';
+      return value.map((v,i)=>{if(field==='history'&&v&&typeof v==='object')return 'Folge '+v.nr+' · '+recoveryValue(v.at,'at')+' · Kennung '+v.id;
+        if(field==='playlists'&&v&&typeof v==='object')return (v.name||'Unbenannte Playlist')+' · '+(v.episodeNrs||[]).length+' Folgen: '+(v.episodeNrs||[]).join(', ')+' · Kennung '+v.id;
+        return (i+1)+'. '+recoveryValue(v,path+'.Eintrag');}).join('\n');
+    }
+    if(typeof value==='object')return Object.entries(value).map(([k,v])=>(recoveryLabels[k]||k)+': '+recoveryValue(v,path+'.'+k)).join('\n');
+    return String(value);
   };
   $('retryStorage').addEventListener('click',async()=>{
     const button=$('retryStorage');if(button.disabled)return;button.disabled=true;
@@ -2398,15 +2411,13 @@ export async function startApp() {
       storageWarning.classList.add('hidden');renderAll();toast(hadDrafts?'Änderungen gespeichert.':'Keine ausstehenden Entwürfe.');
     }catch(error){
       if(error?.name==='RecoveryConflictError'){
+        renderAll();
         const conflicts=error.conflicts.slice().sort((a,b)=>Number(b.path.endsWith('.rating'))-Number(a.path.endsWith('.rating')));
-        const lines=conflicts.slice(0,8).map(x=>{
-          const match=x.path.match(/^episodes\.(\d+)\.(.+)$/);const label=match?'Folge '+match[1]+' · '+({rating:'Bewertung',note:'Notiz',heard:'Hörstatus'}[match[2]]||match[2]):x.path;
-          return label+': Gespeichert: '+recoveryValue(x.current,x.path)+' / Entwurf: '+recoveryValue(x.draft,x.path);
-        });
-        if(conflicts.length>8)lines.push('Weitere '+(conflicts.length-8)+' Abweichungen.');
-        const discard=await confirmAction({title:'Neuere Änderungen vorhanden',text:'Der aktuelle Stand bleibt unverändert. '+lines.join('\n')+'\nDu kannst den Entwurf behalten und als Notfall-Backup sichern oder ihn ausdrücklich verwerfen. Ein automatisches Überschreiben findet nicht statt.',accept:'Entwurf verwerfen',eyebrow:'Wiederherstellung'});
-        if(discard&&discardRecoveryDraft(error.draft)){if(!pendingRecovery().length)storageWarning.classList.add('hidden');toast('Aktueller Stand bleibt erhalten. Entwurf verworfen.');}
-        else{$('storageWarningMessage').textContent='Der Entwurf wurde nicht übernommen. Dein neuerer Stand bleibt erhalten. Du kannst den Entwurf als Notfall-Backup sichern.';storageWarning.classList.remove('hidden');}
+        const lines=conflicts.map((x,i)=>(i+1)+'. '+recoveryLabel(x.path)+(x.dependent?' (abhängige Änderung)':'')+'\nGespeichert: '+recoveryValue(x.current,x.path)+'\nEntwurf: '+recoveryValue(x.draft,x.path));
+        const restored=error.restored?error.restored+' konfliktfreie Änderungsfelder wurden bereits gespeichert.\n':'';
+        const discard=await confirmAction({title:'Neuere Änderungen vorhanden',text:restored+'Dein aktueller Stand bleibt geschützt. Dieser verbleibende Entwurf enthält '+conflicts.length+' Änderungsfelder. Beim Verwerfen werden ausschließlich die nachfolgend vollständig aufgeführten Entwurfsänderungen entfernt, nicht die gespeicherten Werte.\n\n'+lines.join('\n\n')+'\n\n'+(error.remainingDrafts>1?'Weitere Entwürfe bleiben separat erhalten.\n':'')+'Abbrechen behält den Restentwurf für ein Notfall-Backup oder eine spätere Prüfung.',accept:'Restentwurf verwerfen',eyebrow:'Wiederherstellung'});
+        if(discard&&discardRecoveryDraft(error.draft)){if(!pendingRecovery().length)storageWarning.classList.add('hidden');toast('Gespeicherte Änderungen bleiben erhalten. Restentwurf verworfen.');}
+        else{$('storageWarningMessage').textContent='Der verbleibende Entwurf wurde nicht übernommen. Gespeicherte und bereits wiederhergestellte Änderungen bleiben erhalten. Du kannst den Restentwurf als Notfall-Backup sichern.';storageWarning.classList.remove('hidden');}
       }else showStorageWarning({name:error?.name,message:error?.message||'Speicherung abgebrochen.'});
     }finally{button.disabled=false;}
   });

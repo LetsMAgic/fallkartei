@@ -2488,3 +2488,5 @@ body:has(#storageWarning:not(.hidden)) #installGuideReopen{display:none!importan
 #confirmText{white-space:pre-line;overflow-wrap:anywhere;}
 
 .detail-cover-interactive{position:relative;}.detail-cover-control{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:transparent;color:#aab3c0;font-size:12px;line-height:1.35;cursor:pointer;white-space:nowrap;}.detail-cover-interactive{padding-bottom:23px;}.detail-cover-control:focus-visible{outline:2px solid #dbe7ff;outline-offset:3px;border-radius:12px;}
+
+#confirmDialog #confirmText{max-height:48dvh;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;}

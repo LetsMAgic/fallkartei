@@ -57,7 +57,7 @@ export function parseBackupText(text) {
   for(const [nr,count] of eventCounts)if(countByNr.get(nr)!=null&&countByNr.get(nr)<count)fail();
   if(!raw.app&&!candidate.version&&!raw.version&&!entries.length&&!['settings','playlists','history','listenHistory','pinned','favorites'].some(k=>Object.hasOwn(candidate,k)))fail();
   const source={...candidate,version:candidate.version||raw.version};
-  const warnings=[];for(const [nr,count] of countByNr)if(count!=null&&count>(eventCounts.get(nr)||0)&&count>1)warnings.push('Folge '+nr+': '+count+' Hörvorgänge, aber nur '+(eventCounts.get(nr)||0)+' datierte Termine. Die fehlenden Zeiten werden nicht erfunden.');
+  const warnings=[];for(const [nr,count] of countByNr)if(count!=null&&count>(eventCounts.get(nr)||0)&&count>1)warnings.push('Folge '+nr+': '+count+' Hörvorgänge, aber nur '+(eventCounts.get(nr)||0)+' datierte Termine. Für '+(count-(eventCounts.get(nr)||0))+' Hörvorgänge fehlt der Zeitpunkt. Der bekannte Gesamtzähler bleibt erhalten; fehlende Zeiten werden nicht erfunden.');
   return {raw,user:reconcileHistory(normalizeUser(source)),warnings,exportedAt:raw.exportedAt||raw.createdAt||null,version:raw.version||candidate.version||'unbekannt'};
 }
 function episodeConflict(a,b) { return Boolean(a && b && JSON.stringify(a) !== JSON.stringify(b)); }

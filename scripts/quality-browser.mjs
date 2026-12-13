@@ -19,7 +19,7 @@ const server=createServer(async(req,res)=>{
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
     if(pathname==='/legacy-core.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(legacyCore);return;}
     if(pathname==='/test-blank'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<!doctype html><title>Regression fixture</title>');return;}
-    if(corrupt&&pathname.endsWith(corrupt)){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end('/* fallkartei-build:1.7.3 */');return;}
+    if(corrupt&&pathname.endsWith(corrupt)){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end('/* fallkartei-build:1.7.4 */');return;}
     if(blocked&&pathname.endsWith(blocked)){res.writeHead(503);res.end('blocked');return;}
     const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
     if(!file.startsWith(resolve(root)+sep)){res.writeHead(403);res.end();return;}
@@ -31,7 +31,7 @@ const url='http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
 await context.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
-const corePath='/build/1.7.3/core.js';
+const corePath='/build/1.7.4/core.js';
 const state=page=>page.evaluate(async path=>{const c=await import(path);return await c.dbGet(c.USER_KEY);},corePath);
 const loaded=page=>page.locator('#loadingScreen').waitFor({state:'hidden',timeout:20000});
 const detail=async(page,nr)=>{await page.goto(url+'#episode-'+nr);await loaded(page);await page.locator('#episodeNote').waitFor({state:'visible',timeout:15000});};
@@ -58,7 +58,7 @@ try{
   assert.equal((await state(a)).episodes[4].rating,'plus');assert.equal((await state(b)).episodes[3].rating,'plus');console.log('PASS two-tab independent ratings');
   await b.close();
   const imported=await a.evaluate(async path=>{
-    const c=await import(path),backup=await import('/build/1.7.3/backup.js');const u=c.defaultUser();
+    const c=await import(path),backup=await import('/build/1.7.4/backup.js');const u=c.defaultUser();
     u.episodes[1]={heard:true,rating:'plus',heardAt:'2026-01-01T00:00:00.000Z',listenCount:3005,note:''};
     u.history=Array.from({length:3005},(_,i)=>({id:'history-'+i,nr:1,at:new Date(1e12+i*86400000).toISOString()}));
     await backup.applyImport(backup.parseBackupText(JSON.stringify({app:'die-fallkartei',data:u})),'replace');
@@ -73,9 +73,9 @@ try{
   const p=await offline.newPage();await p.goto(url);await loaded(p);
   await p.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
   const build=await p.evaluate(async()=>{const reg=navigator.serviceWorker.controller;return await new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=e=>resolve(e.data.build);reg.postMessage({type:'GET_BUILD'},[channel.port2]);});});
-  assert.equal(build,'1.7.3');
+  assert.equal(build,'1.7.4');
   await offline.setOffline(true);await p.reload();await loaded(p);
-  assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.7.3');console.log('PASS coherent offline build');
+  assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.7.4');console.log('PASS coherent offline build');
   await offline.close();
 
   // An actual legacy core module remains open while the new app migrates the same database.
@@ -97,7 +97,7 @@ try{
   await old.close();
   await modern.evaluate(async path=>{const c=await import(path);c.appState.user.playlists=[{id:'p',name:'Abend',description:'',episodeNrs:[1,4,50],createdAt:c.nowIso(),updatedAt:c.nowIso(),generated:false}];c.appState.user.settings.profileFavoriteNrs=[1,5,9];await c.saveUser(true);},corePath);
   const tabs=await Promise.all(Array.from({length:5},async()=>{const p=await migration.newPage();await p.goto(url);await loaded(p);return p;}));
-  await Promise.all(tabs.map((p,i)=>p.evaluate(async({path,n})=>{const c=await import(path),lists=await import('/build/1.7.3/playlists.js');lists.addEpisodeToPlaylist('p',n);await c.flushUser();},{path:corePath,n:[2,3,6,7,8][i]})));
+  await Promise.all(tabs.map((p,i)=>p.evaluate(async({path,n})=>{const c=await import(path),lists=await import('/build/1.7.4/playlists.js');lists.addEpisodeToPlaylist('p',n);await c.flushUser();},{path:corePath,n:[2,3,6,7,8][i]})));
   assert.deepEqual((await state(modern)).playlists[0].episodeNrs.slice().sort((a,b)=>a-b),[1,2,3,4,6,7,8,50]);
   console.log('PASS five simultaneous playlist additions');
   await Promise.all(tabs.slice(0,2).map((p,i)=>p.evaluate(async({path,i})=>{const c=await import(path);c.appState.user.settings.profileFavoriteNrs[i]=[2,3][i];await c.saveUser(true);},{path:corePath,i})));
@@ -133,7 +133,8 @@ try{
   console.log('PASS quota failure recovery after reload');
   await failure.evaluate(async path=>{const c=await import(path);c.setRating(77,'plus');await c.flushUser();const original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY)throw new DOMException('Test quota','QuotaExceededError');return original.apply(this,arguments);};try{c.setRating(77,'super');await c.flushUser();}catch{}finally{IDBObjectStore.prototype.put=original;}c.setRating(77,'minus');await c.flushUser();},corePath);
   await failure.reload();await loaded(failure);
-  await failure.locator('#retryStorage').evaluate(e=>e.click());
+  if(await failure.locator('#episodeDialog').isVisible()){await failure.locator('[data-close-dialog="episodeDialog"]').click();await failure.locator('#episodeDialog').waitFor({state:'hidden'});}
+  await failure.locator('#retryStorage').click();
   await failure.locator('#confirmDialog').waitFor({state:'visible'});assert.equal(await failure.locator('#confirmTitle').textContent(),'Neuere Änderungen vorhanden');
   assert.match(await failure.locator('#confirmText').textContent(),/Minus.*Super/s);
   await failure.locator('#confirmCancel').click();await failure.locator('#confirmDialog').waitFor({state:'hidden'});
@@ -144,10 +145,25 @@ try{
   await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
   assert.equal((await state(failure)).episodes[77].rating,'minus');
   console.log('PASS stale recovery displays both ratings, preserves newer rating and draft until explicit discard');
+  await failure.evaluate(async path=>{const c=await import(path);await c.setNote(1,'old one');await c.setNote(2,'old two');const base=structuredClone(c.appState.user),local=structuredClone(base);local.episodes[1].note='draft one';local.episodes[2].note='independent two';const key='fallkartei-v2-unsaved:mixed-fixture';const epoch=await c.dbGet('userWriteEpochV2')||0;localStorage.setItem(key,JSON.stringify({epoch,base,local}));await c.setNote(1,'newer one');},corePath);
+  await failure.reload();await loaded(failure);
+  if(await failure.locator('#episodeDialog').isVisible()){await failure.locator('[data-close-dialog="episodeDialog"]').click();await failure.locator('#episodeDialog').waitFor({state:'hidden'});}
+  await failure.locator('#retryStorage').click();await failure.locator('#confirmDialog').waitFor({state:'visible'});
+  assert.match(await failure.locator('#confirmText').textContent(),/konfliktfreie Änderungsfelder wurden bereits gespeichert/);
+  assert.match(await failure.locator('#confirmText').textContent(),/newer one.*draft one/s);
+  let mixed=await state(failure);assert.equal(mixed.episodes[1].note,'newer one');assert.equal(mixed.episodes[2].note,'independent two');
+  const residual=await failure.evaluate(async path=>(await import(path)).pendingRecovery(),corePath);
+  assert.equal(residual.length,1);assert.equal(residual[0].base.episodes[2].note,residual[0].local.episodes[2].note);
+  await failure.locator('#confirmCancel').click();await failure.locator('#confirmDialog').waitFor({state:'hidden'});
+  const later=await migration.newPage();await detail(later,2);await later.evaluate(async path=>{await (await import(path)).setNote(2,'newer two');},corePath);
+  await failure.locator('#retryStorage').click();await failure.locator('#confirmDialog').waitFor({state:'visible'});await failure.locator('#confirmAccept').click();
+  await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
+  mixed=await state(failure);assert.equal(mixed.episodes[1].note,'newer one');assert.equal(mixed.episodes[2].note,'newer two');await later.close();
+  console.log('PASS mixed recovery retains safe fields and discards only the remaining conflict');
   const atomic=await migration.newPage();await atomic.goto(url);await loaded(atomic);
   for(const mode of ['reset','replace','merge']){
     const outcome=await atomic.evaluate(async({path,mode})=>{
-      const c=await import(path),backup=await import('/build/1.7.3/backup.js');
+      const c=await import(path),backup=await import('/build/1.7.4/backup.js');
       await c.commitUserChange(()=>{const u=c.defaultUser();for(let n=1;n<=65;n++)u.episodes[n]={heard:true,rating:'plus',heardAt:'2026-01-01T00:00:00.000Z',listenCount:1,note:''};u.settings.preferredService='deezer';u.playlists=[{id:'atomic-list',name:'Abend',episodeNrs:[1,2],createdAt:c.nowIso(),updatedAt:c.nowIso()}];return u;},{replace:true});
       const original=IDBObjectStore.prototype.put;let rejected=false;
       IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY)throw new DOMException('Test atomic failure','UnknownError');return original.apply(this,arguments);};
@@ -159,7 +175,7 @@ try{
     await atomic.reload();await loaded(atomic);assert.equal(Object.keys((await state(atomic)).episodes).length,65);
   }
   console.log('PASS failed reset and imports cannot leak into subsequent saves');
-  const aborted=await atomic.evaluate(async path=>{const c=await import(path),backup=await import('/build/1.7.3/backup.js'),original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY){const request=original.apply(this,arguments);this.transaction.abort();return request;}return original.apply(this,arguments);};try{await backup.applyImport(backup.parseBackupText(JSON.stringify({app:'die-fallkartei',data:c.defaultUser()})),'replace');return false;}catch(e){return Boolean(e?.message);}finally{IDBObjectStore.prototype.put=original;}},corePath);
+  const aborted=await atomic.evaluate(async path=>{const c=await import(path),backup=await import('/build/1.7.4/backup.js'),original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY){const request=original.apply(this,arguments);this.transaction.abort();return request;}return original.apply(this,arguments);};try{await backup.applyImport(backup.parseBackupText(JSON.stringify({app:'die-fallkartei',data:c.defaultUser()})),'replace');return false;}catch(e){return Boolean(e?.message);}finally{IDBObjectStore.prototype.put=original;}},corePath);
   assert.equal(aborted,true);assert.equal(Object.keys((await state(atomic)).episodes).length,65);console.log('PASS explicit abort rejects with a readable error and retains data');
   await atomic.evaluate(async path=>{const c=await import(path);await c.commitUserChange(u=>{u.episodes[23]={heard:false,rating:null,heardAt:null,listenCount:0,note:'A',updatedAt:c.nowIso()};u.settings.noteConflicts[23]=['A','B'];return u;});},corePath);
   const stale=await atomic.evaluate(async path=>(await import(path)).noteConflictRevision(23),corePath);
@@ -172,7 +188,7 @@ try{
   // A correct version comment with truncated bytes must not install a worker.
   const damaged=await browser.newContext({serviceWorkers:'allow'});
   const q=await damaged.newPage();await q.goto(url+'test-blank');
-  corrupt='/build/1.7.3/app-controller.js';
+  corrupt='/build/1.7.4/app-controller.js';
   const rejected=await q.evaluate(async()=>{
     const r=await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}),w=r.installing;
     if(!w)return !r.active&&!r.waiting;

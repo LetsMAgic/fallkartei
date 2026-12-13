@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.7.3';
+export const APP_VERSION = '1.7.4';
 // Der bisherige Datenbankname bleibt absichtlich erhalten, damit vorhandene lokale Daten übernommen werden.
 export const DB_NAME = 'ddf-tracker';
 export const DB_VERSION = 1;
@@ -338,19 +338,68 @@ export function discardRecoveryDraft(d){
   if(!pendingRecovery().length)lastWriteError=null;
   return true;
 }
-export async function retryPendingRecovery(){
-  const drafts=pendingRecovery();
-  for(const d of drafts){
-    await commitUserChange(current=>{
-      if(d.epoch!==localEpoch)throw conflictError('Der Entwurf gehört zu einem älteren Profil.');
-      const conflicts=recoveryConflicts(d.base,d.local,current);
-      if(conflicts.length){const error=conflictError('Der gespeicherte Stand hat sich seit dem Entwurf geändert.');error.name='RecoveryConflictError';error.conflicts=conflicts;error.draft=d;throw error;}
-      const next=mergeLocalChanges(d.base,d.local,current);
-      for(const [nr,status] of Object.entries(next.episodes||{}))if(!sameData(status,current.episodes?.[nr]))status.updatedAt=nowIso();
-      return next;
-    },{allowFailedWrite:true});
-    discardRecoveryDraft(d);
+// Partition the draft against the latest committed profile. Arrays are treated
+// as whole fields, and related hearing data is kept together if any part conflicts.
+function recoveryChanges(base,draft,current,keys=[]){
+  const path=keys.join('.');
+  if(sameData(base,draft)||sameData(draft,current)||path==='version'||path==='updatedAt'||path.endsWith('.updatedAt'))return [];
+  if(objectData(base)&&objectData(draft)&&objectData(current)){
+    return [...new Set([...Object.keys(base),...Object.keys(draft)])].filter(k=>!['__proto__','constructor','prototype'].includes(k)).flatMap(k=>recoveryChanges(base[k],draft[k],current[k],[...keys,k]));
   }
+  if(base===undefined&&objectData(draft)&&objectData(current)&&/^episodes\.\d+$/.test(path)){
+    const empty=normalizeEpisodeState({});
+    return recoveryChanges(empty,draft,current,keys);
+  }
+  return [{keys,path,base:cloneUserData(base),draft:cloneUserData(draft),current:cloneUserData(current),conflict:!sameData(base,current)}];
+}
+function setRecoveryValue(target,keys,value){
+  let obj=target;
+  for(const k of keys.slice(0,-1)){if(!objectData(obj[k]))obj[k]={};obj=obj[k];}
+  const key=keys[keys.length-1];
+  if(value===undefined)delete obj[key];else obj[key]=cloneUserData(value);
+}
+export function planRecovery(base,draft,current){
+  const changes=recoveryChanges(base,draft,current);
+  const related=x=>x.path==='history'||/^episodes\.\d+(?:\.(?:heard|rating|heardAt|listenCount))?$/.test(x.path);
+  const hearingConflict=changes.some(x=>x.conflict&&related(x));
+  const held=changes.filter(x=>x.conflict||(hearingConflict&&related(x))).map(x=>({...x,dependent:!x.conflict}));
+  const safe=changes.filter(x=>!held.some(y=>y.path===x.path));
+  const next=cloneUserData(current);
+  for(const x of safe)setRecoveryValue(next,x.keys,x.draft);
+  for(const [nr,status] of Object.entries(next.episodes||{}))if(!sameData(status,current.episodes?.[nr]))status.updatedAt=nowIso();
+  return {next,safe,held};
+}
+export function residualRecovery(current,held){
+  const base=cloneUserData(current),local=cloneUserData(current);
+  for(const x of held){setRecoveryValue(base,x.keys,x.base);setRecoveryValue(local,x.keys,x.draft);}
+  return {base,local};
+}
+function narrowRecoveryDraft(d,remaining){
+  const replacement={epoch:d.epoch,...remaining};
+  if(d.key===null){
+    if(!volatileRecovery||!sameData(d.base,volatileRecovery.base)||!sameData(d.local,volatileRecovery.local))throw conflictError('Der Entwurf wurde inzwischen geändert. Bitte prüfe ihn erneut.');
+    volatileRecovery=replacement;return {...replacement,key:null,raw:null};
+  }
+  try{
+    if(localStorage.getItem(d.key)!==d.raw)throw conflictError('Der Entwurf wurde inzwischen geändert. Bitte prüfe ihn erneut.');
+    const raw=JSON.stringify(replacement);localStorage.setItem(d.key,raw);return {...replacement,key:d.key,raw};
+  }catch(error){throw new Error('Konfliktfreie Änderungen wurden gespeichert. Der ursprüngliche Entwurf konnte nicht verkleinert werden und bleibt zur Sicherheit erhalten. Bitte erneut prüfen oder als Notfall-Backup sichern.');}
+}
+export async function retryPendingRecovery(){
+  const drafts=pendingRecovery(),blocked=[];let restored=0;
+  for(const d of drafts){
+    let plan;
+    const committed=await commitUserChange(current=>{
+      if(d.epoch!==localEpoch)throw conflictError('Der Entwurf gehört zu einem älteren Profil.');
+      plan=planRecovery(d.base,d.local,current);return plan.next;
+    },{allowFailedWrite:true});
+    restored+=plan.safe.length;
+    if(plan.held.length){
+      const residual=narrowRecoveryDraft(d,residualRecovery(committed,plan.held));
+      blocked.push({draft:residual,conflicts:plan.held});
+    }else if(!discardRecoveryDraft(d))throw new Error('Änderungen wurden gespeichert. Der Entwurf konnte nicht entfernt werden und bleibt zur Sicherheit erhalten.');
+  }
+  if(blocked.length){const error=conflictError('Der gespeicherte Stand hat sich seit dem Entwurf geändert.');error.name='RecoveryConflictError';error.conflicts=blocked[0].conflicts;error.draft=blocked[0].draft;error.restored=restored;error.remainingDrafts=blocked.length;throw error;}
   return appState.user;
 }
 function storageFailure(error){console.error(error);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-storage-error',{detail:{name:error?.name||'Error',message:String(error?.message||error),atomic:Boolean(error?.atomic),volatile:hasVolatileRecovery()}}));}
