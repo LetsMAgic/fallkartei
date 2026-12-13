@@ -2443,3 +2443,5 @@ html{
 
 /* v1.6.8: a single title in the dialog header, compact metadata and edition links. */
 .detail-cover-copy>p{margin-top:0;font-size:15px;line-height:1.45}.detail-cover-copy>small{line-height:1.4}.fk-edition-links .fk-edition-row{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.fk-edition-copy{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}.fk-edition-copy small{display:block;color:var(--muted)}.fk-edition-copy .fk-edition-heard{color:inherit}.fk-known-story{padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:13px!important;line-height:1.4}.fk-disclosure-content .fk-description-source{overflow-wrap:anywhere}
+
+.fk-edition-thumb{position:relative;display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--surface-2,var(--surface));color:var(--muted)}.fk-edition-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--surface)}.fk-edition-thumb img.hidden{display:none}.fk-edition-copy{flex:1}.fk-edition-row>span:last-child{flex:none;color:var(--muted)}
