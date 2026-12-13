@@ -2,6 +2,13 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.11 – 2026-12-13
+
+- Überarbeitetes Hörprofil mit getrennten Fortschritten für Hauptreihe, Specials und Neuvertonungen, Bewertungsverteilung und persönlichen Vorlieben.
+- Wiederkehrende Figuren werden aus vorhandenen Besetzungsinformationen anhand eindeutiger Namenszuordnungen erkannt. Generische Rollen und Hauptdetektive werden nicht als persönliche Vorliebe gewertet. Eine Lieblingsfigur benötigt mehrere bewertete Geschichten und überdurchschnittlich positive Bewertungen.
+- Neuer PNG-Export mit Fortschrittsring, Favoriten-Covern (bei kompatibler Bildquelle), flexibler Bildhöhe und ruhiger Typografie. Fehlende Informationen werden nicht als leere Karten dargestellt.
+- Offline-Funktion, gespeicherte Hörstände, Bewertungen, Favoriten und bisherige Einstellungen bleiben erhalten.
+
 ## 1.6.10 – 2026-12-13
 
 - Der bereits vorhandene direkte Online-Metadatenabgleich bevorzugt vollständige Inhaltsangaben (gesamtbeschreibung, danach beschreibung) für alle eindeutig zugeordneten eigenständigen Einträge, nicht nur die Hauptreihe.
