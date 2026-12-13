@@ -2437,3 +2437,6 @@ html{
   height:min(var(--fk-cover-preview-height),calc(100% - var(--fk-art-inset)*2));
   box-shadow:none;
 }
+
+/* v1.6.7: compact, optional taste details */
+.fk-taste-profile{margin:12px 0}.fk-taste-profile h4{margin:12px 0 8px;font-size:13px}.fk-taste-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin:9px 0;font-size:13px}.fk-taste-row small{color:var(--muted);font-size:11px}.fk-taste-row .progress-track{grid-column:1/-1;height:5px}.fk-known-story{font-size:12px;margin:0 0 9px}

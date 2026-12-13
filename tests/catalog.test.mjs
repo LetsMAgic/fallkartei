@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {appState,defaultUser,normalizeUser,setStoredFilters,episodeGroup,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
+import {appState,defaultUser,normalizeUser,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
 import {coverCandidates,normalizeEpisode,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
-import {recommendationCandidates,buildTasteProfile,recommendationScore} from '../recommendations.js';
+import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS} from '../recommendations.js';
 import {generateSmartPlaylist} from '../playlists.js';
 
 const read = name=>readFile(new URL('../'+name,import.meta.url),'utf8');
@@ -24,10 +24,11 @@ test('Katalog und Offline-Seed sind identisch; Hauptreihe und bekannte Archiv-ID
   assert.ok(catalogValidation().ok);
 });
 test('Sammlung, Hauptreihe, Specials und Archiv bilden eindeutige Gruppen',()=>{
-  const counts={main:0,specials:0,archive:0};
+  const counts={main:0,specials:0,remakes:0,archive:0};
   for(const e of episodes){assert.ok(Object.hasOwn(counts,episodeGroup(e)));counts[episodeGroup(e)]++;}
-  assert.equal(counts.main+counts.specials+counts.archive,episodes.length);
-  assert.equal(episodes.filter(e=>matchesArchiveGroup(e,'central')).length,counts.main+counts.specials);
+  assert.equal(counts.main+counts.specials+counts.remakes+counts.archive,episodes.length);
+  assert.equal(episodes.filter(e=>matchesArchiveGroup(e,'central')).length,counts.main+counts.specials+counts.remakes);
+  assert.equal(counts.remakes,3);assert.equal(counts.specials,26);
   assert.equal(episodes.filter(e=>matchesEpisodeCollection(e,{group:'all',collection:'dr3i'})).length,9);
   assert.ok(episodes.filter(e=>matchesEpisodeCollection(e,{group:'main'})).every(e=>e.collection==='main'));
   assert.ok(!matchesArchiveGroup(byNr.get(11921),'central'));
@@ -154,4 +155,53 @@ test('Historische Cover: belegte Zusammenstellung und gekennzeichnete Ersatzabbi
   assert.match(stones.coverUrl,/Geheime_Steine_folgen-1-14-400x400\.jpg$/);
   assert.match(stones.formatNote,/Teile 1–14/);
   for(const id of [10105,11803,11804])assert.ok(!byNr.get(id).coverUrl);
+});
+
+test('Bekannte Geschichten nicht als neue Fälle vorschlagen, Neuvertonungen gezielt erreichbar',()=>{
+  reset();appState.user.episodes[25]={heard:true,rating:'super'};
+  assert.equal(storyKey(byNr.get(11309)),storyKey(byNr.get(25)));
+  assert.equal(episodeGroup(byNr.get(11309)),'remakes');
+  assert.ok(!matchesDiscovery(byNr.get(11309),'central','unheard',knownStoryKeys()));
+  assert.ok(matchesDiscovery(byNr.get(11309),'remakes','unheard',knownStoryKeys()));
+  assert.ok(!recommendationCandidates({status:'unheard'}).some(x=>x.episode.nr===11309));
+  assert.ok(recommendationCandidates({collection:'remakes',status:'unheard'}).some(x=>x.episode.nr===11309));
+  assert.equal(appState.user.episodes[11309],undefined);
+  reset();appState.user.episodes[11309]={heard:true,rating:'plus'};
+  assert.ok(!recommendationCandidates({status:'unheard'}).some(x=>x.episode.nr===25));
+  reset();
+});
+test('Normalisierte Scores für 5 bis 200 Bewertungen ohne Höchstwert-Sättigung',()=>{
+  for(const count of [5,20,50,100,200]){
+    reset();const rated=episodes.filter(e=>e.collection==='main'&&recommendableEpisode(e)).slice(0,count);
+    for(const e of rated)appState.user.episodes[e.nr]={heard:true,rating:e.themeTags.includes('Grusel')?'super':e.themeTags.includes('Sport')?'minus':'plus'};
+    const p=buildTasteProfile(),values=recommendationCandidates({status:'unheard'}).map(x=>matchPresentation(x.episode,p,x.score).scoreValue);
+    assert.ok(values.length>0);assert.ok(values.every(x=>Number.isFinite(x)&&x>=5&&x<=95));
+    assert.ok(new Set(values).size>=3,'variation '+count);
+    assert.ok(values.filter(x=>x===95).length===0,'saturation '+count);
+    assert.ok(Math.abs(Object.values(p.weights).reduce((a,b)=>a+b,0)-100)<1e-8);
+  }
+  reset();
+});
+test('Hörspielart wird relativ zur Bewertung gelernt, nicht zur Zahl der Folgen',()=>{
+  reset();
+  for(const e of episodes.filter(e=>episodeGroup(e)==='main').slice(0,100))appState.user.episodes[e.nr]={heard:true,rating:'neutral'};
+  for(const e of episodes.filter(e=>episodeGroup(e)==='specials').slice(0,12))appState.user.episodes[e.nr]={heard:true,rating:'super'};
+  const p=buildTasteProfile();
+  assert.ok(p.featureMap.get('group:specials').score>p.featureMap.get('group:hauptreihe').score);
+  assert.equal(DEFAULT_WEIGHTS.tag+DEFAULT_WEIGHTS.secondary+DEFAULT_WEIGHTS.pair,50);
+  reset();
+});
+test('Mehr Tags allein erhöhen nicht die Passung; fehlende Bewertungen bleiben neutral',()=>{
+  reset();const p=buildTasteProfile(),e=byNr.get(25);
+  assert.equal(recommendationScore(e,p).personal,0);
+  assert.equal(p.ratingCount,0);
+  appState.user.episodes[e.nr]={heard:true,listenCount:1};
+  assert.equal(buildTasteProfile().ratingCount,0);
+  reset();
+});
+test('Alle Katalogeinträge: Tag-Eindeutigkeit und kein Haupt-/Neben-Duplikat',()=>{
+  for(const e of rows){const a=e.themeTags.map(x=>x.toLowerCase()),b=e.secondaryTags.map(x=>x.toLowerCase());assert.equal(new Set(a).size,a.length);assert.equal(new Set(b).size,b.length);assert.ok(!a.some(x=>b.includes(x)));assert.deepEqual(e.tags,[...e.themeTags,...e.secondaryTags]);}
+  assert.ok(byNr.get(11403).beschreibung.includes('Bermuda'));
+  assert.ok(byNr.get(11305).beschreibung.includes('Goldschatz'));
+  assert.ok(byNr.get(11101).secondaryTags.includes('Verschwinden'));
 });

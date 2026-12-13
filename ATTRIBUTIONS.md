@@ -63,3 +63,7 @@ Weitere Coververweise wurden anhand des [Rocky-Beach-Coverarchivs](https://www.r
 ## Ergänzungen ab 1.6.6
 
 Für die geheimen Steine wird die bei [Gratis-Hoerspiele.de](https://www.gratis-hoerspiele.de/die-drei-und-die-geheimen-steine/) dokumentierte Coverabbildung der Teile 1–14 extern eingebunden. Für Super-Papagei 2004 (Live) wird das bereits verlinkte EUROPA-Cover der Studio-Neuvertonung ausdrücklich als Ersatzabbildung verwendet; es ist kein Nachweis für das DVD-Originalcover. Die Bildrechte bleiben bei den Rechteinhabern.
+
+## Ergänzungen ab 1.6.7
+
+Eigenständig formulierte, spoilerarme Zusammenfassungen und Themenzuordnungen orientieren sich an den vorhandenen Dreimetadaten-Ausgaben (Spezial, Kurzgeschichten, DiE DR3i und Sonstige), EUROPA-Produkt-/Tourinformationen, dem Planetariumsprogramm und KOSMOS-Produktbeschreibungen. Die jeweilige Referenz steht bei den überarbeiteten Einträgen in `descriptionSource` (bzw. vorhandener `metadataSource`). Nicht als wörtliche offizielle Klappentexte ausgegeben. Vorhandene Texte bleiben erhalten, wo keine sichere Verbesserung vorliegt. Eine strukturelle Prüfung ist keine vollständige individuelle Inhaltsverifikation.
