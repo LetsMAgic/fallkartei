@@ -79,3 +79,8 @@ Die [Nutzungsbedingungen von Dreimetadaten](https://github.com/YourMJK/dreimetad
 ## Ergänzungen ab 1.6.9
 
 Die Inhaltsangabe zu Das Dorf der Teufel wurde aus einer vom Projektbetreiber bereitgestellten Vorlage übernommen. Weitere nicht gesondert bereitgestellte Verlagstexte wurden nicht neu kopiert. Alle übrigen Quellenhinweise gelten unverändert.
+
+
+## Ergänzungen ab 1.6.10
+
+Auf Wunsch des Projektbetreibers wird der bestehende direkte Metadatenabruf im Browser so angepasst, dass bei eindeutig zugeordneten Folgen die dort vorhandene vollständige Inhaltsangabe bevorzugt wird. Es werden keine zusätzlichen fremden Beschreibungstexte in das öffentliche Repository übernommen. Bereits vorhandene lokale Ersatzbeschreibungen bleiben unverändert. Die CC-BY-Lizenz von dreimetadaten.de umfasst Beschreibungstexte weiterhin nicht; eine gesonderte Freigabe der Rechteinhaber ist nicht nachgewiesen. Die Nutzung im Browser und das lokale Zwischenspeichern sind keine Lizenzübertragung. Namensnennung und Quellenlinks bleiben erhalten.

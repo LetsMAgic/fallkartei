@@ -2,6 +2,13 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.10 – 2026-12-13
+
+- Der bereits vorhandene direkte Online-Metadatenabgleich bevorzugt vollständige Inhaltsangaben (gesamtbeschreibung, danach beschreibung) für alle eindeutig zugeordneten eigenständigen Einträge, nicht nur die Hauptreihe.
+- Alte Cache-Revision wird beim ersten Online-Start aktualisiert; bei leeren Quellenfeldern, nicht zugeordneten Einträgen oder Offline-Nutzung bleiben die bisherigen Beschreibungen erhalten. Teilabrufe werden beim nächsten Start erneut versucht.
+- Gemeinsame Geschichten behalten eine einheitliche Beschreibung; Titel, Cover, Hörstände und Bewertungen unverändert.
+- Keine neuen externen Originaltexte im Repository veröffentlicht. Die Rechte der jeweiligen Urheber bleiben unberührt.
+
 ## 1.6.9 – 2026-12-13
 
 - Titel und Kategorie neben dem Cover wiederhergestellt, einschließlich der bisherigen typografischen Gestaltung.

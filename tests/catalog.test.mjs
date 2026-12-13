@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {appState,defaultUser,normalizeUser,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
-import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
+import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,mergeEpisode,sourceDescription,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
 import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS} from '../recommendations.js';
 import {generateSmartPlaylist} from '../playlists.js';
 
@@ -248,4 +248,21 @@ test('Aktualisierte Originalbeschreibung wird bei der nächsten Synchronisation 
 
 test('Das Dorf der Teufel verwendet die bereitgestellte Beschreibung',()=>{
  const e=byNr.get(11308);assert.ok(e.beschreibung.startsWith('Die drei ??? staunen nicht schlecht'));assert.ok(e.beschreibung.includes('Freund des Chauffeurs Morton'));assert.ok(e.beschreibung.includes('zeigt sein wahres Gesicht'));assert.match(e.descriptionBasis,/bereitgestellten Vorlage/);
+});
+
+
+test('Online-Beschreibungen werden für jede eigenständige Kategorie bevorzugt',()=>{
+ for(const nr of [25,10010,11101,11201,11308,11403,11801]){
+  const base=byNr.get(nr);const result=mergeEpisode(base,normalizeEpisode({nr,titel:base.titel,beschreibung:'Kurzfassung',gesamtbeschreibung:'Vollständiger Testtext'}),{sourceUrl:'https://dreimetadaten.de/data/test.json'});
+  assert.equal(result.beschreibung,'Vollständiger Testtext');assert.equal(result.descriptionOrigin,'dreimetadaten');assert.equal(result.descriptionSource,'https://dreimetadaten.de/data/test.json');assert.deepEqual(result.themeTags,base.themeTags);
+ }
+ assert.equal(sourceDescription({gesamtbeschreibung:' ',beschreibung:'Testbeschreibung'}),'Testbeschreibung');assert.equal(sourceDescription({gesamtbeschreibung:[],beschreibung:null}),'');
+});
+test('Leere Online-Texte und alter Cache überschreiben keine gültige Beschreibung',()=>{
+ const base=byNr.get(11308),extra=normalizeEpisode({nr:11308,titel:base.titel,beschreibung:'  '});assert.equal(mergeEpisode(base,extra).beschreibung,base.beschreibung);
+ const old=normalizeEpisode({...base,beschreibung:'Alter redaktioneller Cache'});assert.equal(mergeEpisode(base,old,{fromCache:true}).beschreibung,base.beschreibung);
+ const synced=mergeEpisode(base,normalizeEpisode({...base,beschreibung:'Online-Testtext',descriptionOrigin:'dreimetadaten'}),{fromCache:true});assert.equal(synced.beschreibung,'Online-Testtext');
+});
+test('Neuvertonung verwendet weiterhin die Beschreibung der Originalfolge',()=>{
+ const base=byNr.get(11309),main=byNr.get(25);const remote=normalizeEpisode({nr:base.nr,titel:base.titel,beschreibung:'Ausgabespezifischer Text'});const merged=mergeEpisode(base,remote);assert.equal(merged.beschreibung,main.beschreibung);
 });
