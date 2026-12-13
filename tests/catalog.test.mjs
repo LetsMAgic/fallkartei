@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {appState,defaultUser,normalizeUser,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
-import {coverCandidates,normalizeEpisode,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
+import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
 import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS} from '../recommendations.js';
 import {generateSmartPlaylist} from '../playlists.js';
 
@@ -11,7 +11,7 @@ const read = name=>readFile(new URL('../'+name,import.meta.url),'utf8');
 const rows=JSON.parse(await read('episodes.json'));
 const context={window:{}};
 vm.runInNewContext(await read('episodes-seed.js'),context);
-const episodes=rows.map(normalizeEpisode);
+const episodes=synchronizeStoryMetadata(rows.map(normalizeEpisode));
 const byNr=new Map(episodes.map(e=>[e.nr,e]));
 const reset=()=>{appState.catalog=episodes;appState.user=defaultUser();setStoredFilters();appState.search='';};
 reset();
@@ -219,4 +219,18 @@ test('Auch bei ausschließlich positiven Bewertungen bleiben Scores endlich und 
   reset();for(const e of episodes.filter(e=>recommendableEpisode(e)).slice(0,200))appState.user.episodes[e.nr]={heard:true,rating:'super'};
   const p=buildTasteProfile(),scores=recommendationCandidates().map(x=>matchPresentation(x.episode,p,x.score).scoreValue);
   assert.ok(scores.length);assert.ok(scores.every(x=>Number.isFinite(x)&&x<95));assert.ok(new Set(scores).size>2);reset();
+});
+
+
+test('Story-Metadaten folgen der Originalfolge, Ausgabe und Filme bleiben eigenständig',()=>{
+  const normalized=rows.map(normalizeEpisode),synced=synchronizeStoryMetadata(normalized);
+  for(const e of synced.filter(e=>storyKey(e)!==String(e.nr))){const original=synced.find(x=>String(x.nr)===storyKey(e)),before=normalized.find(x=>x.nr===e.nr);assert.equal(e.beschreibung,original.beschreibung);assert.deepEqual(e.themeTags,original.themeTags);assert.deepEqual(e.secondaryTags,original.secondaryTags);for(const field of ['titel','releaseDate','durationMin','coverUrl','spotifyUrl'])assert.equal(e[field],before[field]);assert.deepEqual(e.chapters,before.chapters);}
+  assert.equal(synced.find(e=>e.nr===11502).beschreibung,normalized.find(e=>e.nr===11502).beschreibung);
+  assert.deepEqual(synchronizeStoryMetadata(synced),synced);
+});
+test('Mehrere Fassungen derselben Geschichte sind ein Story-Signal',()=>{
+  reset();appState.user.episodes[25]={heard:true,rating:'super'};const a=buildTasteProfile();appState.user.episodes[11309]={heard:true,rating:'super'};const b=buildTasteProfile();assert.equal(a.ratingCount,b.ratingCount);assert.equal(b.exemplars.length,1);assert.equal(a.baseline,b.baseline);assert.equal(a.featureMap.get('tag:mystery').mass,b.featureMap.get('tag:mystery').mass);assert.ok(b.featureMap.get('group:neuvertonungen').mass>0);reset();
+});
+test('Detailansicht: Quellen eingeklappt, keine doppelten Titel, Fassungsstatus separat',async()=>{
+ const src=await read('app-controller.js');assert.ok(!src.includes('Inhaltsquelle ansehen'));assert.ok(src.includes("detailDisclosure('sources','Quellen & Inhaltsangabe'"));assert.ok(src.includes('otherStoryKnown(episode)'));const cover=src.slice(src.indexOf('function detailCoverMarkup('),src.indexOf('function ',src.indexOf('function detailCoverMarkup(')+10));assert.ok(!cover.includes('<strong>\${esc(episode.titel)}</strong>'));assert.ok(src.includes('fk-edition-row'));
 });
