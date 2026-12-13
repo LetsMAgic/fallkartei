@@ -1250,10 +1250,30 @@ function roundedRect(ctx,x,y,width,height,radius,fill,stroke=null) {
   if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
 }
 function drawWrappedText(ctx,text,x,y,maxWidth,lineHeight,maxLines=3) {
-  const words=String(text||'').split(/\s+/).filter(Boolean); let line='',lines=[];
-  for(const word of words){const test=line?`${line} ${word}`:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}
-  if(line)lines.push(line); if(lines.length>maxLines){lines=lines.slice(0,maxLines);while(ctx.measureText(`${lines[maxLines-1]}…`).width>maxWidth&&lines[maxLines-1].length>1)lines[maxLines-1]=lines[maxLines-1].slice(0,-1);lines[maxLines-1]+='…';}
-  lines.forEach((entry,index)=>ctx.fillText(entry,x,y+index*lineHeight)); return lines.length*lineHeight;
+  const words=String(text||'').split(/\s+/).filter(Boolean),lines=[];
+  let line='';
+  for(const word of words){
+    const candidate=line?line+' '+word:word;
+    if(ctx.measureText(candidate).width<=maxWidth){line=candidate;continue;}
+    if(line){lines.push(line);line='';}
+    let rest=word;
+    while(rest&&ctx.measureText(rest).width>maxWidth){
+      let count=rest.length;
+      while(count>1&&ctx.measureText(rest.slice(0,count)).width>maxWidth)count--;
+      lines.push(rest.slice(0,count));rest=rest.slice(count);
+    }
+    line=rest;
+  }
+  if(line)lines.push(line);
+  const clipped=lines.length>maxLines;
+  const visible=lines.slice(0,maxLines);
+  if(clipped&&visible.length){
+    let last=visible[visible.length-1];
+    while(last&&ctx.measureText(last+'…').width>maxWidth)last=last.slice(0,-1);
+    visible[visible.length-1]=last.trimEnd()+'…';
+  }
+  visible.forEach((entry,index)=>ctx.fillText(entry,x,y+index*lineHeight));
+  return visible.length*lineHeight;
 }
 async function profileExportCover(episode){
   // Never draw an unverified cross-origin image onto the final canvas.
@@ -1276,7 +1296,7 @@ function profileExportLayout(data){
   if(collections.length){blocks.collections=y;y+=38+collections.length*43+20;}
   if(data.ratings){blocks.ratings=y;y+=139;}
   if(taste.length){blocks.taste=y;y+=156;}
-  if(data.favorites.length){blocks.favorites=y;y+=370;}
+  if(data.favorites.length){blocks.favorites=y;y+=400;}
   if(data.mostListened){blocks.most=y;y+=114;}
   if(data.archiveUnlocked){blocks.badges=y;y+=210;}
   return {taste,collections,blocks,height:y+80};
