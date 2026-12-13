@@ -118,3 +118,30 @@ test('Archivcover sind ausgabenspezifisch und mit Quellen hinterlegt',()=>{
   assert.ok(byNr.get(11922).coverUrl.endsWith('02-gb-rc.jpg'));
   for(let id=11901;id<=11908;id++)assert.ok(byNr.get(id).coverUrl.endsWith('-ch-tu-ar.jpg'));
 });
+
+test('Archivcover-Markup gilt für sämtliche Archivkategorien, nicht für Hauptreihe oder Specials',async()=>{
+  const src=await read('app-controller.js');
+  const body=src.slice(src.indexOf('function coverImageMarkup('),src.indexOf('function markArchiveCoverLoaded('));
+  const markup=new Function('coverCandidates','esc','episodeGroup',body+'\nreturn coverImageMarkup;')(coverCandidates,x=>String(x),episodeGroup);
+  for(const e of episodes){
+    const html=markup(e);
+    if(!coverCandidates(e).length){assert.equal(html,'');continue;}
+    assert.equal(html.includes('class="fk-archival-cover"'),episodeGroup(e)==='archive',e.titel);
+    assert.ok(html.includes('data-cover-nr="'+e.nr+'"'));
+  }
+  for(const selector of ['cover-art','detail-cover-art','cover-preview-art'])assert.ok(src.includes('class="'+selector+"\${episodeGroup(episode)==='archive'?' fk-archival-frame':''}"));
+});
+test('Archivcover werden proportional und ohne Hochskalierung in der Übersicht dargestellt',async()=>{
+  const css=await read('style.css');
+  const rule=css.match(/\.cover-art img\.fk-archival-cover,\.detail-cover-art img\.fk-archival-cover,\.cover-preview-art img\.fk-archival-cover\s*\{([^}]+)\}/)?.[1];
+  assert.ok(rule);
+  for(const property of ['width:auto','height:auto','object-fit:contain','max-width:','max-height:'])assert.ok(rule.includes(property),property);
+  const src=await read('app-controller.js');
+  const body=src.slice(src.indexOf('function markArchiveCoverLoaded('),src.indexOf('async function recoverCover('));
+  const mark=new Function(body+'\nreturn markArchiveCoverLoaded;')();
+  const values={},classes=[];
+  mark({matches:()=>true,naturalWidth:124,naturalHeight:200,classList:{add:x=>classes.push(x)},style:{setProperty:(k,v)=>values[k]=v}});
+  assert.deepEqual(classes,['is-loaded']);
+  assert.equal(values['--fk-cover-preview-width'],'248px');
+  assert.equal(values['--fk-cover-preview-height'],'400px');
+});

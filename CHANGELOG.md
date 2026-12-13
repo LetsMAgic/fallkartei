@@ -2,6 +2,14 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.5 – 2026-12-13
+
+- Alle Archivkategorien (nicht nur internationale Hörspiele) erhalten einheitliche quadratische Karten mit unverzerrt eingebetteten Originalabbildungen.
+- Übersicht und Folgendetail: natürliche Bildgröße als Obergrenze; größere Bilder werden proportional verkleinert. Dunkler Innenrahmen und dezenter Schatten; keine künstliche Schärfung oder Rekonstruktion.
+- Coververgrößerung: vollständiges Originalformat, bei kleinen Bildern höchstens zweifache Vergrößerung, soweit der Bildschirm es zulässt.
+- Platzhalter bleiben bei fehlenden oder nicht ladbaren Bildern sichtbar; bei erfolgreichem Laden wird der Titelplatzhalter ausgeblendet. Normale Folgen und Specials behalten das bestehende Layout.
+- Keine Änderung an Katalogdaten, externen Bildquellen, IDs, Hörständen oder Bewertungen.
+
 ## 1.6.4 – 2026-12-13
 
 - 28 belegte Coververweise ergänzt: acht Schweizer Tudor-Kassetten, die britische Rainbow-Ausgabe des Stuttering Parrot, 17 Lesungen und zwei Kino-Hörspiele.
