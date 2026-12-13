@@ -332,10 +332,19 @@ export function recoveryConflicts(base,draft,current,path=''){
   }
   return [{path,current:cloneUserData(current),draft:cloneUserData(draft)}];
 }
-export function discardRecoveryDraft(d){
+export async function discardRecoveryDraft(d){
   if(d.epoch!==localEpoch)return false;
   if(d.key===null){if(!volatileRecovery||!sameData(d.local,volatileRecovery.local)||!sameData(d.base,volatileRecovery.base))return false;volatileRecovery=null;}
-  else{try{if(localStorage.getItem(d.key)!==d.raw)return false;localStorage.removeItem(d.key);}catch{return false;}}
+  else{try{
+    const key='recoveryReceipt:'+d.key;
+    await userTransaction((raw,epoch,store)=>{
+      if(epoch!==d.epoch||localStorage.getItem(d.key)!==d.raw)throw conflictError('Der Entwurf wurde inzwischen geändert.');
+      // Commit the discard before removing the LocalStorage copy. A racing tab
+      // or interrupted deletion can no longer reapply a discarded draft.
+      store.put({epoch,held:[]},key);return {write:false};
+    },key);
+    if(localStorage.getItem(d.key)!==d.raw)return false;localStorage.removeItem(d.key);
+  }catch{return false;}}
   if(!pendingRecovery().length)lastWriteError=null;
   return true;
 }
@@ -397,17 +406,17 @@ export async function retryPendingRecovery(){
       if(receipt&&receipt.epoch!==epoch)throw conflictError('Der Entwurf gehört zu einem älteren Profil.');
       // The key is unique to one failed write. A prior receipt is authoritative,
       // including after a crash or a failed LocalStorage update.
-      const source=receipt?receipt.remaining:d;
+      const source=receipt?(Array.isArray(receipt.held)?(receipt.held.length?residualRecovery(current,receipt.held):null):receipt.remaining):d;
       plan=source?planRecovery(source.base,source.local,current):{next:current,safe:[],held:[]};
       remaining=plan.held.length?residualRecovery(plan.next,plan.held):null;
-      if(recoveryKey)store.put({epoch,remaining},recoveryKey);
+      if(recoveryKey)store.put({epoch,held:plan.held.map(({keys,path,base,draft})=>({keys,path,base,draft}))},recoveryKey);
       return plan.next;
     },{allowFailedWrite:true,recoveryKey});
     restored+=plan.safe.length;
     if(plan.held.length){
       const residual=narrowRecoveryDraft(d,remaining);
       blocked.push({draft:residual,conflicts:plan.held});
-    }else if(!discardRecoveryDraft(d))throw new Error('Änderungen wurden gespeichert. Der Entwurf konnte nicht entfernt werden und bleibt zur Sicherheit erhalten.');
+    }else if(!await discardRecoveryDraft(d))throw new Error('Änderungen wurden gespeichert. Der Entwurf konnte nicht entfernt werden und bleibt zur Sicherheit erhalten.');
   }
   if(blocked.length){const error=conflictError('Der gespeicherte Stand hat sich seit dem Entwurf geändert.');error.name='RecoveryConflictError';error.conflicts=blocked[0].conflicts;error.draft=blocked[0].draft;error.restored=restored;error.remainingDrafts=blocked.length;throw error;}
   return appState.user;

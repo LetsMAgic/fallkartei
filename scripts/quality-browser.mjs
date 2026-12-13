@@ -209,7 +209,7 @@ try{
   await Promise.all([failure,parallel].map(p=>p.evaluate(async path=>{try{await (await import(path)).retryPendingRecovery();}catch{}},corePath)));
   let both=await state(failure);assert.equal(both.episodes[12].note,'new 12');assert.equal(both.episodes[13].note,'draft 13');
   const pending=await failure.evaluate(async path=>(await import(path)).pendingRecovery(),corePath);assert.equal(pending.length,1);assert.equal(pending[0].local.episodes[12].note,'draft 12');
-  await failure.evaluate(async path=>{const c=await import(path);for(const d of c.pendingRecovery())c.discardRecoveryDraft(d);},corePath);
+  await failure.evaluate(async path=>{const c=await import(path);for(const d of c.pendingRecovery())await c.discardRecoveryDraft(d);},corePath);
   await parallel.close();
   console.log('PASS two tabs recovering the same mixed draft preserve both outcomes');
   // LocalStorage can fail after IndexedDB already committed safe fields. A
@@ -225,6 +225,14 @@ try{
   await failure.locator('#confirmAccept').click();await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
   assert.equal((await state(failure)).episodes[15].note,'base 15');
   console.log('PASS durable recovery receipt prevents replay after failed draft narrowing');
+  // Simulate interrupted removal after explicit discard and verify that the
+  // leftover LocalStorage entry can never apply an already discarded change.
+  await failure.evaluate(async path=>{const c=await import(path);await c.setNote(16,'base 16');const base=structuredClone(c.appState.user),local=structuredClone(base);local.episodes[16].note='draft 16';localStorage.setItem('fallkartei-v2-unsaved:discard-receipt',JSON.stringify({epoch:await c.dbGet('userWriteEpochV2')||0,base,local}));await c.setNote(16,'new 16');try{await c.retryPendingRecovery();}catch{}const d=c.pendingRecovery()[0],original=Storage.prototype.removeItem;Storage.prototype.removeItem=function(key){if(key===d.key)throw new DOMException('Removal interrupted','QuotaExceededError');return original.apply(this,arguments);};try{await c.discardRecoveryDraft(d);}finally{Storage.prototype.removeItem=original;}await c.setNote(16,'base 16');},corePath);
+  await failure.reload();await loaded(failure);await failure.locator('#retryStorage').click();
+  await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
+  assert.equal((await state(failure)).episodes[16].note,'base 16');
+  console.log('PASS interrupted explicit discard cannot resurrect discarded draft');
+
 
 
   const atomic=await migration.newPage();await atomic.goto(url);await loaded(atomic);
