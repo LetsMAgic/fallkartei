@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {appState,defaultUser,normalizeUser,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
 import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,mergeEpisode,sourceDescription,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
-import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS} from '../recommendations.js';
+import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS,recurringCharacterFeatures,topProfileInsights} from '../recommendations.js';
 import {generateSmartPlaylist} from '../playlists.js';
 
 const read = name=>readFile(new URL('../'+name,import.meta.url),'utf8');
@@ -265,4 +265,12 @@ test('Leere Online-Texte und alter Cache überschreiben keine gültige Beschreib
 });
 test('Neuvertonung verwendet weiterhin die Beschreibung der Originalfolge',()=>{
  const base=byNr.get(11309),main=byNr.get(25);const remote=normalizeEpisode({nr:base.nr,titel:base.titel,beschreibung:'Ausgabespezifischer Text'});const merged=mergeEpisode(base,remote);assert.equal(merged.beschreibung,main.beschreibung);
+});
+
+
+test('Figuren aus dem Katalog normalisiert, keine generischen Rollen oder Hauptdetektive',()=>{
+ const recognized=episodes.map(e=>recurringCharacterFeatures(e));assert.equal(recognized.length,339);assert.ok(recognized.filter(x=>x.length).length>100);assert.ok(recurringCharacterFeatures(byNr.get(125)).some(x=>x.label==='Victor Hugenay'));assert.ok(recurringCharacterFeatures(byNr.get(76)).some(x=>x.label==='Clarissa Franklin'));assert.deepEqual(recurringCharacterFeatures({characters:['Justus Jonas, Erster Detektiv','Erzähler','Polizist','Mann 1','Hugenay','Victor Hugenay'],speakers:[{role:'Hugenay'}]}),[{label:'Victor Hugenay',weight:.7}]);
+});
+test('Figurenpräferenz braucht mindestens zwei unterschiedliche bewertete Geschichten',()=>{
+ reset();appState.user.episodes[25]={heard:true,rating:'super'};appState.user.episodes[11309]={heard:true,rating:'super'};assert.ok(!topProfileInsights().characters.length);reset();for(const e of episodes.filter(e=>e.collection==='main'&&recurringCharacterFeatures(e).some(x=>x.label==='Victor Hugenay')))appState.user.episodes[e.nr]={heard:true,rating:'super'};for(const e of episodes.filter(e=>e.collection==='main'&&!recurringCharacterFeatures(e).some(x=>x.label==='Victor Hugenay')).slice(0,15))appState.user.episodes[e.nr]={heard:true,rating:'neutral'};assert.ok(topProfileInsights().characters.some(x=>x.label==='Victor Hugenay'));reset();
 });
