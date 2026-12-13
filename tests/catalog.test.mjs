@@ -234,3 +234,13 @@ test('Mehrere Fassungen derselben Geschichte sind ein Story-Signal',()=>{
 test('Detailansicht: Quellen eingeklappt, keine doppelten Titel, Fassungsstatus separat',async()=>{
  const src=await read('app-controller.js');assert.ok(!src.includes('Inhaltsquelle ansehen'));assert.ok(src.includes("detailDisclosure('sources','Quellen & Inhaltsangabe'"));assert.ok(src.includes('otherStoryKnown(episode)'));const cover=src.slice(src.indexOf('function detailCoverMarkup('),src.indexOf('function ',src.indexOf('function detailCoverMarkup(')+10));assert.ok(!cover.includes('<strong>\${esc(episode.titel)}</strong>'));assert.ok(src.includes('fk-edition-row'));
 });
+
+
+test('Statische Kataloge enthalten keine abweichenden Story-Texte oder Themen',()=>{
+  const rawByNr=new Map(rows.map(e=>[e.nr,e]));let count=0;
+  for(const e of rows){if(storyKey(e)===String(e.nr))continue;const original=rawByNr.get(e.relatedMainNr);assert.ok(original);assert.equal(e.beschreibung,original.beschreibung);assert.deepEqual(e.themeTags,original.themeTags);assert.deepEqual(e.secondaryTags,original.secondaryTags);count++;}
+  assert.equal(count,41);assert.ok(rows.every(e=>typeof e.beschreibung==='string'&&e.beschreibung.trim()));
+});
+test('Aktualisierte Originalbeschreibung wird bei der nächsten Synchronisation übernommen',()=>{
+  const original=normalizeEpisode({nr:25,collection:'main',titel:'Test',beschreibung:'Neue Testangabe',themeTags:['Mystery'],secondaryTags:['Rätsel']});const variant=normalizeEpisode({nr:11309,collection:'special',archiveCategory:'planetarium',relatedMainNr:25,titel:'Testfassung',beschreibung:'Alter Text',durationMin:90,themeTags:['Grusel']});const result=synchronizeStoryMetadata([variant,original])[0];assert.equal(result.beschreibung,'Neue Testangabe');assert.deepEqual(result.themeTags,['Mystery']);assert.equal(result.durationMin,90);assert.equal(result.searchFields.description,'neue testangabe');
+});
