@@ -2,6 +2,7 @@ import { appState, asArray, availableEpisode, CATALOG_KEY, dbDelete, dbGet, dbSe
 
 const META_URL = 'https://dreimetadaten.de/data/Serie.json';
 const EXTRA_META = { spezial:'https://dreimetadaten.de/data/Spezial.json', kurzgeschichten:'https://dreimetadaten.de/data/Kurzgeschichten.json', die_dr3i:'https://dreimetadaten.de/data/DiE_DR3i.json', sonstige:'https://dreimetadaten.de/data/Sonstige.json' };
+const CATALOG_REVISION = '1.6.10';
 const META_MAX_AGE = 1000 * 60 * 60 * 24 * 30;
 const SPECIAL_ARTWORK_KEY = 'fallkarteiSpecialArtworkV1';
 const ROCKY_RANKINGS_URL = './rocky-rankings.json';
@@ -58,7 +59,7 @@ export function normalizeEpisode(raw = {}) {
   const officialAppleCover = link(raw.coverItunesUrl ?? raw.cover_itunes ?? links.cover_itunes);
   const episode = {
     ...raw, nr, metadataId:raw.metadataId??raw.ids?.dreimetadaten, titel: text(raw.titel ?? raw.title ?? raw.name) || `Folge ${nr}`,
-    beschreibung: text(raw.beschreibung ?? raw.gesamtbeschreibung ?? raw.description ?? raw.summary),
+    beschreibung: text(raw.beschreibung) || text(raw.gesamtbeschreibung) || text(raw.description) || text(raw.summary),
     rockyRanking: number(raw.rockyRanking ?? raw.rockyBeach ?? raw.rating),
     rockyRank: raw.rockyRank == null ? null : number(raw.rockyRank), rockyVotes: raw.rockyVotes == null ? null : number(raw.rockyVotes),
     collection: text(raw.collection ?? raw.type) || (nr >= 10000 ? 'special' : 'main'),
@@ -111,14 +112,31 @@ export function synchronizeStoryMetadata(catalog) {
       beschreibung:original.beschreibung||e.beschreibung,
       themeTags:[...original.themeTags],secondaryTags:[...original.secondaryTags],
       descriptionBasis:original.beschreibung?'Inhalt der Originalfolge '+original.nr+'; Ausgabedaten separat.':e.descriptionBasis,
+      descriptionOrigin:original.descriptionOrigin||'originalfolge',
       descriptionSource:original.descriptionSource||original.metadataSource||e.descriptionSource
     });
   });
 }
-function mergeEpisode(base,extra) {
+// The source supplies a full description when available. Never replace a
+// usable local text with a missing, blank or non-string remote field.
+export function sourceDescription(raw={}) {
+  for(const field of ['gesamtbeschreibung','beschreibung','description','summary']){
+    const value=raw[field];
+    if(typeof value==='string'&&value.trim())return value.trim();
+  }
+  return '';
+}
+export function mergeEpisode(base,extra,{sourceUrl='',fromCache=false}={}) {
+  const incoming=fromCache?(extra.descriptionOrigin==='dreimetadaten'?sourceDescription(extra):''):sourceDescription(extra);
+  const original=storyKey(base)===String(base.nr);
+  const useIncoming=original&&Boolean(incoming);
+  const actualSource=sourceUrl||extra.descriptionSource||base.metadataSource||base.descriptionSource;
   return normalizeEpisode({
     ...base,
-    beschreibung: base.collection==='main'?(extra.beschreibung || base.beschreibung):(base.beschreibung||extra.beschreibung),
+    beschreibung: useIncoming?incoming:base.beschreibung||extra.beschreibung,
+    descriptionOrigin:useIncoming?'dreimetadaten':base.descriptionOrigin,
+    descriptionBasis:useIncoming?'Inhaltsangabe aus den Online-Metadaten von dreimetadaten.de.':base.descriptionBasis,
+    descriptionSource:useIncoming?actualSource:base.descriptionSource,
     author: extra.author || base.author,
     scriptAuthor: extra.scriptAuthor || base.scriptAuthor,
     releaseDate: extra.releaseDate || base.releaseDate,
@@ -292,9 +310,9 @@ export async function loadCatalog() {
   if (!seed.length) { try { seed = await fetch('./episodes.json').then((response) => response.json()); } catch { seed = []; } }
   let catalog = catalogFrom(seed); let cached = await dbGet(CATALOG_KEY);
   if (!cached) { for (const key of LEGACY_CATALOG_KEYS) { cached = await dbGet(key); if (cached) break; } }
-  if (cached?.catalogRevision==='1.6.1'&&cached.episodes?.length) {
+  if ([CATALOG_REVISION,'1.6.1'].includes(cached?.catalogRevision)&&cached.episodes?.length) {
     const extras = new Map(catalogFrom(cached.episodes).map((episode) => [episode.nr,episode]));
-    catalog = catalog.map((episode) => sameCatalogIdentity(episode,extras.get(episode.nr)) ? mergeEpisode(episode,!cached.catalogRevision&&episode.collection==='main'&&episode.nr>=242&&episode.releaseDate?{...extras.get(episode.nr),releaseDate:episode.releaseDate}:extras.get(episode.nr)) : episode);
+    catalog = catalog.map((episode) => sameCatalogIdentity(episode,extras.get(episode.nr)) ? mergeEpisode(episode,extras.get(episode.nr),{fromCache:true}) : episode);
     appState.metadataUpdatedAt = cached.updatedAt || null;
   }
   const artworkCache=await dbGet(SPECIAL_ARTWORK_KEY);
@@ -306,38 +324,39 @@ export async function refreshMetadata({ force = false } = {}) {
   const age = cached?.updatedAt ? Date.now() - new Date(cached.updatedAt).getTime() : Infinity;
   let metadataUpdated=false;
   let metadataError=null;
-  if (force || cached?.catalogRevision!=='1.6.1' || age >= META_MAX_AGE) {
+  if (force || cached?.catalogRevision!==CATALOG_REVISION || cached?.partial===true || age >= META_MAX_AGE) {
     try {
       const sources=await Promise.allSettled([['main',META_URL],...Object.entries(EXTRA_META)].map(async ([kind,url])=>[kind,await fetchWithTimeout(url,7000)]));
-      let matched=0;
+      let matched=0,partial=false;
       for(const result of sources) {
-        if(result.status!=='fulfilled')continue;
+        if(result.status!=='fulfilled'){partial=true;continue;}
         const [kind,raw]=result.value;
         if(kind==='main'){
-          const metadata=catalogFrom(extractMetaArray(raw));
+          const metadata=catalogFrom(extractMetaArray(raw).map(item=>({...item,beschreibung:sourceDescription(item)})));
+          if(!metadata.length){partial=true;continue;}
           const map=new Map(metadata.map(episode=>[episode.nr,episode]));
           appState.catalog=appState.catalog.map(episode=>{
             const extra=map.get(episode.nr);
             if(episode.collection!=='main'||!sameCatalogIdentity(episode,extra))return episode;
-            matched++;return mergeEpisode(episode,extra);
+            matched++;return mergeEpisode(episode,extra,{sourceUrl:episode.metadataSource||META_URL});
           });
           continue;
         }
         const entries=raw?.[kind];
-        if(!Array.isArray(entries))continue;
-        const map=new Map(entries.filter(item=>item.ids?.dreimetadaten!=null).map(item=>[item.ids.dreimetadaten,item]));
+        if(!Array.isArray(entries)||!entries.length){partial=true;continue;}
+        const map=new Map(entries.filter(item=>item.ids?.dreimetadaten!=null).map(item=>[String(item.ids.dreimetadaten),item]));
         appState.catalog=appState.catalog.map(episode=>{
           if(episode.metadataCollection!==kind||!episode.metadataId)return episode;
-          const item=map.get(episode.metadataId);if(!item)return episode;
+          const item=map.get(String(episode.metadataId));if(!item)return episode;
           const chapters=item.teile?.length?item.teile.flatMap(part=>[part.titel,...(part.kapitel||[]).map(chapter=>part.titel+' – '+chapter.titel)]):item.kapitel;
-          const extra=normalizeEpisode({...item,nr:episode.nr,metadataId:episode.metadataId,collection:episode.collection,chapters,speakers:(item.sprechrollen||[]).filter(role=>role.rolle&&role.sprecher).map(role=>({role:role.rolle,name:role.sprecher}))});
-          matched++;return mergeEpisode(episode,extra);
+          const extra=normalizeEpisode({...item,beschreibung:sourceDescription(item),nr:episode.nr,metadataId:episode.metadataId,collection:episode.collection,chapters,speakers:(item.sprechrollen||[]).filter(role=>role.rolle&&role.sprecher).map(role=>({role:role.rolle,name:role.sprecher}))});
+          matched++;return mergeEpisode(episode,extra,{sourceUrl:episode.metadataSource||EXTRA_META[kind]});
         });
       }
       if(!matched)throw new Error('Keine zuordenbaren Metadaten empfangen.');
       appState.catalog = synchronizeStoryMetadata(appState.catalog);
       const updatedAt = new Date().toISOString();
-      await dbSet(CATALOG_KEY,{updatedAt,episodes:appState.catalog,catalogRevision:'1.6.1'});
+      await dbSet(CATALOG_KEY,{updatedAt,episodes:appState.catalog,catalogRevision:CATALOG_REVISION,partial});
       appState.metadataUpdatedAt = updatedAt;
       metadataUpdated=true;
     } catch(error) {
