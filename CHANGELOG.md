@@ -2,6 +2,12 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.6.9 – 2026-12-13
+
+- Titel und Kategorie neben dem Cover wiederhergestellt, einschließlich der bisherigen typografischen Gestaltung.
+- Das Dorf der Teufel: bereitgestellte Originalbeschreibung statt redaktioneller Zusammenfassung; Online- und Offline-Katalog identisch.
+- Bestehende Beschreibungen aller anderen Einträge sowie sämtliche Verbesserungen aus v1.6.8 bleiben erhalten. PWA-Version und Cache aktualisiert.
+
 ## 1.6.8 – 2026-12-13
 
 - Neuvertonungen und belegte gemeinsame Vorlagen verwenden die vorhandene Inhaltsangabe und Themen der Originalfolge. Ausgabeinformationen, Bewertungen und Hörstände bleiben getrennt. Filmadaptionen behalten ihre eigenen Geschichten.
