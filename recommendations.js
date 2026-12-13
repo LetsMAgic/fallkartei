@@ -1,4 +1,4 @@
-import { appState, availableEpisode, clamp, normalizeText, RATING_VALUES, saveUser, unique } from './core.js';
+import { appState, availableEpisode, recommendableEpisode, clamp, normalizeText, RATING_VALUES, saveUser, unique } from './core.js';
 
 function rockyQuality(episode) {
   const value = Number(episode.rockyRanking); if (!Number.isFinite(value)) return 0;
@@ -79,7 +79,7 @@ export function recommendationCandidates({
   time='any',mood='any',author='all',era='all',status='unheard',timeMatcher,moodMatcher
 } = {}) {
   const profile = buildTasteProfile();
-  return appState.catalog.filter((episode) => availableEpisode(episode) && !isSuppressed(episode.nr))
+  return appState.catalog.filter((episode) => recommendableEpisode(episode) && !isSuppressed(episode.nr))
     .filter((episode) => {
       const heard=Boolean(appState.user.episodes?.[episode.nr]?.heard);
       if(status==='heard') return heard;
