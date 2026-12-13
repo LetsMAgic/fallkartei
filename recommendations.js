@@ -9,12 +9,39 @@ const mean=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0;
 const keyOf=(type,label)=>type+':'+normalizeText(label);
 const feature=(type,label,channel=type,weight=1)=>({key:keyOf(type,label),label,type,channel,weight});
 const uniqueFeatures=xs=>[...new Map(xs.filter(x=>normalizeText(x.label)).map(x=>[x.key,x])).values()];
+// Exact role-name aliases for recurring, identifiable characters; no generic
+// occupations, unnamed speakers, or the three protagonists. Cast evidence is
+// weighted less than an explicitly curated featured character.
+const RECURRING_CHARACTERS=[
+  ['Victor Hugenay','Hugenay'],['Skinny Norris'],['Clarissa Franklin','Clarissa'],
+  ['Jelena Charkova'],['Morton'],['Inspektor Cotta'],['Kommissar Reynolds'],
+  ['Tante Mathilda','Tante Mathilda Jones'],['Onkel Titus','Onkel Titus Jones'],
+  ['Goodween'],['Kelly Madigan','Kelly'],['Lys'],['Jeffrey Seaman','Jeffrey'],
+  ['Allie Jamison'],['Dr. Shaitan'],['Rubbish George'],['Patrick Kenneth','Patrick'],
+  ['Sax Sandler'],['Blacky'],['Ben Peck'],['Mr. Andrews'],['Mrs. Andrews'],
+  ['Mr. Shaw'],['Mrs. Shaw'],['Mr. Charkov'],['Prof. Barrister','Barrister/Bentley']
+];
+const recurringAliases=new Map(RECURRING_CHARACTERS.flatMap(([label,...aliases])=>[label,...aliases].map(name=>[normalizeText(name),label])));
+function characterRoleKey(raw){
+  return normalizeText(String(raw??'').split(',')[0].replace(/\s*\([^)]*\)\s*$/,''));
+}
+export function recurringCharacterFeatures(e){
+  const found=new Map();
+  const add=(raw,weight)=>{
+    const label=recurringAliases.get(characterRoleKey(raw));
+    if(label)found.set(label,Math.max(found.get(label)||0,weight));
+  };
+  for(const name of list(e.characters))add(name,.7);
+  for(const role of list(e.speakers))add(role?.role,.7);
+  for(const name of list(e.featuredCharacters))add(name,1);
+  return [...found].map(([label,weight])=>({label,weight}));
+}
 function episodeFeatures(e){
   const main=unique(list(e.themeTags??e.tags)),secondary=unique(list(e.secondaryTags)).filter(t=>!main.some(x=>normalizeText(x)===normalizeText(t)));
   const tags=[...main,...secondary].sort((a,b)=>normalizeText(a).localeCompare(normalizeText(b),'de'));
   const out=[...main.map(t=>feature('tag',t,'tag')), ...secondary.map(t=>feature('tag',t,'secondary',.65))];
   for(let i=0;i<tags.length;i++)for(let j=i+1;j<tags.length;j++)out.push(feature('pair',tags[i]+' + '+tags[j],'pair'));
-  for(const t of list(e.featuredCharacters))out.push(feature('character',t));
+  for(const t of recurringCharacterFeatures(e))out.push(feature('character',t.label,'character',t.weight));
   if(e.author)out.push(feature('author',e.author,'author'));
   if(e.scriptAuthor)out.push(feature('script',e.scriptAuthor,'author',.5));
   const group=episodeGroup(e),category=episodeCategory(e);
@@ -80,7 +107,7 @@ export function buildTasteProfile(){
   const storyRatings=[...stories.values()].map(group=>({...group[0],value:mean(group.map(o=>o.value)),weight:mean(group.map(o=>o.weight))}));
   const ratingCount=storyRatings.length;
   const baseline=mean(storyRatings.map(o=>o.value));
-  const aggregate=new Map(),behaviorMap=new Map(),documents=new Map(),freq=new Map(),wf=new Map(),featureCache=new Map();
+  const aggregate=new Map(),behaviorMap=new Map(),documents=new Map(),freq=new Map(),wf=new Map(),featureCache=new Map(),characterStories=new Map();
   const countedStories=new Set();
   for(const e of catalog){
     const fs=episodeFeatures(e);featureCache.set(e.nr,fs);
@@ -105,7 +132,7 @@ export function buildTasteProfile(){
     for(const f of featureCache.get(o.e.nr)||[]){
       const format=f.channel==='category'||f.channel==='context';
       const mass=o.weight*f.weight/(format?1:stories.get(storyKey(o.e))?.length||1);
-      if(o.rated){const c={value:o.value*mass,mass};add(aggregate,f,c.value,c.mass);o.contributions.set(f.key,c);}
+      if(o.rated){const c={value:o.value*mass,mass};add(aggregate,f,c.value,c.mass);o.contributions.set(f.key,c);if(f.type==='character'){if(!characterStories.has(f.key))characterStories.set(f.key,new Set());characterStories.get(f.key).add(storyKey(o.e));}}
       if(o.behavior>0){const behaviorMass=o.weight*f.weight/(format?1:behaviorCounts.get(storyKey(o.e))||1);add(behaviorMap,f,o.behavior*behaviorMass,behaviorMass);}
     }
   }
@@ -134,7 +161,7 @@ export function buildTasteProfile(){
   }
   const totalWeight=Object.values(weights).reduce((a,b)=>a+b,0);
   for(const k of Object.keys(weights))weights[k]=weights[k]*100/totalWeight;
-  const features=[...aggregate.values()].map(x=>({...x,score:estimate(x,baseline)})).sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
+  const features=[...aggregate.values()].map(x=>({...x,storyCount:characterStories.get(x.key)?.size??0,score:estimate(x,baseline)})).sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
   const exemplars=storyRatings.filter(o=>o.value!==0).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
   return {ratingCount,confidence:ratingCount/(ratingCount+12),features,featureMap:new Map(features.map(x=>[x.key,x])),aggregate,behaviorMap,baseline,weights,documents,tagIdf,wordIdf,rarity,featureCache,exemplars,cache:new Map(),known:knownStoryKeys(user,catalog)};
 }
@@ -293,5 +320,5 @@ export function topProfileInsights(profile=buildTasteProfile()){
   const positive=profile.features.filter(x=>x.score>.09&&x.count>=2),negative=profile.features.filter(x=>x.score<-.09&&x.count>=2);
   const byType=(items,type,limit=4)=>items.filter(x=>x.type===type).slice(0,limit);
   const categories=profile.features.filter(x=>['group','category'].includes(x.type)&&x.count>=2).sort((a,b)=>b.score-a.score);
-  return {positive,negative,characters:byType(positive,'character'),tags:byType(positive,'tag'),authors:byType(positive,'author'),eras:byType(positive,'era',2),negativeTags:byType(negative,'tag'),negativeAuthors:byType(negative,'author'),categories,pairs:byType(positive,'pair',4)};
+  return {positive,negative,characters:profile.features.filter(x=>x.type==='character'&&x.storyCount>=2&&x.score>.09&&x.mass>0&&x.total/x.mass>profile.baseline+.02).sort((a,b)=>(b.total/b.mass-profile.baseline)*b.storyCount/(b.storyCount+3)-(a.total/a.mass-profile.baseline)*a.storyCount/(a.storyCount+3)).slice(0,4),tags:byType(positive,'tag'),authors:byType(positive,'author'),eras:byType(positive,'era',2),negativeTags:byType(negative,'tag'),negativeAuthors:byType(negative,'author'),categories,pairs:byType(positive,'pair',4)};
 }
