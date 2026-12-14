@@ -58,7 +58,10 @@ export function parseBackupText(text) {
   for(const [nr,count] of eventCounts)if(countByNr.get(nr)!=null&&countByNr.get(nr)<count)fail();
   if(!raw.app&&!candidate.version&&!raw.version&&!entries.length&&!['settings','playlists','history','listenHistory','pinned','favorites'].some(k=>Object.hasOwn(candidate,k)))fail();
   const source={...candidate,version:candidate.version||raw.version};
-  const warnings=[];for(const [nr,count] of countByNr)if(count!=null&&count>(eventCounts.get(nr)||0)&&count>1)warnings.push('Folge '+nr+': '+count+' Hörvorgänge, aber nur '+(eventCounts.get(nr)||0)+' datierte Termine. Für '+(count-(eventCounts.get(nr)||0))+' Hörvorgänge fehlt der Zeitpunkt. Der bekannte Gesamtzähler bleibt erhalten; fehlende Zeiten werden nicht erfunden.');
+  const warnings=[];
+  const recoveryWarnings={residual:'Diese Datei ist ein Restentwurf mit möglicherweise konfliktbehafteten Werten, kein reguläres Backup des gespeicherten Stands. Vor dem Import prüfen.',raw:'ACHTUNG: Ältere Notfall-Rohkopie. Bereits wiederhergestellte oder später geänderte Werte können veraltet sein. Bevorzugt die separat exportierte Datei des gespeicherten Stands verwenden.',memory:'Diese Arbeitsspeicher-Kopie ist nicht als gespeicherter Stand verifiziert.'};
+  if(raw.recovery&&Object.hasOwn(recoveryWarnings,raw.recovery.kind))warnings.push(recoveryWarnings[raw.recovery.kind]);
+  for(const [nr,count] of countByNr)if(count!=null&&count>(eventCounts.get(nr)||0)&&count>1)warnings.push('Folge '+nr+': '+count+' Hörvorgänge, aber nur '+(eventCounts.get(nr)||0)+' datierte Termine. Für '+(count-(eventCounts.get(nr)||0))+' Hörvorgänge fehlt der Zeitpunkt. Der bekannte Gesamtzähler bleibt erhalten; fehlende Zeiten werden nicht erfunden.');
   return {raw,user:reconcileHistory(normalizeUser(source)),warnings,exportedAt:raw.exportedAt||raw.createdAt||null,version:raw.version||candidate.version||'unbekannt'};
 }
 function episodeConflict(a,b) { return Boolean(a && b && JSON.stringify(a) !== JSON.stringify(b)); }

@@ -66,6 +66,18 @@ try{
   await polish.emulateMedia({colorScheme:'dark'});await polish.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await polish.emulateMedia({colorScheme:'light'});await polish.waitForFunction(()=>document.documentElement.dataset.theme==='light');
   await mkdir('qa-screenshots',{recursive:true});
+  // FK-69: real queue with long titles at 320 CSS pixels.
+  await polish.evaluate(async path=>{const c=await import(path);await c.commitUserChange(u=>{u.settings.queue=[3,4];return u;});},corePath);
+  await polish.reload();await loaded(polish);
+  await polish.locator('.bottom-nav [data-go="playlists"]').click();
+  const queueRows=polish.locator('#queueList .fk-queue-row');
+  assert.equal(await queueRows.count(),2);
+  for(const row of await queueRows.all()){
+    const layout=await row.evaluate(el=>{const text=el.querySelector('.mini-main strong'),actions=el.querySelector('.row-actions'),main=el.querySelector('.mini-main');return {width:text.getBoundingClientRect().width,actionsBelow:actions.getBoundingClientRect().top>=main.getBoundingClientRect().bottom-1,buttonWidths:[...actions.querySelectorAll('button')].map(b=>b.getBoundingClientRect().width)};});
+    assert.ok(layout.width>=120&&layout.actionsBelow&&layout.buttonWidths.every(w=>w>=44),JSON.stringify(layout));
+  }
+  await polish.screenshot({path:'qa-screenshots/'+engine+'-queue-320.png',animations:'disabled'});
+  console.log('PASS FK-69 readable queue at 320 CSS pixels');
   // Capture synthetic-profile evidence for both palettes and check scrollports.
   for(const mode of ['light','dark']){
     await polish.locator('.bottom-nav [data-go="settings"]').click();await polish.locator('[data-appearance="'+mode+'"]').click();

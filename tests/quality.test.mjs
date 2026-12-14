@@ -130,3 +130,12 @@ test('FK-70 emergency export uses receipt and does not replay already applied fi
  assert.equal(recoveryExportSnapshot(current,draft,{epoch:1,held:[]}).kind,'saved');
  assert.equal(recoveryExportSnapshot(current,draft,null).kind,'raw');
 });
+
+test('FK-70 import preview warns about raw and residual recovery files',()=>{
+ const data=defaultUser();
+ for(const kind of ['raw','residual','memory']){
+   const parsed=parseBackupText(JSON.stringify({app:'die-fallkartei',version:'1.8.0',recovery:{kind},data}));
+   assert.ok(parsed.warnings.length>0,kind);
+ }
+ assert.equal(parseBackupText(JSON.stringify({app:'die-fallkartei',version:'1.8.0',recovery:{kind:'saved'},data})).warnings.length,0);
+});
