@@ -133,7 +133,7 @@ try{
   await polish.close();console.log('PASS compact filters, streaming visibility, appearance and random draw');
   const preview=await context.newPage();
   await preview.clock.setFixedTime(new Date('2026-12-17T22:59:59Z'));
-  await preview.route('**/DDF_CD_242.jpg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="navy"/></svg>'}));
+  await preview.route('**/*DDF_CD_242.jpg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="navy"/></svg>'}));
   await preview.goto(url);await loaded(preview);
   await preview.locator('.bottom-nav [data-go="episodes"]').click();
   const announcement=preview.locator('#episodeList [data-upcoming-release]');
@@ -147,6 +147,8 @@ try{
   await preview.goto(url+'#episode-243');await loaded(preview);
   assert.equal(await preview.locator('#episodeDialog').evaluate(e=>e.open),false);
   await preview.clock.setFixedTime(new Date('2026-12-17T23:00:00Z'));
+  await preview.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await preview.waitForFunction(async path=>Boolean((await import(path)).getEpisode(242)),corePath);
   await detail(preview,242);
   assert.equal(await preview.locator('#episodeDialogBody [data-action="heard"]').isEnabled(),true);
   assert.equal(await preview.evaluate(async path=>Boolean((await import(path)).getEpisode(243)),corePath),false);
