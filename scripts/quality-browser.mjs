@@ -50,6 +50,7 @@ try{
   assert.equal(await polish.locator('#statusFilters [data-filter="minus"]').getAttribute('aria-pressed'),'true');
   await polish.locator('.bottom-nav [data-go="settings"]').click();
   await polish.locator('#preferredServiceOnly').check();await polish.waitForFunction(async path=>(await (await import(path)).dbGet((await import(path)).USER_KEY)).settings.preferredServiceOnly===true,corePath);
+  await polish.locator('#reducedMotion').check();await polish.waitForFunction(()=>document.documentElement.classList.contains('fk-motion-reduced'));await polish.locator('#reducedMotion').uncheck();await polish.waitForFunction(()=>!document.documentElement.classList.contains('fk-motion-reduced'));
   await polish.locator('#preferredServiceOnly').uncheck();await polish.waitForFunction(async path=>(await (await import(path)).dbGet((await import(path)).USER_KEY)).settings.preferredServiceOnly===false,corePath);
   await polish.close();console.log('PASS compact filters and streaming visibility preference');
   const a=await context.newPage();await detail(a,2);

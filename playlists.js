@@ -13,6 +13,11 @@ export const CURATED_PLAYLISTS = [
   { id:'summer', icon:'≈', title:'Sommer, Meer & Inseln', description:'Küste, Schiffe, Tauchen und Inseln.', category:'themes', type:'mood', mood:'meer', max:18 },
   { id:'skinny', icon:'⚡', title:'Skinny Norris', description:'Folgen mit dem ewigen Rivalen.', category:'themes', type:'mood', mood:'skinny', max:18 },
   { id:'familie', icon:'⌂', title:'Familie & Rocky Beach', description:'Tante Mathilda, Onkel Titus und vertraute Gesichter.', category:'themes', type:'mood', mood:'familie', max:18 },
+  { id:'tag-psychothriller', icon:'◇', title:'Psychologische Spannung', description:'Dynamisch aus dem Thema Psycho-Thriller zusammengestellt.', category:'themes', type:'tags', tags:['Psycho-Thriller'] },
+  { id:'tag-kunst', icon:'✎', title:'Kunst & Geheimnisse', description:'Fälle mit dem Thema Kunst.', category:'themes', type:'tags', tags:['Kunst'] },
+  { id:'tag-raetsel', icon:'?', title:'Rätselhafte Fälle', description:'Fälle mit dem Thema Rätsel.', category:'themes', type:'tags', tags:['Rätsel'] },
+  { id:'personal-relisten', icon:'↻', title:'Lange nicht gehört', description:'Verfügbare Fälle mit einem letzten Hörtermin vor mindestens 90 Tagen.', category:'personal', type:'relisten', max:12 },
+  { id:'personal-favorites', icon:'★', title:'Vergessene Lieblingsfälle', description:'Mit Plus oder Super bewertete Fälle, die mindestens 90 Tage zurückliegen.', category:'personal', type:'relisten-favorites', max:12 },
   { id:'football', icon:'⚽', title:'Fußballfälle', description:'Stadien, Spieler, Fouls und Turniere.', category:'themes', type:'numbers', numbers:[63,81,123,141,153,164,176,245] },
 ];
 export const STORY_RELATIONS = [
@@ -81,6 +86,15 @@ export function resolveCuratedPlaylist(definition) {
   if (definition.type === 'numbers') episodes = definition.numbers.map(getEpisode).filter(Boolean);
   if (definition.type === 'author') episodes = appState.catalog.filter((episode) => episode.author === definition.author && availableEpisode(episode));
   if (definition.type === 'mood') episodes = appState.catalog.filter((episode) => moodMatches(episode,definition.mood) && availableEpisode(episode));
+  if (definition.type === 'tags') episodes=appState.catalog.filter(episode=>recommendableEpisode(episode)&&matchesEpisodeTags(episode,definition.tags));
+  if (['relisten','relisten-favorites'].includes(definition.type)){
+    const user=appState.user,dates=new Map();
+    const add=(nr,at)=>{const t=Date.parse(at);if(Number.isFinite(t))dates.set(Number(nr),Math.max(t,dates.get(Number(nr))??-Infinity));};
+    for(const entry of user.history||[])add(entry.nr,entry.at);
+    for(const [nr,status] of Object.entries(user.episodes||{}))if(status.heard)add(nr,status.heardAt);
+    const cutoff=Date.now()-90*86400000;
+    episodes=appState.catalog.filter(e=>recommendableEpisode(e)&&user.episodes?.[e.nr]?.heard&&dates.has(e.nr)&&dates.get(e.nr)<=cutoff&&(definition.type!=='relisten-favorites'||['plus','super'].includes(user.episodes[e.nr].rating))).sort((a,b)=>dates.get(a.nr)-dates.get(b.nr)||a.nr-b.nr);
+  }
   if (definition.max) episodes = episodes.slice(0,definition.max);
   return { ...definition,id:`curated:${definition.id}`,name:definition.title,episodes };
 }

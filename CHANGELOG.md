@@ -7,6 +7,7 @@ Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumenti
 - Einheitlichere Navigation und Karten, kompakte horizontal scrollbare Schnellfilter und dezente Übergänge.
 - Cover-Vorschauen für Empfehlungen und Sammlungen; vorhandene Bildquellen und Platzhalter werden weiterverwendet.
 - Optional nur den bevorzugten Streamingdienst anzeigen; verfügbare Ersatzanbieter bleiben erreichbar.
+- Neuerscheinungen auf der Startseite, automatisch zusammengestellte Wiederentdeckungs- und Themensammlungen, dezente Rückmeldung bei Bewertungen und Notizen, optional reduzierte Animationen und ein Feedback-Einstieg.
 
 ## 1.7.5 – Kompaktere Rankings
 

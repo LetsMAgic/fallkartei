@@ -2539,3 +2539,25 @@ body:has(#storageWarning:not(.hidden)) #installGuideReopen{display:none!importan
 .progress-track span{transition:width var(--fk-motion-normal) var(--fk-ease)}
 @media(max-width:360px){.fk-recommendation-title{grid-template-columns:68px minmax(0,1fr)}.bottom-nav button small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Consistent components, local release overview and feedback. */
+.section-card,.info-card,.settings-card,.diagnostics-card,.about-card,.playlist-hero,.playlist-card,.episode-card,.ranking-row,.settings-list,.fk-collection,.fk-curated{border-radius:var(--fk-card-radius)}
+.fk-release-card .section-heading{margin-bottom:5px}
+.fk-release-row{display:flex;width:100%;align-items:center;text-align:left;gap:12px;padding:12px 0;border:0;background:none;color:var(--text);cursor:pointer}
+.fk-release-row+.fk-release-row{border-top:1px solid var(--line)}
+.fk-release-art{position:relative;display:grid;place-items:center;flex:0 0 56px;aspect-ratio:1;border-radius:var(--radius-sm);overflow:hidden;background:var(--surface-3);color:var(--muted)}
+.fk-release-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;background:var(--surface-2);font-size:0;color:transparent}
+.fk-release-copy{display:grid;min-width:0;gap:3px;flex:1}
+.fk-release-copy strong{overflow-wrap:anywhere;line-height:1.25;font-size:15px}
+.fk-release-copy small,.fk-release-row>span:last-child{color:var(--muted);font-size:12px}
+.fk-release-row>span:last-child{font-size:23px}
+.fk-match-meter{height:5px;overflow:hidden;border-radius:999px;background:var(--surface-3);margin-top:14px}
+.fk-match-meter span{display:block;height:100%;border-radius:inherit;background:var(--blue)}
+.fk-motion-setting{margin:0}
+.fk-action-pulse{animation:fkActionPulse 220ms var(--fk-ease)}
+@keyframes fkActionPulse{0%,100%{transform:scale(1)}45%{transform:scale(1.045)}}
+.fk-note-saved{color:var(--green);animation:fkNoteSaved 220ms var(--fk-ease)}
+@keyframes fkNoteSaved{from{opacity:.55}to{opacity:1}}
+.profile-stat strong,.ranking-value{font-variant-numeric:tabular-nums}
+.profile-stat{border-radius:var(--fk-control-radius)}
+.fk-motion-reduced *,.fk-motion-reduced *::before,.fk-motion-reduced *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}

@@ -48,3 +48,5 @@ test('independent later draft remains distinct from already applied fields',()=>
 test('personalized ranking has no permanent methodology paragraph',async()=>{const source=await readFile(new URL('../app-controller.js',import.meta.url),'utf8');const ranking=source.slice(source.indexOf('function renderRanking()'),source.indexOf('function playlistCard('));assert.ok(ranking.includes("appState.ranking==='match'&&profile.ratingCount<5"));assert.ok(!ranking.includes('Der Passungsindex ist eine Schätzung'));});
 
 test('preferred streaming visibility is opt-in and normalized',()=>{assert.equal(defaultUser().settings.preferredServiceOnly,false);assert.equal(normalizeUser({settings:{preferredServiceOnly:true}}).settings.preferredServiceOnly,true);assert.equal(normalizeUser({settings:{preferredServiceOnly:'false'}}).settings.preferredServiceOnly,false);});
+
+test('motion preference is opt-in and normalized',()=>{assert.equal(defaultUser().settings.reducedMotion,false);assert.equal(normalizeUser({settings:{reducedMotion:true}}).settings.reducedMotion,true);assert.equal(normalizeUser({settings:{reducedMotion:'true'}}).settings.reducedMotion,false);});
