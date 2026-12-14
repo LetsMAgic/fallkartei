@@ -52,3 +52,7 @@ Hintergrund `#f4f5f8`, Fläche `#ffffff`, sekundäre Fläche `#eceef3`, hervorge
 Monatsverlauf und Top-Folgen werden aus konkreten Hörterminen gebildet. Keine rückwirkende Zuordnung zeitloser Bewertungen; fehlende Laufzeiten sind gekennzeichnet. Der separate Jahres-PNG ist 2160 × 2740 Pixel groß und verwendet keine nachzuladenden Cover, damit er offline zuverlässig erzeugt werden kann.
 
 Einstellungszeilen verwenden ein festes Raster: ein 38-Pixel-Symbolfeld, flexible Textspalte, 20-Pixel-Aktionsindikator. Farben kennzeichnen Funktionsgruppen; Schalter bleiben echte, tastaturbedienbare Checkboxen. Die Farbbedeutung wird nie ausschließlich über Farbe vermittelt.
+
+## Fallakten und fehlende Inhalte
+
+Cover erzeugen eine weiche, rein dekorative Hintergrundatmosphäre aus der bereits vorhandenen Bildquelle. Keine neue Bildquelle und kein CORS-Pixelzugriff. Zufallsauswahl: maximal 520 ms, bei reduzierter Bewegung ohne Zwischenanimation, Abbruch möglich. Keine künstlichen Metadaten. Die Startseite zeigt höchstens die unmittelbar nächste datierte Hauptreihen-Ankündigung mit ladbarem Cover, niemals eine spätere als Ersatz.

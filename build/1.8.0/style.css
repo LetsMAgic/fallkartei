@@ -2661,3 +2661,35 @@ html[data-theme="light"] .fk-settings-icon[data-tone="red"]{color:#a52332;backgr
 .fk-provider-setting input[type="checkbox"]::before{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform var(--fk-motion-fast) var(--fk-ease)}
 .fk-provider-setting input[type="checkbox"]:checked::before{transform:translateX(18px)}
 @media(max-width:360px){.settings-list>button.fk-settings-row{grid-template-columns:32px minmax(0,1fr) 16px;gap:9px;padding:12px}.settings-list .fk-settings-icon{width:32px;height:32px}.fk-settings-icon svg{width:18px;height:18px}}
+
+/* Last polish: contain intrinsic WebKit widths without hiding real controls. */
+[data-page="episodes"],[data-page="episodes"]>*{min-width:0;max-width:100%;box-sizing:border-box}
+[data-page="episodes"] .search-box input{width:0;min-width:0;flex:1}
+[data-page="episodes"] .search-box>button{flex-shrink:0}
+[data-page="episodes"] .catalog-toolbar .segmented{max-width:100%;min-width:0}
+[data-page="episodes"] .catalog-toolbar .segmented button{min-width:0}
+[data-page="episodes"] .fk-catalog-controls{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,auto)}
+[data-page="episodes"] .fk-group-control select{min-width:0;max-width:100%}
+[data-page="episodes"] .fk-catalog-control{min-width:0}
+[data-page="episodes"] .episode-card-copy,[data-page="episodes"] .episode-card-header>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+[data-page="episodes"] .episode-list{grid-template-columns:minmax(0,1fr)}
+[data-page="episodes"] .episode-list.cover-view{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:680px){[data-page="episodes"] .episode-list.cover-view{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){[data-page="episodes"] .fk-catalog-controls{grid-template-columns:minmax(0,1fr) 68px 44px;gap:5px}[data-page="episodes"] .fk-catalog-control{padding:0 6px;gap:3px}[data-page="episodes"] .fk-catalog-control svg{width:16px;height:16px}[data-page="episodes"] .fk-filter-count{font-size:10px}[data-page="episodes"] .catalog-toolbar .segmented button{padding-inline:7px}}
+/* Art-derived ambience is decorative and never changes cover proportions. */
+.detail-cover-hero{position:relative;isolation:isolate;border-radius:var(--fk-card-radius);overflow:hidden;padding:18px 10px 24px}
+.detail-cover-hero::before{content:'';position:absolute;inset:-40px;z-index:-1;background-image:var(--fk-art-glow,none);background-size:cover;background-position:center;filter:blur(42px) saturate(1.15);opacity:.28;pointer-events:none;mask-image:linear-gradient(to bottom,#000 5%,transparent 100%)}
+html[data-theme="light"] .detail-cover-hero::before{opacity:.15}
+.detail-cover-hero+.detail-hero:empty{display:none}
+.detail-cover-copy{min-width:0}
+.fk-random-button{margin:10px auto 0;max-width:100%}
+.fk-random-button svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fk-random-dialog .fk-random-stage{min-height:250px;display:grid;align-content:center;justify-items:center;gap:20px;text-align:center;background:radial-gradient(ellipse at 50% 40%,var(--fk-surface-tint),transparent 72%)}
+.fk-random-folder{width:124px;max-width:60%;overflow:visible}
+.fk-random-dialog[open] .fk-random-folder{animation:fkDrawFolder 500ms var(--fk-ease)}
+.fk-random-dialog[open] .fk-random-paper{animation:fkDrawPaper 500ms var(--fk-ease);transform-origin:center}
+@keyframes fkDrawFolder{0%,100%{transform:none}30%{transform:translateY(-5px) rotate(-5deg)}65%{transform:translateY(-2px) rotate(4deg)}}
+@keyframes fkDrawPaper{0%,100%{transform:none}50%{transform:translateY(-13px) rotate(-5deg)}}
+.fk-release-row[data-upcoming-release] .fk-release-art>b{visibility:hidden}
+[data-action="heard"]:disabled,[data-action="rate-focus"]:disabled,[data-action="add-listen"]:disabled{opacity:.45;cursor:default}
+@media(prefers-reduced-motion:reduce){.fk-random-folder,.fk-random-paper{animation:none!important}}

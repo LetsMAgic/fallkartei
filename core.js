@@ -779,3 +779,17 @@ export function annualListeningStats(user,catalog,year){
   const top=[...counts].map(([nr,count])=>({nr,count,title:byNr.get(nr)?.titel||'Folge '+nr,known:byNr.has(nr)})).sort((a,b)=>b.count-a.count||a.nr-b.nr).slice(0,5);
   return {year:y,listens,distinct:counts.size,minutes:Math.round(minutes),unknownDuration,unknownEpisode,activeDays:days.size,months,top};
 }
+
+/** A missing description is not a description; retain all catalog records. */
+export function displayEpisodeDescription(episode){
+  const value=String(episode?.beschreibung||'').trim();
+  if(!value||/^(?:Noch keine (?:abschließend bestätigte Hörspielbeschreibung|verifizierte Inhaltsangabe)|Stichwortsuche über den Titel|Metadaten werden beim ersten Online-Start|Keine Beschreibung verfügbar|Inhaltsangabe folgt)/i.test(value))return '';
+  if(episode?.availability==='announced'&&!episode.descriptionSource)return '';
+  return value;
+}
+export function releaseHighlights(catalog,hasCover,now=new Date()){
+  const dated=(catalog||[]).filter(e=>e.collection==='main'&&!e.catalogOnly&&e.releaseDate&&Number.isFinite(Date.parse(e.releaseDate))).sort((a,b)=>Date.parse(a.releaseDate)-Date.parse(b.releaseDate)||a.nr-b.nr);
+  const latest=dated.filter(e=>Date.parse(e.releaseDate)<=now.getTime()).at(-1)||null;
+  const next=dated.find(e=>Date.parse(e.releaseDate)>now.getTime())||null;
+  return {latest,upcoming:next&&hasCover(next)?next:null};
+}

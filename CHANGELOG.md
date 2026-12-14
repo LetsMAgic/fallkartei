@@ -4,6 +4,9 @@ Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumenti
 
 ## 1.8.0 – Design & Experience (Entwicklung)
 
+- Individuelle Cover-Atmosphäre in Folgendetails, kurze animierte Zufallsakte und verbesserte mobile Katalogbreiten.
+- Nur die unmittelbar nächste Ankündigung mit ladbarem Cover hervorheben; fehlende Inhaltsangaben nicht durch interne Platzhalter ersetzen. Vormerken bleibt möglich.
+
 - Hell-, Dunkel- und Systemdarstellung mit gespeicherter Auswahl; bestehende Profile behalten zunächst Dunkel.
 - Jahresrückblick mit Hörvorgängen, verschiedenen Folgen, Hörtagen, Monatsverlauf und eigenem PNG-Export; ausschließlich erfasste Hörtermine werden berücksichtigt.
 

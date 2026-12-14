@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultUser, normalizeUser, mergeLocalChanges, completionPercent, annualListeningStats } from '../core.js';
+import { defaultUser, normalizeUser, mergeLocalChanges, completionPercent, annualListeningStats, displayEpisodeDescription, releaseHighlights } from '../core.js';
 import {parseBackupText} from '../backup.js';
 import {normalizeEpisode,searchScore} from '../catalog.js';
 test('no history truncation',()=>{const history=Array.from({length:3005},(_,i)=>({id:'i'+i,nr:1,at:new Date(1e12+i*86400000).toISOString()}));const u=normalizeUser({history});assert.equal(u.history.length,3005);assert.deepEqual(normalizeUser(u).history,u.history);});
@@ -60,4 +60,18 @@ test('annual statistics use only recorded dates and known catalog durations',()=
   user.history=[{id:'a',nr:1,at:date(2026,0,2)},{id:'a',nr:1,at:date(2026,0,2)},{id:'b',nr:1,at:date(2026,2,1)},{id:'c',nr:2,at:date(2026,2,1)},{id:'d',nr:3,at:date(2026,2,2)},{id:'old',nr:1,at:date(2025,11,31)},{id:'invalid',nr:1,at:'unknown'}];
   const stats=annualListeningStats(user,[{nr:1,titel:'A',durationMin:60},{nr:2,titel:'B',durationMin:null}],2026);
   assert.equal(stats.listens,4);assert.equal(stats.distinct,3);assert.equal(stats.activeDays,3);assert.equal(stats.minutes,120);assert.equal(stats.unknownDuration,2);assert.equal(stats.unknownEpisode,1);assert.equal(stats.months[0],1);assert.equal(stats.months[2],3);assert.equal(stats.top[0].count,2);assert.equal(annualListeningStats(user,[],2024).listens,0);
+});
+
+test('release highlights never skip the next coverless announcement',()=>{
+ const catalog=[{nr:1,collection:'main',releaseDate:'2026-01-01',cover:true},{nr:2,collection:'main',releaseDate:'2027-01-01',cover:false},{nr:3,collection:'main',releaseDate:'2027-02-01',cover:true},{nr:4,collection:'main',releaseDate:null,cover:true}];
+ const date=new Date('2026-12-01T12:00:00Z');
+ assert.equal(releaseHighlights(catalog,e=>e.cover,date).latest.nr,1);
+ assert.equal(releaseHighlights(catalog,e=>e.cover,date).upcoming,null);
+ catalog[1].cover=true;assert.equal(releaseHighlights(catalog,e=>e.cover,date).upcoming.nr,2);
+});
+test('description placeholders and unverified announcements are hidden',()=>{
+ for(const value of ['Noch keine abschließend bestätigte Hörspielbeschreibung verfügbar.','Stichwortsuche über den Titel möglich.','Metadaten werden beim ersten Online-Start ergänzt.'])assert.equal(displayEpisodeDescription({beschreibung:value}),'');
+ assert.equal(displayEpisodeDescription({availability:'announced',beschreibung:'Nicht belegte Vorschau'}),'');
+ assert.equal(displayEpisodeDescription({availability:'announced',beschreibung:'Belegter Text',descriptionSource:'https://example.com/'}),'Belegter Text');
+ assert.equal(displayEpisodeDescription({beschreibung:'Vorhandener Alttext'}),'Vorhandener Alttext');
 });

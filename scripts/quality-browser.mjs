@@ -68,13 +68,23 @@ try{
     for(const tab of ['home','episodes','ranking','playlists','settings']){
       await polish.locator('.bottom-nav [data-go="'+tab+'"]').click();
       const page=polish.locator('.page[data-page="'+tab+'"]');
-      assert.ok(await page.evaluate(e=>e.scrollWidth<=e.clientWidth+2),mode+' '+tab+' horizontal overflow');
+      const widthInfo=await page.evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth,overflow:[...e.querySelectorAll('*')].filter(n=>n.getClientRects().length&&n.getBoundingClientRect().right>e.getBoundingClientRect().right+2&&!n.closest('.filter-scroll')).slice(0,10).map(n=>n.id||String(n.className))}));
+      assert.ok(widthInfo.scroll<=widthInfo.client+2,mode+' '+tab+' horizontal overflow '+JSON.stringify(widthInfo));
       await polish.screenshot({path:'qa-screenshots/'+engine+'-'+mode+'-'+tab+'.png',animations:'disabled'});
     }
   }
   await polish.locator('[data-appearance="dark"]').click();await polish.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await polish.waitForFunction(async path=>(await (await import(path)).dbGet((await import(path)).USER_KEY)).settings.appearance==='dark',corePath);
-  await polish.close();console.log('PASS compact filters, streaming visibility and appearance');
+  await polish.locator('.bottom-nav [data-go="home"]').click();
+  await polish.locator('#drawRandomCase').click();
+  await polish.locator('#episodeDialog').waitFor({state:'visible'});
+  await polish.locator('#episodeDialog [data-close-dialog="episodeDialog"]').click();
+  await polish.locator('#drawRandomCase').click();
+  await polish.locator('#randomCaseDialog [data-close-dialog="randomCaseDialog"]').click();
+  await polish.waitForTimeout(600);
+  assert.equal(await polish.locator('#episodeDialog').evaluate(e=>e.open),false);
+  assert.equal(await polish.locator('#drawRandomCase').isEnabled(),true);
+  await polish.close();console.log('PASS compact filters, streaming visibility, appearance and random draw');
   const annualContext=await browser.newContext({viewport:{width:320,height:740},serviceWorkers:'block',acceptDownloads:true});
   await annualContext.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
   const annualPage=await annualContext.newPage();await annualPage.addInitScript(()=>{Object.defineProperty(navigator,'share',{value:undefined,configurable:true});});await annualPage.goto(url);await loaded(annualPage);
