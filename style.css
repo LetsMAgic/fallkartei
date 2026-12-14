@@ -2716,3 +2716,29 @@ html[data-theme="light"] .detail-cover-hero::before{opacity:.15}
 @media(max-width:480px){.fk-queue-row{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}.fk-queue-row .mini-main{width:100%;min-height:44px}.fk-queue-row .row-actions{justify-self:end}.fk-queue-row .row-actions button{width:44px;height:44px}}
 
 #emergencyExportFiles{display:grid;gap:12px;margin:14px 0}.fk-emergency-file{border:1px solid var(--line);border-radius:var(--fk-card-radius);padding:12px;min-width:0}.fk-emergency-file p{margin:8px 0 0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+
+/* Real iPhone QA: a long title in the scrolling detail header must not
+   determine the intrinsic width of the entire dialog's implicit grid column. */
+.episode-dialog[open]{grid-template-columns:minmax(0,1fr);inline-size:min(820px,100%);max-inline-size:100%}
+.episode-dialog[open]>header,.episode-dialog[open]>.dialog-body,.episode-dialog[open]>.sticky-dialog-actions{min-inline-size:0;max-inline-size:100%;inline-size:100%}
+.episode-dialog>header{gap:12px}
+#episodeDialogTitle{flex:1 1 0%;min-width:0;max-width:100%;overflow:hidden}
+#episodeDialogTitle h2{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.episode-dialog .rating-buttons{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0}
+.episode-dialog .rating-buttons button,.episode-dialog .detail-action-grid>button,.episode-dialog .sticky-dialog-actions>button,.episode-dialog .sticky-dialog-actions>a{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.episode-dialog .sticky-dialog-actions>*{flex:1 1 0%}
+.episode-dialog .detail-cover-button,.episode-dialog .detail-cover-art,.episode-dialog .detail-cover-copy{min-width:0;max-width:100%}
+.cover-art img:not(.fk-archival-cover),.detail-cover-art img:not(.fk-archival-cover){object-fit:contain;object-position:center}
+/* Keep ordinary iOS scrollports stable when a native dialog opens/closes.
+   Avoid whole-page opacity/transform layers and backdrop blurs over the header.
+   Local button and random-draw animations are retained. */
+.fk-ios .app-shell{background:var(--bg)}
+.fk-ios .topbar{background:var(--bg);isolation:auto;opacity:1;transform:none;filter:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.fk-ios .topbar .brand,.fk-ios .topbar .profile-button{opacity:1;transform:none;filter:none}
+.fk-ios main{position:relative;min-width:0}
+.fk-ios .page{scrollbar-gutter:auto;-webkit-overflow-scrolling:auto}
+.fk-ios body:has(dialog[open]) .page.active{overflow-x:hidden;overflow-y:auto}
+.fk-ios .page.active,.fk-ios .recommendation-card.fk-recommendation-enter{animation:none}
+.fk-ios .sheet-dialog:not(.archive-celebration-dialog)::backdrop,.fk-ios .sheet-dialog header,.fk-ios .sticky-dialog-actions,.fk-ios .smart-preview-actions,.fk-ios .confirm-dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
+.fk-ios .sheet-dialog header,.fk-ios .sticky-dialog-actions,.fk-ios .smart-preview-actions{background:var(--surface)}
+.fk-ios .episode-dialog .dialog-body{-webkit-overflow-scrolling:auto}

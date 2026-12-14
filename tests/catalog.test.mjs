@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {appState,defaultUser,normalizeUser,normalizeText,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
+import {appState,defaultUser,normalizeUser,normalizeText,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,authorNames,matchesAuthor,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
 import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,mergeEpisode,sourceDescription,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
 import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS,recurringCharacterFeatures,topProfileInsights} from '../recommendations.js';
 import {generateSmartPlaylist, getPlaylist} from '../playlists.js';
@@ -71,7 +71,7 @@ test('Alte Kategorie, Hörstände und Datenbank bleiben erhalten',()=>{
 test('Originaler Controllerfilter: DiE DR3i, Hauptreihe und UND-Themen',async()=>{
   reset();const src=await read('app-controller.js');
   const body=src.slice(src.indexOf('function filteredEpisodes()'),src.indexOf('function renderGroupFilters'));
-  const actual=new Function('appState','buildTasteProfile','searchScore','relationSearchScore','statusOf','recommendationScore','RATING_ORDER','matchesEpisodeCollection','matchesEpisodeTags','normalizeText',body+'\nreturn filteredEpisodes;')(appState,buildTasteProfile,searchScore,()=>0,()=>({}),recommendationScore,RATING_ORDER,matchesEpisodeCollection,matchesEpisodeTags,normalizeText);
+  const actual=new Function('appState','buildTasteProfile','searchScore','relationSearchScore','statusOf','recommendationScore','RATING_ORDER','matchesEpisodeCollection','matchesEpisodeTags','normalizeText','matchesAuthor',body+'\nreturn filteredEpisodes;')(appState,buildTasteProfile,searchScore,()=>0,()=>({}),recommendationScore,RATING_ORDER,matchesEpisodeCollection,matchesEpisodeTags,normalizeText,matchesAuthor);
   appState.groupFilter='all';appState.collectionFilter='dr3i';assert.equal(actual().length,9);
   appState.groupFilter='main';appState.collectionFilter='all';assert.equal(actual().length,episodes.filter(e=>e.collection==='main').length);
   appState.tagFilters.episodes={tags:['Psycho-Thriller','Verbrechen'],mode:'and',includeSecondary:false};
@@ -352,4 +352,15 @@ test('Wiederentdecken beachtet letzten Hörtermin, Hörstatus und Bewertung',()=
   assert.deepEqual(getPlaylist('curated:personal-relisten').episodes.map(x=>x.nr),[a.nr,b.nr]);
   assert.deepEqual(getPlaylist('curated:personal-favorites').episodes.map(x=>x.nr),[a.nr]);
   reset();
+});
+
+test('Multi-author filters list individual complete credits without splitting a joint surname',()=>{
+ const multi=byNr.get(175);
+ assert.deepEqual(authorNames(multi),['Christoph Dittert','Kari Erlhoff','Hendrik Buchna']);
+ assert.equal(matchesAuthor(multi,'Kari Erlhoff'),true);
+ assert.equal(matchesAuthor(multi,'Hendrik Buchna'),true);
+ assert.equal(matchesAuthor(multi,'Ben Nevis'),false);
+ assert.equal(matchesAuthor(multi,multi.author),true);
+ assert.deepEqual(authorNames(byNr.get(47)),['Megan & H. William Stine']);
+ assert.deepEqual(authorNames({}),[]);
 });

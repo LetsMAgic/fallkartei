@@ -119,6 +119,29 @@ try{
   assert.ok(!(await preview.locator('#episodeDialogBody').innerText()).includes('Noch keine abschließend bestätigte Hörspielbeschreibung'));
   await preview.screenshot({path:'qa-screenshots/'+engine+'-announced-detail.png',animations:'disabled'});
   await preview.close();console.log('PASS announced episodes remain readable and queueable without false data');
+  // Real-device report IMG_0706: title switches when the body scrolls.
+  // Inspect the entire grid column, controls and close button, not only scrollWidth.
+  const iosDetail=await context.newPage();
+  await iosDetail.setViewportSize({width:320,height:740});
+  await detail(iosDetail,11501);
+  await iosDetail.locator('#episodeDialogBody').evaluate(e=>e.scrollTop=180);
+  await iosDetail.waitForFunction(()=>document.getElementById('episodeHeading').textContent.includes('Geisterinsel'));
+  const detailBounds=await iosDetail.locator('#episodeDialog').evaluate(d=>{
+    const rect=d.getBoundingClientRect(),body=d.querySelector('.dialog-body'),close=d.querySelector('header .icon-button');
+    const outside=[...d.querySelectorAll('header,.dialog-body,.rating-buttons button,.sticky-dialog-actions,.sticky-dialog-actions button,.detail-action-grid button')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.left<rect.left-1||r.right>rect.right+1;}).map(e=>e.className||e.textContent);
+    return {dialog:rect.width,viewport:innerWidth,body:body.clientWidth,scroll:body.scrollWidth,closeRight:close.getBoundingClientRect().right,right:rect.right,outside};
+  });
+  assert.ok(detailBounds.dialog<=detailBounds.viewport+1&&detailBounds.scroll<=detailBounds.body+1&&detailBounds.closeRight<=detailBounds.right+1&&!detailBounds.outside.length,JSON.stringify(detailBounds));
+  await iosDetail.screenshot({path:'qa-screenshots/'+engine+'-long-detail-scrolled.png',animations:'disabled'});
+  await iosDetail.locator('#episodeDialog header [data-close-dialog="episodeDialog"]').click();
+  await iosDetail.locator('.bottom-nav [data-go="episodes"]').click();
+  const authorOptions=await iosDetail.locator('#authorFilter option').allTextContents();
+  assert.ok(authorOptions.includes('Kari Erlhoff')&&authorOptions.includes('Hendrik Buchna')&&!authorOptions.some(a=>a.includes(',')));
+  await detail(iosDetail,243);
+  assert.equal(await iosDetail.locator('#episodeDialogBody .detail-hero .fk-format-note').count(),0);
+  assert.equal(await iosDetail.locator('#episodeDialogBody .detail-section .fk-format-note').count(),1);
+  await iosDetail.close();
+  console.log('PASS narrow long-title detail after scrolling, author options and announcement note placement');
   const annualContext=await browser.newContext({viewport:{width:320,height:740},serviceWorkers:'block',acceptDownloads:true});
   // A deterministic, rights-free 600x600 test artwork verifies real PNG rendering
   // without any dependency on the external artwork provider or its CORS settings.

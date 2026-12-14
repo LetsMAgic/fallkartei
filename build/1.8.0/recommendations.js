@@ -1,5 +1,5 @@
 /* fallkartei-build:1.8.0 */
-import { appState, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, clamp, normalizeText, RATING_VALUES, saveUser, unique, episodeGroup, episodeCategory, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, storyKey, knownStoryKeys, matchesDiscovery } from './core.js';
+import { appState, matchesAuthor, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, clamp, normalizeText, RATING_VALUES, saveUser, unique, episodeGroup, episodeCategory, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, storyKey, knownStoryKeys, matchesDiscovery } from './core.js';
 
 // Version 2: bounded, regularized content preferences; all processing is local.
 export const DEFAULT_WEIGHTS=Object.freeze({tag:25,secondary:15,pair:10,similarity:10,category:10,character:8,author:7,behavior:6,quality:5,context:2,diversity:2});
@@ -253,7 +253,7 @@ export function recommendationCandidates({
       if(status==='all') return true;
       return !heard;
     })
-    .filter((episode) => author==='all' || episode.author===author)
+    .filter((episode) => matchesAuthor(episode,author))
     .filter((episode) => era==='all' || episode.era===era)
     .filter((episode) => !timeMatcher || timeMatcher(episode,time))
     .filter((episode) => !moodMatcher || moodMatcher(episode,mood))

@@ -4,6 +4,8 @@ Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumenti
 
 ## 1.8.0 – Design & Experience (Entwicklung)
 
+- iPhone-Abnahme: Folgendetails bleiben auch bei langen Titeln in der Bildschirmbreite; stabilere iOS-Scroll- und Dialogebenen, unbeschnittene Cover, einzelne Autorenfilter bei Mehrfachautorenschaft und Veröffentlichungshinweise bei der Verfügbarkeit.
+
 - Vollständige Playlistwerte im Konfliktdialog; quittungsbasierter Notfall-Export mit klar gekennzeichneten Entwürfen; lesbare Warteschlange auf kleinen Displays.
 
 - Datenintegrität: Beim Löschen eines datierten Hörtermins bleiben weitere historische Hörvorgänge ohne Datum, Hörstatus und Bewertung erhalten. Die Warnung unterscheidet datierte und undatierte Vorgänge.

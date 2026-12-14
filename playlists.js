@@ -1,4 +1,4 @@
-import { appState, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, knownStoryKeys, matchesDiscovery, storyKey, clamp, getEpisode, nowIso, saveUser, uid } from './core.js';
+import { appState, matchesAuthor, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, knownStoryKeys, matchesDiscovery, storyKey, clamp, getEpisode, nowIso, saveUser, uid } from './core.js';
 import { moodMatches } from './catalog.js';
 import { buildTasteProfile, recommendationScore, similarEpisodes } from './recommendations.js';
 
@@ -84,7 +84,7 @@ export function curatedPlaylists(category='essentials') { return CURATED_PLAYLIS
 export function resolveCuratedPlaylist(definition) {
   let episodes = [];
   if (definition.type === 'numbers') episodes = definition.numbers.map(getEpisode).filter(Boolean);
-  if (definition.type === 'author') episodes = appState.catalog.filter((episode) => episode.author === definition.author && availableEpisode(episode));
+  if (definition.type === 'author') episodes = appState.catalog.filter((episode) => matchesAuthor(episode,definition.author) && availableEpisode(episode));
   if (definition.type === 'mood') episodes = appState.catalog.filter((episode) => moodMatches(episode,definition.mood) && availableEpisode(episode));
   if (definition.type === 'tags') episodes=appState.catalog.filter(episode=>recommendableEpisode(episode)&&matchesEpisodeTags(episode,definition.tags));
   if (['relisten','relisten-favorites'].includes(definition.type)){
@@ -137,7 +137,7 @@ function filteredSmartPool({status,mood,author,collection='central',tags=[],mode
     .filter(episode=>matchesArchiveGroup(episode,collection)&&matchesEpisodeTags(episode,tags,mode,includeSecondary)&&matchesDiscovery(episode,collection,status,known))
     .filter((episode)=>status==='mixed'||(status==='heard')===Boolean(appState.user.episodes?.[episode.nr]?.heard))
     .filter((episode)=>mood==='any'||moodMatches(episode,mood))
-    .filter((episode)=>author==='all'||episode.author===author)
+    .filter((episode)=>matchesAuthor(episode,author))
     .filter((episode)=>!excludedNrs.has(episode.nr));
 }
 function smartCombinations(items,min=2,max=4) {

@@ -835,6 +835,16 @@ export function annualListeningStats(user,catalog,year){
 }
 
 /** A missing description is not a description; retain all catalog records. */
+// The catalogue separates multiple complete author credits with commas.
+// Preserve a genuine joint credit such as "Megan & H. William Stine".
+export function authorNames(episode){
+  return [...new Set(String(episode?.author||'').split(',').map(s=>s.trim()).filter(Boolean))];
+}
+export function matchesAuthor(episode,author='all'){
+  if(!author||author==='all')return true;
+  if(episode?.author===author)return true;
+  return authorNames(episode).includes(author);
+}
 export function displayEpisodeDescription(episode){
   const value=String(episode?.beschreibung||'').trim();
   if(!value||/^(?:Noch keine (?:abschließend bestätigte Hörspielbeschreibung|verifizierte Inhaltsangabe)|Stichwortsuche über den Titel|Metadaten werden beim ersten Online-Start|Keine Beschreibung verfügbar|Inhaltsangabe folgt)/i.test(value))return '';
