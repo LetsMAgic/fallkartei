@@ -2762,3 +2762,27 @@ html[data-theme="light"] .detail-cover-hero::before{opacity:.15}
 .fk-ios .sheet-dialog:not(.archive-celebration-dialog)::backdrop,.fk-ios .sheet-dialog header,.fk-ios .sticky-dialog-actions,.fk-ios .smart-preview-actions,.fk-ios .confirm-dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
 .fk-ios .sheet-dialog header,.fk-ios .sticky-dialog-actions,.fk-ios .smart-preview-actions{background:var(--surface)}
 .fk-ios .episode-dialog .dialog-body{-webkit-overflow-scrolling:auto}
+
+/* Final iPhone polish: clear catalog switch, compact queue, explicit match meter.
+   Preserve FK-69's stacked fallback and 44px targets on narrow displays. */
+[data-page="episodes"] .catalog-toolbar{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px 12px}
+[data-page="episodes"] #episodeCount{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+[data-page="episodes"] #episodeViewToggle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;max-width:320px;width:100%;justify-self:end;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;overflow:visible}
+[data-page="episodes"] #episodeViewToggle button{min-width:0;min-height:44px;padding:4px 2px;font-size:12px;border:0;border-radius:10px;background:transparent;white-space:nowrap}
+[data-page="episodes"] #episodeViewToggle button.active{background:#f2f3f5;color:#111}
+html[data-theme="light"] [data-page="episodes"] #episodeViewToggle button.active{background:var(--text);color:#fff}
+@media(max-width:380px){[data-page="episodes"] .catalog-toolbar{grid-template-columns:minmax(0,1fr);gap:5px}[data-page="episodes"] #episodeViewToggle{max-width:none;justify-self:stretch}}
+/* Salztote is an official wide event poster, not a released album cover.
+   Only crop the centered thumbnail; keep the full image in detail/preview. */
+.cover-art.fk-event-poster-square img:not(.fk-archival-cover){object-fit:cover;object-position:center;background:#000}
+.recommendation-card>.fk-match-meter{margin:8px 0 0}
+.profile-confidence{margin:8px 0 16px}
+@media(min-width:390px){
+  .fk-queue-row{display:flex;align-items:center;gap:6px;padding:8px 0}
+  .fk-queue-row .mini-main{width:auto;min-width:0;min-height:44px;gap:7px;flex:1}
+  .fk-queue-row .episode-number{width:30px;height:34px;flex:0 0 30px;border-radius:9px;font-size:12px}
+  .fk-queue-row .mini-main strong{font-size:14px;line-height:1.25}
+  .fk-queue-row .mini-main small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fk-queue-row .row-actions{display:flex;gap:2px;flex:0 0 auto}
+  .fk-queue-row .row-actions button{width:44px;height:44px;flex:0 0 44px}
+}

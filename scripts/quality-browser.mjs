@@ -85,6 +85,19 @@ try{
   }
   await polish.screenshot({path:'qa-screenshots/'+engine+'-queue-320.png',animations:'disabled'});
   console.log('PASS FK-69 readable queue at 320 CSS pixels');
+  await polish.setViewportSize({width:414,height:844});
+  for(const row of await queueRows.all()){
+    const layout=await row.evaluate(el=>{const main=el.querySelector('.mini-main'),actions=el.querySelector('.row-actions'),text=main.querySelector('strong'),m=main.getBoundingClientRect(),a=actions.getBoundingClientRect();return {inline:a.left>=m.right-1&&a.top<m.bottom&&a.bottom>m.top,titleWidth:text.getBoundingClientRect().width,targets:[...actions.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return Math.min(r.width,r.height);})};});
+    assert.ok(layout.inline&&layout.titleWidth>=90&&layout.targets.every(n=>n>=44),JSON.stringify(layout));
+  }
+  await polish.screenshot({path:'qa-screenshots/'+engine+'-queue-414.png',animations:'disabled'});
+  await polish.locator('.bottom-nav [data-go="episodes"]').click();
+  for(const width of [414,320]){
+    await polish.setViewportSize({width,height:844});
+    const layout=await polish.locator('.catalog-toolbar').evaluate(e=>{const count=e.querySelector('#episodeCount'),toggle=e.querySelector('#episodeViewToggle');return {count:getComputedStyle(count).whiteSpace,scroll:toggle.scrollWidth,client:toggle.clientWidth,targets:[...toggle.querySelectorAll('button')].map(b=>b.getBoundingClientRect().height),pressed:toggle.querySelectorAll('[aria-pressed="true"]').length};});
+    assert.ok(layout.count==='nowrap'&&layout.scroll<=layout.client+2&&layout.targets.every(n=>n>=44)&&layout.pressed===1,JSON.stringify(layout));
+  }
+  console.log('PASS compact catalog switch and inline queue at 414 with narrow fallback');
   // Capture synthetic-profile evidence for both palettes and check scrollports.
   for(const mode of ['light','dark']){
     await polish.locator('.bottom-nav [data-go="settings"]').click();await polish.locator('[data-appearance="'+mode+'"]').click();
