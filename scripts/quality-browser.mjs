@@ -194,7 +194,7 @@ try{
     await detail(undoA,1);await detail(undoB,1);
     for(const [nr,total,expected,rating] of [[1,10,11,'super'],[2,1,2,'minus']]){
       await undoA.evaluate(async({path,nr,total})=>{const c=await import(path),at='2026-10-12T10:00:00.000Z';await c.commitUserChange(u=>{u.episodes[nr]={heard:true,listenCount:total,rating:'super',heardAt:at,note:'keep',updatedAt:at};u.history.push({id:'undo-'+nr,nr,at});u.settings.profileSetupSeen=true;return u;});},{path:corePath,nr,total});
-      await detail(undoA,nr);await detail(undoB,nr);
+      await detail(undoA,nr);await undoA.reload();await loaded(undoA);await undoA.locator('#episodeNote').waitFor({state:'visible'});await detail(undoB,nr);
       await undoA.locator('[data-action="delete-listen"][data-listen-id="undo-'+nr+'"]').evaluate(e=>e.click());
       await undoA.locator('#confirmDialog').waitFor({state:'visible'});
       await undoA.locator('#confirmAccept').click();
