@@ -194,6 +194,176 @@
         "savedNote": "draft",
         "residualAvailable": false
       }
+    },
+    {
+      "id": "FK-78-quick-reset-stale",
+      "initial": {
+        "total": 10,
+        "dated": [
+          "old"
+        ],
+        "undated": 9,
+        "rating": null,
+        "note": "keep"
+      },
+      "operations": [
+        "open quick rating in tab A",
+        "add new and set rating minus in tab B",
+        "sync tab A without changing its open card",
+        "click Not heard in tab A",
+        "confirm the previously displayed hearing state"
+      ],
+      "expected": {
+        "conflict": true,
+        "total": 11,
+        "dated": 2,
+        "undated": 9,
+        "ids": [
+          "old",
+          "new"
+        ],
+        "rating": "minus",
+        "note": "keep"
+      }
+    },
+    {
+      "id": "FK-78-quick-reset-cancel-and-undo",
+      "initial": {
+        "total": 10,
+        "dated": [
+          "old"
+        ],
+        "undated": 9,
+        "rating": null,
+        "note": "keep"
+      },
+      "operations": [
+        "open quick rating",
+        "cancel Not heard",
+        "confirm Not heard without a conflict",
+        "undo in quick rating"
+      ],
+      "expected": {
+        "unchangedAfterCancel": true,
+        "totalAfterConfirmation": 0,
+        "totalAfterUndo": 10,
+        "idsAfterUndo": [
+          "old"
+        ],
+        "note": "keep"
+      }
+    },
+    {
+      "id": "FK-79-visible-active-rating",
+      "initial": {
+        "rating": "super",
+        "total": 10
+      },
+      "operations": [
+        "display Super as active in tab A",
+        "commit Minus in tab B",
+        "sync tab A while its active button still displays Super",
+        "click the active Super button in tab A"
+      ],
+      "expected": {
+        "conflict": true,
+        "rating": "minus",
+        "total": 10
+      }
+    },
+    {
+      "id": "view-state-confirm-listen-removal",
+      "initial": {
+        "total": 10,
+        "dated": [
+          "old"
+        ],
+        "rating": "super"
+      },
+      "operations": [
+        "open remove old confirmation in tab A",
+        "commit Minus in tab B",
+        "accept the old confirmation"
+      ],
+      "expected": {
+        "conflict": true,
+        "total": 10,
+        "ids": [
+          "old"
+        ],
+        "rating": "minus"
+      }
+    },
+    {
+      "id": "view-state-membership",
+      "initial": {
+        "pinned": [],
+        "queue": [
+          2,
+          3
+        ]
+      },
+      "operations": [
+        "show add buttons in tab A",
+        "pin and queue episode 1 in tab B",
+        "click the same add buttons in tab A",
+        "open clear queue confirmation in tab A",
+        "remove episode 1 from queue in tab B",
+        "accept the old confirmation"
+      ],
+      "expected": {
+        "pinned": [
+          1
+        ],
+        "queue": [
+          2,
+          3
+        ],
+        "clearConflict": true
+      }
+    },
+    {
+      "id": "view-state-playlist-conflicts",
+      "initial": {
+        "playlistId": "qa-list",
+        "episodeNrs": [
+          1,
+          2
+        ],
+        "description": "Original"
+      },
+      "operations": [
+        "confirm playlist deletion after a concurrent member removal",
+        "submit a stale description after a concurrent description edit"
+      ],
+      "expected": {
+        "deletionConflict": true,
+        "descriptionConflict": true,
+        "episodeNrs": [
+          2
+        ],
+        "description": "Neuerer Text"
+      }
+    },
+    {
+      "id": "view-state-profile-confirmation",
+      "initial": {
+        "rating": "super",
+        "note": "Ursprüngliche Notiz"
+      },
+      "operations": [
+        "open profile reset and change rating to minus in tab B",
+        "accept the old reset confirmation",
+        "open replacement import preview in tab A",
+        "change note in tab B",
+        "accept the old replacement preview"
+      ],
+      "expected": {
+        "resetConflict": true,
+        "replaceConflict": true,
+        "rating": "minus",
+        "note": "Nach Importvorschau gespeichert"
+      }
     }
   ]
 }

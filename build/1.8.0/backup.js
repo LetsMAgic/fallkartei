@@ -1,5 +1,5 @@
 /* fallkartei-build:1.8.0 */
-import { APP_VERSION, activityCount, appState, defaultUser, downloadBlob, normalizeUser, nowIso, saveUser, flushUser, reconcileHistory, commitUserChange, uid } from './core.js';
+import { APP_VERSION, activityCount, appState, defaultUser, downloadBlob, normalizeUser, nowIso, saveUser, flushUser, reconcileHistory, commitUserChange, conflictError, uid } from './core.js';
 
 function payload() { return { app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),data:appState.user }; }
 export async function exportBackup({forceDownload=false} = {}) {
@@ -85,5 +85,18 @@ function mergeUsers(current,incoming) {
   const profileName=incoming.settings.profileName||merged.settings.profileName||''; const profileFavoriteNrs=incoming.settings.profileFavoriteNrs?.some(Boolean)?incoming.settings.profileFavoriteNrs:merged.settings.profileFavoriteNrs; const profileSetupSeen=Boolean(merged.settings.profileSetupSeen||incoming.settings.profileSetupSeen||profileName||profileFavoriteNrs?.length);
   merged.settings = { ...merged.settings,...incoming.settings,queue,hiddenRecommendations,snoozedRecommendations,featureFeedback,filters:{...merged.settings.filters,...incoming.settings.filters},profileName,profileFavoriteNrs,profileSetupSeen }; merged.updatedAt = nowIso(); return reconcileHistory(normalizeUser(merged));
 }
-export async function applyImport(candidate,mode='merge') {if(!['merge','replace'].includes(mode))throw new Error('Unbekannter Importmodus.');return commitUserChange(current=>{const next=mode==='replace'?normalizeUser(candidate.user):mergeUsers(current,candidate.user);next.settings.lastBackupAt=nowIso();next.settings.lastBackupActivityCount=activityCount(next);return next;},{replace:mode==='replace'});}
+export function personalDataRevision(user=appState.user){
+  const {lastBackupAt,lastBackupActivityCount,backupReminderDismissedAt,...settings}=user.settings;
+  return JSON.stringify([user.episodes,user.history,user.pinned,user.playlists,settings]);
+}
+export async function applyImport(candidate,mode='merge',{expectedEpoch,expected}={}){
+  if(!['merge','replace'].includes(mode))throw new Error('Unbekannter Importmodus.');
+  return commitUserChange(current=>{
+    if(expected!==undefined&&personalDataRevision(current)!==expected)
+      throw conflictError('Deine Daten wurden seit der Importvorschau geändert. Bitte öffne die Vorschau erneut.');
+    const next=mode==='replace'?normalizeUser(candidate.user):mergeUsers(current,candidate.user);
+    next.settings.lastBackupAt=nowIso();next.settings.lastBackupActivityCount=activityCount(next);
+    return next;
+  },{replace:mode==='replace',expectedEpoch});
+}
 export function emptyPersonalData() { return defaultUser(); }

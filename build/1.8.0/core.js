@@ -234,7 +234,7 @@ function rememberNoteConflict(user,nr,...values){
   const alternatives=[...new Set([...(conflicts[nr]||[]),...values.filter(v=>typeof v==='string')])];
   if(alternatives.length>1)conflicts[nr]=alternatives;
 }
-function conflictError(message){return Object.assign(new Error(message),{name:'ConflictError'});}
+export function conflictError(message){return Object.assign(new Error(message),{name:'ConflictError'});}
 function preserveConcurrentNotes(base,local,latest,merged){
   for(const [nr,status] of Object.entries(local.episodes||{})){
     const before=base?.episodes?.[nr]?.note||'',a=status?.note||'',b=latest?.episodes?.[nr]?.note||'';
@@ -523,7 +523,8 @@ export function endArchiveDebugSession() {
 }
 // Staged mutations are built from the committed snapshot inside the write transaction.
 // A failed destructive operation is never exposed to appState or queued for retry.
-export async function commitUserChange(transform,{replace=false,allowFailedWrite=false,recoveryKey=null,recoverFailed=false}={}){
+export function userWriteEpoch(){return localEpoch;}
+export async function commitUserChange(transform,{replace=false,allowFailedWrite=false,recoveryKey=null,recoverFailed=false,expectedEpoch}={}){
   if(atomicPending)throw conflictError('Ein anderer Speichervorgang läuft bereits.');
   if(appState.debugArchivePreview)throw conflictError('Dieser Vorgang ist in der Vorschau nicht möglich.');
   atomicPending=true;
@@ -536,6 +537,7 @@ export async function commitUserChange(transform,{replace=false,allowFailedWrite
     try{
       const result=await userTransaction((raw,epoch,store,legacy,receipt)=>{
         if(epoch!==localEpoch)throw conflictError('Daten wurden in einem anderen Tab ersetzt. Bitte neu laden.');
+        if(expectedEpoch!==undefined&&epoch!==expectedEpoch)throw conflictError('Die Aktion gehört zu einem älteren Profil. Bitte prüfe den aktuellen Stand.');
         const current=reconcileHistory(normalizeUser(raw||{}));
         const user=reconcileHistory(normalizeUser(transform(cloneUserData(current),{store,receipt,epoch})));
         user.version=APP_VERSION;user.updatedAt=nowIso();
@@ -588,7 +590,13 @@ export function saveUser(immediate=false,{replace=false}={}) {
 export async function syncUser(){await writeQueue;await synchronizeUser();}
 export function noteConflictRevision(nr,user=appState.user){return JSON.stringify([user?.episodes?.[nr]?.note||'',user?.episodes?.[nr]?.updatedAt||null,user?.settings?.noteConflicts?.[nr]||[]]);}
 export async function flushUser(){await writeQueue;if(lastWriteError)throw lastWriteError;await synchronizeUser();return appState.user;}
-export async function clearRecoveryData(){await dbDelete(RECOVERY_KEY);await dbDelete('userRecoveryBeforeMigration');}
+export async function clearRecoveryData(expectedEpoch=localEpoch){
+  await userTransaction((raw,epoch,store)=>{
+    if(epoch!==expectedEpoch)throw conflictError('Das Profil wurde ersetzt. Bitte prüfe die neuen Sicherungen vor dem Löschen.');
+    store.delete(RECOVERY_KEY);store.delete('userRecoveryBeforeMigration');
+    return {write:false};
+  });
+}
 export async function recoverLegacyData(){return await dbGet(LEGACY_USER_KEY)||null;}
 export async function recoverPersonalData(){const backup=await dbGet(RECOVERY_KEY)||await dbGet('userRecoveryBeforeMigration');return backup?.data||null;}
 function createArchiveCode(settings) {
@@ -704,25 +712,33 @@ export function addListenToUser(user,nr){
 }
 // All hearing mutations derive their status and counter inside the same
 // persisted read/write transaction. UI receives only committed snapshots.
-async function commitHearingChange(nr,mutate,{recoverFailed=false,capture=false}={}){
-  let before,after,epoch=localEpoch;
+export async function commitPersonalAction(mutate,{recoverFailed=false,expectedEpoch,capture=true}={}){
+  let before,after,result,epoch=localEpoch;
   if(appState.debugArchivePreview){
-    before=cloneUserData(appState.user);mutate(appState.user);
+    if(capture)before=cloneUserData(appState.user);
+    result=mutate(appState.user);
     after=cloneUserData(appState.user);
   }else{
     const committed=await commitUserChange((user,context)=>{
-      epoch=context.epoch;before=cloneUserData(user);mutate(user);return user;
-    },{allowFailedWrite:recoverFailed,recoverFailed});
+      epoch=context.epoch;
+      if(capture)before=cloneUserData(user);
+      result=mutate(user);
+      return user;
+    },{allowFailedWrite:recoverFailed,recoverFailed,expectedEpoch});
     after=cloneUserData(committed);
   }
+  return {before,after,epoch,result};
+}
+async function commitHearingChange(nr,mutate,{recoverFailed=false,capture=false,expectedEpoch}={}){
+  const {before,after,epoch}=await commitPersonalAction(mutate,{recoverFailed,capture,expectedEpoch});
   const status=cloneUserData(after.episodes[Number(nr)]);
   return capture?{status,before,after,epoch}:status;
 }
-export async function setHeard(nr,heard,{addHistory=true,expected=heard?undefined:hearingRevision(nr),capture=false}={}){
-  return commitHearingChange(nr,user=>setHeardInUser(user,nr,heard,{addHistory,expected}),{recoverFailed:heard,capture});
+export async function setHeard(nr,heard,{addHistory=true,expected=heard?undefined:hearingRevision(nr),capture=false,expectedEpoch}={}){
+  return commitHearingChange(nr,user=>setHeardInUser(user,nr,heard,{addHistory,expected}),{recoverFailed:heard,capture,expectedEpoch});
 }
-export async function addListen(nr){
-  return commitHearingChange(nr,user=>addListenToUser(user,nr),{recoverFailed:true});
+export async function addListen(nr,{expectedEpoch}={}){
+  return commitHearingChange(nr,user=>addListenToUser(user,nr),{recoverFailed:true,expectedEpoch});
 }
 // A total counter can include imported historical listens without dates.
 // Removing one recorded event must never discard those undated listens.
@@ -732,11 +748,12 @@ export function listenTotals(user,nr){
   const total=Math.max(dated,status?.heard?1:0,Number(status?.listenCount)||0);
   return {total,dated,undated:total-dated};
 }
-export function removeListenFromUser(user,id,{expectedLast}={}){
+export function removeListenFromUser(user,id,{expectedLast,expected}={}){
   const index=user.history.findIndex(item=>String(item.id)===String(id||''));
   if(index<0)return null;
   const removed=user.history[index],nr=Number(removed.nr),counts=listenTotals(user,nr);
-  if(typeof expectedLast==='boolean'&&expectedLast!==(counts.total===1)){
+  if((expected!==undefined&&hearingRevision(nr,user)!==expected)||
+     (typeof expectedLast==='boolean'&&expectedLast!==(counts.total===1))){
     throw conflictError('Der Hörstand hat sich geändert. Bitte prüfe die Folge und bestätige erneut.');
   }
   user.history.splice(index,1);
@@ -764,7 +781,7 @@ export async function removeListen(id,options={}){
     epoch=context.epoch;before=cloneUserData(user);
     result=removeListenFromUser(user,id,options);
     return user;
-  });
+  },{expectedEpoch:options.expectedEpoch});
   return result?{...result,before,epoch}:null;
 }
 // Undo one removal against the current profile, not a stale absolute counter.
@@ -809,22 +826,24 @@ export async function undoUserChange(after,before,{epoch:expectedEpoch}={}){
   });
 }
 export function setRatingInUser(user,nr,desired,{expectedRating}={}){
-  const status=hearingState(user,nr);
-  // Clearing a visible rating must not silently erase a different newer one.
-  if(desired===null&&expectedRating!==undefined&&status.rating!==expectedRating&&status.rating!==null)
+  const current=user.episodes[nr]?.rating??null;
+  if(expectedRating!==undefined&&current!==expectedRating&&current!==desired)
     throw conflictError('Die Bewertung wurde in einem anderen Tab geändert. Bitte erneut prüfen.');
+  const status=hearingState(user,nr);
+  if(current===desired)return status;
   if(desired&&!status.heard)setHeardInUser(user,nr,true);
   status.rating=desired;
   if(status.heard)removeCompletedFromQueue(nr,user);
   status.updatedAt=nowIso();return status;
 }
-export async function setRating(nr,rating,{capture=false}={}){
-  const normalized=normalizeRating(rating),visible=appState.user.episodes[nr]?.rating??null;
+export async function setRating(nr,rating,{capture=false,visible=appState.user.episodes[nr]?.rating??null,expectedEpoch}={}){
+  const normalized=normalizeRating(rating);
   // Capture the user's selection, not a toggle of a later unseen DB value.
   const desired=normalized===visible?null:normalized;
-  return commitHearingChange(nr,user=>setRatingInUser(user,nr,desired,{expectedRating:visible}),{recoverFailed:true,capture});
+  return commitHearingChange(nr,user=>setRatingInUser(user,nr,desired,{expectedRating:visible}),{recoverFailed:true,capture,expectedEpoch});
 }
-export function setNote(nr,note,{baseNote}={}) {
+export function setNote(nr,note,{baseNote,expectedEpoch}={}) {
+  if(expectedEpoch!==undefined&&expectedEpoch!==localEpoch)return Promise.reject(conflictError('Die Notiz gehört zu einem älteren Profil.'));
   const status=episodeState(nr),previous=String(status.note||''),next=String(note??'').slice(0,10000);
   if((typeof baseNote==='string'&&baseNote!==previous&&next!==previous)||appState.user.settings.noteConflicts?.[nr]?.length)rememberNoteConflict(appState.user,nr,previous,next);
   status.note=next;status.updatedAt=nowIso();
@@ -833,7 +852,34 @@ export function setNote(nr,note,{baseNote}={}) {
   const saved=saveUser(true);saved.then(()=>{try{if(localStorage.getItem(key)===draft)localStorage.removeItem(key);}catch(error){storageFailure(error);}},()=>{});
   return saved;
 }
-export async function resolveNoteConflict(nr,note,expected=noteConflictRevision(nr)){return commitUserChange(user=>{if(noteConflictRevision(nr,user)!==expected)throw conflictError('Die Notiz wurde erneut geändert. Bitte prüfe alle Fassungen und entscheide noch einmal.');const options=user.settings.noteConflicts?.[nr]||[];if(!options.includes(note))throw conflictError('Diese Notizfassung ist nicht mehr verfügbar.');const status=user.episodes[nr]||(user.episodes[nr]=normalizeEpisodeState({}));status.note=String(note).slice(0,10000);status.updatedAt=nowIso();delete user.settings.noteConflicts[nr];return user;});}
+export async function resolveNoteConflict(nr,note,expected=noteConflictRevision(nr),{expectedEpoch}={}){
+  return commitUserChange(user=>{
+    if(noteConflictRevision(nr,user)!==expected)throw conflictError('Die Notiz wurde erneut geändert. Bitte prüfe alle Fassungen und entscheide noch einmal.');
+    const options=user.settings.noteConflicts?.[nr]||[];
+    if(!options.includes(note))throw conflictError('Diese Notizfassung ist nicht mehr verfügbar.');
+    const status=hearingState(user,nr);
+    status.note=String(note).slice(0,10000);status.updatedAt=nowIso();
+    delete user.settings.noteConflicts[nr];return user;
+  },{expectedEpoch});
+}
+export function setListMembership(list,nr,include,{prepend=false}={}){
+  const index=list.indexOf(nr);
+  if((index>=0)===include)return false;
+  if(!include)list.splice(index,1);
+  else if(prepend)list.unshift(nr);
+  else list.push(nr);
+  return true;
+}
+export function moveListMember(list,nr,direction,displayed){
+  const shown=displayed.indexOf(nr),neighbor=displayed[shown+direction];
+  if(shown<0||neighbor===undefined)return false;
+  const index=list.indexOf(nr);
+  if(index>=0&&list[index-direction]===neighbor)return false;
+  if(index<0||list[index+direction]!==neighbor)throw conflictError('Die Reihenfolge wurde geändert. Bitte prüfe die Liste und versuche es erneut.');
+  list[index]=neighbor;
+  list[index+direction]=nr;
+  return true;
+}
 export function togglePinned(nr) {
   const number = Number(nr); const list = appState.user.pinned; const index = list.indexOf(number);
   if (index >= 0) list.splice(index,1); else list.unshift(number); saveUser(); return index < 0;

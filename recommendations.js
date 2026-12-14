@@ -327,9 +327,13 @@ export function matchPresentation(episode,profile=buildTasteProfile(),score=reco
 export function snoozeRecommendation(nr,days=7) { const until = new Date(Date.now()+days*86400000).toISOString(); appState.user.settings.snoozedRecommendations[nr] = until; saveUser(); return until; }
 export function hideRecommendation(nr) { const list = appState.user.settings.hiddenRecommendations; if (!list.includes(Number(nr))) list.push(Number(nr)); saveUser(); }
 export function restoreHiddenRecommendations() { appState.user.settings.hiddenRecommendations = []; appState.user.settings.snoozedRecommendations = {}; saveUser(); }
-export function adjustFeatureFeedback(featureKey,direction) {
-  const feedback = appState.user.settings.featureFeedback; feedback[featureKey] = clamp((Number(feedback[featureKey]) || 0) + Math.sign(direction),-5,5); if (!feedback[featureKey]) delete feedback[featureKey]; saveUser();
+export function adjustFeatureFeedbackInUser(user,featureKey,direction) {
+  const feedback=user.settings.featureFeedback;
+  const next=clamp((Number(feedback[featureKey])||0)+Math.sign(direction),-5,5);
+  if(next)feedback[featureKey]=next;
+  else delete feedback[featureKey];
 }
+export function adjustFeatureFeedback(featureKey,direction){adjustFeatureFeedbackInUser(appState.user,featureKey,direction);saveUser();}
 export function feedbackOptions(episode) { const features=episodeFeatures(episode);return [...features.filter(f=>f.type!=='pair'),...features.filter(f=>f.type==='pair')].slice(0,8); }
 export function similarEpisodes(episode,limit=6){
   const profile=buildTasteProfile();

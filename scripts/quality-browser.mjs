@@ -8,6 +8,7 @@ import {resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,firefox,webkit} from 'playwright';
 import {execFileSync} from 'node:child_process';
+import {testViewedActions} from './view-state-browser.mjs';
 
 const candidate=fileURLToPath(new URL('../',import.meta.url));
 let root=candidate,servePreviousRelease=false;
@@ -270,6 +271,7 @@ try{
     await lockTab.close();
     console.log('PASS FK-76 forced IndexedDB overlap, both orders, add/add, add/delete, rating/undo, duplicate undo, note/add and real backups');
   }finally{await undoContext.close();}
+  await testViewedActions({browser,url,corePath,loaded,detail,state});
   const a=await context.newPage();await detail(a,2);
   await a.locator('#episodeNote').fill('original two');
   await a.locator('#noteSaveState').getByText('Gespeichert',{exact:true}).count().catch(()=>0);

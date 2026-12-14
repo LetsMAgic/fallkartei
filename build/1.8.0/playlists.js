@@ -1,5 +1,5 @@
 /* fallkartei-build:1.8.0 */
-import { appState, matchesAuthor, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, knownStoryKeys, matchesDiscovery, storyKey, clamp, getEpisode, nowIso, saveUser, uid } from './core.js';
+import { appState, matchesAuthor, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, knownStoryKeys, matchesDiscovery, storyKey, clamp, getEpisode, nowIso, saveUser, uid, conflictError } from './core.js';
 import { moodMatches } from './catalog.js';
 import { buildTasteProfile, recommendationScore, similarEpisodes } from './recommendations.js';
 
@@ -103,9 +103,31 @@ export function getPlaylist(id) {
   if (String(id).startsWith('curated:')) { const definition = CURATED_PLAYLISTS.find((item) => item.id === String(id).slice(8)); return definition ? resolveCuratedPlaylist(definition) : null; }
   const playlist = appState.user.playlists.find((item) => item.id === id); return playlist ? { ...playlist,episodes:playlist.episodeNrs.map(getEpisode).filter(Boolean) } : null;
 }
-export function createPlaylist({name,description='',episodeNrs=[],generated=false}) {
+export function createPlaylistInUser(user,{name,description='',episodeNrs=[],generated=false}) {
   const playlist = { id:uid('playlist'),name:String(name || 'Neue Playlist').trim().slice(0,60),description:String(description).trim().slice(0,240),episodeNrs:[...new Set(episodeNrs.map(Number).filter(Number.isFinite))],createdAt:nowIso(),updatedAt:nowIso(),generated };
-  appState.user.playlists.unshift(playlist); saveUser(); return playlist;
+  user.playlists.unshift(playlist);
+  return playlist;
+}
+export function createPlaylist(options){const playlist=createPlaylistInUser(appState.user,options);saveUser();return playlist;}
+export function requirePlaylist(user,id){
+  const playlist=user.playlists.find(item=>item.id===id);
+  if(!playlist)throw conflictError('Die Playlist wurde in einem anderen Tab gelöscht.');
+  return playlist;
+}
+export function playlistRevision(playlist){
+  return JSON.stringify([playlist.name,playlist.description,playlist.episodeNrs,playlist.createdAt,playlist.generated]);
+}
+export function editPlaylistInUser(user,id,patch,displayed){
+  const playlist=requirePlaylist(user,id);
+  for(const field of ['name','description']){
+    if(patch[field]===undefined)continue;
+    const value=String(patch[field]).trim().slice(0,field==='name'?60:240);
+    if(playlist[field]!==displayed[field]&&playlist[field]!==value)
+      throw conflictError('Die Playlist wurde in einem anderen Tab geändert. Bitte öffne sie erneut.');
+    playlist[field]=value;
+  }
+  playlist.updatedAt=nowIso();
+  return playlist;
 }
 export function updatePlaylist(id,patch) { const playlist = appState.user.playlists.find((item) => item.id === id); if (!playlist) return null; if (patch.name != null) playlist.name = String(patch.name).trim().slice(0,60); if (patch.description != null) playlist.description = String(patch.description).trim().slice(0,240); playlist.updatedAt = nowIso(); saveUser(); return playlist; }
 export function deletePlaylist(id) { appState.user.playlists = appState.user.playlists.filter((item) => item.id !== id); saveUser(); }

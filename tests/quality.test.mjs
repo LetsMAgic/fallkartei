@@ -200,3 +200,62 @@ test('FK-77 receipt export omits converged fields without changing receipt',()=>
  current.episodes[2].note='draft 2';out=recoveryExportSnapshot(current,draft,receipt);
  assert.equal(out.kind,'saved');assert.deepEqual(out.data,current);assert.equal(receipt.held.length,2);
 });
+
+import {moveListMember,setListMembership} from '../core.js';
+import {editPlaylistInUser,requirePlaylist} from '../playlists.js';
+
+test('FK-79 interprets the rendered rating and preserves a concurrent committed rating',()=>{
+  const {initial,expected}=portableContract.cases.find(x=>x.id==='FK-79-visible-active-rating');
+  const user=fk68Fixture(initial.total);
+  user.episodes[1].rating=expected.rating;
+  assert.throws(()=>setRatingInUser(user,1,null,{expectedRating:initial.rating}),/Bewertung wurde/);
+  assert.throws(()=>setRatingInUser(user,1,'plus',{expectedRating:initial.rating}),/Bewertung wurde/);
+  assert.equal(setRatingInUser(user,1,'minus',{expectedRating:initial.rating}).rating,expected.rating);
+  assert.equal(user.episodes[1].listenCount,expected.total);
+});
+
+test('FK-78 stale quick reset preserves both dated IDs, undated count, rating and note',()=>{
+  const {initial,expected}=portableContract.cases.find(x=>x.id==='FK-78-quick-reset-stale');
+  const user=fk68Fixture(initial.total);
+  user.episodes[1].rating=initial.rating;
+  user.episodes[1].note=initial.note;
+  user.history[0].id='old';
+  const shown=hearingRevision(1,user);
+  addListenToUser(user,1);
+  user.history[0].id='new';
+  setRatingInUser(user,1,expected.rating);
+  const before=structuredClone(user);
+  assert.throws(()=>setHeardInUser(user,1,false,{expected:shown}),/Hörstand hat sich geändert/);
+  assert.deepEqual(user,before);
+  assert.deepEqual(listenTotals(user,1),{total:expected.total,dated:expected.dated,undated:expected.undated});
+  assert.deepEqual(user.history.map(x=>x.id).sort(),expected.ids.slice().sort());
+});
+
+test('a later rating invalidates even a non-final listen deletion confirmation',()=>{
+  const user=fk68Fixture(10);
+  const expected=hearingRevision(1,user);
+  setRatingInUser(user,1,'minus');
+  assert.throws(()=>removeListenFromUser(user,'fk68-0',{expected}),/Hörstand hat sich geändert/);
+  assert.deepEqual(listenTotals(user,1),{total:10,dated:1,undated:9});
+});
+
+test('displayed list membership and neighbor swaps preserve independent changes',()=>{
+  const items=[1,2,3,4],displayed=items.slice();
+  assert.equal(moveListMember(items,2,-1,displayed),true);
+  assert.equal(moveListMember(items,2,-1,displayed),false);
+  assert.equal(moveListMember(items,4,-1,displayed),true);
+  assert.deepEqual(items,[2,1,4,3]);
+  assert.throws(()=>moveListMember(items,3,-1,displayed),/Reihenfolge wurde geändert/);
+  assert.equal(setListMembership(items,2,true),false);
+  assert.equal(setListMembership(items,2,false),true);
+  assert.deepEqual(items,[1,4,3]);
+});
+
+test('playlist fields reject conflicting edits without dropping independent changes',()=>{
+  const user=fk68Fixture(10),playlist=requirePlaylist(user,'p'),shown={name:playlist.name,description:playlist.description};
+  playlist.description='Neu';
+  playlist.episodeNrs.push(2);
+  assert.throws(()=>editPlaylistInUser(user,'p',{description:'Alt'},shown),/Playlist wurde/);
+  editPlaylistInUser(user,'p',{name:'Anderer Name'},shown);
+  assert.deepEqual([playlist.name,playlist.description,playlist.episodeNrs],['Anderer Name','Neu',[1,2]]);
+});
