@@ -46,3 +46,7 @@ Geprüfter Build mit passendem SHA-256-Manifest, Katalog- und Qualitäts-Tests, 
 ## Helle Palette
 
 Hintergrund `#f4f5f8`, Fläche `#ffffff`, sekundäre Fläche `#eceef3`, hervorgehobene Fläche `#e0e5ed`, Kontur `#cbd2de`, Text `#172131`, Sekundärtext `#526174`, Blau `#195dba`, Grün `#146a3b`. Cover bleiben unverändert. Kein globaler Invert-Filter.
+
+## Jahresrückblick
+
+Monatsverlauf und Top-Folgen werden aus konkreten Hörterminen gebildet. Keine rückwirkende Zuordnung zeitloser Bewertungen; fehlende Laufzeiten sind gekennzeichnet. Der separate Jahres-PNG ist 2160 × 2740 Pixel groß und verwendet keine nachzuladenden Cover, damit er offline zuverlässig erzeugt werden kann.

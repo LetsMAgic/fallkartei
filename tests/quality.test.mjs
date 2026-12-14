@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultUser, normalizeUser, mergeLocalChanges, completionPercent } from '../core.js';
+import { defaultUser, normalizeUser, mergeLocalChanges, completionPercent, annualListeningStats } from '../core.js';
 import {parseBackupText} from '../backup.js';
 import {normalizeEpisode,searchScore} from '../catalog.js';
 test('no history truncation',()=>{const history=Array.from({length:3005},(_,i)=>({id:'i'+i,nr:1,at:new Date(1e12+i*86400000).toISOString()}));const u=normalizeUser({history});assert.equal(u.history.length,3005);assert.deepEqual(normalizeUser(u).history,u.history);});
@@ -52,3 +52,12 @@ test('preferred streaming visibility is opt-in and normalized',()=>{assert.equal
 test('motion preference is opt-in and normalized',()=>{assert.equal(defaultUser().settings.reducedMotion,false);assert.equal(normalizeUser({settings:{reducedMotion:true}}).settings.reducedMotion,true);assert.equal(normalizeUser({settings:{reducedMotion:'true'}}).settings.reducedMotion,false);});
 
 test('appearance preferences preserve existing dark mode and validate choices',()=>{assert.equal(defaultUser().settings.appearance,'dark');for(const mode of ['light','dark','system'])assert.equal(normalizeUser({settings:{appearance:mode}}).settings.appearance,mode);assert.equal(normalizeUser({settings:{appearance:'invalid'}}).settings.appearance,'dark');});
+
+test('annual statistics use only recorded dates and known catalog durations',()=>{
+  const date=(year,month,day)=>new Date(year,month,day,12).toISOString();
+  const user=defaultUser();
+  user.episodes[1]={heard:true,listenCount:100,rating:'super'};
+  user.history=[{id:'a',nr:1,at:date(2026,0,2)},{id:'a',nr:1,at:date(2026,0,2)},{id:'b',nr:1,at:date(2026,2,1)},{id:'c',nr:2,at:date(2026,2,1)},{id:'d',nr:3,at:date(2026,2,2)},{id:'old',nr:1,at:date(2025,11,31)},{id:'invalid',nr:1,at:'unknown'}];
+  const stats=annualListeningStats(user,[{nr:1,titel:'A',durationMin:60},{nr:2,titel:'B',durationMin:null}],2026);
+  assert.equal(stats.listens,4);assert.equal(stats.distinct,3);assert.equal(stats.activeDays,3);assert.equal(stats.minutes,120);assert.equal(stats.unknownDuration,2);assert.equal(stats.unknownEpisode,1);assert.equal(stats.months[0],1);assert.equal(stats.months[2],3);assert.equal(stats.top[0].count,2);assert.equal(annualListeningStats(user,[],2024).listens,0);
+});

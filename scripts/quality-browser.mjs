@@ -64,6 +64,18 @@ try{
   await polish.locator('[data-appearance="dark"]').click();await polish.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await polish.waitForFunction(async path=>(await (await import(path)).dbGet((await import(path)).USER_KEY)).settings.appearance==='dark',corePath);
   await polish.close();console.log('PASS compact filters, streaming visibility and appearance');
+  const annualContext=await browser.newContext({viewport:{width:320,height:740},serviceWorkers:'block',acceptDownloads:true});
+  await annualContext.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
+  const annualPage=await annualContext.newPage();await annualPage.goto(url);await loaded(annualPage);
+  await annualPage.evaluate(async path=>{const c=await import(path),now=new Date(),date=new Date(now.getFullYear(),0,1,12).toISOString();await c.commitUserChange(u=>{u.settings.profileSetupSeen=true;u.episodes[1]={heard:true,listenCount:2,heardAt:date,rating:'plus',note:''};u.history=[{id:'annual-1',nr:1,at:date},{id:'annual-2',nr:1,at:date}];return u;});},corePath);
+  await annualPage.reload();await loaded(annualPage);await annualPage.locator('#profileButton').click();
+  await annualPage.locator('[data-action="open-annual"]').click();
+  await annualPage.locator('#annualContent').getByText('2 erfasste Hörvorgänge',{exact:true}).waitFor();
+  assert.ok(await annualPage.locator('.fk-month-chart').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  const [annualDownload]=await Promise.all([annualPage.waitForEvent('download'),annualPage.locator('[data-action="share-annual"]').click()]);
+  assert.match(annualDownload.suggestedFilename(),/^fallkartei-hoerjahr-\d{4}\.png$/);
+  const annualFile=await readFile(await annualDownload.path());assert.equal(annualFile.readUInt32BE(16),2160);assert.equal(annualFile.readUInt32BE(20),2740);
+  await annualContext.close();console.log('PASS annual statistics and PNG export');
   const a=await context.newPage();await detail(a,2);
   await a.locator('#episodeNote').fill('original two');
   await a.locator('#noteSaveState').getByText('Gespeichert',{exact:true}).count().catch(()=>0);

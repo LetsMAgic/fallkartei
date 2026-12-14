@@ -759,3 +759,24 @@ export function resetRuntimeState() {
   appState.quickRateQueue = []; appState.quickRateIndex = 0; appState.quickRateHistory = [];
   appState.currentPlaylistId = null; appState.playlistSearch = ''; appState.smartPlaylistDraft = null; appState.smartPlaylistOptions = null; appState.smartPlaylistHistory = [];
 }
+
+/* Annual statistics intentionally use recorded listening events, never
+   lifetime rating snapshots or inferred/unrecorded historical timestamps. */
+export function annualListeningStats(user,catalog,year){
+  const y=Number(year);
+  if(!Number.isInteger(y)||y<1900||y>9999)throw new RangeError('Ungültiges Kalenderjahr');
+  const byNr=new Map((catalog||[]).map(e=>[Number(e.nr),e])),counts=new Map(),months=Array(12).fill(0),days=new Set(),ids=new Set();
+  let listens=0,minutes=0,unknownDuration=0,unknownEpisode=0;
+  for(const entry of user?.history||[]){
+    if(!entry||typeof entry.at!=='string')continue;
+    const d=new Date(entry.at),nr=Number(entry.nr);
+    if(!Number.isFinite(d.getTime())||d.getFullYear()!==y||!Number.isSafeInteger(nr)||nr<=0)continue;
+    if(entry.id){if(ids.has(entry.id))continue;ids.add(entry.id);}
+    listens++;months[d.getMonth()]++;days.add(d.getMonth()+'-'+d.getDate());counts.set(nr,(counts.get(nr)||0)+1);
+    const episode=byNr.get(nr),duration=Number(episode?.durationMin);
+    if(!episode)unknownEpisode++;
+    if(Number.isFinite(duration)&&duration>0)minutes+=duration;else unknownDuration++;
+  }
+  const top=[...counts].map(([nr,count])=>({nr,count,title:byNr.get(nr)?.titel||'Folge '+nr,known:byNr.has(nr)})).sort((a,b)=>b.count-a.count||a.nr-b.nr).slice(0,5);
+  return {year:y,listens,distinct:counts.size,minutes:Math.round(minutes),unknownDuration,unknownEpisode,activeDays:days.size,months,top};
+}

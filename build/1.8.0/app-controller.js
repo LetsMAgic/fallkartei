@@ -1,7 +1,7 @@
 /* fallkartei-build:1.8.0 */
 import {
   APP_VERSION, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, AVAILABILITY_LABELS, episodeCategory, episodeCategoryLabel, episodeGroup, episodeAvailability, storyKey, knownStoryKeys, matchesDiscovery, matchesArchiveGroup, matchesEpisodeCollection, matchesEpisodeTags, normalizeTagFilter, recommendableEpisode, STREAMING_SERVICES, appState, RATING_LABELS, RATING_ORDER, activityCount, addListen, addManyToQueue, availableEpisode, beginArchiveDebugSession, completionEligibleEpisode,
-  cleanProfileName, completionPercent, mergeLocalChanges, mergeFavoriteSlots, syncUser, flushUser, commitUserChange, noteConflictRevision, hasVolatileRecovery, recoverPersonalData, clearRecoveryData, recoverLegacyData, pendingRecovery, retryPendingRecovery, discardRecoveryDraft, resolveNoteConflict, downloadBlob, esc, formatDate, formatDuration, formatRelativeDate, getArchiveCode, getEpisode, loadUser, moveQueueItem, nowIso, persistFilters,
+  annualListeningStats, cleanProfileName, completionPercent, mergeLocalChanges, mergeFavoriteSlots, syncUser, flushUser, commitUserChange, noteConflictRevision, hasVolatileRecovery, recoverPersonalData, clearRecoveryData, recoverLegacyData, pendingRecovery, retryPendingRecovery, discardRecoveryDraft, resolveNoteConflict, downloadBlob, esc, formatDate, formatDuration, formatRelativeDate, getArchiveCode, getEpisode, loadUser, moveQueueItem, nowIso, persistFilters,
   endArchiveDebugSession, normalizeText, profileInitials, profileRatingCount, removeFromQueue, removeListen, resetRuntimeState, saveUser, setArchiveShareStyle, setHeard, setNote, setRating, setStoredFilters,
   togglePinned, toggleQueue, unlockArchiveDossier, unlockFourthQuestionMark,
 } from './core.js';
@@ -24,7 +24,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
-  '1.8.0':{title:'Design & Experience',intro:'Ruhigere Ansichten und einheitlichere Bedienung.',items:[['Oberfläche','Einheitliche Navigation, feinere Übergänge und kompakte Schnellfilter.'],['Entdecken','Cover-Vorschauen für Empfehlungen und Sammlungen.'],['Streaming','Auf Wunsch nur den bevorzugten Dienst anzeigen.'],['Wiederentdecken','Persönliche Sammlungen nach Hörverlauf und Bewertungen; weitere Themenlisten aus den Tags.'],['Bedienung','Neuerscheinungen auf der Startseite, Hell-, Dunkel- und Systemmodus sowie optional reduzierte Animationen.']]},
+  '1.8.0':{title:'Design & Experience',intro:'Ruhigere Ansichten und einheitlichere Bedienung.',items:[['Oberfläche','Einheitliche Navigation, feinere Übergänge und kompakte Schnellfilter.'],['Entdecken','Cover-Vorschauen für Empfehlungen und Sammlungen.'],['Streaming','Auf Wunsch nur den bevorzugten Dienst anzeigen.'],['Wiederentdecken','Persönliche Sammlungen nach Hörverlauf und Bewertungen; weitere Themenlisten aus den Tags.'],['Bedienung','Neuerscheinungen auf der Startseite, Hell-, Dunkel- und Systemmodus sowie optional reduzierte Animationen.'],['Hörprofil','Jahresrückblick mit Monatsübersicht und eigenem Bildexport.']]},
   '1.7.5':{title:'Kompaktere Rankings',intro:'Deine persönlichen Empfehlungen stehen noch direkter im Mittelpunkt.',items:[['Ranking','Weniger Erklärungstext, mehr Platz für Folgen.']]},
   '1.7.4':{title:'Wiederherstellung im Detail',intro:'Konfliktfreie Änderungen können separat gesichert werden.',items:[['Wiederherstellung','Nur ungelöste Änderungsfelder bleiben im Restentwurf.'],['Übersicht','Vollständige Konfliktdetails und verständlichere Hinweise zu alten Sicherungen.']]},
   '1.7.3':{title:'Sichere Wiederherstellung',intro:'Neuere gespeicherte Änderungen sind vor älteren Entwürfen geschützt.',items:[['Wiederherstellung','Konflikte werden vor dem Speichern geprüft.'],['Stabilität','Abgebrochene Speichertransaktionen werden verständlich gemeldet.']]},
@@ -1594,9 +1594,74 @@ function tasteDetailsHtml(insights){
   if(!rows.length&&!insights.pairs.length)return '';
   return `<details class="fk-detail-disclosure fk-taste-profile"><summary><span>Dein Geschmacksprofil</span><small></small><b aria-hidden="true"></b></summary><div class="fk-disclosure-content">${rows.length?`<h4>Hörspielarten</h4>${rows.map(x=>`<div class="fk-taste-row"><span>${esc(x.label)}</span><strong>${Math.round(50+45*x.score)}/100</strong><small>${x.count} Bewertungen</small><div class="progress-track"><span style="width:${Math.round(50+45*x.score)}%"></span></div></div>`).join('')}`:' '}${insights.pairs.length?`<h4>Bevorzugte Themenkombinationen</h4><div class="chips">${insights.pairs.map(x=>`<span>${esc(x.label)}</span>`).join('')}</div>`:' '}<p class="muted">Aus Bewertungen berechnet; wenige Bewertungen werden vorsichtig gewichtet.</p></div></details>`;
 }
+let selectedAnnualYear=null;
+const annualMonthLabels=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+function annualDurationLabel(stats){
+  if(!stats.minutes)return stats.unknownDuration?'Unbekannt':'0 Min.';
+  return (stats.unknownDuration?'Mind. ':'')+formatDuration(stats.minutes);
+}
+function annualDataNote(stats){
+  return 'Aus gespeicherten Hörterminen; Laufzeit entspricht der Katalogdauer, nicht gemessener Wiedergabe.'+(stats.unknownDuration?' Bei '+stats.unknownDuration+' Hörvorgängen fehlt die Laufzeit.':'');
+}
+function annualYears(){
+  const now=new Date().getFullYear(),years=new Set([now]);
+  for(const entry of appState.user.history||[]){const d=new Date(entry.at),year=d.getFullYear();if(Number.isInteger(year)&&year>=1900&&year<=9999)years.add(year);}
+  return [...years].sort((a,b)=>b-a);
+}
+function renderAnnual(year=selectedAnnualYear??new Date().getFullYear()){
+  const years=annualYears();selectedAnnualYear=years.includes(Number(year))?Number(year):years[0];
+  const select=$('annualYear');
+  select.innerHTML=years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+  select.value=String(selectedAnnualYear);
+  const stats=annualListeningStats(appState.user,appState.catalog,selectedAnnualYear),max=Math.max(1,...stats.months);
+  $('annualContent').innerHTML=stats.listens?
+    '<section class="fk-annual-hero"><span class="eyebrow">Mein Hörjahr</span><strong>'+stats.year+'</strong><span>'+stats.listens+' erfasste Hörvorgänge</span></section>'+
+    '<div class="profile-stats fk-annual-stats"><div class="profile-stat"><strong>'+stats.distinct+'</strong><span>verschiedene Folgen</span></div><div class="profile-stat"><strong>'+stats.activeDays+'</strong><span>Hörtage</span></div><div class="profile-stat"><strong>'+esc(annualDurationLabel(stats))+'</strong><span>Kataloglaufzeit</span></div></div>'+
+    '<section class="insight-block fk-annual-months"><h3>Dein Hörjahr im Verlauf</h3><div class="fk-month-chart">'+stats.months.map((n,i)=>'<div aria-label="'+annualMonthLabels[i]+': '+n+' Hörvorgänge"><span>'+n+'</span><i style="--month-height:'+Math.round(n/max*100)+'%"></i><small>'+annualMonthLabels[i]+'</small></div>').join('')+'</div></section>'+
+    '<section class="insight-block"><h3>Am häufigsten gehört</h3><div class="mini-list">'+stats.top.map(item=>'<div class="fk-annual-top"><span><strong>'+esc(item.title)+'</strong><small>Folge '+item.nr+'</small></span><b>'+item.count+'×</b></div>').join('')+'</div></section>'+
+    '<p class="muted fk-annual-note">'+esc(annualDataNote(stats))+'</p><button class="button primary full" data-action="share-annual">Jahresrückblick als Bild teilen</button>':
+    '<div class="info-card">Für '+stats.year+' sind noch keine Hörtermine gespeichert.</div>';
+}
+function openAnnual(){renderAnnual();openDialog('annualDialog');}
+async function annualImageBlob(stats){
+  const canvas=document.createElement('canvas'),scale=2,width=1080,height=1370;
+  canvas.width=width*scale;canvas.height=height*scale;
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas nicht verfügbar');
+  ctx.scale(scale,scale);
+  const bg=ctx.createLinearGradient(0,0,width,height);bg.addColorStop(0,'#1b2c46');bg.addColorStop(1,'#0b111c');ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
+  const font='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  const draw=(s,x,y,size,weight=650,color='#eef3fc',max=920)=>{ctx.font=weight+' '+size+'px '+font;ctx.fillStyle=color;let text=String(s);if(ctx.measureText(text).width>max){while(text.length>1&&ctx.measureText(text+'…').width>max)text=text.slice(0,-1);text=text.trimEnd()+'…';}ctx.fillText(text,x,y);};
+  roundedRect(ctx,28,28,width-56,height-56,32,'rgba(0,0,0,0)','#425878');
+  draw('DIE FALLKARTEI',72,100,24,800,'#a9bfdc');
+  draw('Mein Hörjahr '+stats.year,72,177,62,850);
+  draw(stats.listens+' Hörvorgänge',72,241,40,800,'#a9d2ff');
+  const tiles=[[stats.distinct,'Verschiedene Folgen'],[stats.activeDays,'Hörtage'],[annualDurationLabel(stats),'Kataloglaufzeit']];
+  tiles.forEach(([value,label],i)=>{const x=72+i*318;roundedRect(ctx,x,286,300,120,20,'#1d2b40','#3c506f');draw(value,x+16,340,31,800,'#eef3fc',268);draw(label,x+16,380,19,600,'#b3c2d8',268);});
+  draw('HÖRVERLAUF',72,474,23,800,'#a9bfdc');
+  const max=Math.max(1,...stats.months);
+  stats.months.forEach((n,i)=>{const x=76+i*78,bottom=724,h=n?Math.max(3,Math.round(n/max*180)):0;roundedRect(ctx,x,bottom-180,58,180,9,'#26344a');if(h)roundedRect(ctx,x,bottom-h,58,h,Math.min(9,h/2),'#6ea7ef');ctx.textAlign='center';draw(n,x+29,bottom-h-12,20,700);draw(annualMonthLabels[i],x+29,754,18,650,'#b3c2d8');ctx.textAlign='left';});
+  draw('AM HÄUFIGSTEN GEHÖRT',72,832,23,800,'#a9bfdc');
+  stats.top.forEach((item,i)=>{const y=854+i*68;roundedRect(ctx,72,y,936,56,12,'#1d2b40');draw(item.title,92,y+36,23,700,'#eef3fc',770);ctx.textAlign='right';draw(item.count+'×',984,y+36,23,800,'#a9d2ff');ctx.textAlign='left';});
+  ctx.font='500 20px '+font;ctx.fillStyle='#b3c2d8';drawWrappedText(ctx,annualDataNote(stats),72,1234,936,26,3);
+  draw('Persönliche Statistik · lokal erfasst',72,1310,19,600,'#8ca2bd');
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Bild konnte nicht erstellt werden')),'image/png'));
+}
+async function shareAnnualImage(){
+  const stats=annualListeningStats(appState.user,appState.catalog,selectedAnnualYear??new Date().getFullYear());
+  if(!stats.listens)return;
+  try{
+    const blob=await annualImageBlob(stats),filename='fallkartei-hoerjahr-'+stats.year+'.png';
+    const file=typeof File==='function'?new File([blob],filename,{type:'image/png'}):null;
+    if(file&&navigator.share){
+      try{if(typeof navigator.canShare!=='function'||navigator.canShare({files:[file]})){await navigator.share({title:'Mein Hörjahr '+stats.year,files:[file]});return;}}
+      catch(error){if(error?.name==='AbortError')return;}
+    }
+    downloadBlob(blob,filename);toast('Jahresrückblick wurde gespeichert.');
+  }catch(error){console.error(error);toast('Jahresrückblick konnte nicht exportiert werden.','error');}
+}
 function renderProfile() {
   const data=profileSnapshot(),{profile,insights,heard,hours,ratings}=data;
-  $('profileContent').innerHTML=`${profileIdentityHtml(data)}<div class="profile-stats"><div class="profile-stat"><strong>${heard}</strong><span>Hauptreihe + Advent</span></div><div class="profile-stat"><strong>${ratings}</strong><span>bewertet</span></div><div class="profile-stat"><strong>${hours}</strong><span>Hörstunden</span></div></div>${archiveBadgeHtml(data)}${categoryProgressHtml()}${fourthQuestionMarkBannerHtml(data)}${archiveShareStyleHtml(data)}<p class="profile-summary">${esc(profileSummary(insights,profile.ratingCount))}</p><button class="profile-share-button ${data.archiveShareStyle==='gold'?'archive-gold':''}" data-action="share-profile"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg></span><span><strong>Statistik als Bild teilen</strong><small>Als Bild speichern oder teilen</small></span><b>›</b></button>${profileTasteSummary(data)}${profileRatingDistribution(data)}${profileFavoritesHtml(data)}${data.mostListened?`<section class="insight-block"><h3>Meistgehört</h3><div class="profile-favorite-list"><button data-open-episode="${data.mostListened.episode.nr}"><span class="fk-profile-favorite-thumb"><span>✦</span>${coverImageMarkup(data.mostListened.episode)}</span><div><strong>${esc(data.mostListened.episode.titel)}</strong><small>${episodeTypeLabel(data.mostListened.episode)} · ${data.mostListened.count} Hörvorgänge</small></div><b>›</b></button></div></section>`:''}${tasteDetailsHtml(insights)}${insights.negativeTags.length||insights.negativeAuthors.length?`<div class="insight-block"><h3>Passt eher nicht</h3><div class="chips">${[...insights.negativeTags,...insights.negativeAuthors].slice(0,6).map((item)=>`<span>${esc(item.label)}</span>`).join('')}</div></div>`:''}<div class="profile-actions"><div class="button-row"><button class="button primary" data-action="open-quick-rate">Schnell bewerten</button><button class="button secondary" data-action="open-my-ratings">Meine Bewertungen</button></div></div>`; openDialog('profileDialog');
+  $('profileContent').innerHTML=`${profileIdentityHtml(data)}<div class="profile-stats"><div class="profile-stat"><strong>${heard}</strong><span>Hauptreihe + Advent</span></div><div class="profile-stat"><strong>${ratings}</strong><span>bewertet</span></div><div class="profile-stat"><strong>${hours}</strong><span>Hörstunden</span></div></div>${archiveBadgeHtml(data)}${categoryProgressHtml()}${fourthQuestionMarkBannerHtml(data)}${archiveShareStyleHtml(data)}<p class="profile-summary">${esc(profileSummary(insights,profile.ratingCount))}</p><button class="profile-share-button ${data.archiveShareStyle==='gold'?'archive-gold':''}" data-action="share-profile"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg></span><span><strong>Statistik als Bild teilen</strong><small>Als Bild speichern oder teilen</small></span><b>›</b></button><button class="profile-share-button fk-annual-entry" data-action="open-annual"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5v3m4-5v5m4-2v2"/></svg></span><span><strong>Jahresrückblick</strong><small>Dein Hörjahr in Zahlen</small></span><b>›</b></button>${profileTasteSummary(data)}${profileRatingDistribution(data)}${profileFavoritesHtml(data)}${data.mostListened?`<section class="insight-block"><h3>Meistgehört</h3><div class="profile-favorite-list"><button data-open-episode="${data.mostListened.episode.nr}"><span class="fk-profile-favorite-thumb"><span>✦</span>${coverImageMarkup(data.mostListened.episode)}</span><div><strong>${esc(data.mostListened.episode.titel)}</strong><small>${episodeTypeLabel(data.mostListened.episode)} · ${data.mostListened.count} Hörvorgänge</small></div><b>›</b></button></div></section>`:''}${tasteDetailsHtml(insights)}${insights.negativeTags.length||insights.negativeAuthors.length?`<div class="insight-block"><h3>Passt eher nicht</h3><div class="chips">${[...insights.negativeTags,...insights.negativeAuthors].slice(0,6).map((item)=>`<span>${esc(item.label)}</span>`).join('')}</div></div>`:''}<div class="profile-actions"><div class="button-row"><button class="button primary" data-action="open-quick-rate">Schnell bewerten</button><button class="button secondary" data-action="open-my-ratings">Meine Bewertungen</button></div></div>`; openDialog('profileDialog');
 }
 function openProfileEntry() { if(!appState.user.settings.profileSetupSeen){openProfileEditor({returnTo:'profile',firstOpen:true});return;} renderProfile(); }
 function detailNeighbors(nr) { const current=getEpisode(nr);const available=appState.catalog.filter(e=>current&&episodeGroup(e)===episodeGroup(current)); const index=available.findIndex((episode)=>episode.nr===Number(nr)); return {prev:available[index-1],next:available[index+1]}; }
@@ -2162,7 +2227,7 @@ function bindDelegatedEvents() {
         toast(style==='gold'?'Archivgold-Hintergrund aktiviert.':'Normaler Hintergrund aktiviert.');
         break;
       }
-      case'share-profile':await shareProfileImage();break;case'edit-profile':closeDialog('profileDialog');openProfileEditor({returnTo:'profile'});break;case'open-quick-rate':closeDialog('profileDialog');openQuickRate();break;case'open-my-ratings':appState.ranking='mine';renderRanking();closeDialog('profileDialog');navigate('ranking',{restore:false});break;case'rate-focus':$('episodeDialogBody').querySelector('.rating-buttons')?.scrollIntoView({behavior:'smooth',block:'center'});break;case'new-playlist-with':openPlaylistEditor(null,nr);break;
+      case'open-annual':openAnnual();break;case'share-annual':await shareAnnualImage();break;case'share-profile':await shareProfileImage();break;case'edit-profile':closeDialog('profileDialog');openProfileEditor({returnTo:'profile'});break;case'open-quick-rate':closeDialog('profileDialog');openQuickRate();break;case'open-my-ratings':appState.ranking='mine';renderRanking();closeDialog('profileDialog');navigate('ranking',{restore:false});break;case'rate-focus':$('episodeDialogBody').querySelector('.rating-buttons')?.scrollIntoView({behavior:'smooth',block:'center'});break;case'new-playlist-with':openPlaylistEditor(null,nr);break;
       case'queue-playlist':{const playlist=getPlaylist(action.dataset.playlistId);if(playlist){addManyToQueue(playlist.episodes.map((episode)=>episode.nr));renderPlaylists();renderHome();toast(`${playlist.episodes.length} Folgen vorgemerkt.`);}break;}
       case'share-playlist':await sharePlaylist(action.dataset.playlistId);break;case'playlist-up':movePlaylistEpisode(action.dataset.playlistId,nr,-1);renderPlaylistDetail(action.dataset.playlistId);renderPlaylists();break;case'playlist-down':movePlaylistEpisode(action.dataset.playlistId,nr,1);renderPlaylistDetail(action.dataset.playlistId);renderPlaylists();break;
       case'playlist-remove':{
@@ -2196,6 +2261,7 @@ function setupZoomLock() {
   });
 }
 function bindStaticEvents() {
+  $('annualYear').addEventListener('change',event=>renderAnnual(Number(event.target.value)));
   appearanceMedia.addEventListener('change',()=>{if(appState.user?.settings?.appearance==='system')applyAppearance();});
   $('[data-appearance]').forEach(button=>button.addEventListener('click',()=>{appState.user.settings.appearance=button.dataset.appearance;applyAppearance();saveUser();}));
   bindDelegatedEvents(); $('profileButton').addEventListener('click',openProfileEntry); $('findRecommendation').addEventListener('click',pickRecommendation); $('anotherRecommendation').addEventListener('click',pickRecommendation); $('recommendationFeedback').addEventListener('click',renderFeedback); $('quickRateHome').addEventListener('click',openQuickRate);

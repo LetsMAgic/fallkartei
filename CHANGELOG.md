@@ -5,6 +5,7 @@ Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumenti
 ## 1.8.0 – Design & Experience (Entwicklung)
 
 - Hell-, Dunkel- und Systemdarstellung mit gespeicherter Auswahl; bestehende Profile behalten zunächst Dunkel.
+- Jahresrückblick mit Hörvorgängen, verschiedenen Folgen, Hörtagen, Monatsverlauf und eigenem PNG-Export; ausschließlich erfasste Hörtermine werden berücksichtigt.
 
 - Einheitlichere Navigation und Karten, kompakte horizontal scrollbare Schnellfilter und dezente Übergänge.
 - Cover-Vorschauen für Empfehlungen und Sammlungen; vorhandene Bildquellen und Platzhalter werden weiterverwendet.
