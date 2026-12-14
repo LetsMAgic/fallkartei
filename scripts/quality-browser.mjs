@@ -301,7 +301,11 @@ try{
     const saved=await c.dbGet(c.USER_KEY);return saved.history.map(x=>x.id);
   },corePath);
   assert.equal(imported.length,15000);assert.equal(new Set(imported).size,15000);
-  await a.reload();await loaded(a);assert.equal((await state(a)).history.length,15000);console.log('PASS 15000 history records persist');
+  await a.reload();await loaded(a);assert.equal((await state(a)).history.length,15000);
+  await detail(a,1);
+  assert.equal(await a.locator('#episodeDialog [data-action=delete-listen]').count(),20);
+  assert.equal(await a.locator('#episodeDialog [data-hearing-view]').count(),0);
+  console.log('PASS 15000 history records persist and the detail keeps one shared hearing snapshot');
   await context.close();
 
   const offline=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'allow'});
