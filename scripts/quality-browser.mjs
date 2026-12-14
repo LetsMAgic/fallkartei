@@ -159,7 +159,7 @@ try{
   await preview.locator('#statusFilters [data-filter="all"]').click();
   await announcement.waitFor({state:'visible'});
   for(const view of ['detailed','cover','compact']){
-    await preview.locator('[data-episode-view="'+view+'"]').click();
+    await preview.locator('#episodeViewToggle [data-episode-view="'+view+'"]').click();
     await announcement.waitFor({state:'visible'});
     assert.equal(await announcement.locator('button,a,[data-open-episode]').count(),0);
   }
