@@ -74,29 +74,50 @@ export async function testBackupIntegrity({browser,url,corePath,loaded,detail,st
     },corePath);
   };
   const releaseLock=()=>lockTab.evaluate(async()=>{window.holdBackupLock=false;await window.backupLockDone;});
-  const arm=page=>page.evaluate(()=>{
-    const original=IDBDatabase.prototype.transaction;
-    window.backupOriginalTransaction=original;
+  // Catalog refreshes use the same object store, but must never satisfy
+  // a barrier intended for a personal-data transaction.
+  const arm=page=>page.evaluate(async path=>{
+    const {USER_KEY}=await import(path);
+    const original=IDBObjectStore.prototype.get;
+    window.backupOriginalGet=original;
     window.backupWrites=0;
-    IDBDatabase.prototype.transaction=function(stores,mode,...rest){
-      const tx=original.call(this,stores,mode,...rest);
-      if(mode==='readwrite')window.backupWrites++;
-      return tx;
-    };
-  });
-  const queued=(page,n=1)=>page.waitForFunction(count=>window.backupWrites>=count,n);
-  const disarm=page=>page.evaluate(()=>{IDBDatabase.prototype.transaction=window.backupOriginalTransaction;});
-  const abortNext=page=>page.evaluate(()=>{
-    const original=IDBDatabase.prototype.transaction;
-    IDBDatabase.prototype.transaction=function(stores,mode,...rest){
-      const tx=original.call(this,stores,mode,...rest);
-      if(mode==='readwrite'){
-        IDBDatabase.prototype.transaction=original;
-        queueMicrotask(()=>tx.abort());
+    const observed=new WeakSet();
+    IDBObjectStore.prototype.get=function(key){
+      const request=original.call(this,key);
+      const tx=this.transaction;
+      if(key===USER_KEY&&tx.mode==='readwrite'&&!observed.has(tx)){
+        observed.add(tx);window.backupWrites++;
       }
-      return tx;
+      return request;
     };
-  });
+  },corePath);
+  const queued=(page,n=1)=>page.waitForFunction(count=>window.backupWrites>=count,n);
+  const disarm=page=>page.evaluate(()=>{IDBObjectStore.prototype.get=window.backupOriginalGet;});
+  // Only abort a real readwrite transaction accessing the saved user.
+  // A concurrent catalog-cache write is allowed to finish normally.
+  const abortNext=async(page,selector)=>{
+    await page.evaluate(async({corePath,selector})=>{
+      const c=await import(corePath),original=IDBObjectStore.prototype.get;
+      window.backupAbortCount=0;
+      IDBObjectStore.prototype.get=function(key){
+        const request=original.call(this,key);
+        const tx=this.transaction;
+        if(key===c.USER_KEY&&tx.mode==='readwrite'){
+          IDBObjectStore.prototype.get=original;
+          tx.addEventListener('abort',()=>{window.backupAbortCount++;},{once:true});
+          queueMicrotask(()=>tx.abort());
+        }
+        return request;
+      };
+      // Prove unrelated cache writes do not consume the fault injection.
+      await c.dbSet('qa-catalog-write-probe',{ok:true});
+      await c.dbDelete('qa-catalog-write-probe');
+      // Dispatch in the same page, without switching focus and queuing an
+      // unrelated profile synchronization just before the tested operation.
+      document.querySelector(selector).click();
+    },{corePath,selector});
+    await page.waitForFunction(()=>window.backupAbortCount===1);
+  };
   try{
     const historical=scenario('FK-13-backup-merge-historical');
     const {left,right}=historical.initial;
@@ -227,9 +248,9 @@ export async function testBackupIntegrity({browser,url,corePath,loaded,detail,st
 
     // Aborting a consistent read must never trigger the normal JSON download.
     await open(a);
-    await abortNext(a);
-    await a.locator('#exportBackup').click();
+    await abortNext(a,'#exportBackup');
     await message(a,'Backup konnte nicht erstellt werden.');
+    assert.equal(await a.evaluate(()=>window.backupAbortCount),1);
     assert.equal(staleDownloads,beforeQueuedDownload);
     assert.deepEqual((await state(a)).episodes,{});
     assert.equal((await state(a)).settings.lastBackupAt,null);
@@ -285,8 +306,7 @@ export async function testBackupIntegrity({browser,url,corePath,loaded,detail,st
     assert.equal(await a.locator('#app').getAttribute('aria-busy'),null);
     assert.equal(await a.locator('#savingStatus').textContent(),'');
     assert.deepEqual(hearing(await state(a)),[feedback.expected.afterFirstCommit,2,'super']);
-    await abortNext(a);
-    await add.click();
+    await abortNext(a,'#episodeDialog [data-action=add-listen]');
     await a.locator('#episodeDialog [data-action=add-listen]').waitFor({state:'visible'});
     await a.waitForFunction(()=>!document.getElementById('app').hasAttribute('aria-busy'));
     assert.equal(await a.locator('#savingStatus').textContent(),'');
