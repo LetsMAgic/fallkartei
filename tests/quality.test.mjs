@@ -103,7 +103,7 @@ test('FK-68 deletes one dated event while retaining nine undated listens, rating
   assert.equal(user.episodes[1].heard,true);assert.equal(user.episodes[1].rating,'super');assert.equal(user.episodes[1].heardAt,null);assert.equal(user.episodes[1].note,'Behalten');
   assert.deepEqual(user.pinned,[1]);assert.deepEqual(user.playlists[0].episodeNrs,[1]);assert.equal(user.history.length,0);
   const imported=parseBackupText(JSON.stringify({app:'die-fallkartei',version:'1.8.0',data:user}));
-  assert.deepEqual(normalizeUser(imported.data||imported).episodes[1],user.episodes[1]);
+  assert.deepEqual(imported.user.episodes[1],user.episodes[1]);assert.equal(imported.user.history.length,0);
   assert.equal(removeListenFromUser(user,'fk68-0'),null);assert.equal(user.episodes[1].listenCount,9);
 });
 test('FK-68 removes newest date without losing undated listens or other dates',()=>{
