@@ -68,9 +68,9 @@ try{
     for(const tab of ['home','episodes','ranking','playlists','settings']){
       await polish.locator('.bottom-nav [data-go="'+tab+'"]').click();
       const page=polish.locator('.page[data-page="'+tab+'"]');
-      const widthInfo=await page.evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth,overflow:[...e.querySelectorAll('*')].filter(n=>n.getClientRects().length&&n.getBoundingClientRect().right>e.getBoundingClientRect().right+2&&!n.closest('.filter-scroll')).slice(0,10).map(n=>n.id||String(n.className))}));
-      assert.ok(widthInfo.scroll<=widthInfo.client+2,mode+' '+tab+' horizontal overflow '+JSON.stringify(widthInfo));
       await polish.screenshot({path:'qa-screenshots/'+engine+'-'+mode+'-'+tab+'.png',animations:'disabled'});
+      const widthInfo=await page.evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth,left:e.scrollLeft,children:[...e.children].filter(n=>n.getClientRects().length).map(n=>({id:n.id||String(n.className),w:n.clientWidth,sw:n.scrollWidth,left:n.scrollLeft,right:Math.round(n.getBoundingClientRect().right),overflow:getComputedStyle(n).overflowX})),overflow:[...e.querySelectorAll('*')].filter(n=>n.getClientRects().length&&n.getBoundingClientRect().right>e.getBoundingClientRect().right+2).slice(0,12).map(n=>n.id||String(n.className))}));
+      assert.ok(widthInfo.scroll<=widthInfo.client+2,mode+' '+tab+' horizontal overflow '+JSON.stringify(widthInfo));
     }
   }
   await polish.locator('[data-appearance="dark"]').click();await polish.waitForFunction(()=>document.documentElement.dataset.theme==='dark');

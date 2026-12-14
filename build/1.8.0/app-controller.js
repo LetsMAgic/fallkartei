@@ -518,6 +518,7 @@ function coverImageMarkup(episode,loading='lazy') {
   const url=coverCandidates(episode)[0];
   return url?`<img src="${esc(url)}" alt="Cover zu ${esc(episode.titel)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer" data-cover-image data-cover-nr="${episode.nr}"${episodeGroup(episode)==='archive'?' class="fk-archival-cover"':''}>`:'';
 }
+function markReleaseCoverReady(image){const row=image.closest('[data-upcoming-release]');if(row&&image.naturalWidth)row.classList.add('fk-release-ready');}
 function updateDetailGlow(image){
   const hero=image.closest('.detail-cover-hero');if(!hero||!image.naturalWidth)return;
   const url=image.currentSrc||image.src;
@@ -907,6 +908,7 @@ function pickRecommendation() {
   ].slice(-3);
   setRecommendationNotice('');
   renderRecommendation();
+  const card=$('recommendationCard');card.classList.remove('fk-recommendation-enter');void card.offsetWidth;card.classList.add('fk-recommendation-enter');
 }
 function renderRecommendation() {
   updateRecommendationIntro();
@@ -2455,7 +2457,7 @@ function bindStaticEvents() {
   $('reducedMotion').addEventListener('change',event=>{appState.user.settings.reducedMotion=event.target.checked;saveUser();renderSettings();});
   $('preferredServiceOnly').addEventListener('change',event=>{appState.user.settings.preferredServiceOnly=event.target.checked;saveUser();renderSettings();});
   $('streamingServiceSelect').addEventListener('change',(event)=>{appState.user.settings.preferredService=event.target.value;saveUser();renderSettings();renderHome();if(appState.detailNr&&$('episodeDialog').open)renderEpisodeDetail(appState.detailNr,{preserveScroll:true});}); document.addEventListener('click',(event)=>{const button=event.target.closest('[data-episode-view]');if(!button)return;appState.user.settings.episodeView=button.dataset.episodeView;saveUser();renderEpisodes();renderSettings();});
-  document.addEventListener('load',(event)=>{const image=event.target;if(image?.matches?.('[data-cover-image]')){image.classList.add('fk-cover-ready');markArchiveCoverLoaded(image);updateDetailGlow(image);}},true);
+  document.addEventListener('load',(event)=>{const image=event.target;if(image?.matches?.('[data-cover-image]')){image.classList.add('fk-cover-ready');markArchiveCoverLoaded(image);updateDetailGlow(image);markReleaseCoverReady(image);}},true);
   document.addEventListener('error',(event)=>{const image=event.target;if(image?.matches?.('[data-cover-image]'))void recoverCover(image);},true);
   $('confirmCancel').addEventListener('click',()=>{closeDialog('confirmDialog');confirmResolver?.(false);confirmResolver=null;}); $('confirmAccept').addEventListener('click',()=>{closeDialog('confirmDialog');confirmResolver?.(true);confirmResolver=null;}); $('confirmDialog').addEventListener('cancel',(event)=>{event.preventDefault();closeDialog('confirmDialog');confirmResolver?.(false);confirmResolver=null;}); $('applyUpdate').addEventListener('click',applyPendingUpdate);
 }

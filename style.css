@@ -2692,3 +2692,16 @@ html[data-theme="light"] .detail-cover-hero::before{opacity:.15}
 .fk-release-row[data-upcoming-release] .fk-release-art>b{visibility:hidden}
 [data-action="heard"]:disabled,[data-action="rate-focus"]:disabled,[data-action="add-listen"]:disabled{opacity:.45;cursor:default}
 @media(prefers-reduced-motion:reduce){.fk-random-folder,.fk-random-paper{animation:none!important}}
+
+/* Nested scrollports need their own paint/containing context in WebKit. */
+[data-page="episodes"] #statusFilters,[data-page="episodes"] .fk-catalog-chips,[data-page="episodes"] .catalog-toolbar .segmented{position:relative;contain:layout paint;isolation:isolate;width:100%;max-width:100%;min-width:0}
+[data-page="episodes"] .fk-group-control,[data-page="episodes"] .fk-sort-control{position:relative;min-width:0;contain:layout paint}
+[data-page="episodes"] .fk-sort-control select{min-width:0;max-width:100%;font-size:13px}
+[data-page="episodes"] .fk-group-control select{display:block;min-inline-size:0;max-inline-size:100%}
+[data-page="episodes"] .fk-sr-only{position:absolute;inset:0 auto auto 0}
+.page.active{animation:fkTabFade var(--fk-motion-fast) ease-out}
+@keyframes fkTabFade{from{opacity:.83}to{opacity:1}}
+/* An announced release is not visible until a cover has actually loaded. */
+.fk-release-row[data-upcoming-release]:not(.fk-release-ready){display:none}
+.recommendation-card.fk-recommendation-enter{animation:fkRecommendationIn var(--fk-motion-normal) var(--fk-ease)}
+@keyframes fkRecommendationIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
