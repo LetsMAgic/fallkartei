@@ -10,6 +10,7 @@ name: Rocky-Beach-Rankings aktualisieren
     paths:
       - 'episodes.json'
       - 'update-rocky-rankings.mjs'
+      - 'scripts/publish-data.sh'
       - '.github/workflows/update-rocky-rankings.yml'
 
 permissions:
@@ -22,35 +23,23 @@ concurrency:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Node.js einrichten
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Aktuelle Hörspielwertungen abrufen und prüfen
-        run: node update-rocky-rankings.mjs
-
-      - name: Änderungen veröffentlichen
+      - name: Aktuelle Hörspielwertungen abrufen, prüfen und veröffentlichen
         id: publish
-        shell: bash
-        run: |
-          if git diff --quiet -- rocky-rankings.json; then
-            echo "Keine Änderungen an den Rocky-Beach-Wertungen."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rocky-rankings.json
-          git commit -m "Update Rocky-Beach rankings"
-          git push
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+        run: bash scripts/publish-data.sh rocky
 
       # Ein Push mit GITHUB_TOKEN stößt bei branch-basiertem GitHub Pages keinen
       # neuen Pages-Build an. Deshalb fordern wir den Build nach dem Daten-Commit

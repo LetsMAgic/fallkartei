@@ -9,6 +9,7 @@ on:
       - 'catalog.js'
       - 'core.js'
       - 'scripts/update-release-catalog.mjs'
+      - 'scripts/publish-data.sh'
       - 'release-catalog.json'
       - '.github/workflows/update-release-catalog.yml'
   push:
@@ -17,6 +18,7 @@ on:
       - 'catalog.js'
       - 'core.js'
       - 'scripts/update-release-catalog.mjs'
+      - 'scripts/publish-data.sh'
       - '.github/workflows/update-release-catalog.yml'
 
 concurrency:
@@ -48,25 +50,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --experimental-default-type=module scripts/update-release-catalog.mjs
       - name: Validierten Datenstand veröffentlichen
         id: publish
-        shell: bash
-        run: |
-          if git diff --quiet -- release-catalog.json; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add release-catalog.json
-          git commit -m "Update automatic episode catalog"
-          git push origin HEAD:main
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+        run: bash scripts/publish-data.sh release
       - name: GitHub Pages aktualisieren
         if: steps.publish.outputs.changed == 'true'
         env:
