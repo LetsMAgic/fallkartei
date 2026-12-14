@@ -385,15 +385,15 @@ try{
   await failure.evaluate(async path=>{await (await import(path)).setNote(15,'base 15');},corePath);
   await failure.reload();await loaded(failure);
   // FK-70: export after durable partial recovery and subsequent edit, before retry.
-  const recoveryFiles=[];
-  const onRecoveryDownload=d=>recoveryFiles.push(d);
-  failure.on('download',onRecoveryDownload);
   await failure.locator('#emergencyBackup').click();
-  await failure.waitForFunction(()=>document.getElementById('toast').textContent.includes('Notfall-Dateien'));
-  for(let n=0;n<40&&recoveryFiles.length<2;n++)await failure.waitForTimeout(100);
-  failure.off('download',onRecoveryDownload);
-  assert.equal(recoveryFiles.length,2);
-  const recoveryData=await Promise.all(recoveryFiles.map(async d=>JSON.parse(await readFile(await d.path(),'utf8'))));
+  await failure.locator('#emergencyExportDialog').waitFor({state:'visible'});
+  assert.equal(await failure.locator('[data-recovery-download]').count(),2);
+  const recoveryData=[];
+  for(const kind of ['saved','residual']){
+    const [download]=await Promise.all([failure.waitForEvent('download'),failure.locator('[data-recovery-download="'+kind+'"]').click()]);
+    recoveryData.push(JSON.parse(await readFile(await download.path(),'utf8')));
+  }
+  await failure.locator('#emergencyExportDialog header [data-close-dialog="emergencyExportDialog"]').click();
   assert.equal(recoveryData.find(x=>x.recovery.kind==='saved').data.episodes[15].note,'base 15');
   const residualExport=recoveryData.find(x=>x.recovery.kind==='residual');
   assert.equal(residualExport.data.episodes[15].note,'base 15');

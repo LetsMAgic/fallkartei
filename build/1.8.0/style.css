@@ -2715,3 +2715,5 @@ html[data-theme="light"] .detail-cover-hero::before{opacity:.15}
 .fk-queue-row .mini-main>span:last-child{flex:1}
 .fk-queue-row .row-actions{flex-shrink:0;gap:5px}
 @media(max-width:480px){.fk-queue-row{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}.fk-queue-row .mini-main{width:100%;min-height:44px}.fk-queue-row .row-actions{justify-self:end}.fk-queue-row .row-actions button{width:44px;height:44px}}
+
+#emergencyExportFiles{display:grid;gap:12px;margin:14px 0}.fk-emergency-file{border:1px solid var(--line);border-radius:var(--fk-card-radius);padding:12px;min-width:0}.fk-emergency-file p{margin:8px 0 0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}

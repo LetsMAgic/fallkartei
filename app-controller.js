@@ -2522,18 +2522,30 @@ export async function startApp() {
   window.addEventListener('beforeunload',event=>{if(hasVolatileRecovery()){event.preventDefault();event.returnValue='';}});
   function showStorageWarning(detail){const epochError=detail?.message?.includes('anderen Tab ersetzt');const message=detail?.name==='ConflictError'?detail.message:detail?.atomic?'Der Vorgang wurde abgebrochen. Dein bisheriger Datenstand bleibt erhalten. Wiederhole die ursprüngliche Aktion nur bei Bedarf.':detail?.volatile?'Nicht gespeichert: Auch die lokale Sicherung ist fehlgeschlagen. Nicht neu laden! Erstelle jetzt ein Notfall-Backup oder versuche es erneut.':epochError?'Dein Profil wurde in einem anderen Tab ersetzt. Lade neu, bevor du weiterarbeitest.':detail?.name==='QuotaExceededError'?'Nicht gespeichert: Der Browserspeicher ist voll. Sichere deinen Stand und gib Speicher frei.':'Änderungen konnten nicht gespeichert werden. Versuche es erneut oder sichere deinen aktuellen Stand.';
     $('storageWarningMessage').textContent=message;storageWarning.classList.remove('hidden');toast(message,'error',{label:'Notfall-Backup',run:()=>emergencyBackup()});}
+  let emergencyExportBusy=false;
   async function emergencyBackup(){
+    if(emergencyExportBusy)return;
+    emergencyExportBusy=true;
     try{
       const snapshots=await emergencyExportSnapshots(),stamp=nowIso();
       const names={saved:'gespeichert',residual:'restentwurf-pruefen',raw:'alte-rohkopie-pruefen',memory:'arbeitsspeicher-pruefen'};
+      const labels={saved:'Gespeicherter Stand',residual:'Restentwurf – prüfen',raw:'Alte Rohkopie – prüfen',memory:'Arbeitsspeicher-Kopie – prüfen'};
       const notices={saved:'Aktuell gespeicherter Stand.',residual:'Nur noch offene Entwurfsfelder auf dem aktuell gespeicherten Stand. Enthält möglicherweise Konflikte; vor Import prüfen.',raw:'Älterer Rohentwurf; kann bereits übernommene oder später geänderte Werte enthalten. Nicht ungeprüft importieren.',memory:'Arbeitsspeicher-Kopie; nicht als aktuell gespeicherter Stand verifiziert.'};
+      const list=$('emergencyExportFiles');list.replaceChildren();
       for(const [index,snapshot] of snapshots.entries()){
         const {kind,data,fields}=snapshot;
-        downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:stamp,recovery:{kind,notice:notices[kind],fields:fields||[]},data},null,2)],{type:'application/json'}),'fallkartei-notfall-'+names[kind]+'-'+(index+1)+'.json');
+        const item=document.createElement('section');item.className='fk-emergency-file';
+        const text=document.createElement('p');text.textContent=notices[kind];text.className='muted';
+        const button=document.createElement('button');button.type='button';button.className='button '+(kind==='saved'?'primary':'secondary')+' full';button.dataset.recoveryDownload=kind;
+        button.textContent=labels[kind]+' sichern';
+        button.addEventListener('click',()=>downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:stamp,recovery:{kind,notice:notices[kind],fields:fields||[]},data},null,2)],{type:'application/json'}),'fallkartei-notfall-'+names[kind]+'-'+(index+1)+'.json'));
+        item.append(button,text);list.append(item);
       }
-      toast(snapshots.some(x=>x.kind!=='saved')?'Notfall-Dateien exportiert. Entwürfe und Rohkopien vor Import prüfen.':'Gespeicherter Stand exportiert.','warning');
+      openDialog('emergencyExportDialog');
     }catch(error){toast('Notfall-Export fehlgeschlagen: '+(error.message||'Unbekannter Fehler'),'error');}
+    finally{emergencyExportBusy=false;}
   }
+  $('emergencyExportDialog').addEventListener('close',()=>$('emergencyExportFiles').replaceChildren());
   window.addEventListener('fallkartei-storage-error',e=>showStorageWarning(e.detail));
   if(pendingRecovery().length){$('storageWarningMessage').textContent='Es gibt ungesicherte Änderungen aus einer früheren Sitzung. Du kannst sie erneut speichern oder als Notfall-Backup sichern.';storageWarning.classList.remove('hidden');}
   const recoveryLabels={rating:'Bewertung',note:'Notiz',heard:'Hörstatus',heardAt:'Letzter Hörtermin',listenCount:'Anzahl Hörvorgänge',history:'Hörverlauf',playlists:'Playlists',episodeNrs:'Folgen',pinned:'Anheftungen',queue:'Warteschlange',profileFavoriteNrs:'Lieblingsfolgen',preferredService:'Streamingdienst',profileName:'Profilname',settings:'Einstellungen',name:'Name',description:'Beschreibung',nr:'Folge',at:'Zeitpunkt',id:'Kennung',updatedAt:'Geändert am',createdAt:'Erstellt am',generated:'Automatisch erstellt',noteConflicts:'Notizfassungen',episodeView:'Katalogansicht',filters:'Filter'};
