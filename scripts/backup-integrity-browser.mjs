@@ -16,7 +16,18 @@ export async function testBackupIntegrity({browser,url,corePath,loaded,detail,st
   const output='qa-screenshots/'+engine+'-backup';
   await mkdir(output,{recursive:true});
   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',acceptDownloads:true});
-  await context.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
+  // This suite tests persistence, not third-party availability. Respond
+  // deterministically to catalog/artwork requests with normal CORS HTTP
+  // responses, rather than WebKit's synthetic access-control page errors.
+  await context.route('**/*',route=>{
+    const address=route.request().url();
+    if(address.startsWith(url))return route.continue();
+    if(address.startsWith('https://itunes.apple.com/lookup?'))
+      return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[]}'});
+    if(address.startsWith('https://dreimetadaten.de/data/'))
+      return route.fulfill({status:503,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{}'});
+    return route.abort();
+  });
   const a=await context.newPage(),b=await context.newPage(),lockTab=await context.newPage();
   const pageErrors=[];
   for(const page of [a,b])page.on('pageerror',error=>pageErrors.push(error.message));
