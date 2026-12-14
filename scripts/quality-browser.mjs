@@ -38,10 +38,10 @@ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch
 await context.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
 const corePath='/build/1.8.0/core.js';
 const state=page=>page.evaluate(async path=>{const c=await import(path);return await c.dbGet(c.USER_KEY);},corePath);
-const loaded=page=>page.locator('#loadingScreen').waitFor({state:'hidden',timeout:20000});
+const loaded=async page=>{try{await page.locator('#loadingScreen').waitFor({state:'hidden',timeout:20000});}catch(error){console.error('Startup screen:',await page.locator('#loadingScreen').textContent().catch(()=>''));throw error;}};
 const detail=async(page,nr)=>{await page.goto(url+'#episode-'+nr);await loaded(page);await page.locator('#episodeNote').waitFor({state:'visible',timeout:15000});};
 try{
-  const polish=await context.newPage();
+  const polish=await context.newPage();polish.on('pageerror',error=>console.error('Page error:',error.message));polish.on('console',message=>{if(message.type()==='error'&&!message.text().includes('Failed to load resource'))console.log('Page console:',message.text().slice(0,350));});
   await polish.setViewportSize({width:320,height:740});await polish.goto(url);await loaded(polish);
   await polish.locator('.bottom-nav [data-go="episodes"]').click();
   assert.ok(await polish.locator('#statusFilters').evaluate(e=>e.scrollWidth>e.clientWidth&&getComputedStyle(e).flexWrap==='nowrap'));
@@ -66,7 +66,7 @@ try{
   await polish.close();console.log('PASS compact filters, streaming visibility and appearance');
   const annualContext=await browser.newContext({viewport:{width:320,height:740},serviceWorkers:'block',acceptDownloads:true});
   await annualContext.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
-  const annualPage=await annualContext.newPage();await annualPage.goto(url);await loaded(annualPage);
+  const annualPage=await annualContext.newPage();await annualPage.addInitScript(()=>{Object.defineProperty(navigator,'share',{value:undefined,configurable:true});});await annualPage.goto(url);await loaded(annualPage);
   await annualPage.evaluate(async path=>{const c=await import(path),now=new Date(),date=new Date(now.getFullYear(),0,1,12).toISOString();await c.commitUserChange(u=>{u.settings.profileSetupSeen=true;u.episodes[1]={heard:true,listenCount:2,heardAt:date,rating:'plus',note:''};u.history=[{id:'annual-1',nr:1,at:date},{id:'annual-2',nr:1,at:date}];return u;});},corePath);
   await annualPage.reload();await loaded(annualPage);await annualPage.locator('#profileButton').click();
   await annualPage.locator('[data-action="open-annual"]').click();

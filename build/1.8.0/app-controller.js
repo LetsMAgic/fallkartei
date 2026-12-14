@@ -1926,7 +1926,7 @@ function applyAppearance(){
   document.documentElement.dataset.theme=theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='light'?'#f4f5f8':'#08090c');
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content',theme);
-  $('[data-appearance]').forEach(button=>{const active=button.dataset.appearance===choice;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+  $$('[data-appearance]').forEach(button=>{const active=button.dataset.appearance===choice;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
 }
 function renderSettings() {
   applyAppearance();
@@ -2262,8 +2262,8 @@ function setupZoomLock() {
 }
 function bindStaticEvents() {
   $('annualYear').addEventListener('change',event=>renderAnnual(Number(event.target.value)));
-  appearanceMedia.addEventListener('change',()=>{if(appState.user?.settings?.appearance==='system')applyAppearance();});
-  $('[data-appearance]').forEach(button=>button.addEventListener('click',()=>{appState.user.settings.appearance=button.dataset.appearance;applyAppearance();saveUser();}));
+  {const onChange=()=>{if(appState.user?.settings?.appearance==='system')applyAppearance();};if(appearanceMedia.addEventListener)appearanceMedia.addEventListener('change',onChange);else appearanceMedia.addListener?.(onChange);}
+  $$('[data-appearance]').forEach(button=>button.addEventListener('click',()=>{appState.user.settings.appearance=button.dataset.appearance;applyAppearance();saveUser();}));
   bindDelegatedEvents(); $('profileButton').addEventListener('click',openProfileEntry); $('findRecommendation').addEventListener('click',pickRecommendation); $('anotherRecommendation').addEventListener('click',pickRecommendation); $('recommendationFeedback').addEventListener('click',renderFeedback); $('quickRateHome').addEventListener('click',openQuickRate);
   for (const [id,key] of [
     ['recommendationStatus','recommendationStatus'],
