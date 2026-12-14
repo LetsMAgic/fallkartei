@@ -193,6 +193,17 @@ test('Hörspielart wird relativ zur Bewertung gelernt, nicht zur Zahl der Folgen
   assert.equal(DEFAULT_WEIGHTS.tag+DEFAULT_WEIGHTS.secondary+DEFAULT_WEIGHTS.pair,50);
   reset();
 });
+test('Portable recommendation contract: heard without rating remains neutral',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const contract=JSON.parse(await readFile(new URL('./reference-contract-v1.json',import.meta.url),'utf8')).cases.find(x=>x.id==='recommendation-neutral');
+  reset();
+  const nr=contract.initial.heardWithoutRating[0];
+  appState.user.episodes[nr]={heard:true,listenCount:1};
+  const profile=buildTasteProfile();
+  assert.equal(profile.ratingCount,contract.expected.ratingCount);
+  assert.equal(recommendationScore(byNr.get(nr),profile).personal,contract.expected.personal);
+  reset();
+});
 test('Mehr Tags allein erhöhen nicht die Passung; fehlende Bewertungen bleiben neutral',()=>{
   reset();const p=buildTasteProfile(),e=byNr.get(25);
   assert.equal(recommendationScore(e,p).personal,0);

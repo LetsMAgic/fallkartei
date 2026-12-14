@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "description": "Portable behavior contract for PWA and SwiftUI. All events are synthetic. Counts are total, dated, undated; ratings use canonical identifiers.",
+  "cases": [
+    {
+      "id": "FK-71-counter",
+      "initial": {
+        "total": 10,
+        "rating": "super",
+        "dated": [
+          "old"
+        ]
+      },
+      "operations": [
+        "delete old",
+        "add new",
+        "undo delete old"
+      ],
+      "expected": {
+        "total": 11,
+        "dated": 2,
+        "undated": 9,
+        "rating": "super",
+        "ids": [
+          "new",
+          "old"
+        ]
+      }
+    },
+    {
+      "id": "FK-71-rating",
+      "initial": {
+        "total": 1,
+        "rating": "super",
+        "dated": [
+          "old"
+        ]
+      },
+      "operations": [
+        "delete old",
+        "add new",
+        "set rating minus",
+        "undo delete old"
+      ],
+      "expected": {
+        "total": 2,
+        "dated": 2,
+        "undated": 0,
+        "rating": "minus",
+        "ids": [
+          "new",
+          "old"
+        ]
+      }
+    },
+    {
+      "id": "FK-71-immediate",
+      "initial": {
+        "total": 1,
+        "rating": "super",
+        "dated": [
+          "old"
+        ]
+      },
+      "operations": [
+        "delete old",
+        "undo delete old",
+        "undo delete old again"
+      ],
+      "expected": {
+        "total": 1,
+        "dated": 1,
+        "undated": 0,
+        "rating": "super",
+        "ids": [
+          "old"
+        ]
+      }
+    },
+    {
+      "id": "FK-70-export",
+      "initial": {
+        "savedNote": "before",
+        "heldNote": "draft"
+      },
+      "operations": [
+        "open emergency export",
+        "commit savedNote after in second tab",
+        "download saved and residual"
+      ],
+      "expected": {
+        "savedNote": "after",
+        "residualSavedNote": "after",
+        "residualHeldNote": "draft"
+      }
+    },
+    {
+      "id": "recommendation-neutral",
+      "initial": {
+        "ratings": [],
+        "heardWithoutRating": [
+          25
+        ]
+      },
+      "expected": {
+        "ratingCount": 0,
+        "personal": 0
+      }
+    }
+  ]
+}

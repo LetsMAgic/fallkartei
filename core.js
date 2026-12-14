@@ -417,8 +417,8 @@ export async function emergencyExportSnapshots(){
         return {write:false,saved:current,snapshot:recoveryExportSnapshot(current,draft,receipt)};
       },draft.key===null?null:'recoveryReceipt:'+draft.key);
       if(!out.some(x=>x.kind==='saved'))out.push({kind:'saved',data:result.saved});
-      if(result.snapshot.kind!=='saved')out.push(result.snapshot);
-    }catch{out.push({kind:'raw',data:cloneUserData(draft.local)});}
+      if(result.snapshot.kind!=='saved')out.push({...result.snapshot,sourceKey:draft.key});
+    }catch{out.push({kind:'raw',sourceKey:draft.key,data:cloneUserData(draft.local)});}
   }
   return out;
 }
@@ -714,6 +714,43 @@ export async function removeListen(id,options={}){
     return user;
   });
   return result?{...result,before}:null;
+}
+// Undo one removal against the current profile, not a stale absolute counter.
+export function restoreRemovedListenToUser(user,{removed,before,status:after}){
+  if(!removed?.id||!before||!after)throw new Error('Ungültiger Rückgängig-Vorgang.');
+  const existing=user.history.find(item=>String(item.id)===String(removed.id));
+  if(existing){
+    if(!sameData(existing,removed))throw conflictError('Die Kennung des Hörtermins wird bereits verwendet.');
+    return false;
+  }
+  const nr=Number(removed.nr),counts=listenTotals(user,nr);
+  const status=user.episodes[nr]||(user.episodes[nr]=normalizeEpisodeState({}));
+  // Restore a rating only if this deletion cleared it and the episode is
+  // still exactly at the deletion revision. Later ratings (including null)
+  // and explicit changes in another tab are authoritative.
+  if(!after.heard&&!counts.total&&sameData(status,after))status.rating=before.episodes[nr]?.rating??null;
+  user.history.push(cloneUserData(removed));
+  status.listenCount=counts.total+1;
+  status.heard=true;
+  if(!status.heardAt||new Date(removed.at)>new Date(status.heardAt))status.heardAt=removed.at;
+  status.updatedAt=nowIso();
+  return true;
+}
+export async function restoreRemovedListen(removal){
+  if(appState.debugArchivePreview)return restoreRemovedListenToUser(appState.user,removal);
+  let restored=false;
+  await commitUserChange(user=>{restored=restoreRemovedListenToUser(user,removal);return user;});
+  return restored;
+}
+// Other undo actions use a conservative inverse patch. If a changed field
+// was edited again, abort the entire inverse instead of overwriting it.
+export async function undoUserChange(after,before){
+  if(appState.debugArchivePreview){appState.user=mergeLocalChanges(after,before,appState.user);return;}
+  return commitUserChange(current=>{
+    const inverse=planRecovery(after,before,current);
+    if(inverse.held.length)throw conflictError('Seit der Aktion wurden betroffene Daten geändert. Rückgängig wurde zur Sicherheit abgebrochen.');
+    return inverse.next;
+  });
 }
 export function setRating(nr, rating) {
   const status = episodeState(nr); const normalized = normalizeRating(rating);

@@ -186,6 +186,31 @@ try{
   await profileDownload.saveAs('qa-screenshots/'+engine+'-profile-export.png');
   console.log('PASS real profile PNG export with controlled artwork');
   await annualContext.close();console.log('PASS annual statistics and PNG export');
+  // FK-71: use the actual UI Undo, with a second live tab writing in between.
+  const undoContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
+  await undoContext.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
+  try{
+    const undoA=await undoContext.newPage(),undoB=await undoContext.newPage();
+    await detail(undoA,1);await detail(undoB,1);
+    for(const [nr,total,expected,rating] of [[1,10,11,'super'],[2,1,2,'minus']]){
+      await undoA.evaluate(async({path,nr,total})=>{const c=await import(path),at='2026-10-12T10:00:00.000Z';await c.commitUserChange(u=>{u.episodes[nr]={heard:true,listenCount:total,rating:'super',heardAt:at,note:'keep',updatedAt:at};u.history.push({id:'undo-'+nr,nr,at});u.settings.profileSetupSeen=true;return u;});},{path:corePath,nr,total});
+      await detail(undoA,nr);await detail(undoB,nr);
+      await undoA.locator('[data-action="delete-listen"][data-listen-id="undo-'+nr+'"]').evaluate(e=>e.click());
+      await undoA.locator('#confirmDialog').waitFor({state:'visible'});
+      await undoA.locator('#confirmAccept').click();
+      await undoA.locator('[data-toast-action]').waitFor({state:'visible'});
+      await undoB.evaluate(async({path,nr,total})=>{const c=await import(path);await c.syncUser();if(total===1)c.setRating(nr,'minus');else c.addListen(nr);await c.flushUser();},{path:corePath,nr,total});
+      await undoA.locator('[data-toast-action]').evaluate(e=>e.click());
+      await undoA.waitForFunction(async({path,nr,expected})=>{const c=await import(path);return (await c.dbGet(c.USER_KEY)).episodes[nr]?.listenCount===expected;},{path:corePath,nr,expected});
+      await undoA.reload();await loaded(undoA);
+      const data=await state(undoA);assert.equal(data.episodes[nr].listenCount,expected);assert.equal(data.episodes[nr].rating,rating);assert.equal(data.history.filter(x=>x.nr===nr).length,2);
+      const pendingDownload=undoA.waitForEvent('download');
+      await undoA.evaluate(async()=>{await (await import('/build/1.8.0/backup.js')).exportBackup({forceDownload:true});});
+      const exported=JSON.parse(await readFile(await (await pendingDownload).path(),'utf8'));
+      assert.equal(exported.data.episodes[nr].listenCount,expected);assert.equal(exported.data.episodes[nr].rating,rating);assert.equal(exported.data.history.filter(x=>x.nr===nr).length,2);
+    }
+    console.log('PASS FK-71 UI undo preserves concurrent count and rating after reload and export');
+  }finally{await undoContext.close();}
   const a=await context.newPage();await detail(a,2);
   await a.locator('#episodeNote').fill('original two');
   await a.locator('#noteSaveState').getByText('Gespeichert',{exact:true}).count().catch(()=>0);
@@ -427,15 +452,18 @@ try{
   await failure.locator('#emergencyBackup').click();
   await failure.locator('#emergencyExportDialog').waitFor({state:'visible'});
   assert.equal(await failure.locator('[data-recovery-download]').count(),2);
+  const freshExportTab=await migration.newPage();await detail(freshExportTab,15);
+  await freshExportTab.evaluate(async path=>{await (await import(path)).setNote(15,'new after dialog');},corePath);
+  await freshExportTab.close();
   const recoveryData=[];
   for(const kind of ['saved','residual']){
     const [download]=await Promise.all([failure.waitForEvent('download'),failure.locator('[data-recovery-download="'+kind+'"]').click()]);
     recoveryData.push(JSON.parse(await readFile(await download.path(),'utf8')));
   }
   await failure.locator('#emergencyExportDialog header [data-close-dialog="emergencyExportDialog"]').click();
-  assert.equal(recoveryData.find(x=>x.recovery.kind==='saved').data.episodes[15].note,'base 15');
+  assert.equal(recoveryData.find(x=>x.recovery.kind==='saved').data.episodes[15].note,'new after dialog');
   const residualExport=recoveryData.find(x=>x.recovery.kind==='residual');
-  assert.equal(residualExport.data.episodes[15].note,'base 15');
+  assert.equal(residualExport.data.episodes[15].note,'new after dialog');
   assert.equal(residualExport.data.episodes[14].note,'draft 14');
   assert.ok(!residualExport.recovery.fields.includes('episodes.15.note'));
   console.log('PASS FK-70 receipt-aware emergency export preserves newer edit');

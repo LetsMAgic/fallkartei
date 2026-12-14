@@ -2,7 +2,7 @@
 import {
   APP_VERSION, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, AVAILABILITY_LABELS, episodeCategory, episodeCategoryLabel, episodeGroup, episodeAvailability, storyKey, knownStoryKeys, matchesDiscovery, matchesArchiveGroup, matchesEpisodeCollection, matchesEpisodeTags, normalizeTagFilter, recommendableEpisode, STREAMING_SERVICES, appState, RATING_LABELS, RATING_ORDER, activityCount, addListen, addManyToQueue, availableEpisode, beginArchiveDebugSession, completionEligibleEpisode,
   annualListeningStats, authorNames, matchesAuthor, displayEpisodeDescription, releaseHighlights, cleanProfileName, completionPercent, mergeLocalChanges, mergeFavoriteSlots, syncUser, flushUser, commitUserChange, noteConflictRevision, hasVolatileRecovery, recoverPersonalData, clearRecoveryData, recoverLegacyData, pendingRecovery, emergencyExportSnapshots, retryPendingRecovery, discardRecoveryDraft, resolveNoteConflict, downloadBlob, esc, formatDate, formatDuration, formatRelativeDate, getArchiveCode, getEpisode, loadUser, moveQueueItem, nowIso, persistFilters,
-  endArchiveDebugSession, normalizeText, profileInitials, profileRatingCount, removeFromQueue, removeListen, listenTotals, resetRuntimeState, saveUser, setArchiveShareStyle, setHeard, setNote, setRating, setStoredFilters,
+  endArchiveDebugSession, normalizeText, profileInitials, profileRatingCount, removeFromQueue, removeListen, restoreRemovedListen, undoUserChange, listenTotals, resetRuntimeState, saveUser, setArchiveShareStyle, setHeard, setNote, setRating, setStoredFilters,
   togglePinned, toggleQueue, unlockArchiveDossier, unlockFourthQuestionMark,
 } from './core.js';
 import { coverCandidates, lookupEpisodeArtwork, catalogValidation, clearCatalogCache, loadCatalog, moodMatches, refreshMetadata, refreshRockyRankings, searchScore, timeMatches } from './catalog.js';
@@ -157,7 +157,7 @@ function cloneUserSnapshot() {
     ?structuredClone(appState.user)
     :JSON.parse(JSON.stringify(appState.user));
 }
-function reversibleUserAction(message,snapshot,{detailNr=null,playlistId=null}={}) {
+function reversibleUserAction(message,snapshot,{detailNr=null,playlistId=null,removal=null}={}) {
   const after=cloneUserSnapshot();
   toast(message,'default',{
     label:'Rückgängig',
@@ -173,8 +173,16 @@ function reversibleUserAction(message,snapshot,{detailNr=null,playlistId=null}={
         ?$('episodeDialogBody')?.scrollTop||0
         :0;
 
-      appState.user=mergeLocalChanges(after,snapshot,appState.user);
-      await saveUser(true);
+      try{
+        if(removal)await restoreRemovedListen(removal);
+        else await undoUserChange(after,snapshot);
+      }catch(error){
+        await syncUser().catch(console.error);
+        renderAll();
+        if(detailNr&&$('episodeDialog')?.open)renderEpisodeDetail(detailNr,{preserveScroll:true});
+        toast(error.message||'Rückgängig fehlgeschlagen. Gespeicherte Daten bleiben erhalten.','warning');
+        return;
+      }
       setStoredFilters();
       renderAll();
 
@@ -2193,7 +2201,7 @@ function bindDelegatedEvents() {
         try{
           const result=await removeListen(listenId,{expectedLast:last});
           refreshViews(nr);
-          if(result)reversibleUserAction(result.remaining===0?'Hörvorgang entfernt und Folge auf ungehört gesetzt.':'Hörvorgang entfernt.',result.before,{detailNr:nr});
+          if(result)reversibleUserAction(result.remaining===0?'Hörvorgang entfernt und Folge auf ungehört gesetzt.':'Hörvorgang entfernt.',result.before,{detailNr:nr,removal:result});
           else toast('Dieser Hörtermin wurde bereits entfernt.','warning');
         }catch(error){await syncUser().catch(console.error);refreshViews(nr);toast(error.message||'Der Hörtermin konnte nicht gelöscht werden.','warning');}
         break;
@@ -2529,18 +2537,33 @@ export async function startApp() {
     if(emergencyExportBusy)return;
     emergencyExportBusy=true;
     try{
-      const snapshots=await emergencyExportSnapshots(),stamp=nowIso();
+      const snapshots=await emergencyExportSnapshots();
       const names={saved:'gespeichert',residual:'restentwurf-pruefen',raw:'alte-rohkopie-pruefen',memory:'arbeitsspeicher-pruefen'};
       const labels={saved:'Gespeicherter Stand',residual:'Restentwurf – prüfen',raw:'Alte Rohkopie – prüfen',memory:'Arbeitsspeicher-Kopie – prüfen'};
       const notices={saved:'Aktuell gespeicherter Stand.',residual:'Nur noch offene Entwurfsfelder auf dem aktuell gespeicherten Stand. Enthält möglicherweise Konflikte; vor Import prüfen.',raw:'Älterer Rohentwurf; kann bereits übernommene oder später geänderte Werte enthalten. Nicht ungeprüft importieren.',memory:'Arbeitsspeicher-Kopie; nicht als aktuell gespeicherter Stand verifiziert.'};
       const list=$('emergencyExportFiles');list.replaceChildren();
       for(const [index,snapshot] of snapshots.entries()){
-        const {kind,data,fields}=snapshot;
+        const {kind,sourceKey}=snapshot;
         const item=document.createElement('section');item.className='fk-emergency-file';
         const text=document.createElement('p');text.textContent=notices[kind];text.className='muted';
         const button=document.createElement('button');button.type='button';button.className='button '+(kind==='saved'?'primary':'secondary')+' full';button.dataset.recoveryDownload=kind;
         button.textContent=labels[kind]+' sichern';
-        button.addEventListener('click',()=>downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:stamp,recovery:{kind,notice:notices[kind],fields:fields||[]},data},null,2)],{type:'application/json'}),'fallkartei-notfall-'+names[kind]+'-'+(index+1)+'.json'));
+        button.addEventListener('click',async()=>{
+          if(emergencyExportBusy)return;
+          emergencyExportBusy=true;button.disabled=true;
+          let refresh=false;
+          try{
+            const latest=await emergencyExportSnapshots();
+            const selected=latest.find(x=>x.kind===kind&&x.sourceKey===sourceKey);
+            if(!selected){
+              refresh=true;
+              toast('Die verfügbaren Sicherungen haben sich geändert. Bitte wähle erneut.','warning');
+              return;
+            }
+            downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),recovery:{kind,notice:notices[kind],fields:selected.fields||[]},data:selected.data},null,2)],{type:'application/json'}),'fallkartei-notfall-'+names[kind]+'-'+(index+1)+'.json');
+          }catch(error){toast('Notfall-Export fehlgeschlagen: '+(error.message||'Unbekannter Fehler'),'error');}
+          finally{emergencyExportBusy=false;button.disabled=false;if(refresh&&$('emergencyExportDialog').open)await emergencyBackup();}
+        });
         item.append(button,text);list.append(item);
       }
       openDialog('emergencyExportDialog');

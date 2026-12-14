@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultUser, normalizeUser, mergeLocalChanges, completionPercent, annualListeningStats, displayEpisodeDescription, releaseHighlights, recoveryExportSnapshot, removeListenFromUser, listenTotals } from '../core.js';
+import { defaultUser, normalizeUser, mergeLocalChanges, completionPercent, annualListeningStats, displayEpisodeDescription, releaseHighlights, recoveryExportSnapshot, removeListenFromUser, listenTotals, restoreRemovedListenToUser } from '../core.js';
 import {parseBackupText} from '../backup.js';
 import {normalizeEpisode,searchScore} from '../catalog.js';
 test('no history truncation',()=>{const history=Array.from({length:3005},(_,i)=>({id:'i'+i,nr:1,at:new Date(1e12+i*86400000).toISOString()}));const u=normalizeUser({history});assert.equal(u.history.length,3005);assert.deepEqual(normalizeUser(u).history,u.history);});
@@ -138,4 +138,36 @@ test('FK-70 import preview warns about raw and residual recovery files',()=>{
    assert.ok(parsed.warnings.length>0,kind);
  }
  assert.equal(parseBackupText(JSON.stringify({app:'die-fallkartei',version:'1.8.0',recovery:{kind:'saved'},data})).warnings.length,0);
+});
+
+const portableContract=JSON.parse(await readFile(new URL('./reference-contract-v1.json',import.meta.url),'utf8'));
+for(const scenario of portableContract.cases.filter(x=>x.id.startsWith('FK-71'))){
+ test(scenario.id+' portable undo and backup contract',()=>{
+  const at='2026-10-12T10:00:00.000Z',later='2026-10-13T10:00:00.000Z';
+  let user=normalizeUser({episodes:{1:{heard:true,heardAt:at,rating:scenario.initial.rating,listenCount:scenario.initial.total,note:'Behalten',updatedAt:at}},history:[{id:'old',nr:1,at}]});
+  const before=structuredClone(user),result=removeListenFromUser(user,'old');
+  const removal={...structuredClone(result),before};
+  if(scenario.operations.includes('add new')){
+   user.history.push({id:'new',nr:1,at:later});
+   user.episodes[1].listenCount++;
+   Object.assign(user.episodes[1],{heard:true,heardAt:later,updatedAt:later});
+   if(scenario.operations.includes('set rating minus'))user.episodes[1].rating='minus';
+   user.episodes[1].note='Neuer Tab';
+  }
+  assert.equal(restoreRemovedListenToUser(user,removal),true);
+  assert.equal(restoreRemovedListenToUser(user,removal),false);
+  user=parseBackupText(JSON.stringify({app:'die-fallkartei',version:'1.8.0',data:user})).user;
+  const {total,dated,undated,rating,ids}=scenario.expected;
+  assert.deepEqual(listenTotals(user,1),{total,dated,undated});
+  assert.equal(user.episodes[1].rating,rating);
+  assert.deepEqual(user.history.map(x=>x.id).sort(),ids.slice().sort());
+  assert.equal(user.episodes[1].note,scenario.operations.includes('add new')?'Neuer Tab':'Behalten');
+ });
+}
+test('FK-71 later explicit rating clear is not undone',()=>{
+ const user=fk68Fixture(1),before=structuredClone(user),result=removeListenFromUser(user,'fk68-0'),removal={...structuredClone(result),before};
+ user.episodes[1].updatedAt='2099-01-01T00:00:00.000Z';
+ restoreRemovedListenToUser(user,removal);
+ assert.equal(user.episodes[1].rating,null);
+ assert.equal(user.episodes[1].listenCount,1);
 });
