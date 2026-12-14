@@ -10,7 +10,9 @@ import {chromium,firefox,webkit} from 'playwright';
 import {execFileSync} from 'node:child_process';
 
 const candidate=fileURLToPath(new URL('../',import.meta.url));
-let root=candidate;
+let root=candidate,servePreviousRelease=false;
+const previousRelease='27f22d885904b58a006a1335679d4418258cbd2a';
+const previousFiles=new Map(['index.html','sw.js'].map(name=>[name,execFileSync('git',['show',previousRelease+':'+name],{cwd:candidate})]));
 let blocked='',corrupt='',networkUnavailable=false;const offlineIssues=[];
 const legacyCore=execFileSync('git',['show','a229c130bfafa0a69f418d107cc70a17cd688281:core.js'],{cwd:candidate,encoding:'utf8'});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8'};
@@ -24,6 +26,8 @@ const server=createServer(async(req,res)=>{
     if(pathname==='/test-blank'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<!doctype html><title>Regression fixture</title>');return;}
     if(corrupt&&pathname.endsWith(corrupt)){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end('/* fallkartei-build:1.8.0 */');return;}
     if(blocked&&pathname.endsWith(blocked)){res.writeHead(503);res.end('blocked');return;}
+    const requested=pathname==='/'?'index.html':pathname.slice(1);
+    if(servePreviousRelease&&previousFiles.has(requested)){res.writeHead(200,{'Content-Type':mime[extname(requested)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(previousFiles.get(requested));return;}
     const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
     if(!file.startsWith(resolve(root)+sep)){res.writeHead(403);res.end();return;}
     const data=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(data);
@@ -99,7 +103,13 @@ try{
   await preview.screenshot({path:'qa-screenshots/'+engine+'-announced-detail.png',animations:'disabled'});
   await preview.close();console.log('PASS announced episodes remain readable and queueable without false data');
   const annualContext=await browser.newContext({viewport:{width:320,height:740},serviceWorkers:'block',acceptDownloads:true});
-  await annualContext.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
+  // A deterministic, rights-free 600x600 test artwork verifies real PNG rendering
+  // without any dependency on the external artwork provider or its CORS settings.
+  await annualContext.route('**/*',route=>{
+    if(route.request().url().startsWith(url))return route.continue();
+    if(route.request().resourceType()==='image')return route.fulfill({status:200,contentType:'image/svg+xml',headers:{'Access-Control-Allow-Origin':'*'},body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#263951"/><circle cx="300" cy="275" r="155" fill="#91b9d5"/><path d="M75 515L300 265 525 515Z" fill="#426886"/><text x="300" y="560" text-anchor="middle" fill="#fff" font-size="32">TEST COVER</text></svg>'});
+    return route.abort();
+  });
   const annualPage=await annualContext.newPage();await annualPage.addInitScript(()=>{Object.defineProperty(navigator,'share',{value:undefined,configurable:true});});await annualPage.goto(url);await loaded(annualPage);
   await annualPage.evaluate(async path=>{const c=await import(path),now=new Date(),date=new Date(now.getFullYear(),0,1,12).toISOString();await c.commitUserChange(u=>{u.settings.profileSetupSeen=true;u.episodes[1]={heard:true,listenCount:2,heardAt:date,rating:'plus',note:''};u.history=[{id:'annual-1',nr:1,at:date},{id:'annual-2',nr:1,at:date}];return u;});},corePath);
   await annualPage.reload();await loaded(annualPage);await annualPage.locator('#profileButton').click();
@@ -111,6 +121,14 @@ try{
   const annualFile=await readFile(await annualDownload.path());assert.equal(annualFile.readUInt32BE(16),2160);assert.equal(annualFile.readUInt32BE(20),2740);
   await annualPage.screenshot({path:'qa-screenshots/'+engine+'-annual-detail.png',animations:'disabled'});
   await annualDownload.saveAs('qa-screenshots/'+engine+'-annual-export.png');
+  await annualPage.locator('#annualDialog [data-close-dialog="annualDialog"]').click();
+  await annualPage.locator('#profileDialog').waitFor({state:'visible'});
+  await annualPage.screenshot({path:'qa-screenshots/'+engine+'-profile-detail.png',animations:'disabled'});
+  const [profileDownload]=await Promise.all([annualPage.waitForEvent('download'),annualPage.locator('#profileDialog [data-action="share-profile"]').click()]);
+  const profileFile=await readFile(await profileDownload.path());
+  assert.equal(profileFile.readUInt32BE(16),2160);assert.ok(profileFile.readUInt32BE(20)>1230);
+  await profileDownload.saveAs('qa-screenshots/'+engine+'-profile-export.png');
+  console.log('PASS real profile PNG export with controlled artwork');
   await annualContext.close();console.log('PASS annual statistics and PNG export');
   const a=await context.newPage();await detail(a,2);
   await a.locator('#episodeNote').fill('original two');
@@ -177,6 +195,33 @@ try{
       catch(error){console.log('OFFLINE CONTROL ALSO FAILED:',String(error));offlineIssues.push('CONTROL_FAILURE');}
     }finally{await fixture.setOffline(false);await fixture.close();}
   }
+
+  // Serve the previous shipped shell, then switch the origin to the candidate.
+  // This is a real Service Worker install -> waiting -> activation -> reload,
+  // not merely a normalizeUser fixture.
+  const upgrade=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
+  const upgraded=await upgrade.newPage();
+  const oldPath='/build/1.7.5/core.js';
+  const workerBuild=page=>page.evaluate(async()=>{const worker=navigator.serviceWorker.controller;if(!worker)return null;return await new Promise(resolve=>{const channel=new MessageChannel(),timer=setTimeout(()=>resolve(null),3000);channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data.build);};worker.postMessage({type:'GET_BUILD'},[channel.port2]);});});
+  try{
+    servePreviousRelease=true;await upgraded.goto(url);await loaded(upgraded);
+    await upgraded.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
+    assert.equal(await workerBuild(upgraded),'1.7.5');
+    await upgraded.evaluate(async path=>{const c=await import(path),u=c.defaultUser(),at='2026-10-12T10:00:00.000Z';u.episodes[1]={heard:true,rating:'plus',heardAt:at,listenCount:1,note:'Update-Prüfung',updatedAt:at};u.history=[{id:'upgrade-event',nr:1,at}];u.playlists=[{id:'upgrade-list',name:'Update-Liste',description:'',episodeNrs:[1,2],createdAt:at,updatedAt:at,generated:false}];u.pinned=[1];u.settings.queue=[2];u.settings.preferredService='deezer';u.settings.profileSetupSeen=true;u.settings.tutorialCompleted=true;await c.commitUserChange(()=>u,{replace:true});},oldPath);
+    servePreviousRelease=false;
+    await upgraded.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update();});
+    await upgraded.waitForFunction(async()=>Boolean((await navigator.serviceWorker.getRegistration())?.waiting),{},{timeout:25000});
+    await upgraded.locator('#updateBanner').waitFor({state:'visible',timeout:25000});
+    const navigation=upgraded.waitForNavigation({waitUntil:'domcontentloaded',timeout:25000});
+    await upgraded.locator('#applyUpdate').click();await navigation;await loaded(upgraded);
+    await upgraded.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
+    assert.equal(await workerBuild(upgraded),'1.8.0');
+    assert.equal(await upgraded.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.8.0');
+    const migrated=await state(upgraded);
+    assert.equal(migrated.episodes[1].note,'Update-Prüfung');assert.equal(migrated.episodes[1].rating,'plus');assert.deepEqual(migrated.history.map(x=>x.id),['upgrade-event']);
+    assert.deepEqual(migrated.playlists[0].episodeNrs,[1,2]);assert.deepEqual(migrated.pinned,[1]);assert.deepEqual(migrated.settings.queue,[2]);assert.equal(migrated.settings.preferredService,'deezer');assert.equal(migrated.settings.appearance,'dark');
+    console.log('PASS installed 1.7.5 to 1.8.0 update preserves local profile');
+  }finally{servePreviousRelease=false;await upgrade.close();}
 
   // An actual legacy core module remains open while the new app migrates the same database.
   const migration=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
