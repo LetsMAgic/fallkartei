@@ -3,7 +3,7 @@
 // node scripts/quality-browser.mjs
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,firefox,webkit} from 'playwright';
@@ -61,6 +61,17 @@ try{
   await polish.locator('.bottom-nav [data-go="settings"]').click();await polish.locator('[data-appearance="system"]').click();
   await polish.emulateMedia({colorScheme:'dark'});await polish.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await polish.emulateMedia({colorScheme:'light'});await polish.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+  await mkdir('qa-screenshots',{recursive:true});
+  // Capture synthetic-profile evidence for both palettes and check scrollports.
+  for(const mode of ['light','dark']){
+    await polish.locator('.bottom-nav [data-go="settings"]').click();await polish.locator('[data-appearance="'+mode+'"]').click();
+    for(const tab of ['home','episodes','ranking','playlists','settings']){
+      await polish.locator('.bottom-nav [data-go="'+tab+'"]').click();
+      const page=polish.locator('.page[data-page="'+tab+'"]');
+      assert.ok(await page.evaluate(e=>e.scrollWidth<=e.clientWidth+2),mode+' '+tab+' horizontal overflow');
+      await polish.screenshot({path:'qa-screenshots/'+engine+'-'+mode+'-'+tab+'.png',animations:'disabled'});
+    }
+  }
   await polish.locator('[data-appearance="dark"]').click();await polish.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await polish.waitForFunction(async path=>(await (await import(path)).dbGet((await import(path)).USER_KEY)).settings.appearance==='dark',corePath);
   await polish.close();console.log('PASS compact filters, streaming visibility and appearance');

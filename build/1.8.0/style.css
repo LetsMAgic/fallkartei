@@ -2634,3 +2634,30 @@ html[data-theme="light"] .install-guide input,html[data-theme="light"] .install-
 .fk-annual-top b{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
 .fk-annual-note{font-size:12px;line-height:1.5;margin:16px 0}
 .fk-annual-entry{margin-top:8px}
+
+/* Consistent setting rows and true checkbox-based switches. */
+.settings-group>.eyebrow{font-size:15px;letter-spacing:-.01em;text-transform:none;font-weight:750;color:var(--text);margin-bottom:10px}
+.settings-list>button.fk-settings-row{display:grid;grid-template-columns:38px minmax(0,1fr) 20px;align-items:center;text-align:left;gap:12px;padding:13px 14px;min-height:64px}
+.fk-settings-row .fk-settings-copy{display:grid;min-width:0;gap:2px}
+.fk-settings-copy strong,.fk-settings-copy small{overflow-wrap:anywhere;line-height:1.35}
+.fk-settings-copy strong{font-size:14px}
+.fk-settings-copy small{font-size:12px}
+.fk-settings-row>b{justify-self:end;color:var(--muted);font-size:21px;font-weight:500;line-height:1}
+.settings-list .fk-settings-icon{display:grid;place-items:center;align-self:start;width:38px;height:38px;border-radius:11px;background:var(--surface-3);color:var(--muted)}
+.fk-settings-icon svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fk-settings-icon[data-tone="blue"]{color:#8fbeff;background:#1a3459}
+.fk-settings-icon[data-tone="green"]{color:#8fdfae;background:#1b3c2a}
+.fk-settings-icon[data-tone="amber"]{color:#f5cf77;background:#46371d}
+.fk-settings-icon[data-tone="red"]{color:#ffabb2;background:#50262c}
+html[data-theme="light"] .fk-settings-icon[data-tone="blue"]{color:#194f94;background:#dfebfb}
+html[data-theme="light"] .fk-settings-icon[data-tone="green"]{color:#17643a;background:#dcefe1}
+html[data-theme="light"] .fk-settings-icon[data-tone="amber"]{color:#80520b;background:#f9edce}
+html[data-theme="light"] .fk-settings-icon[data-tone="red"]{color:#a52332;background:#fbe2e6}
+.settings-list .fk-settings-row:focus-visible{outline-offset:-3px}
+.fk-provider-setting{width:100%;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:14px}
+.fk-provider-setting>span{flex:1;min-width:0}
+.fk-provider-setting input[type="checkbox"]{appearance:none;-webkit-appearance:none;position:relative;width:46px;height:28px;min-height:28px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--surface-3);cursor:pointer;transition:background-color var(--fk-motion-fast),border-color var(--fk-motion-fast)}
+.fk-provider-setting input[type="checkbox"]:checked{background:var(--green);border-color:var(--green)}
+.fk-provider-setting input[type="checkbox"]::before{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform var(--fk-motion-fast) var(--fk-ease)}
+.fk-provider-setting input[type="checkbox"]:checked::before{transform:translateX(18px)}
+@media(max-width:360px){.settings-list>button.fk-settings-row{grid-template-columns:32px minmax(0,1fr) 16px;gap:9px;padding:12px}.settings-list .fk-settings-icon{width:32px;height:32px}.fk-settings-icon svg{width:18px;height:18px}}
