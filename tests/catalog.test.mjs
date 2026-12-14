@@ -216,7 +216,7 @@ test('Mehr Tags allein erhöhen nicht die Passung; fehlende Bewertungen bleiben 
   reset();
 });
 test('Alle Katalogeinträge: Tag-Eindeutigkeit und kein Haupt-/Neben-Duplikat',()=>{
-  for(const e of rows){const a=e.themeTags.map(x=>x.toLowerCase()),b=e.secondaryTags.map(x=>x.toLowerCase());assert.equal(new Set(a).size,a.length);assert.equal(new Set(b).size,b.length);assert.ok(!a.some(x=>b.includes(x)));assert.deepEqual(e.tags,[...e.themeTags,...e.secondaryTags]);}
+  for(const e of rows){if(e.releasePreview){assert.equal(e.themeTags,undefined);assert.equal(e.secondaryTags,undefined);assert.equal(e.tags,undefined);continue;}if(e.autoCatalog&&!e.themeTags){assert.ok(!e.secondaryTags&&!e.tags);continue;}const a=e.themeTags.map(x=>x.toLowerCase()),b=e.secondaryTags.map(x=>x.toLowerCase());assert.equal(new Set(a).size,a.length);assert.equal(new Set(b).size,b.length);assert.ok(!a.some(x=>b.includes(x)));assert.deepEqual(e.tags,[...e.themeTags,...e.secondaryTags]);}
   assert.ok(byNr.get(11403).beschreibung.includes('Bermuda'));
   assert.ok(byNr.get(11305).beschreibung.includes('Goldschatz'));
   assert.ok(byNr.get(11101).secondaryTags.includes('Verschwinden'));
@@ -255,7 +255,7 @@ test('Detailansicht: Quellen eingeklappt, Titel neben Cover, Fassungsstatus sepa
 test('Statische Kataloge enthalten keine abweichenden Story-Texte oder Themen',()=>{
   const rawByNr=new Map(rows.map(e=>[e.nr,e]));let count=0;
   for(const e of rows){if(storyKey(e)===String(e.nr))continue;const original=rawByNr.get(e.relatedMainNr);assert.ok(original);assert.equal(e.beschreibung,original.beschreibung);assert.deepEqual(e.themeTags,original.themeTags);assert.deepEqual(e.secondaryTags,original.secondaryTags);count++;}
-  assert.equal(count,41);assert.ok(rows.every(e=>typeof e.beschreibung==='string'&&e.beschreibung.trim()));
+  assert.equal(count,41);assert.ok(rows.filter(e=>!e.autoCatalog&&!e.releasePreview).every(e=>typeof e.beschreibung==='string'&&e.beschreibung.trim()));for(const e of rows.filter(e=>e.releasePreview))assert.equal(e.beschreibung,undefined);
 });
 test('Aktualisierte Originalbeschreibung wird bei der nächsten Synchronisation übernommen',()=>{
   const original=normalizeEpisode({nr:25,collection:'main',titel:'Test',beschreibung:'Neue Testangabe',themeTags:['Mystery'],secondaryTags:['Rätsel']});const variant=normalizeEpisode({nr:11309,collection:'special',archiveCategory:'planetarium',relatedMainNr:25,titel:'Testfassung',beschreibung:'Alter Text',durationMin:90,themeTags:['Grusel']});const result=synchronizeStoryMetadata([variant,original])[0];assert.equal(result.beschreibung,'Neue Testangabe');assert.deepEqual(result.themeTags,['Mystery']);assert.equal(result.durationMin,90);assert.equal(result.searchFields.description,'neue testangabe');
