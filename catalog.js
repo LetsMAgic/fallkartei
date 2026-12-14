@@ -1,9 +1,10 @@
-import { appState, asArray, availableEpisode, CATALOG_KEY, dbDelete, dbGet, dbSet, LEGACY_CATALOG_KEYS, normalizeText, unique, matchesEpisodeTags, storyKey, episodeCategory } from './core.js';
+import { appState, asArray, availableEpisode, CATALOG_KEY, dbDelete, dbGet, dbSet, LEGACY_CATALOG_KEYS, normalizeText, unique, matchesEpisodeTags, storyKey, episodeCategory, episodeGroup, berlinDay, validReleaseDate } from './core.js';
 
 const META_URL = 'https://dreimetadaten.de/data/Serie.json';
 const EXTRA_META = { spezial:'https://dreimetadaten.de/data/Spezial.json', kurzgeschichten:'https://dreimetadaten.de/data/Kurzgeschichten.json', die_dr3i:'https://dreimetadaten.de/data/DiE_DR3i.json', sonstige:'https://dreimetadaten.de/data/Sonstige.json' };
-const CATALOG_REVISION = '1.6.10';
-const META_MAX_AGE = 1000 * 60 * 60 * 24 * 30;
+const CATALOG_REVISION='1.8.0-release-v1';
+const META_MAX_AGE=6*3600000, RETRY_AGE=15*60000;
+let fullCatalog=[],metadataRequest=null,lastAttempt=0;
 const SPECIAL_ARTWORK_KEY = 'fallkarteiSpecialArtworkV1';
 const ROCKY_RANKINGS_URL = './rocky-rankings.json';
 const TAG_RULES = [
@@ -182,6 +183,195 @@ function extractMetaArray(raw) {
   if (raw && typeof raw === 'object') return Object.values(raw).filter((item) => item && typeof item === 'object');
   return [];
 }
+// Keep full data separate from the published catalog. Future data must not
+// enter search, recommendations, progress, detail pages or personal actions.
+export function releaseProjection(catalog,now=new Date()){
+  const day=berlinDay(now),released=[],next=new Map();
+  for(const e of catalog){
+    if(availableEpisode(e,now)){released.push(e);continue;}
+    const group=episodeGroup(e);
+    if(group==='archive'||!validReleaseDate(e.releaseDate)||e.releaseDate<=day)continue;
+    const prev=next.get(group);
+    if(!prev||e.releaseDate<prev.releaseDate||(e.releaseDate===prev.releaseDate&&e.nr<prev.nr))next.set(group,e);
+  }
+  const upcoming=[...next.values()].filter(e=>coverCandidates(e).length).map(e=>({
+    nr:e.nr,titel:'Angekündigtes Hörspiel',collection:e.collection,archiveCategory:e.archiveCategory,
+    archiveGroup:e.archiveGroup||episodeGroup(e),releaseDate:e.releaseDate,availability:'announced',
+    catalogOnly:true,completionEligible:false,previewOnly:true,coverUrl:e.coverUrl,coverAlternates:coverCandidates(e)
+  })).sort((a,b)=>a.releaseDate.localeCompare(b.releaseDate)||a.nr-b.nr);
+  return {released,upcoming};
+}
+export function refreshReleaseVisibility({force=false,now=new Date()}={}){
+  if(!fullCatalog.length)return false;
+  const next=releaseProjection(fullCatalog,now);
+  const changed=force||next.released.length!==appState.catalog.length||next.released.some((e,i)=>e.nr!==appState.catalog[i]?.nr)||JSON.stringify(next.upcoming)!==JSON.stringify(appState.upcoming);
+  if(changed){appState.catalog=next.released;appState.upcoming=next.upcoming;}
+  return changed;
+}
+export const RELEASE_SOURCES=Object.freeze({main:META_URL,spezial:EXTRA_META.spezial,kurzgeschichten:EXTRA_META.kurzgeschichten});
+const SOURCE_START='2026-12-14';
+const PROVIDERS=[
+  ['appleMusic','appleMusicUrl',['music.apple.com']],['spotify','spotifyUrl',['open.spotify.com']],
+  ['bookbeat','bookbeatUrl',['bookbeat.com','bookbeat.de']],['amazonMusic','amazonMusicUrl',['music.amazon.de','music.amazon.com']],
+  ['youTubeMusic','youtubeMusicUrl',['music.youtube.com']],['deezer','deezerUrl',['deezer.com']],
+  ['amazon','amazonUrl',['amazon.de','amazon.com']]
+];
+const ART_HOSTS=['smehost.net','dreifragezeichen.de','mzstatic.com','dreimetadaten.de','kosmos.de','images-na.ssl-images-amazon.com','media-amazon.com'];
+function safeLink(value,hosts,cover=false){
+  if(typeof value!=='string'||value.length>2048)return '';
+  try{const u=new URL(value.replace(/^http:\/\//i,'https://'));
+    if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
+    if(cover&&u.hostname==='cdn.prod.website-files.com'&&u.pathname.startsWith('/67a0fbbab6c2dd9f092cc10c/'))return u.href;
+    return hosts.some(h=>u.hostname===h||u.hostname.endsWith('.'+h))?u.href:'';
+  }catch{return '';}
+}
+function metaURL(value){
+  const u=safeLink(value,['dreimetadaten.de']);if(!u)return '';
+  const p=new URL(u);return p.hostname==='dreimetadaten.de'&&p.pathname.startsWith('/data/')&&p.pathname.endsWith('/metadata.json')?p.href:'';
+}
+function clean(value,max=12000){return typeof value==='string'&&value.trim()&&value.length<=max?value.trim():'';}
+function stamp(value){return typeof value==='string'&&/^\d{4}-\d\d-\d\dT/.test(value)&&Number.isFinite(Date.parse(value))?new Date(value).toISOString():'';}
+function combined(a,b){return unique([...asArray(a),...asArray(b)]);}
+function combineSpeakers(a,b){
+  const seen=new Set(),out=[];
+  for(const s of [...asArray(a),...asArray(b)]){
+    if(!clean(s?.role,500)||!clean(s?.name,200))continue;
+    const k=JSON.stringify([s.role,s.name]);if(seen.has(k))continue;seen.add(k);out.push({role:s.role,name:s.name});
+  }return out.slice(0,300);
+}
+function streamingKnown(e){return PROVIDERS.some(([,key])=>key!=='amazonUrl'&&Boolean(e[key]));}
+function managedMerge(base,raw,now=new Date()){
+  const extra=normalizeEpisode(raw);if(!extra)throw Error('Ungültiger Metadatensatz');
+  if(base?.sourceRevision&&extra.sourceRevision&&base.sourceRevision>extra.sourceRevision)return base;
+  if(!base)base=normalizeEpisode({nr:extra.nr,titel:extra.titel,collection:extra.collection,archiveCategory:extra.archiveCategory,archiveGroup:extra.archiveGroup,themeTags:[],secondaryTags:[],availability:'announced'});
+  const incoming=sourceDescription(raw);
+  const description=/^(?:Metadaten werden|Noch keine |Inhaltsangabe folgt|Keine Beschreibung verfügbar)/i.test(incoming)?'':incoming;
+  const merged=mergeEpisode(base,extra,{sourceUrl:extra.metadataSource});
+  const alreadyReleased=base.availability!=='announced'&&availableEpisode(base,now);
+  const date=alreadyReleased&&base.releaseDate?base.releaseDate:extra.releaseDate||base.releaseDate;
+  let availability=alreadyReleased?base.availability:'announced';
+  if(validReleaseDate(date)&&date<=berlinDay(now))availability=streamingKnown(merged)?'streaming':alreadyReleased?availability:'unknown';
+  return normalizeEpisode({...merged,metadataId:base.metadataId??extra.metadataId,
+    metadataCollection:base.metadataCollection||extra.metadataCollection,metadataSource:extra.metadataSource||base.metadataSource,
+    sourceRevision:extra.sourceRevision||base.sourceRevision,onlineManaged:true,availability,releaseDate:date,
+    archiveGroup:base.archiveGroup||extra.archiveGroup,archiveCategory:base.archiveCategory||extra.archiveCategory,
+    completionEligible:base.completionEligible??extra.completionEligible,
+    coverUrl:extra.coverUrl||base.coverUrl,coverSource:extra.coverUrl?extra.coverSource:base.coverSource,
+    coverSourceUrl:extra.coverSourceUrl||base.coverSourceUrl,coverAlternates:combined(coverCandidates(extra),coverCandidates(base)),
+    beschreibung:description||base.beschreibung,descriptionOrigin:description?'dreimetadaten':base.descriptionOrigin,
+    descriptionSource:description?extra.metadataSource:base.descriptionSource,
+    themeTags:combined(base.themeTags,extra.themeTags),secondaryTags:combined(base.secondaryTags,extra.secondaryTags),
+    characters:combined(base.characters,extra.characters),chapters:combined(base.chapters,extra.chapters),
+    speakers:combineSpeakers(base.speakers,extra.speakers)});
+}
+function sourceRow(item,{nr,base,kind,revision,includeDescriptions}){
+  const links=item.links||{},date=item['veröffentlichungsdatum'];
+  if(date!=null&&date!==''&&!validReleaseDate(date))throw Error('Ungültiges Veröffentlichungsdatum '+nr);
+  const collection=base?.collection||(kind==='main'?'main':kind==='kurzgeschichten'?'short':'special');
+  const description=sourceDescription(item),metadataSource=metaURL(links.json)||base?.metadataSource;
+  const row={nr,titel:base?.titel||item.titel.replace(/^und\s+/i,'').replace(/^./u,c=>c.toLocaleUpperCase('de-DE')),collection,
+    archiveCategory:base?.archiveCategory,archiveGroup:base?.archiveGroup||(kind==='main'?'main':'specials'),
+    metadataId:item.ids.dreimetadaten,metadataCollection:kind==='main'?undefined:kind,
+    metadataSource,sourceRevision:revision,releaseDate:date||undefined,
+    author:clean(item.autor,500),scriptAuthor:clean(item['hörspielskriptautor'],500),
+    completionEligible:base?.completionEligible??(kind==='main'?undefined:false)};
+  if(Number.isFinite(item.gesamtdauer)&&item.gesamtdauer>=60000&&item.gesamtdauer<=300000000)row.durationMin=Math.round(item.gesamtdauer/60000);
+  for(const [from,to,hosts] of PROVIDERS)row[to]=safeLink(links[from],hosts);
+  row.coverDdfUrl=safeLink(links.cover_dreifragezeichen,ART_HOSTS,true);
+  row.coverItunesUrl=safeLink(links.cover_itunes,ART_HOSTS,true);
+  row.coverUrl=row.coverDdfUrl||row.coverItunesUrl;row.coverAlternates=[row.coverDdfUrl,row.coverItunesUrl].filter(Boolean);
+  if(row.coverUrl){row.coverSource=row.coverDdfUrl?'EUROPA':'Apple Music';row.coverSourceUrl=safeLink(links.dreifragezeichen,['dreifragezeichen.de'])||row.appleMusicUrl||metadataSource;}
+  const parts=Array.isArray(item.teile)?item.teile:[];
+  row.chapters=unique([...asArray(item.kapitel),...parts.flatMap(p=>asArray(p.kapitel))].map(c=>clean(c?.titel,500)));
+  const cast=[...asArray(item.sprechrollen),...parts.flatMap(p=>asArray(p.sprechrollen))];
+  row.characters=unique(cast.map(c=>clean(c?.rolle,500)));
+  row.speakers=combineSpeakers([],cast.map(c=>({role:c?.rolle,name:c?.sprecher})));
+  if(includeDescriptions&&description)row.beschreibung=description;
+  row.themeTags=deriveTags({titel:row.titel,beschreibung:description,tags:[]});
+  return row;
+}
+// Main IDs stay the episode number; new specials share the native app's
+// disjoint source-ID namespace. Never reassign existing/ambiguous editions.
+export function mergeReleaseSource(current,kind,raw,{includeDescriptions=false,includeEditorial=false,now=new Date()}={}){
+  const list=raw?.[kind==='main'?'serie':kind];
+  if(!Array.isArray(list)||!list.length||list.length>2000)throw Error('Unvollständige Quelle '+kind);
+  if(kind!=='main'&&!Object.hasOwn(EXTRA_META,kind))throw Error('Unbekannte Quelle');
+  const entries=new Map(current.map(e=>[e.nr,e]));
+  if(entries.size!==current.length)throw Error('Doppelte Bestands-ID');
+  const mainNumbers=new Set(),seen=new Set(),revision=stamp(raw?.dbInfo?.lastModified);
+  for(const item of list){
+    if(!item||typeof item!=='object')throw Error('Ungültiger Quelleneintrag');
+    let nr,base;
+    if(kind==='main'){
+      nr=item.nummer;
+      if(!Number.isSafeInteger(nr)||nr<1||nr>9999||mainNumbers.has(nr))throw Error('Ungültige reguläre Folgen-ID');
+      mainNumbers.add(nr);base=entries.get(nr);
+      if(base&&base.availability!=='announced'&&!base.onlineManaged&&!includeEditorial)continue;
+    }
+    const id=item.ids?.dreimetadaten,meta=metaURL(item.links?.json);
+    if(!Number.isSafeInteger(id)||id<1||id>=500000||!meta||!clean(item.titel,500)){
+      if(kind==='main'&&(!base||base.availability==='announced'||base.onlineManaged))throw Error('Fehlende Quellenidentität '+nr);
+      continue;
+    }
+    if(kind==='main'){
+      if(base&&(base.collection!=='main'||(base.metadataId!=null&&Number(base.metadataId)!==id)))continue;
+      if(base&&catalogTitleKey(base.titel)!==catalogTitleKey(item.titel)&&!(nr<=241&&Number(base.metadataId)===id))continue;
+      if(!base&&!validReleaseDate(item['veröffentlichungsdatum']))continue;
+    }else{
+      const matches=[...entries.values()].filter(e=>e.collection!=='main'&&((e.metadataCollection===kind&&Number(e.metadataId)===id)||metaURL(e.metadataSource)===meta));
+      if(matches.length>1)continue;
+      base=matches[0];
+      if(base)nr=base.nr;
+      else{
+        if(!Object.hasOwn(RELEASE_SOURCES,kind))continue;
+        if([...entries.values()].some(e=>e.collection!=='main'&&catalogTitleKey(e.titel)===catalogTitleKey(item.titel)))continue;
+        const date=item['veröffentlichungsdatum'];
+        if(!validReleaseDate(date)||date<SOURCE_START||!(item.links?.appleMusic||item.links?.spotify||item.links?.dreifragezeichen||item.links?.cover_dreifragezeichen))continue;
+        nr=500000+id;if(entries.has(nr))throw Error('Kollision einer Spezial-ID '+nr);
+      }
+    }
+    if(seen.has(nr))throw Error('Doppelte Folgenzuordnung '+nr);seen.add(nr);
+    const managed=!base||base.availability==='announced'||base.onlineManaged===true;
+    if(!managed&&!includeEditorial)continue;
+    const row=sourceRow(item,{nr,base,kind,revision,includeDescriptions});
+    if(managed)entries.set(nr,managedMerge(base,row,now));
+    else{
+      const extra=normalizeEpisode(row);
+      entries.set(nr,normalizeEpisode({...mergeEpisode(base,extra,{sourceUrl:row.metadataSource}),
+        releaseDate:base.releaseDate||extra.releaseDate,speakers:combineSpeakers(base.speakers,extra.speakers),chapters:combined(base.chapters,extra.chapters)}));
+    }
+  }
+  if(kind==='main'&&Array.from({length:241},(_,i)=>i+1).some(n=>!mainNumbers.has(n)))throw Error('Reguläre Quelle unvollständig');
+  return [...entries.values()].sort((a,b)=>a.nr-b.nr);
+}
+const FEED_FIELDS=['nr','titel','collection','archiveCategory','archiveGroup','metadataId','metadataCollection','metadataSource','sourceRevision','releaseDate','availability','author','scriptAuthor','durationMin','completionEligible','coverUrl','coverAlternates','coverSource','coverSourceUrl','spotifyUrl','appleMusicUrl','bookbeatUrl','amazonMusicUrl','youtubeMusicUrl','deezerUrl','amazonUrl','themeTags','secondaryTags','characters','chapters','speakers','onlineManaged'];
+export function makeReleaseFeed(catalog){
+  // No newly copied third-party descriptions or image files in the public repo.
+  return {schemaVersion:1,episodes:catalog.filter(e=>e.onlineManaged===true).sort((a,b)=>a.nr-b.nr).map(e=>Object.fromEntries(FEED_FIELDS.filter(key=>e[key]!=null&&e[key]!=='').map(key=>[key,e[key]])))};
+}
+export function mergeReleaseFeed(current,feed,{now=new Date()}={}){
+  if(feed?.schemaVersion!==1||!Array.isArray(feed.episodes)||feed.episodes.length>2000)throw Error('Ungültiger Release-Datenstand');
+  const map=new Map(current.map(e=>[e.nr,e])),seen=new Set();
+  for(const raw of feed.episodes){
+    if(!raw||!Number.isSafeInteger(raw.nr)||!Number.isSafeInteger(raw.metadataId)||raw.metadataId<1||raw.metadataId>=500000||
+       !clean(raw.titel,500)||!metaURL(raw.metadataSource)||raw.onlineManaged!==true||
+       (raw.releaseDate!=null&&!validReleaseDate(raw.releaseDate))||seen.has(raw.nr))throw Error('Ungültige Release-Identität');
+    seen.add(raw.nr);const base=map.get(raw.nr);
+    if(base){
+      if(base.collection!==raw.collection||(base.metadataId!=null&&Number(base.metadataId)!==raw.metadataId)||catalogTitleKey(base.titel)!==catalogTitleKey(raw.titel))throw Error('Release-ID-Konflikt '+raw.nr);
+      if(base.availability!=='announced'&&!base.onlineManaged)continue;
+    }else if(!validReleaseDate(raw.releaseDate)||(raw.collection==='main'?(raw.nr<1||raw.nr>9999):raw.nr!==500000+raw.metadataId||!['special','short'].includes(raw.collection)))throw Error('Ungültige neue Folgen-ID');
+    const row=Object.fromEntries(FEED_FIELDS.filter(key=>Object.hasOwn(raw,key)).map(key=>[key,raw[key]]));
+    row.metadataSource=metaURL(row.metadataSource);
+    for(const [,key,hosts] of PROVIDERS)row[key]=safeLink(row[key],hosts);
+    row.coverUrl=safeLink(row.coverUrl,ART_HOSTS,true);
+    row.coverAlternates=asArray(row.coverAlternates).map(url=>safeLink(url,ART_HOSTS,true)).filter(Boolean);
+    row.coverSourceUrl=safeLink(row.coverSourceUrl,['dreifragezeichen.de','dreimetadaten.de','music.apple.com']);
+    row.sourceRevision=stamp(row.sourceRevision);
+    map.set(raw.nr,managedMerge(base,row,now));
+  }
+  return [...map.values()].sort((a,b)=>a.nr-b.nr);
+}
 async function fetchWithTimeout(url,timeout = 5000) {
   const controller = new AbortController(); const timer = setTimeout(() => controller.abort(),timeout);
   try { const response = await fetch(url,{signal:controller.signal,cache:'no-store'}); if (!response.ok) throw new Error(`HTTP ${response.status}`); return await response.json(); }
@@ -230,10 +420,10 @@ export async function refreshSpecialArtwork({force=false}={}) {
   const cached=await dbGet(SPECIAL_ARTWORK_KEY);
   const cachedCovers=cached?.covers&&typeof cached.covers==='object'?cached.covers:{};
   if(Object.keys(cachedCovers).length) {
-    appState.catalog=applySpecialArtwork(appState.catalog,cachedCovers);
+    fullCatalog=applySpecialArtwork(fullCatalog,cachedCovers);
   }
-  const candidates=appState.catalog.filter((episode)=>
-    episode.collection!=='main'
+  const candidates=fullCatalog.filter((episode)=>
+    (episode.collection!=='main'||!availableEpisode(episode))
     && episode.appleMusicUrl
     && (force||!episode.coverUrl)
   );
@@ -268,7 +458,7 @@ export async function refreshSpecialArtwork({force=false}={}) {
     covers[episode.nr]=artwork;
   }
   if(!count&&!force) return {updated:false,count:0};
-  appState.catalog=applySpecialArtwork(appState.catalog,covers);
+  fullCatalog=applySpecialArtwork(fullCatalog,covers);
   await dbSet(SPECIAL_ARTWORK_KEY,{updatedAt:new Date().toISOString(),covers});
   return {updated:count>0,count};
 }
@@ -284,8 +474,9 @@ export async function refreshRockyRankings() {
   const entries = rockyEntries(raw);
   if (!entries.length) { appState.rockyUpdatedAt = null; return { updated:false,count:0 }; }
   if (entries.length < 150) throw new Error(`Rocky-Beach-Datenstand unvollständig (${entries.length} Einträge).`);
+  if(metadataRequest)await metadataRequest.catch(()=>{});
   const map = new Map(entries.filter((entry)=>Number.isFinite(entry.nr)).map((entry)=>[entry.nr,entry]));
-  const catalogByNumber = new Map(appState.catalog.filter((episode)=>episode.collection==='main').map((episode)=>[episode.nr,episode]));
+  const catalogByNumber = new Map(fullCatalog.filter((episode)=>episode.collection==='main').map((episode)=>[episode.nr,episode]));
   for (const live of entries) {
     const episode = catalogByNumber.get(live.nr);
     if (!episode) continue;
@@ -294,92 +485,87 @@ export async function refreshRockyRankings() {
     if (!Number.isFinite(rating) || rating < 1 || rating > 6 || !Number.isFinite(rank) || rank < 1 || !Number.isFinite(votes) || votes < 0) throw new Error(`Rocky-Beach-Werte für Folge ${live.nr} sind ungültig.`);
   }
   let applied = 0;
-  const candidate = appState.catalog.map((episode) => {
+  const candidate = fullCatalog.map((episode) => {
     const live = map.get(episode.nr);
     if (!live || episode.collection!=='main') return episode;
     applied += 1;
     return normalizeEpisode({ ...episode, rockyRanking:number(live.rating), rockyRank:number(live.rank), rockyVotes:number(live.votes) });
   });
   if (applied < 150) throw new Error(`Rocky-Beach-Daten konnten nur ${applied} Folgen sicher zugeordnet werden.`);
-  appState.catalog = candidate;
+  fullCatalog = candidate;refreshReleaseVisibility({force:true});
   appState.rockyUpdatedAt = raw.updatedAt && !Number.isNaN(new Date(raw.updatedAt).getTime()) ? new Date(raw.updatedAt).toISOString() : null;
   return { updated:true,count:applied,updatedAt:appState.rockyUpdatedAt };
 }
-export async function loadCatalog() {
-  let seed = asArray(window.DDF_EPISODES_SEED);
-  if (!seed.length) { try { seed = await fetch('./episodes.json').then((response) => response.json()); } catch { seed = []; } }
-  let catalog = catalogFrom(seed); let cached = await dbGet(CATALOG_KEY);
-  if (!cached) { for (const key of LEGACY_CATALOG_KEYS) { cached = await dbGet(key); if (cached) break; } }
-  if ([CATALOG_REVISION,'1.6.1'].includes(cached?.catalogRevision)&&cached.episodes?.length) {
-    const extras = new Map(catalogFrom(cached.episodes).map((episode) => [episode.nr,episode]));
-    catalog = catalog.map((episode) => sameCatalogIdentity(episode,extras.get(episode.nr)) ? mergeEpisode(episode,extras.get(episode.nr),{fromCache:true}) : episode);
-    appState.metadataUpdatedAt = cached.updatedAt || null;
+export async function loadCatalog(){
+  let seed=asArray(window.DDF_EPISODES_SEED);
+  if(!seed.length){try{seed=await fetchWithTimeout('./episodes.json');}catch{seed=[];}}
+  let catalog=catalogFrom(seed),cached=await dbGet(CATALOG_KEY);
+  if(!cached){for(const key of LEGACY_CATALOG_KEYS){cached=await dbGet(key);if(cached)break;}}
+  if([CATALOG_REVISION,'1.6.10','1.6.1'].includes(cached?.catalogRevision)&&cached.episodes?.length){
+    const extras=new Map(catalogFrom(cached.episodes).map(e=>[e.nr,e]));
+    catalog=catalog.map(e=>{
+      const extra=extras.get(e.nr);if(!sameCatalogIdentity(e,extra))return e;
+      return extra.onlineManaged===true&&(e.availability==='announced'||e.onlineManaged)?managedMerge(e,extra):mergeEpisode(e,extra,{fromCache:true});
+    });
+    if(cached.catalogRevision===CATALOG_REVISION){
+      const ids=new Set(catalog.map(e=>e.nr));
+      for(const extra of extras.values()){
+        if(ids.has(extra.nr)||extra.onlineManaged!==true)continue;
+        try{
+          const checked=mergeReleaseFeed(catalog,makeReleaseFeed([extra]));
+          if(checked.some(e=>e.nr===extra.nr)){catalog=checked.map(e=>e.nr===extra.nr?managedMerge(e,extra):e);ids.add(extra.nr);}
+        }catch{}
+      }
+    }
+    appState.metadataUpdatedAt=cached.updatedAt||null;
   }
   const artworkCache=await dbGet(SPECIAL_ARTWORK_KEY);
-  if(artworkCache?.covers) catalog=applySpecialArtwork(catalog,artworkCache.covers);
-  appState.catalog = synchronizeStoryMetadata(catalog); return appState.catalog;
+  if(artworkCache?.covers)catalog=applySpecialArtwork(catalog,artworkCache.covers);
+  fullCatalog=synchronizeStoryMetadata(catalog);refreshReleaseVisibility({force:true});
+  return appState.catalog;
 }
-export async function refreshMetadata({ force = false } = {}) {
-  const cached = await dbGet(CATALOG_KEY);
-  const age = cached?.updatedAt ? Date.now() - new Date(cached.updatedAt).getTime() : Infinity;
+function releaseRefreshAge(now=new Date()){
+  const date=Date.parse(berlinDay(now));
+  return fullCatalog.some(e=>(e.availability==='announced'||e.onlineManaged)&&validReleaseDate(e.releaseDate)&&date-Date.parse(e.releaseDate)>=-86400000&&date-Date.parse(e.releaseDate)<=7*86400000)?RETRY_AGE:META_MAX_AGE;
+}
+export function refreshMetadata({force=false}={}){
+  if(metadataRequest)return metadataRequest;
+  metadataRequest=refreshMetadataOnce({force}).finally(()=>{metadataRequest=null;});
+  return metadataRequest;
+}
+async function refreshMetadataOnce({force=false}){
+  const visibilityChanged=refreshReleaseVisibility();
+  const cached=await dbGet(CATALOG_KEY),age=cached?.updatedAt?Date.now()-Date.parse(cached.updatedAt):Infinity;
+  if(!force&&(Date.now()-lastAttempt<RETRY_AGE||(cached?.catalogRevision===CATALOG_REVISION&&!cached.partial&&age<releaseRefreshAge())))
+    return {updated:visibilityChanged,metadataUpdated:false,artworkUpdated:false,count:appState.catalog.length};
+  lastAttempt=Date.now();
+  let staged=fullCatalog,success=0,partial=false;
+  const sources=[['feed','./release-catalog.json'],['main',META_URL],...Object.entries(EXTRA_META)];
+  const results=await Promise.allSettled(sources.map(async([kind,url])=>[kind,await fetchWithTimeout(url,12000)]));
+  for(const result of results){
+    if(result.status!=='fulfilled'){partial=true;continue;}
+    const [kind,raw]=result.value;
+    try{
+      staged=kind==='feed'?mergeReleaseFeed(staged,raw):mergeReleaseSource(staged,kind,raw,{includeDescriptions:true,includeEditorial:true});
+      success++;
+    }catch(error){partial=true;console.warn('Katalogquelle abgelehnt: '+kind,error);}
+  }
   let metadataUpdated=false;
-  let metadataError=null;
-  if (force || cached?.catalogRevision!==CATALOG_REVISION || cached?.partial===true || age >= META_MAX_AGE) {
-    try {
-      const sources=await Promise.allSettled([['main',META_URL],...Object.entries(EXTRA_META)].map(async ([kind,url])=>[kind,await fetchWithTimeout(url,7000)]));
-      let matched=0,partial=false;
-      for(const result of sources) {
-        if(result.status!=='fulfilled'){partial=true;continue;}
-        const [kind,raw]=result.value;
-        if(kind==='main'){
-          const metadata=catalogFrom(extractMetaArray(raw).map(item=>({...item,beschreibung:sourceDescription(item)})));
-          if(!metadata.length){partial=true;continue;}
-          const map=new Map(metadata.map(episode=>[episode.nr,episode]));
-          appState.catalog=appState.catalog.map(episode=>{
-            const extra=map.get(episode.nr);
-            if(episode.collection!=='main'||!sameCatalogIdentity(episode,extra))return episode;
-            matched++;return mergeEpisode(episode,extra,{sourceUrl:episode.metadataSource||META_URL});
-          });
-          continue;
-        }
-        const entries=raw?.[kind];
-        if(!Array.isArray(entries)||!entries.length){partial=true;continue;}
-        const map=new Map(entries.filter(item=>item.ids?.dreimetadaten!=null).map(item=>[String(item.ids.dreimetadaten),item]));
-        appState.catalog=appState.catalog.map(episode=>{
-          if(episode.metadataCollection!==kind||!episode.metadataId)return episode;
-          const item=map.get(String(episode.metadataId));if(!item)return episode;
-          const chapters=item.teile?.length?item.teile.flatMap(part=>[part.titel,...(part.kapitel||[]).map(chapter=>part.titel+' – '+chapter.titel)]):item.kapitel;
-          const extra=normalizeEpisode({...item,beschreibung:sourceDescription(item),nr:episode.nr,metadataId:episode.metadataId,collection:episode.collection,chapters,speakers:(item.sprechrollen||[]).filter(role=>role.rolle&&role.sprecher).map(role=>({role:role.rolle,name:role.sprecher}))});
-          matched++;return mergeEpisode(episode,extra,{sourceUrl:episode.metadataSource||EXTRA_META[kind]});
-        });
-      }
-      if(!matched)throw new Error('Keine zuordenbaren Metadaten empfangen.');
-      appState.catalog = synchronizeStoryMetadata(appState.catalog);
-      const updatedAt = new Date().toISOString();
-      await dbSet(CATALOG_KEY,{updatedAt,episodes:appState.catalog,catalogRevision:CATALOG_REVISION,partial});
-      appState.metadataUpdatedAt = updatedAt;
-      metadataUpdated=true;
-    } catch(error) {
-      metadataError=error;
-    }
+  if(success){
+    const updatedAt=new Date().toISOString(),next=synchronizeStoryMetadata(staged);
+    await dbSet(CATALOG_KEY,{updatedAt,episodes:next,catalogRevision:CATALOG_REVISION,partial});
+    metadataUpdated=JSON.stringify(next)!==JSON.stringify(fullCatalog);
+    fullCatalog=next;appState.metadataUpdatedAt=updatedAt;
   }
   let artwork={updated:false,count:0};
-  try {
-    artwork=await refreshSpecialArtwork({force});
-  } catch(error) {
-    console.warn('Cover von Specials konnten nicht aktualisiert werden.',error);
-  }
-  appState.catalog = synchronizeStoryMetadata(appState.catalog);
-  if(metadataError&&!metadataUpdated&&!artwork.updated) throw metadataError;
-  return {
-    updated:metadataUpdated||artwork.updated,
-    metadataUpdated,
-    artworkUpdated:artwork.updated,
-    artworkCount:artwork.count,
-    count:appState.catalog.length,
-  };
+  try{artwork=await refreshSpecialArtwork({force});}catch(error){console.warn('Cover konnten nicht aktualisiert werden.',error);}
+  const updated=refreshReleaseVisibility({force:metadataUpdated||artwork.updated})||visibilityChanged;
+  if(!success&&!artwork.updated&&!updated)throw Error('Keine gültige Katalogquelle erreichbar. Der letzte gültige Stand bleibt erhalten.');
+  return {updated,metadataUpdated,artworkUpdated:artwork.updated,artworkCount:artwork.count,count:appState.catalog.length};
 }
 export async function clearCatalogCache() {
+  if(metadataRequest)await metadataRequest.catch(()=>{});
+  lastAttempt=0;
   await dbDelete(CATALOG_KEY);
   await dbDelete(SPECIAL_ARTWORK_KEY);
   for (const key of LEGACY_CATALOG_KEYS) await dbDelete(key);
