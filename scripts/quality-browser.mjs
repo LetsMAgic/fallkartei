@@ -221,7 +221,18 @@ try{
     assert.equal(migrated.episodes[1].note,'Update-Prüfung');assert.equal(migrated.episodes[1].rating,'plus');assert.deepEqual(migrated.history.map(x=>x.id).sort(),['fk68-upgrade','upgrade-event']);assert.equal(migrated.episodes[3].listenCount,10);
     assert.deepEqual(migrated.playlists[0].episodeNrs,[1,2]);assert.deepEqual(migrated.pinned,[1]);assert.deepEqual(migrated.settings.queue,[2]);assert.equal(migrated.settings.preferredService,'deezer');assert.equal(migrated.settings.appearance,'dark');
     console.log('PASS installed 1.7.5 to 1.8.0 update preserves local profile');
+    // The release notes are intentionally displayed on the first new-version launch.
+    // Dismiss through the real UI before interacting with the underlying episode.
+    const releaseNotes=upgraded.locator('#whatsNewDialog');
+    if(await releaseNotes.isVisible()){
+      await releaseNotes.locator('header [data-close-dialog="whatsNewDialog"]').click();
+      await releaseNotes.waitFor({state:'hidden'});
+    }
     await detail(upgraded,3);
+    if(await releaseNotes.isVisible()){
+      await releaseNotes.locator('header [data-close-dialog="whatsNewDialog"]').click();
+      await releaseNotes.waitFor({state:'hidden'});
+    }
     await upgraded.locator('[data-listen-row="fk68-upgrade"] .listen-history-content').click();
     await upgraded.locator('[data-listen-id="fk68-upgrade"]').click();
     await upgraded.locator('#confirmDialog').waitFor({state:'visible'});
