@@ -131,19 +131,44 @@ try{
   assert.equal(await polish.locator('#episodeDialog').evaluate(e=>e.open),true);
   await polish.screenshot({path:'qa-screenshots/'+engine+'-random-detail.png',animations:'disabled'});
   await polish.close();console.log('PASS compact filters, streaming visibility, appearance and random draw');
-  const preview=await context.newPage();
+  // A separate browser context is essential: the preceding regression test
+  // intentionally persisted the Minus rating filter, which hides announcements.
+  const previewContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
+  const coverURL='https://cdn.prod.website-files.com/67a0fbbab6c2dd9f092cc10c/69cd2fd03584e296ee4d348d_DDF_CD_242.jpg';
+  let coverAllowed=true;
+  await previewContext.route('**/*',route=>{
+    const address=route.request().url();
+    if(address===coverURL&&coverAllowed)return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="navy"/></svg>'});
+    return address.startsWith(url)?route.continue():route.abort();
+  });
+  const preview=await previewContext.newPage();
   await preview.clock.setFixedTime(new Date('2026-12-17T22:59:59Z'));
-  await preview.route('**/*DDF_CD_242.jpg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="navy"/></svg>'}));
   await preview.goto(url);await loaded(preview);
   await preview.locator('.bottom-nav [data-go="episodes"]').click();
+  assert.equal(await preview.locator('#statusFilters [data-filter="all"]').getAttribute('aria-pressed'),'true');
   const announcement=preview.locator('#episodeList [data-upcoming-release]');
   await announcement.waitFor({state:'visible'});
   assert.equal(await announcement.count(),1);
   assert.match(await announcement.innerText(),/Erscheint am 18\.12\.2026/);
   assert.equal(await announcement.locator('button,a,[data-open-episode]').count(),0);
+  assert.ok(await announcement.locator('img').evaluate(i=>i.complete&&i.naturalWidth>0));
   assert.equal(await preview.evaluate(async path=>Boolean((await import(path)).getEpisode(242)),corePath),false);
   assert.equal(await preview.evaluate(async path=>Boolean((await import(path)).getEpisode(243)),corePath),false);
+  await preview.locator('#statusFilters [data-filter="minus"]').click();
+  assert.equal(await announcement.count(),0);
+  await preview.locator('#statusFilters [data-filter="all"]').click();
+  await announcement.waitFor({state:'visible'});
+  for(const view of ['detailed','cover','compact']){
+    await preview.locator('[data-episode-view="'+view+'"]').click();
+    await announcement.waitFor({state:'visible'});
+    assert.equal(await announcement.locator('button,a,[data-open-episode]').count(),0);
+  }
   await preview.screenshot({path:'qa-screenshots/'+engine+'-announced-preview.png',animations:'disabled'});
+  // Broken artwork must not leave a placeholder or promote a later episode.
+  coverAllowed=false;
+  await preview.reload();await loaded(preview);
+  await preview.locator('.bottom-nav [data-go="episodes"]').click();
+  await announcement.waitFor({state:'hidden'});
   await preview.goto(url+'#episode-243');await loaded(preview);
   assert.equal(await preview.locator('#episodeDialog').evaluate(e=>e.open),false);
   await preview.clock.setFixedTime(new Date('2026-12-17T23:00:00Z'));
@@ -152,7 +177,7 @@ try{
   await detail(preview,242);
   assert.equal(await preview.locator('#episodeDialogBody [data-action="heard"]').isEnabled(),true);
   assert.equal(await preview.evaluate(async path=>Boolean((await import(path)).getEpisode(243)),corePath),false);
-  await preview.close();console.log('PASS cover-only announcement and Berlin release boundary');
+  await previewContext.close();console.log('PASS isolated cover-only announcement, filter isolation, failed artwork and Berlin release boundary');
   // Real-device report IMG_0706: title switches when the body scrolls.
   // Inspect the entire grid column, controls and close button, not only scrollWidth.
   const iosDetail=await context.newPage();
