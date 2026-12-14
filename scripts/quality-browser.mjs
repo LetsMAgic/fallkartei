@@ -9,11 +9,16 @@ import {fileURLToPath} from 'node:url';
 import {chromium,firefox,webkit} from 'playwright';
 import {execFileSync} from 'node:child_process';
 import {testViewedActions} from './view-state-browser.mjs';
+import {testBackupIntegrity} from './backup-integrity-browser.mjs';
 
 const candidate=fileURLToPath(new URL('../',import.meta.url));
 let root=candidate,servePreviousRelease=false;
 const previousRelease='27f22d885904b58a006a1335679d4418258cbd2a';
 const previousFiles=new Map(['index.html','sw.js'].map(name=>[name,execFileSync('git',['show',previousRelease+':'+name],{cwd:candidate})]));
+const audit74='021b70dd116f5059f31850ae551fc0d974b0213f';
+const auditFiles=new Map(['index.html','sw.js',...execFileSync('git',['ls-tree','-r','--name-only',audit74,'build/1.8.0'],{cwd:candidate,encoding:'utf8'}).trim().split('\n')]
+  .map(name=>[name,execFileSync('git',['show',audit74+':'+name],{cwd:candidate})]));
+let serveAudit74=false;
 let blocked='',corrupt='',networkUnavailable=false;const offlineIssues=[];
 const legacyCore=execFileSync('git',['show','a229c130bfafa0a69f418d107cc70a17cd688281:core.js'],{cwd:candidate,encoding:'utf8'});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8'};
@@ -28,6 +33,7 @@ const server=createServer(async(req,res)=>{
     if(corrupt&&pathname.endsWith(corrupt)){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end('/* fallkartei-build:1.8.0 */');return;}
     if(blocked&&pathname.endsWith(blocked)){res.writeHead(503);res.end('blocked');return;}
     const requested=pathname==='/'?'index.html':pathname.slice(1);
+    if(serveAudit74&&auditFiles.has(requested)){res.writeHead(200,{'Content-Type':mime[extname(requested)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(auditFiles.get(requested));return;}
     if(servePreviousRelease&&previousFiles.has(requested)){res.writeHead(200,{'Content-Type':mime[extname(requested)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(previousFiles.get(requested));return;}
     const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
     if(!file.startsWith(resolve(root)+sep)){res.writeHead(403);res.end();return;}
@@ -272,6 +278,7 @@ try{
     console.log('PASS FK-76 forced IndexedDB overlap, both orders, add/add, add/delete, rating/undo, duplicate undo, note/add and real backups');
   }finally{await undoContext.close();}
   await testViewedActions({browser,url,corePath,loaded,detail,state});
+  await testBackupIntegrity({browser,url,corePath,loaded,detail,state,engine});
   const a=await context.newPage();await detail(a,2);
   await a.locator('#episodeNote').fill('original two');
   await a.locator('#noteSaveState').getByText('Gespeichert',{exact:true}).count().catch(()=>0);
@@ -621,6 +628,41 @@ try{
   assert.equal(rejected,true);corrupt='';
   console.log('PASS truncated JavaScript rejected before activation');
   await damaged.close();
+  const sameVersion=await browser.newContext({serviceWorkers:'allow'}),same=await sameVersion.newPage();
+  try{
+    serveAudit74=true;
+    await same.goto(url);await loaded(same);
+    await same.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    assert.equal(await same.locator('#savingStatus').count(),0);
+    serveAudit74=false;corrupt='/build/1.8.0/backup.js';
+    const failed=await same.evaluate(async()=>{
+      const registration=await navigator.serviceWorker.getRegistration();
+      const check=new Promise(resolve=>{
+        registration.addEventListener('updatefound',()=>{
+          const worker=registration.installing;
+          const state=()=>{if(['redundant','installed'].includes(worker.state))resolve(worker.state);};
+          worker.addEventListener('statechange',state);
+          state();
+        },{once:true});
+        setTimeout(()=>resolve('timeout'),12000);
+      });
+      await registration.update();
+      return check;
+    });
+    assert.equal(failed,'redundant');
+    networkUnavailable=true;
+    await same.reload();await loaded(same);
+    assert.equal(await same.locator('#savingStatus').count(),0);
+    assert.equal(await workerBuild(same),'1.8.0');
+    networkUnavailable=false;corrupt='';
+    await same.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update();});
+    await same.locator('#updateBanner').waitFor({state:'visible',timeout:25000});
+    await same.locator('#applyUpdate').click();
+    await same.locator('#savingStatus').waitFor({state:'attached',timeout:25000});
+    await loaded(same);
+    assert.equal(await workerBuild(same),'1.8.0');
+    console.log('PASS failed same-version update preserves installed 1.8.0 cache and corrected retry activates');
+  }finally{serveAudit74=false;corrupt='';networkUnavailable=false;await sameVersion.close();}
   if(offlineIssues.length&&!offlineIssues.includes('CONTROL_FAILURE'))throw Error('App offline reload failed but independent control worked: '+offlineIssues.join(' '));
   if(offlineIssues.includes('CONTROL_FAILURE'))console.log('LIMITATION: browser-level offline reload fails for both app and independent minimal service-worker fixture; origin outage test passed.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

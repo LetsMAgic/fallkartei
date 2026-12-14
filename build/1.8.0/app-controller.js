@@ -1878,7 +1878,7 @@ function noteConflictHtml(nr){
   const options=appState.user.settings.noteConflicts?.[nr]||[];
   if(options.length<2)return '';
   const revision=esc(noteConflictRevision(nr));
-  return '<section class="note-conflict" aria-label="Konkurrierende Notizfassungen" data-conflict-revision="'+revision+'"><strong>Mehrere Notizfassungen vorhanden</strong><p>Diese Notiz wurde in mehreren Tabs geändert. Alle '+options.length+' Fassungen bleiben erhalten, bis du dich entscheidest.</p>'+options.map((text,index)=>'<div><p>'+esc(text||'(Leere Notiz)')+'</p><button class="button secondary" data-action="resolve-note-conflict" data-nr="'+Number(nr)+'" data-conflict-index="'+index+'" data-conflict-note="'+esc(JSON.stringify(text))+'" '+actionEpoch()+'>Fassung '+(index+1)+' übernehmen</button></div>').join('')+'</section>';
+  return '<section class="note-conflict" aria-label="Konkurrierende Notizfassungen" data-conflict-revision="'+revision+'"><strong>Mehrere Notizfassungen vorhanden</strong><p>Für diese Notiz liegen unterschiedliche Texte vor. Alle '+options.length+' Fassungen bleiben erhalten, bis du dich entscheidest.</p>'+options.map((text,index)=>'<div><p>'+esc(text||'(Leere Notiz)')+'</p><button class="button secondary" data-action="resolve-note-conflict" data-nr="'+Number(nr)+'" data-conflict-index="'+index+'" data-conflict-note="'+esc(JSON.stringify(text))+'" '+actionEpoch()+'>Fassung '+(index+1)+' übernehmen</button></div>').join('')+'</section>';
 }
 function renderEpisodeDetail(nr,{preserveScroll=false,fromHistory=false}={}) {
   const episode=getEpisode(nr);
@@ -2574,7 +2574,15 @@ function bindStaticEvents() {
     const nr=Number(box.dataset.nr);
     await changePlaylistMember(box.dataset.playlistCheck,nr,box.checked,{epoch:renderedEpoch(box),detailNr:nr});
   });
-  $('exportBackup').addEventListener('click',async()=>{await exportBackup();renderHome();renderSettings();toast('Backup wurde bereitgestellt.');}); $('backupNow').addEventListener('click',async()=>{await exportBackup();renderHome();toast('Backup wurde bereitgestellt.');}); $('dismissBackupReminder').addEventListener('click',()=>{appState.user.settings.backupReminderDismissedAt=nowIso();saveUser();renderHome();}); $('importBackup').addEventListener('click',()=>$('backupFile').click()); $('backupFile').addEventListener('change',async(event)=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{renderImportPreview(parseBackupText(await file.text()));}catch(error){toast(error.message,'error');}});
+  const provideBackup=async()=>{
+    try{
+      if(!await exportBackup())return;
+      renderHome();renderSettings();toast('Backup wurde bereitgestellt.');
+    }catch(error){toast(error.name==='ConflictError'?error.message:'Backup konnte nicht erstellt werden. Dein gespeicherter Stand bleibt erhalten.','error');}
+  };
+  $('exportBackup').addEventListener('click',provideBackup);
+  $('backupNow').addEventListener('click',provideBackup);
+  $('dismissBackupReminder').addEventListener('click',()=>{appState.user.settings.backupReminderDismissedAt=nowIso();saveUser();renderHome();}); $('importBackup').addEventListener('click',()=>$('backupFile').click()); $('backupFile').addEventListener('change',async(event)=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{renderImportPreview(parseBackupText(await file.text()));}catch(error){toast(error.message,'error');}});
   $('refreshMetadata').addEventListener('click',async()=>{const button=$('refreshMetadata');button.disabled=true;try{const [result,rockyResult]=await Promise.all([refreshMetadata({force:true}),refreshRockyRankings().catch((error)=>{console.warn('Rocky-Beach-Daten konnten nicht aktualisiert werden.',error);return{updated:false,count:0};})]);populateSelects();renderAll();toast(result.updated||rockyResult.updated?'Folgenwissen wurde aktualisiert.':'Folgenwissen ist aktuell.');}catch(error){toast(`Aktualisierung fehlgeschlagen: ${error.message}`,'error');}finally{button.disabled=false;}});
   $('resetCatalog').addEventListener('click',async()=>{
     if(!await confirmAction({title:'Katalog-Cache zurücksetzen?',text:'Persönliche Daten bleiben erhalten. Folgenwissen und Cover werden anschließend sofort erneut geladen.',accept:'Katalog neu laden',danger:false})) return;
@@ -2666,8 +2674,24 @@ function bindStaticEvents() {
     renderAll();
     toast('Debug-Vorschau beendet. Alle Teständerungen wurden verworfen.');
   });
-  $('exportLegacyData').addEventListener('click',async()=>{const data=await recoverLegacyData();if(!data){toast('Kein älterer Stand vorhanden.','warning');return;}if(!await confirmAction({title:'Älteren Stand exportieren?',text:'Dies ist nur der zuletzt gespeicherte Stand alter App-Versionen. Alte Tabs können sich gegenseitig überschreiben. Schließe ältere Tabs nach jeweils eigener Sicherung. Der aktuelle Stand bleibt unverändert.',accept:'Exportieren'}))return;downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:data.version,exportedAt:nowIso(),data},null,2)],{type:'application/json'}),'fallkartei-alter-stand.json');toast('Alter Stand exportiert. Prüfe ihn vor einem Import.');});
-  $('exportRecoveryData').addEventListener('click',async()=>{const data=await recoverPersonalData();if(!data){toast('Keine lokale Sicherung vorhanden.','warning');return;}downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:data.version,exportedAt:nowIso(),data},null,2)],{type:'application/json'}),'fallkartei-wiederherstellung.json');toast('Lokale Sicherung exportiert.');});
+  const downloadOlderBackup=(data,kind,filename)=>downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:data.version,exportedAt:nowIso(),recovery:{kind},data},null,2)],{type:'application/json'}),filename);
+  $('exportLegacyData').addEventListener('click',async()=>{
+    try{
+      if(!await confirmAction({title:'Älteren Stand exportieren?',text:'Dies ist nur der zuletzt gespeicherte Stand alter App-Versionen. Alte Tabs können sich gegenseitig überschreiben. Schließe ältere Tabs nach jeweils eigener Sicherung. Der aktuelle Stand bleibt unverändert.',accept:'Exportieren'}))return;
+      const data=await recoverLegacyData();
+      if(!data){toast('Kein älterer Stand vorhanden.','warning');return;}
+      downloadOlderBackup(data,'legacy','fallkartei-alter-stand.json');
+      toast('Alter Stand exportiert. Prüfe ihn vor einem Import.');
+    }catch(error){toast(error.message||'Alter Stand konnte nicht exportiert werden.','error');}
+  });
+  $('exportRecoveryData').addEventListener('click',async()=>{
+    try{
+      const data=await recoverPersonalData();
+      if(!data){toast('Keine lokale Sicherung vorhanden.','warning');return;}
+      downloadOlderBackup(data,'previous','fallkartei-wiederherstellung.json');
+      toast('Lokale Wiederherstellungskopie exportiert.');
+    }catch(error){toast(error.message||'Die Wiederherstellungskopie konnte nicht exportiert werden.','error');}
+  });
   $('clearRecoveryData').addEventListener('click',async()=>{
     const epoch=userWriteEpoch();
     if(!await confirmAction({title:'Lokale Sicherungen löschen?',text:'Dein aktuelles Profil bleibt erhalten. Die internen Wiederherstellungskopien werden entfernt.',accept:'Sicherungen löschen'}))return;
@@ -2753,7 +2777,28 @@ export async function startApp() {
     &&RELEASE_NOTES[APP_VERSION]
   );
   const storageWarning=$('storageWarning');
-  window.addEventListener('fallkartei-atomic-busy',e=>{for(const element of [$('app'),...$$('dialog')])if(element)element.inert=Boolean(e.detail);});
+  const savingStatus=$('savingStatus');
+  let savingTimer,lockedWhileSaving=[],saving=false;
+  document.addEventListener('cancel',event=>{if(saving)event.preventDefault();},true);
+  window.addEventListener('fallkartei-atomic-busy',event=>{
+    saving=Boolean(event.detail);
+    if(saving){
+      const dialog=topOpenDialog();
+      (dialog||document.body).append(savingStatus);
+      savingStatus.classList.toggle('in-dialog',Boolean(dialog));
+      lockedWhileSaving=[$('app'),$('toast'),...$$('dialog').filter(item=>item!==dialog),...[...(dialog?.children||[])].filter(item=>item!==savingStatus&&item!==$('toast'))].filter(item=>!item.inert);
+      for(const item of lockedWhileSaving)item.inert=true;
+      $('app').setAttribute('aria-busy','true');
+      savingTimer=setTimeout(()=>{savingStatus.textContent='Wird gespeichert … Weitere Eingaben sind kurz gesperrt.';},180);
+      return;
+    }
+    clearTimeout(savingTimer);
+    savingStatus.textContent='';
+    document.body.append(savingStatus);
+    $('app').removeAttribute('aria-busy');
+    for(const item of lockedWhileSaving)item.inert=false;
+    lockedWhileSaving=[];
+  });
   window.addEventListener('beforeunload',event=>{if(hasVolatileRecovery()){event.preventDefault();event.returnValue='';}});
   function showStorageWarning(detail){const epochError=detail?.message?.includes('anderen Tab ersetzt');const message=detail?.name==='ConflictError'?detail.message:detail?.atomic?'Der Vorgang wurde abgebrochen. Dein bisheriger Datenstand bleibt erhalten. Wiederhole die ursprüngliche Aktion nur bei Bedarf.':detail?.volatile?'Nicht gespeichert: Auch die lokale Sicherung ist fehlgeschlagen. Nicht neu laden! Erstelle jetzt ein Notfall-Backup oder versuche es erneut.':epochError?'Dein Profil wurde in einem anderen Tab ersetzt. Lade neu, bevor du weiterarbeitest.':detail?.name==='QuotaExceededError'?'Nicht gespeichert: Der Browserspeicher ist voll. Sichere deinen Stand und gib Speicher frei.':'Änderungen konnten nicht gespeichert werden. Versuche es erneut oder sichere deinen aktuellen Stand.';
     $('storageWarningMessage').textContent=message;storageWarning.classList.remove('hidden');toast(message,'error',{label:'Notfall-Backup',run:()=>emergencyBackup()});}

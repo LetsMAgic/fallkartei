@@ -2492,6 +2492,25 @@ body:has(#storageWarning:not(.hidden)) #installGuideReopen{display:none!importan
 
 #confirmDialog #confirmText{max-height:48dvh;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;}
 
+.saving-status:not(:empty){
+  position:fixed;
+  z-index:2147483001;
+  inset:auto max(14px,env(safe-area-inset-right)) calc(var(--nav) + 60px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  width:fit-content;
+  max-width:min(360px,calc(100% - 28px));
+  margin-inline:auto;
+  padding:8px 12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:var(--shadow);
+  font-size:13px;
+  text-align:center;
+  pointer-events:none;
+}
+.saving-status.in-dialog:not(:empty){position:absolute;inset-block:8px auto;}
+
 /* 1.8.0 — central experience tokens; retain the established Fallkartei palette. */
 :root{--fk-motion-fast:130ms;--fk-motion-normal:220ms;--fk-ease:cubic-bezier(.2,.7,.25,1);--fk-gap:12px;--fk-card-radius:var(--radius);--fk-control-radius:12px;--fk-icon-size:20px;--fk-border:var(--line)}
 .topbar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate;border-color:var(--line)}

@@ -259,3 +259,98 @@ test('playlist fields reject conflicting edits without dropping independent chan
   editPlaylistInUser(user,'p',{name:'Anderer Name'},shown);
   assert.deepEqual([playlist.name,playlist.description,playlist.episodeNrs],['Anderer Name','Neu',[1,2]]);
 });
+
+import {mergeBackupData} from '../backup.js';
+const parseTestBackup=data=>parseBackupText(JSON.stringify({app:'die-fallkartei',data}));
+const backupCase=id=>portableContract.cases.find(item=>item.id===id);
+const mergeTestBackups=(left,right)=>mergeBackupData(parseTestBackup(left).user,parseTestBackup(right));
+
+test('FK-13 original audit exports preserve all dates and the shared undated remainder',()=>{
+  const {initial:{left,right},expected}=backupCase('FK-13-backup-merge-historical');
+  for(const [a,b] of [[left,right],[right,left]]){
+    const merged=mergeTestBackups(a,b);
+    const repeated=mergeTestBackups(merged,b);
+    const reopened=parseTestBackup(repeated).user;
+    for(const user of [merged,repeated,reopened]){
+      assert.deepEqual(listenTotals(user,1),{total:expected.total,dated:expected.dated,undated:expected.undated});
+      assert.equal(user.episodes[1].rating,expected.rating);
+      assert.deepEqual(user.history.map(x=>x.id).sort(),expected.ids);
+    }
+    assert.deepEqual(mergeTestBackups(a,a).history,parseTestBackup(a).user.history);
+    assert.deepEqual(listenTotals(mergeTestBackups(a,a),1),{total:11,dated:2,undated:9});
+  }
+});
+
+test('FK-13 historical maxima, real dates, and newest explicit ratings survive every order',()=>{
+  const listen=(id,date)=>({id,nr:1,at:date+'T12:00:00.000Z'});
+  const historical={version:'1.7.5',episodeStates:{1:{gehoert:true,heardCount:9,bewertung:'++',updatedAt:'2026-10-01'}}};
+  assert.deepEqual(listenTotals(mergeTestBackups(historical,historical),1),{total:9,dated:0,undated:9});
+  const branchA={episodes:{1:{heard:true,listenCount:4,rating:'plus',updatedAt:'2026-10-02'}},history:[listen('a','2026-10-02'),listen('shared','2026-10-01')]};
+  const branchB={episodes:{1:{heard:true,listenCount:6,rating:null,updatedAt:'2026-10-03'}},history:[listen('b','2026-10-03'),listen('shared','2026-10-01')]};
+  for(const order of [[historical,branchA,branchB],[branchA,branchB,historical],[branchB,historical,branchA]]){
+    const user=mergeTestBackups(mergeTestBackups(order[0],order[1]),order[2]);
+    assert.deepEqual(listenTotals(user,1),{total:12,dated:3,undated:9});
+    assert.equal(user.episodes[1].rating,null);
+    assert.equal(user.episodes[1].heardAt,'2026-10-03T12:00:00.000Z');
+  }
+  const datedFromLegacy={episodes:{1:{heard:true,listenCount:10,heardAt:'2026-10-01'}}};
+  assert.match(parseTestBackup(datedFromLegacy).warnings[0],/1 mit Termin und 9 ohne Zeitpunkt/);
+  assert.deepEqual(listenTotals(mergeTestBackups(datedFromLegacy,datedFromLegacy),1),{total:10,dated:1,undated:9});
+});
+
+test('FK-13 contradictory hearing IDs abort and equivalent duplicate dates are idempotent',()=>{
+  const item={id:'same',nr:1,at:'2026-10-12T10:00:00.000Z'};
+  const data={episodes:{},history:[item]};
+  const same={...data,history:[{nr:1,at:'2026-10-12T12:00:00+02:00',id:'same'}]};
+  assert.equal(mergeTestBackups(data,same).history.length,1);
+  assert.equal(parseTestBackup({...data,history:[...data.history,...same.history]}).user.history.length,1);
+  for(const changed of [{...item,nr:2},{...item,at:'2026-10-13'}]){
+    assert.throws(()=>mergeTestBackups(data,{...data,history:[changed]}),/Hörtermin-ID/);
+    assert.throws(()=>parseTestBackup({...data,history:[item,changed]}),/Hörtermin-ID/);
+  }
+  assert.throws(()=>parseTestBackup({...data,history:[{...item,at:42}]}),/Zeitpunkt/);
+  assert.throws(()=>parseTestBackup({...data,history:[{...item,at:'2026-02-31'}]}),/Zeitpunkt/);
+});
+
+test('FK-81 keep note conflicts through empty backup, new versions and repetition',()=>{
+  const {initial:{left,empty,right},expected}=backupCase('FK-81-backup-merge-unresolved-notes');
+  const untouched=mergeTestBackups(left,empty);
+  assert.deepEqual(untouched.settings.noteConflicts[1],expected.afterEmpty);
+  const merged=mergeTestBackups(untouched,right);
+  assert.equal(merged.episodes[1].note,expected.active);
+  assert.deepEqual(merged.settings.noteConflicts[1],expected.afterMerge);
+  assert.deepEqual(parseTestBackup(mergeTestBackups(merged,right)).user.settings.noteConflicts[1],expected.afterMerge);
+  const noConflictFields=mergeTestBackups(merged,{version:'1.7.5',episodes:{1:{note:'Historische Fassung'}}});
+  assert.deepEqual(noConflictFields.settings.noteConflicts[1], [...expected.afterMerge,'Historische Fassung']);
+  const withoutNote=mergeTestBackups(merged,{episodes:{1:{heard:true,updatedAt:'2026-10-15'}}});
+  assert.equal(withoutNote.episodes[1].note,expected.active);
+  assert.deepEqual(withoutNote.settings.noteConflicts[1],expected.afterMerge);
+  const cleared=mergeTestBackups(merged,{episodes:{1:{note:'',updatedAt:'2026-10-15'}}});
+  assert.equal(cleared.episodes[1].note,'');
+  assert.deepEqual(cleared.settings.noteConflicts[1],['',...expected.afterMerge]);
+  assert.throws(()=>parseTestBackup({episodes:{},settings:{noteConflicts:{1:['text',17]}}}),/kein unterstütztes/);
+});
+
+test('backup merge preserves missing old settings and assigns stable IDs to unlabelled legacy lists',()=>{
+  const current={episodes:{},settings:{profileName:'Archivprofil',profileFavoriteNrs:[1,3],preferredService:'deezer',appearance:'light',reducedMotion:true,queue:[3],filters:{author:'André Marx'}},pinned:[3]};
+  const old={version:'1.5.12',ratings:{},playlists:[{title:'Alte Liste',items:[2,1]}],favorites:[1]};
+  const merged=mergeTestBackups(current,old),repeated=mergeTestBackups(merged,old);
+  assert.equal(merged.settings.preferredService,'deezer');
+  assert.equal(merged.settings.appearance,'light');
+  assert.equal(merged.settings.reducedMotion,true);
+  assert.equal(merged.settings.filters.author,'André Marx');
+  assert.equal(merged.settings.profileName,'Archivprofil');
+  assert.deepEqual(merged.settings.profileFavoriteNrs,[1,3]);
+  assert.deepEqual(merged.settings.queue,[3]);
+  assert.deepEqual(merged.pinned,[3,1]);
+  assert.deepEqual(repeated.playlists.map(x=>[x.id,x.episodeNrs]),[[merged.playlists[0].id,[2,1]]]);
+});
+
+test('legacy counter without a heard flag survives import, normalization, export and reimport',()=>{
+  const legacy={version:'1.5.13',ratings:{243:{count:9,note:'historisch'}},settings:{noteConflicts:{243:['historisch','Alternative']}}};
+  const imported=parseTestBackup(legacy).user;
+  assert.equal(imported.episodes[244].heard,true);
+  assert.deepEqual(listenTotals(imported,244),{total:9,dated:0,undated:9});
+  assert.deepEqual(imported.settings.noteConflicts[244],['historisch','Alternative']);
+  assert.deepEqual(parseTestBackup(imported).user,imported);
+});

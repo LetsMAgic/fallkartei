@@ -364,6 +364,190 @@
         "rating": "minus",
         "note": "Nach Importvorschau gespeichert"
       }
+    },
+    {
+      "id": "FK-13-backup-merge-historical",
+      "initial": {
+        "left": {
+          "version": "1.8.0",
+          "episodes": {
+            "1": {
+              "heard": true,
+              "rating": "super",
+              "heardAt": "2026-12-14T12:29:25.384Z",
+              "listenCount": 11,
+              "note": "Behalten",
+              "updatedAt": "2026-12-14T12:29:25.384Z"
+            }
+          },
+          "history": [
+            {
+              "id": "listen-mxn924ug-5mde7zf",
+              "nr": 1,
+              "at": "2026-12-14T12:29:25.384Z"
+            },
+            {
+              "id": "alt",
+              "nr": 1,
+              "at": "2026-10-12T10:00:00.000Z"
+            }
+          ]
+        },
+        "right": {
+          "version": "1.8.0",
+          "episodes": {
+            "1": {
+              "heard": true,
+              "rating": "super",
+              "heardAt": "2026-12-14T12:29:25.384Z",
+              "listenCount": 11,
+              "note": "Behalten",
+              "updatedAt": "2026-12-14T12:29:25.384Z"
+            }
+          },
+          "history": [
+            {
+              "id": "listen-mxn924ug-0sq3qke",
+              "nr": 1,
+              "at": "2026-12-14T12:29:25.384Z"
+            },
+            {
+              "id": "alt",
+              "nr": 1,
+              "at": "2026-10-12T10:00:00.000Z"
+            }
+          ]
+        }
+      },
+      "operations": [
+        "merge both orders",
+        "reimport right",
+        "export",
+        "reload and import exported backup"
+      ],
+      "expected": {
+        "total": 12,
+        "dated": 3,
+        "undated": 9,
+        "rating": "super",
+        "ids": [
+          "alt",
+          "listen-mxn924ug-0sq3qke",
+          "listen-mxn924ug-5mde7zf"
+        ]
+      }
+    },
+    {
+      "id": "FK-81-backup-merge-unresolved-notes",
+      "initial": {
+        "left": {
+          "episodes": {
+            "1": {
+              "note": "Fassung B",
+              "updatedAt": "2026-10-12T10:00:00.000Z"
+            }
+          },
+          "settings": {
+            "noteConflicts": {
+              "1": [
+                "Fassung A",
+                "Fassung B"
+              ]
+            }
+          }
+        },
+        "empty": {
+          "version": "1.7.5",
+          "episodes": {}
+        },
+        "right": {
+          "episodes": {
+            "1": {
+              "note": "Fassung D",
+              "updatedAt": "2026-10-13T10:00:00.000Z"
+            }
+          },
+          "settings": {
+            "noteConflicts": {
+              "1": [
+                "Fassung C",
+                "Fassung D"
+              ]
+            }
+          }
+        }
+      },
+      "operations": [
+        "merge empty legacy file",
+        "merge right twice",
+        "export and reimport",
+        "explicitly choose Fassung A",
+        "separately replace with right"
+      ],
+      "expected": {
+        "afterEmpty": [
+          "Fassung A",
+          "Fassung B"
+        ],
+        "afterMerge": [
+          "Fassung A",
+          "Fassung B",
+          "Fassung C",
+          "Fassung D"
+        ],
+        "active": "Fassung D",
+        "afterResolution": "Fassung A",
+        "afterReplace": [
+          "Fassung C",
+          "Fassung D"
+        ]
+      }
+    },
+    {
+      "id": "FK-82-committed-backup-profile-epoch",
+      "initial": {
+        "oldEpisode": 1,
+        "newEpisode": 3
+      },
+      "operations": [
+        "open profile in two sessions",
+        "queue an export behind a held replacement",
+        "commit replacement",
+        "attempt regular download and sharing in stale session",
+        "export again from current session",
+        "download explicitly labelled recovery copy"
+      ],
+      "expected": {
+        "staleDownload": false,
+        "staleShare": false,
+        "currentEpisodes": [
+          3
+        ],
+        "recoveryEpisodes": [
+          1
+        ],
+        "oldCanChangeBackupReminder": false
+      }
+    },
+    {
+      "id": "FK-80-blocked-write-feedback",
+      "initial": {
+        "total": 10
+      },
+      "operations": [
+        "hold a persistence transaction",
+        "tap add listening event",
+        "tap again while controls are blocked",
+        "release and commit",
+        "abort a second transaction",
+        "retry with a new tap"
+      ],
+      "expected": {
+        "pendingStatusVisible": true,
+        "afterFirstCommit": 11,
+        "afterAbortedCommit": 11,
+        "afterRetry": 12
+      }
     }
   ]
 }
