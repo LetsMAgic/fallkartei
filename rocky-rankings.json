@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-14T18:29:07.447Z",
-  "checkedAt": "2026-12-14T18:29:07.447Z",
+  "updatedAt": "2026-12-14T20:49:20.619Z",
+  "checkedAt": "2026-12-14T20:49:20.619Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -248,7 +248,7 @@
     "41": {
       "title": "Das Volk der Winde",
       "rating": 2.778,
-      "rank": 141,
+      "rank": 142,
       "votes": 937
     },
     "42": {
@@ -290,7 +290,7 @@
     "48": {
       "title": "Die gefährlichen Fässer",
       "rating": 2.7998,
-      "rank": 146,
+      "rank": 147,
       "votes": 934
     },
     "49": {
@@ -308,7 +308,7 @@
     "51": {
       "title": "Der riskante Ritt",
       "rating": 2.7835,
-      "rank": 142,
+      "rank": 143,
       "votes": 919
     },
     "52": {
@@ -320,13 +320,13 @@
     "53": {
       "title": "Die Automafia",
       "rating": 3.0088,
-      "rank": 177,
+      "rank": 178,
       "votes": 904
     },
     "54": {
       "title": "Gefahr im Verzug",
       "rating": 3.0193,
-      "rank": 179,
+      "rank": 180,
       "votes": 883
     },
     "55": {
@@ -482,13 +482,13 @@
     "80": {
       "title": "Geheimakte UFO",
       "rating": 2.9626,
-      "rank": 169,
+      "rank": 170,
       "votes": 937
     },
     "81": {
       "title": "Verdeckte Fouls",
       "rating": 3.8613,
-      "rank": 251,
+      "rank": 252,
       "votes": 822
     },
     "82": {
@@ -608,7 +608,7 @@
     "101": {
       "title": "Das Hexenhandy",
       "rating": 2.7762,
-      "rank": 139,
+      "rank": 140,
       "votes": 1077
     },
     "102": {
@@ -644,7 +644,7 @@
     "107": {
       "title": "Der Schatz der Mönche",
       "rating": 2.7778,
-      "rank": 140,
+      "rank": 141,
       "votes": 936
     },
     "108": {
@@ -722,7 +722,7 @@
     "120": {
       "title": "Der schwarze Skorpion",
       "rating": 3.0079,
-      "rank": 175,
+      "rank": 176,
       "votes": 882
     },
     "121": {
@@ -770,7 +770,7 @@
     "128": {
       "title": "Schatten über Hollywood",
       "rating": 2.7504,
-      "rank": 136,
+      "rank": 137,
       "votes": 565
     },
     "129": {
@@ -800,7 +800,7 @@
     "133": {
       "title": "Fels der Dämonen",
       "rating": 3.3237,
-      "rank": 220,
+      "rank": 221,
       "votes": 448
     },
     "134": {
@@ -824,7 +824,7 @@
     "137": {
       "title": "Pfad der Angst",
       "rating": 3.0115,
-      "rank": 178,
+      "rank": 179,
       "votes": 435
     },
     "138": {
@@ -872,13 +872,13 @@
     "145": {
       "title": "Die Rache der Samurai",
       "rating": 3.324,
-      "rank": 221,
+      "rank": 222,
       "votes": 392
     },
     "146": {
       "title": "Der Biss der Bestie",
       "rating": 2.7308,
-      "rank": 134,
+      "rank": 135,
       "votes": 390
     },
     "147": {
@@ -890,7 +890,7 @@
     "148": {
       "title": "Die feurige Flut",
       "rating": 2.9598,
-      "rank": 168,
+      "rank": 169,
       "votes": 373
     },
     "149": {
@@ -1070,7 +1070,7 @@
     "178": {
       "title": "Der gefiederte Schrecken",
       "rating": 2.7673,
-      "rank": 138,
+      "rank": 139,
       "votes": 275
     },
     "179": {
@@ -1094,7 +1094,7 @@
     "182": {
       "title": "Im Haus des Henkers",
       "rating": 2.7876,
-      "rank": 143,
+      "rank": 144,
       "votes": 259
     },
     "183": {
@@ -1106,7 +1106,7 @@
     "184": {
       "title": "Der Hexengarten",
       "rating": 2.7529,
-      "rank": 137,
+      "rank": 138,
       "votes": 259
     },
     "185": {
@@ -1142,7 +1142,7 @@
     "190": {
       "title": "Die Kammer der Rätsel",
       "rating": 3.3217,
-      "rank": 219,
+      "rank": 220,
       "votes": 230
     },
     "191": {
@@ -1160,7 +1160,7 @@
     "193": {
       "title": "Schrecken aus der Tiefe",
       "rating": 2.7951,
-      "rank": 144,
+      "rank": 145,
       "votes": 205
     },
     "194": {
@@ -1274,7 +1274,7 @@
     "212": {
       "title": "Der weiße Leopard",
       "rating": 3.006,
-      "rank": 174,
+      "rank": 175,
       "votes": 168
     },
     "213": {
@@ -1334,7 +1334,7 @@
     "222": {
       "title": "Die Gesetzlosen",
       "rating": 2.9669,
-      "rank": 170,
+      "rank": 171,
       "votes": 151
     },
     "223": {
@@ -1429,27 +1429,27 @@
     },
     "238": {
       "title": "Falsche Schuld",
-      "rating": 2.9726,
-      "rank": 171,
-      "votes": 73
+      "rating": 2.9595,
+      "rank": 168,
+      "votes": 74
     },
     "239": {
       "title": "Das Geheimnis der sieben Palmen",
-      "rating": 3.3333,
-      "rank": 222,
-      "votes": 66
+      "rating": 3.3134,
+      "rank": 219,
+      "votes": 67
     },
     "240": {
       "title": "Die schwarze Rose",
-      "rating": 3.0204,
-      "rank": 180,
-      "votes": 49
+      "rating": 3,
+      "rank": 174,
+      "votes": 50
     },
     "241": {
       "title": "Meister des Lichts",
-      "rating": 3.8684,
-      "rank": 252,
-      "votes": 38
+      "rating": 3.8462,
+      "rank": 251,
+      "votes": 39
     }
   }
 }
