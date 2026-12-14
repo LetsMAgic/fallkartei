@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-13T17:00:14.839Z",
+  "updatedAt": "2026-12-14T18:29:07.447Z",
+  "checkedAt": "2026-12-14T18:29:07.447Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -90,9 +91,9 @@
     },
     "15": {
       "title": "Der rasende Löwe",
-      "rating": 2.601,
+      "rating": 2.6014,
       "rank": 112,
-      "votes": 1168
+      "votes": 1169
     },
     "16": {
       "title": "Der Zauberspiegel",
@@ -204,21 +205,21 @@
     },
     "34": {
       "title": "Der rote Pirat",
-      "rating": 2.5976,
+      "rating": 2.598,
       "rank": 110,
-      "votes": 994
+      "votes": 995
     },
     "35": {
       "title": "Der Höhlenmensch",
-      "rating": 2.3364,
+      "rating": 2.337,
       "rank": 75,
-      "votes": 990
+      "votes": 991
     },
     "36": {
       "title": "Der Super-Wal",
       "rating": 3.0231,
       "rank": 182,
-      "votes": 996
+      "votes": 997
     },
     "37": {
       "title": "Der heimliche Hehler",
@@ -319,7 +320,7 @@
     "53": {
       "title": "Die Automafia",
       "rating": 3.0088,
-      "rank": 176,
+      "rank": 177,
       "votes": 904
     },
     "54": {
@@ -475,7 +476,7 @@
     "79": {
       "title": "Im Bann des Voodoo",
       "rating": 2.6336,
-      "rank": 116,
+      "rank": 117,
       "votes": 947
     },
     "80": {
@@ -823,7 +824,7 @@
     "137": {
       "title": "Pfad der Angst",
       "rating": 3.0115,
-      "rank": 177,
+      "rank": 178,
       "votes": 435
     },
     "138": {
@@ -1038,7 +1039,7 @@
     },
     "173": {
       "title": "Dämon der Rache",
-      "rating": 2.9027,
+      "rating": 2.8988,
       "rank": 162,
       "votes": 257
     },
@@ -1320,7 +1321,7 @@
     },
     "220": {
       "title": "Im Wald der Gefahren",
-      "rating": 2.1878,
+      "rating": 2.1823,
       "rank": 47,
       "votes": 181
     },
@@ -1404,7 +1405,7 @@
     },
     "234": {
       "title": "Der lebende Tresor",
-      "rating": 3.6724,
+      "rating": 3.6638,
       "rank": 245,
       "votes": 116
     },
