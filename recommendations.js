@@ -1,4 +1,4 @@
-import { appState, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, clamp, normalizeText, RATING_VALUES, saveUser, unique, episodeGroup, episodeCategory, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, storyKey, knownStoryKeys, matchesDiscovery } from './core.js';
+import { appState, matchesAuthor, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, clamp, normalizeText, RATING_VALUES, saveUser, unique, episodeGroup, episodeCategory, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, storyKey, knownStoryKeys, matchesDiscovery } from './core.js';
 
 // Version 2: bounded, regularized content preferences; all processing is local.
 export const DEFAULT_WEIGHTS=Object.freeze({tag:25,secondary:15,pair:10,similarity:10,category:10,character:8,author:7,behavior:6,quality:5,context:2,diversity:2});
@@ -252,7 +252,7 @@ export function recommendationCandidates({
       if(status==='all') return true;
       return !heard;
     })
-    .filter((episode) => author==='all' || episode.author===author)
+    .filter((episode) => matchesAuthor(episode,author))
     .filter((episode) => era==='all' || episode.era===era)
     .filter((episode) => !timeMatcher || timeMatcher(episode,time))
     .filter((episode) => !moodMatcher || moodMatcher(episode,mood))
@@ -327,9 +327,13 @@ export function matchPresentation(episode,profile=buildTasteProfile(),score=reco
 export function snoozeRecommendation(nr,days=7) { const until = new Date(Date.now()+days*86400000).toISOString(); appState.user.settings.snoozedRecommendations[nr] = until; saveUser(); return until; }
 export function hideRecommendation(nr) { const list = appState.user.settings.hiddenRecommendations; if (!list.includes(Number(nr))) list.push(Number(nr)); saveUser(); }
 export function restoreHiddenRecommendations() { appState.user.settings.hiddenRecommendations = []; appState.user.settings.snoozedRecommendations = {}; saveUser(); }
-export function adjustFeatureFeedback(featureKey,direction) {
-  const feedback = appState.user.settings.featureFeedback; feedback[featureKey] = clamp((Number(feedback[featureKey]) || 0) + Math.sign(direction),-5,5); if (!feedback[featureKey]) delete feedback[featureKey]; saveUser();
+export function adjustFeatureFeedbackInUser(user,featureKey,direction) {
+  const feedback=user.settings.featureFeedback;
+  const next=clamp((Number(feedback[featureKey])||0)+Math.sign(direction),-5,5);
+  if(next)feedback[featureKey]=next;
+  else delete feedback[featureKey];
 }
+export function adjustFeatureFeedback(featureKey,direction){adjustFeatureFeedbackInUser(appState.user,featureKey,direction);saveUser();}
 export function feedbackOptions(episode) { const features=episodeFeatures(episode);return [...features.filter(f=>f.type!=='pair'),...features.filter(f=>f.type==='pair')].slice(0,8); }
 export function similarEpisodes(episode,limit=6){
   const profile=buildTasteProfile();

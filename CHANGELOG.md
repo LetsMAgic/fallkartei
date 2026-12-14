@@ -2,6 +2,25 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.8.0 – Design & Experience (Entwicklung)
+
+- iPhone-Abnahme: Folgendetails bleiben auch bei langen Titeln in der Bildschirmbreite; stabilere iOS-Scroll- und Dialogebenen, unbeschnittene Cover, einzelne Autorenfilter bei Mehrfachautorenschaft und Veröffentlichungshinweise bei der Verfügbarkeit.
+
+- Vollständige Playlistwerte im Konfliktdialog; quittungsbasierter Notfall-Export mit klar gekennzeichneten Entwürfen; lesbare Warteschlange auf kleinen Displays.
+
+- Datenintegrität: Beim Löschen eines datierten Hörtermins bleiben weitere historische Hörvorgänge ohne Datum, Hörstatus und Bewertung erhalten. Die Warnung unterscheidet datierte und undatierte Vorgänge.
+
+- Individuelle Cover-Atmosphäre in Folgendetails, kurze animierte Zufallsakte und verbesserte mobile Katalogbreiten.
+- Nur die unmittelbar nächste Ankündigung mit ladbarem Cover hervorheben; fehlende Inhaltsangaben nicht durch interne Platzhalter ersetzen. Vormerken bleibt möglich.
+
+- Hell-, Dunkel- und Systemdarstellung mit gespeicherter Auswahl; bestehende Profile behalten zunächst Dunkel.
+- Jahresrückblick mit Hörvorgängen, verschiedenen Folgen, Hörtagen, Monatsverlauf und eigenem PNG-Export; ausschließlich erfasste Hörtermine werden berücksichtigt.
+
+- Einheitlichere Navigation und Karten, kompakte horizontal scrollbare Schnellfilter und dezente Übergänge.
+- Cover-Vorschauen für Empfehlungen und Sammlungen; vorhandene Bildquellen und Platzhalter werden weiterverwendet.
+- Optional nur den bevorzugten Streamingdienst anzeigen; verfügbare Ersatzanbieter bleiben erreichbar.
+- Neuerscheinungen auf der Startseite, automatisch zusammengestellte Wiederentdeckungs- und Themensammlungen, dezente Rückmeldung bei Bewertungen und Notizen, optional reduzierte Animationen und ein Feedback-Einstieg.
+
 ## 1.7.5 – Kompaktere Rankings
 
 - Erklärungstext bei personalisierten Rankings entfernt. Die kurze Einstiegshilfe für neue Hörprofile bleibt erhalten.

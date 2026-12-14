@@ -1,21 +1,32 @@
 import {
-  APP_VERSION, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, AVAILABILITY_LABELS, episodeCategory, episodeCategoryLabel, episodeGroup, episodeAvailability, storyKey, knownStoryKeys, matchesDiscovery, matchesArchiveGroup, matchesEpisodeCollection, matchesEpisodeTags, normalizeTagFilter, recommendableEpisode, STREAMING_SERVICES, appState, RATING_LABELS, RATING_ORDER, activityCount, addListen, addManyToQueue, availableEpisode, beginArchiveDebugSession, completionEligibleEpisode,
-  cleanProfileName, completionPercent, mergeLocalChanges, mergeFavoriteSlots, syncUser, flushUser, commitUserChange, noteConflictRevision, hasVolatileRecovery, recoverPersonalData, clearRecoveryData, recoverLegacyData, pendingRecovery, retryPendingRecovery, discardRecoveryDraft, resolveNoteConflict, downloadBlob, esc, formatDate, formatDuration, formatRelativeDate, getArchiveCode, getEpisode, loadUser, moveQueueItem, nowIso, persistFilters,
-  endArchiveDebugSession, normalizeText, profileInitials, profileRatingCount, removeFromQueue, removeListen, resetRuntimeState, saveUser, setArchiveShareStyle, setHeard, setNote, setRating, setStoredFilters,
-  togglePinned, toggleQueue, unlockArchiveDossier, unlockFourthQuestionMark,
+  APP_VERSION, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, AVAILABILITY_LABELS, episodeCategory, episodeCategoryLabel, episodeGroup, episodeAvailability, storyKey, knownStoryKeys, matchesDiscovery, matchesArchiveGroup, matchesEpisodeCollection, matchesEpisodeTags, normalizeTagFilter, recommendableEpisode, STREAMING_SERVICES, appState, RATING_LABELS, RATING_ORDER, activityCount, addListen, availableEpisode, beginArchiveDebugSession, completionEligibleEpisode,
+  annualListeningStats, authorNames, matchesAuthor, displayEpisodeDescription, releaseHighlights, cleanProfileName, completionPercent, mergeFavoriteSlots, syncUser, flushUser, commitUserChange, commitPersonalAction, userWriteEpoch, conflictError, setListMembership, moveListMember, noteConflictRevision, hasVolatileRecovery, recoverPersonalData, clearRecoveryData, recoverLegacyData, pendingRecovery, emergencyExportSnapshots, retryPendingRecovery, discardRecoveryDraft, resolveNoteConflict, downloadBlob, esc, formatDate, formatDuration, formatRelativeDate, getArchiveCode, getEpisode, loadUser, nowIso, persistFilters,
+  endArchiveDebugSession, normalizeText, profileInitials, profileRatingCount, removeListen, restoreRemovedListen, undoUserChange, listenTotals, hearingRevision, resetRuntimeState, saveUser, setArchiveShareStyle, setHeard, setNote, setRating, setStoredFilters,
+  unlockArchiveDossier, unlockFourthQuestionMark,
 } from './core.js';
 import { coverCandidates, lookupEpisodeArtwork, catalogValidation, clearCatalogCache, loadCatalog, moodMatches, refreshMetadata, refreshRockyRankings, searchScore, timeMatches } from './catalog.js';
 import {
-  adjustFeatureFeedback, buildTasteProfile, chooseRecommendation, feedbackOptions, hideRecommendation, matchPresentation,
-  recommendationScore, restoreHiddenRecommendations, similarEpisodes, snoozeRecommendation, topProfileInsights,
+  adjustFeatureFeedbackInUser, buildTasteProfile, chooseRecommendation, feedbackOptions, hideRecommendation, matchPresentation,
+  recommendationScore, similarEpisodes, snoozeRecommendation, topProfileInsights,
 } from './recommendations.js';
 import {
-  addEpisodeToPlaylist, createPlaylist, curatedPlaylists, deletePlaylist, generateSmartPlaylist, getPlaylist,
-  movePlaylistEpisode, playlistStats, playlistSuggestions, removeEpisodeFromPlaylist, resolveCuratedPlaylist, storyRelationsForEpisode, updatePlaylist,
+  createPlaylistInUser, curatedPlaylists, generateSmartPlaylist, getPlaylist, editPlaylistInUser, playlistRevision,
+  playlistStats, playlistSuggestions, requirePlaylist, resolveCuratedPlaylist, storyRelationsForEpisode,
 } from './playlists.js';
-import { applyImport, backupPreview, emptyPersonalData, exportBackup, parseBackupText } from './backup.js';
+import { applyImport, backupPreview, emptyPersonalData, exportBackup, parseBackupText, personalDataRevision } from './backup.js';
 
 const $ = (id) => document.getElementById(id);
+function actionEpoch(){return 'data-action-epoch="'+userWriteEpoch()+'"';}
+function renderedEpoch(action){return action.dataset.actionEpoch===undefined?undefined:Number(action.dataset.actionEpoch);}
+function hearingView(nr){
+  return {...listenTotals(appState.user,nr),heard:Boolean(appState.user.episodes[nr]?.heard),
+    rating:appState.user.episodes[nr]?.rating??null,revision:hearingRevision(nr),epoch:userWriteEpoch()};
+}
+function hearingViewAttribute(nr){return 'data-hearing-view="'+esc(JSON.stringify(hearingView(nr)))+'"';}
+let detailHearingView=null,quickHearingView=null;
+function renderedHearingView(action){
+  return action.closest('#episodeDialog')?detailHearingView:JSON.parse(action.dataset.hearingView);
+}
 const $$ = (selector,root=document) => [...root.querySelectorAll(selector)];
 const symbols = { minus:'−',neutral:'0',plus:'+',super:'★' };
 let toastTimer, toastActionToken=0, confirmResolver, noteTimer, pendingWorker, reloadingForUpdate = false, updateRequested = false, updateRequestTimer = null, smartPlaylistBusy = false, profileEditorReturn = 'profile';
@@ -23,6 +34,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.8.0':{title:'Design & Experience',intro:'Ruhigere Ansichten und einheitlichere Bedienung.',items:[['Oberfläche','Einheitliche Navigation, feinere Übergänge und kompakte Schnellfilter.'],['Entdecken','Cover-Vorschauen für Empfehlungen und Sammlungen.'],['Streaming','Auf Wunsch nur den bevorzugten Dienst anzeigen.'],['Wiederentdecken','Persönliche Sammlungen nach Hörverlauf und Bewertungen; weitere Themenlisten aus den Tags.'],['Bedienung','Neuerscheinungen auf der Startseite, Hell-, Dunkel- und Systemmodus sowie optional reduzierte Animationen.'],['Hörprofil','Jahresrückblick mit Monatsübersicht und eigenem Bildexport.'],['Fallakten','Individuelle Cover-Atmosphäre, animierte Zufallsakte und aufgeräumte Ankündigungen.']]},
   '1.7.5':{title:'Kompaktere Rankings',intro:'Deine persönlichen Empfehlungen stehen noch direkter im Mittelpunkt.',items:[['Ranking','Weniger Erklärungstext, mehr Platz für Folgen.']]},
   '1.7.4':{title:'Wiederherstellung im Detail',intro:'Konfliktfreie Änderungen können separat gesichert werden.',items:[['Wiederherstellung','Nur ungelöste Änderungsfelder bleiben im Restentwurf.'],['Übersicht','Vollständige Konfliktdetails und verständlichere Hinweise zu alten Sicherungen.']]},
   '1.7.3':{title:'Sichere Wiederherstellung',intro:'Neuere gespeicherte Änderungen sind vor älteren Entwürfen geschützt.',items:[['Wiederherstellung','Konflikte werden vor dem Speichern geprüft.'],['Stabilität','Abgebrochene Speichertransaktionen werden verständlich gemeldet.']]},
@@ -150,13 +162,7 @@ function toast(message,type='default',action=null) {
 
   toastTimer=setTimeout(()=>hideToast(token),action?6000:2700);
 }
-function cloneUserSnapshot() {
-  return typeof structuredClone==='function'
-    ?structuredClone(appState.user)
-    :JSON.parse(JSON.stringify(appState.user));
-}
-function reversibleUserAction(message,snapshot,{detailNr=null,playlistId=null}={}) {
-  const after=cloneUserSnapshot();
+function reversibleUserAction(message,snapshot,{detailNr=null,playlistId=null,removal=null,committedAfter=null,epoch}={}) {
   toast(message,'default',{
     label:'Rückgängig',
     run:async()=>{
@@ -171,8 +177,16 @@ function reversibleUserAction(message,snapshot,{detailNr=null,playlistId=null}={
         ?$('episodeDialogBody')?.scrollTop||0
         :0;
 
-      appState.user=mergeLocalChanges(after,snapshot,appState.user);
-      await saveUser(true);
+      try{
+        if(removal)await restoreRemovedListen(removal);
+        else await undoUserChange(committedAfter,snapshot,{epoch});
+      }catch(error){
+        await syncUser().catch(console.error);
+        renderAll();
+        if(detailNr&&$('episodeDialog')?.open)renderEpisodeDetail(detailNr,{preserveScroll:true});
+        toast(error.message||'Rückgängig fehlgeschlagen. Gespeicherte Daten bleiben erhalten.','warning');
+        return;
+      }
       setStoredFilters();
       renderAll();
 
@@ -459,6 +473,11 @@ function confirmAction({title,text,accept='Bestätigen',danger=true,eyebrow='Bes
   $('confirmAccept').classList.toggle('danger',danger); $('confirmAccept').classList.toggle('primary',!danger); openDialog('confirmDialog');
   return new Promise((resolve)=>{confirmResolver=resolve;});
 }
+function confirmHearingClear(view){
+  return confirmAction({title:'Wieder auf ungehört setzen?',
+    text:`Alle ${view.total} Hörvorgänge (${view.dated} datiert, ${view.undated} ohne Datum) werden entfernt.${view.rating?' Deine Bewertung wird ebenfalls entfernt.':''} Notiz und Playlists bleiben erhalten.`,
+    accept:'Auf ungehört setzen'});
+}
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve,milliseconds));
 const waitForPaint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 function setSmartPlannerButtonLoading(loading) {
@@ -500,21 +519,27 @@ function pinIcon(pinned) {
     ? `<svg class="pin-icon filled" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>`
     : `<svg class="pin-icon outline" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>`;
 }
-function ratingButtons(nr,current,compact=false) { return `<div class="rating-buttons ${compact?'compact':''}">${['minus','neutral','plus','super'].map((rating)=>`<button class="rating-${rating} ${current===rating?'active':''}" data-action="rate" data-nr="${nr}" data-rating="${rating}" aria-label="${RATING_LABELS[rating]}">${symbols[rating]}${compact?'':`<small>${RATING_LABELS[rating]}</small>`}</button>`).join('')}</div>`; }
+function ratingButtons(nr,current,compact=false) { if(episodeAvailability(getEpisode(nr))==='announced')return ''; return `<div class="rating-buttons ${compact?'compact':''}">${['minus','neutral','plus','super'].map((rating)=>`<button class="rating-${rating} ${current===rating?'active':''}" data-action="rate" data-nr="${nr}" data-rating="${rating}" data-visible-rating="${current||''}" ${actionEpoch()} aria-pressed="${current===rating}" aria-label="${RATING_LABELS[rating]}">${symbols[rating]}${compact?'':`<small>${RATING_LABELS[rating]}</small>`}</button>`).join('')}</div>`; }
 function miniRow(episode,queueControls=false) {
-  const status=statusOf(episode.nr); return `<article class="mini-row"><button class="mini-main" data-open-episode="${episode.nr}"><span class="episode-number">${episode.nr>=10000?'✦':episode.nr}</span><span><strong>${esc(episode.titel)}</strong><small>${metaLine(episode)}</small></span></button>${queueControls?`<div class="row-actions"><button data-action="queue-up" data-nr="${episode.nr}">↑</button><button data-action="queue-down" data-nr="${episode.nr}">↓</button><button data-action="queue-remove" data-nr="${episode.nr}">×</button></div>`:`<div class="status-dots">${status.rating?`<span class="rating-dot ${status.rating}">${symbols[status.rating]}</span>`:status.heard?'<span class="heard-dot">✓</span>':''}</div>`}</article>`;
+  const status=statusOf(episode.nr); return `<article class="mini-row ${queueControls?'fk-queue-row':''}"><button class="mini-main" data-open-episode="${episode.nr}"><span class="episode-number">${episode.nr>=10000?'✦':episode.nr}</span><span><strong>${esc(episode.titel)}</strong><small>${queueControls?esc([episode.durationMin?formatDuration(episode.durationMin):null,episode.year].filter(Boolean).join(' · ')||episodeCategoryLabel(episode)):metaLine(episode)}</small></span></button>${queueControls?`<div class="row-actions"><button data-action="queue-up" data-nr="${episode.nr}" aria-label="Nach oben verschieben">↑</button><button data-action="queue-down" data-nr="${episode.nr}" aria-label="Nach unten verschieben">↓</button><button data-action="queue-remove" data-nr="${episode.nr}" aria-label="Aus Warteschlange entfernen">×</button></div>`:`<div class="status-dots">${status.rating?`<span class="rating-dot ${status.rating}">${symbols[status.rating]}</span>`:status.heard?'<span class="heard-dot">✓</span>':''}</div>`}</article>`;
 }
 function compactCard(episode) {
   const status=statusOf(episode.nr),pinned=appState.user.pinned.includes(episode.nr);
-  return `<article class="episode-card compact-card"><button class="episode-card-main" data-open-episode="${episode.nr}"><span class="episode-number">${episode.nr>=10000?'✦':episode.nr}</span><span class="episode-card-copy"><strong>${esc(episode.titel)}</strong><small>${metaLine(episode)}</small></span></button><div class="compact-actions">${status.rating?`<span class="rating-pill ${status.rating}">${symbols[status.rating]}</span>`:status.heard?'<span class="heard-pill">✓</span>':''}<button data-action="pin" data-nr="${episode.nr}" class="icon-button pin-action ${pinned?'active':''}" aria-label="${pinned?'Anheftung lösen':'Folge anheften'}" title="${pinned?'Anheftung lösen':'Folge anheften'}">${pinIcon(pinned)}</button></div></article>`;
+  return `<article class="episode-card compact-card"><button class="episode-card-main" data-open-episode="${episode.nr}"><span class="episode-number">${episode.nr>=10000?'✦':episode.nr}</span><span class="episode-card-copy"><strong>${esc(episode.titel)}</strong><small>${metaLine(episode)}</small></span></button><div class="compact-actions">${status.rating?`<span class="rating-pill ${status.rating}">${symbols[status.rating]}</span>`:status.heard?'<span class="heard-pill">✓</span>':''}<button data-action="pin" data-nr="${episode.nr}" data-member="${pinned}" ${actionEpoch()} class="icon-button pin-action ${pinned?'active':''}" aria-label="${pinned?'Anheftung lösen':'Folge anheften'}" title="${pinned?'Anheftung lösen':'Folge anheften'}">${pinIcon(pinned)}</button></div></article>`;
 }
 function detailedCard(episode) {
   const status=statusOf(episode.nr),pinned=appState.user.pinned.includes(episode.nr),queued=appState.user.settings.queue.includes(episode.nr);
-  return `<article class="episode-card detailed-card"><button class="episode-card-header" data-open-episode="${episode.nr}"><span class="episode-number">${episode.nr>=10000?'✦':episode.nr}</span><span><strong>${esc(episode.titel)}</strong><small>${metaLine(episode)}</small></span><span class="chevron">›</span></button>${episode.beschreibung?`<p>${esc(episode.beschreibung.slice(0,230))}${episode.beschreibung.length>230?' …':''}</p>`:''}<div class="episode-tags">${tagChipsHtml(episode,4)}</div>${ratingButtons(episode.nr,status.rating,true)}<div class="episode-card-footer"><button data-action="heard" data-nr="${episode.nr}" class="text-icon-button ${status.heard?'active':''}">${status.heard?'✓ Gehört':'Als gehört markieren'}</button><button data-action="queue" data-nr="${episode.nr}" class="text-icon-button ${queued?'active':''}">${queued?'✓ Als Nächstes':'＋ Als Nächstes'}</button><button data-action="pin" data-nr="${episode.nr}" class="text-icon-button pin-action ${pinned?'active':''}">${pinIcon(pinned)}<span>${pinned?'Angeheftet':'Anheften'}</span></button></div></article>`;
+  return `<article class="episode-card detailed-card"><button class="episode-card-header" data-open-episode="${episode.nr}"><span class="episode-number">${episode.nr>=10000?'✦':episode.nr}</span><span><strong>${esc(episode.titel)}</strong><small>${metaLine(episode)}</small></span><span class="chevron">›</span></button>${displayEpisodeDescription(episode)?`<p>${esc(displayEpisodeDescription(episode).slice(0,230))}${displayEpisodeDescription(episode).length>230?' …':''}</p>`:''}<div class="episode-tags">${tagChipsHtml(episode,4)}</div>${ratingButtons(episode.nr,status.rating,true)}<div class="episode-card-footer"><button ${episodeAvailability(episode)==='announced'?'disabled aria-label="Noch nicht veröffentlicht"':''} data-action="heard" data-nr="${episode.nr}" ${hearingViewAttribute(episode.nr)} class="text-icon-button ${status.heard?'active':''}">${status.heard?'✓ Gehört':'Als gehört markieren'}</button><button data-action="queue" data-nr="${episode.nr}" data-member="${queued}" ${actionEpoch()} class="text-icon-button ${queued?'active':''}">${queued?'✓ Als Nächstes':'＋ Als Nächstes'}</button><button data-action="pin" data-nr="${episode.nr}" data-member="${pinned}" ${actionEpoch()} class="text-icon-button pin-action ${pinned?'active':''}">${pinIcon(pinned)}<span>${pinned?'Angeheftet':'Anheften'}</span></button></div></article>`;
 }
 function coverImageMarkup(episode,loading='lazy') {
   const url=coverCandidates(episode)[0];
   return url?`<img src="${esc(url)}" alt="Cover zu ${esc(episode.titel)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer" data-cover-image data-cover-nr="${episode.nr}"${episodeGroup(episode)==='archive'?' class="fk-archival-cover"':''}>`:'';
+}
+function markReleaseCoverReady(image){const row=image.closest('[data-upcoming-release]');if(row&&image.naturalWidth)row.classList.add('fk-release-ready');}
+function updateDetailGlow(image){
+  const hero=image.closest('.detail-cover-hero');if(!hero||!image.naturalWidth)return;
+  const url=image.currentSrc||image.src;
+  try{const parsed=new URL(url,location.href);if(!['http:','https:'].includes(parsed.protocol))return;hero.style.setProperty('--fk-art-glow','url('+JSON.stringify(parsed.href)+')');}catch{}
 }
 function markArchiveCoverLoaded(image) {
   if(!image.matches?.('img.fk-archival-cover')||!image.naturalWidth||!image.naturalHeight)return;
@@ -523,7 +548,7 @@ function markArchiveCoverLoaded(image) {
   image.style.setProperty('--fk-cover-preview-height',Math.round(image.naturalHeight*2)+'px');
 }
 async function recoverCover(image) {
-  image.classList.remove('is-loaded');
+  image.classList.remove('is-loaded','fk-cover-ready');
   const episode=getEpisode(Number(image.dataset.coverNr));
   if(!episode||!image.isConnected){image.classList.add('hidden');return;}
   const tried=new Set(JSON.parse(image.dataset.coverTried||'[]'));
@@ -538,11 +563,13 @@ async function recoverCover(image) {
     if(fallback&&!tried.has(fallback)){image.src=fallback;return;}
   }
   image.classList.add('hidden');
+  const upcoming=image.closest('[data-upcoming-release]');if(upcoming){upcoming.remove();if(!$('homeReleases').children.length)$('homeReleaseCard').classList.add('hidden');}
+  image.closest('.detail-cover-hero')?.style.removeProperty('--fk-art-glow');
 }
 function coverCard(episode) {
   const status=statusOf(episode.nr),statusHtml=status.rating?`<span class="rating-pill ${status.rating}">${symbols[status.rating]}</span>`:status.heard?'<span class="heard-pill">✓</span>':'';
   const cover=coverImageMarkup(episode);
-  return `<article class="cover-card"><button class="cover-card-main" data-open-episode="${episode.nr}"><span class="cover-art${episodeGroup(episode)==='archive'?' fk-archival-frame':''}"><span class="cover-placeholder ${episodeGroup(episode)==='archive'?'fk-archive-cover':''}"><b>${episodeGroup(episode)==='archive'?esc(episode.titel):episode.nr>=10000?'✦':episode.nr}</b><small>${episodeGroup(episode)==='archive'?esc(episodeCategoryLabel(episode)+' · '+(episode.year||'Archiv')):'Die drei ???'}</small></span>${cover}<span class="cover-status">${statusHtml}</span></span><span class="cover-card-copy"><small>${episodeTypeLabel(episode)}</small><strong>${esc(episode.titel)}</strong><span>${esc(episode.author||null)}</span></span></button></article>`;
+  return `<article class="cover-card"><button class="cover-card-main" data-open-episode="${episode.nr}"><span class="cover-art${episodeGroup(episode)==='archive'?' fk-archival-frame':''}${episode.nr===11310?' fk-event-poster-square':''}"><span class="cover-placeholder ${episodeGroup(episode)==='archive'?'fk-archive-cover':''}"><b>${episodeGroup(episode)==='archive'?esc(episode.titel):episode.nr>=10000?'✦':episode.nr}</b><small>${episodeGroup(episode)==='archive'?esc(episodeCategoryLabel(episode)+' · '+(episode.year||'Archiv')):'Die drei ???'}</small></span>${cover}<span class="cover-status">${statusHtml}</span></span><span class="cover-card-copy"><small>${episodeTypeLabel(episode)}</small><strong>${esc(episode.titel)}</strong><span>${esc(episode.author||null)}</span></span></button></article>`;
 }
 function episodeDeepLink(nr) {
   const url=new URL(location.href);
@@ -591,10 +618,10 @@ function detailCoverMarkup(episode) {
   const artwork=`<span aria-hidden="true" class="detail-cover-art${episodeGroup(episode)==='archive'?' fk-archival-frame':''}">${placeholder}${image}${episode.coverUrl?`<span class="detail-cover-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5"></circle><path d="m15 15 4.5 4.5"></path></svg></span>`:''}</span>`;
   const artworkControl=episode.coverUrl
     ?`<div class="detail-cover-button detail-cover-interactive">${artwork}<button class="detail-cover-control" data-cover-preview="${episode.nr}">Cover vergrößern</button></div>`
-    :`<div class="detail-cover-button is-placeholder">${artwork}<small>Noch kein Cover verfügbar</small></div>`;
+    :`<div class="detail-cover-button is-placeholder">${artwork}</div>`;
 
   const info=[
-    episode.author||'Autor unbekannt',
+    episode.author,
     episode.durationMin?formatDuration(episode.durationMin):null,
   ].filter(Boolean).map(esc).join(' · ');
 
@@ -833,6 +860,27 @@ function updateRecommendationIntro() {
     intro.textContent='Persönlich, verfügbar und noch ungehört.';
   }
 }
+let lastRandomCase=null,randomDrawPending=false,randomDrawToken=0;
+function drawRandomCase(){
+  if(randomDrawPending)return;
+  const candidates=appState.catalog.filter(recommendableEpisode);
+  const alternatives=candidates.filter(e=>e.nr!==lastRandomCase);
+  const pool=alternatives.length?alternatives:candidates;
+  if(!pool.length){toast('Keine verfügbare Hörspielfolge gefunden.','warning');return;}
+  const episode=pool[Math.floor(Math.random()*pool.length)];
+  const reduce=appState.user.settings.reducedMotion||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  lastRandomCase=episode.nr;
+  if(reduce){renderEpisodeDetail(episode.nr);return;}
+  randomDrawPending=true;const token=++randomDrawToken;
+  $('drawRandomCase').disabled=true;openDialog('randomCaseDialog');
+  setTimeout(()=>{
+    if(token!==randomDrawToken)return;
+    const show=$('randomCaseDialog').open;
+    randomDrawPending=false;$('drawRandomCase').disabled=false;
+    if(!show)return;
+    closeDialog('randomCaseDialog');renderEpisodeDetail(episode.nr);
+  },520);
+}
 function pickRecommendation() {
   const previousNr=appState.recommendationNr;
   const result=chooseRecommendation({
@@ -877,6 +925,7 @@ function pickRecommendation() {
   ].slice(-3);
   setRecommendationNotice('');
   renderRecommendation();
+  const card=$('recommendationCard');card.classList.remove('fk-recommendation-enter');void card.offsetWidth;card.classList.add('fk-recommendation-enter');
 }
 function renderRecommendation() {
   updateRecommendationIntro();
@@ -887,26 +936,32 @@ function renderRecommendation() {
   const modeChip=status.heard
     ?`<span>Zuletzt gehört: ${esc(formatRelativeDate(status.heardAt))}</span>`
     :'<span>Noch ungehört</span>';
-  $('recommendationCard').innerHTML=`<div class="recommendation-topline"><span class="match-level">${esc(match.level)}</span>${match.ratingCount<5?'':`<span>Passungsindex ${match.scoreValue}/100</span>`}</div><button class="recommendation-title" data-open-episode="${episode.nr}"><small>${episodeTypeLabel(episode)}</small><strong>${esc(episode.titel)}</strong></button><p class="recommendation-description">${esc(episode.beschreibung?.slice(0,260)||'Ein starker Vorschlag aus deinem Katalog.')}${episode.beschreibung?.length>260?' …':''}</p><div class="reason-chips">${modeChip}${match.reasons.map((reason)=>`<span>${esc(reason)}</span>`).join('')}</div><div class="profile-confidence">Profilstärke: <strong>${match.strength}</strong> · ${match.ratingCount} bewertet${match.ratingCount===1?'e Geschichte':'e Geschichten'}</div>${stream?`<a class="button primary full" href="${esc(stream.url)}" target="_blank" rel="noopener">▶ In ${esc(stream.label)} anhören</a>`:`<button class="button primary full" data-open-episode="${episode.nr}">Details öffnen</button>`}<div class="recommendation-secondary"><button data-open-episode="${episode.nr}" class="text-button">Details</button><button data-action="queue" data-nr="${episode.nr}" class="text-button">${appState.user.settings.queue.includes(episode.nr)?'Aus Warteschlange':'Als Nächstes'}</button><button data-action="snooze" data-nr="${episode.nr}" class="text-button">Heute nicht</button><button data-action="hide-recommendation" data-nr="${episode.nr}" class="text-button">Ausblenden</button></div>`;
+  $('recommendationCard').innerHTML=`<div class="recommendation-topline"><span class="match-level">${esc(match.level)}</span>${match.ratingCount<5?'':`<span>Passungsindex ${match.scoreValue}/100</span>`}</div>${match.ratingCount>=5?`<div class="fk-match-meter" role="meter" aria-label="Persönlicher Passungsindex, keine Wahrscheinlichkeit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${match.scoreValue}"><span style="width:${match.scoreValue}%"></span></div>`:'' }<button class="recommendation-title fk-recommendation-title" data-open-episode="${episode.nr}"><span class="fk-recommendation-art">${coverImageMarkup(episode)}<span aria-hidden="true">▤</span></span><span class="fk-recommendation-copy"><small>${episodeTypeLabel(episode)}</small><strong>${esc(episode.titel)}</strong></span></button>${displayEpisodeDescription(episode)?`<p class="recommendation-description">${esc(displayEpisodeDescription(episode).slice(0,260))}${displayEpisodeDescription(episode).length>260?' …':''}</p>`:''}<div class="reason-chips">${modeChip}${match.reasons.map((reason)=>`<span>${esc(reason)}</span>`).join('')}</div>${stream?`<a class="button primary full" href="${esc(stream.url)}" target="_blank" rel="noopener">▶ In ${esc(stream.label)} anhören</a>`:`<button class="button primary full" data-open-episode="${episode.nr}">Details öffnen</button>`}<div class="recommendation-secondary"><button data-open-episode="${episode.nr}" class="text-button">Details</button><button data-action="queue" data-nr="${episode.nr}" data-member="${appState.user.settings.queue.includes(episode.nr)}" ${actionEpoch()} class="text-button">${appState.user.settings.queue.includes(episode.nr)?'Aus Warteschlange':'Als Nächstes'}</button><button data-action="snooze" data-nr="${episode.nr}" class="text-button">Heute nicht</button><button data-action="hide-recommendation" data-nr="${episode.nr}" class="text-button">Ausblenden</button></div>`;
 }
 function backupDue() {
   const current=activityCount(),last=Number(appState.user.settings.lastBackupActivityCount)||0,newActivity=current-last,lastDate=appState.user.settings.lastBackupAt?new Date(appState.user.settings.lastBackupAt):null;
   const days=lastDate?Math.floor((Date.now()-lastDate.getTime())/86400000):Infinity; const dismissed=appState.user.settings.backupReminderDismissedAt&&Date.now()-new Date(appState.user.settings.backupReminderDismissedAt).getTime()<7*86400000;
   return !dismissed && current>10 && (newActivity>=25||days>=30);
 }
+function renderHomeReleases(){
+  const {latest,upcoming}=releaseHighlights(appState.catalog,e=>coverCandidates(e).length>0);
+  const rows=[[latest,'Zuletzt erschienen'],[upcoming,'Als Nächstes angekündigt']].filter(([e])=>e);
+  $('homeReleaseCard').classList.toggle('hidden',!rows.length);
+  $('homeReleases').innerHTML=rows.map(([e,label])=>`<button class="fk-release-row" ${e===upcoming?'data-upcoming-release':''} data-open-episode="${e.nr}"><span class="fk-release-art">${coverImageMarkup(e,e===upcoming?'eager':'lazy')}<b>${e.nr}</b></span><span class="fk-release-copy"><small>${esc(label)}</small><strong>${esc(e.titel)}</strong><small>Folge ${e.nr} · ${esc(formatDate(e.releaseDate))}</small></span><span aria-hidden="true">›</span></button>`).join('');
+}
 function renderHome() {
-  renderProfileProgress(); renderRecommendation();
+  renderProfileProgress(); renderRecommendation(); renderHomeReleases();
   const queue=appState.user.settings.queue.map(getEpisode).filter(Boolean); $('homeQueue').innerHTML=queue.length?queue.slice(0,4).map((episode)=>miniRow(episode)).join(''):'<p class="muted">Noch keine Folge vorgemerkt.</p>';
   const pinned=appState.user.pinned.map(getEpisode).filter(Boolean); $('homePinned').innerHTML=pinned.length?pinned.slice(0,5).map((episode)=>miniRow(episode)).join(''):'<p class="muted">Noch nichts angeheftet.</p>';
   const seen=new Set(),history=[]; for (const item of appState.user.history) if (!seen.has(item.nr)&&getEpisode(item.nr)) { seen.add(item.nr); history.push(getEpisode(item.nr)); }
-  $('homeHistory').innerHTML=history.length?history.slice(0,5).map((episode)=>miniRow(episode)).join(''):'<p class="muted">Noch kein Hörvorgang erfasst.</p>';
+  $('homeHistory').innerHTML=history.length?history.slice(0,5).map((episode)=>miniRow(episode)).join(''):(status.heard?'<p class="muted">Keine datierten Hörtermine gespeichert.</p>':'<p class="muted">Noch kein Hörvorgang erfasst.</p>');
   const due=backupDue(); $('backupReminder').classList.toggle('hidden',!due); if (due) $('backupReminderText').textContent=`Seit dem letzten Backup sind ${Math.max(0,activityCount()-(appState.user.settings.lastBackupActivityCount||0))} neue Aktivitäten gespeichert.`;
   scheduleArchiveAchievementCheck();
 }
 
 function filteredEpisodes() {
   const profile=buildTasteProfile(); let rows=appState.catalog.map((episode)=>({episode,search:Math.max(searchScore(episode,appState.search),relationSearchScore(episode,appState.search))})).filter((row)=>!appState.search||row.search>0);
-  rows=rows.filter(({episode})=>matchesEpisodeCollection(episode,{group:appState.groupFilter,collection:appState.collectionFilter,availability:appState.availabilityFilter})&&matchesEpisodeTags(episode,appState.tagFilters.episodes.tags,appState.tagFilters.episodes.mode,appState.tagFilters.episodes.includeSecondary)).filter(({episode})=>{ const status=statusOf(episode.nr); if (appState.filter==='unheard') return !status.heard; if (appState.filter==='heard') return status.heard; if (appState.filter==='rated') return Boolean(status.rating); if (RATING_ORDER.includes(appState.filter)) return status.rating===appState.filter; if (appState.filter==='notes') return Boolean(status.note?.trim()); if (appState.filter==='reheard') return (status.listenCount||0)>1; return true; }).filter(({episode})=>appState.authorFilter==='all'||episode.author===appState.authorFilter).filter(({episode})=>appState.eraFilter==='all'||episode.era===appState.eraFilter).filter(({episode})=>appState.yearFilter==='all'||String(episode.year)===appState.yearFilter);
+  rows=rows.filter(({episode})=>matchesEpisodeCollection(episode,{group:appState.groupFilter,collection:appState.collectionFilter,availability:appState.availabilityFilter})&&matchesEpisodeTags(episode,appState.tagFilters.episodes.tags,appState.tagFilters.episodes.mode,appState.tagFilters.episodes.includeSecondary)).filter(({episode})=>{ const status=statusOf(episode.nr); if (appState.filter==='unheard') return !status.heard; if (appState.filter==='heard') return status.heard; if (appState.filter==='rated') return Boolean(status.rating); if (RATING_ORDER.includes(appState.filter)) return status.rating===appState.filter; if (appState.filter==='notes') return Boolean(status.note?.trim()); if (appState.filter==='reheard') return (status.listenCount||0)>1; return true; }).filter(({episode})=>matchesAuthor(episode,appState.authorFilter)).filter(({episode})=>appState.eraFilter==='all'||episode.era===appState.eraFilter).filter(({episode})=>appState.yearFilter==='all'||String(episode.year)===appState.yearFilter);
   if(appState.search){const q=normalizeText(appState.search);const exactTitle=rows.filter(({episode})=>normalizeText(episode.titel)===q);const exactAuthor=rows.filter(({episode})=>normalizeText(episode.author)===q);if(exactTitle.length)rows=exactTitle;else if(exactAuthor.length)rows=exactAuthor;}
   rows.sort((a,b)=>{ if (appState.search&&b.search!==a.search) return b.search-a.search; switch(appState.sort){case'nr-desc':return b.episode.nr-a.episode.nr;case'title':return a.episode.titel.localeCompare(b.episode.titel,'de');case'author':return (a.episode.author||'').localeCompare(b.episode.author||'','de')||a.episode.nr-b.episode.nr;case'duration-asc':return (a.episode.durationMin||9999)-(b.episode.durationMin||9999);case'duration-desc':return (b.episode.durationMin||0)-(a.episode.durationMin||0);case'rocky-best':return (a.episode.rockyRanking??999)-(b.episode.rockyRanking??999);case'recommendation':return recommendationScore(b.episode,profile,{useDiversity:false}).total-recommendationScore(a.episode,profile,{useDiversity:false}).total;case'own':{const rank={super:4,plus:3,neutral:2,minus:1};return (rank[statusOf(b.episode.nr).rating]||0)-(rank[statusOf(a.episode.nr).rating]||0)||a.episode.nr-b.episode.nr;}default:return a.episode.nr-b.episode.nr;}}); return rows.map((row)=>row.episode);
 }
@@ -997,8 +1052,8 @@ function renderEpisodes() {
     $('loadMoreEpisodes').classList.add('hidden');
     renderActiveFilters(1);
     $('clearSearch').classList.remove('hidden');
-    $$('#statusFilters [data-filter]').forEach((button)=>button.classList.toggle('active',button.dataset.filter===appState.filter));
-    $$('[data-episode-view]').forEach((button)=>button.classList.toggle('active',button.dataset.episodeView===view));
+    $$('#statusFilters [data-filter]').forEach((button)=>{const active=button.dataset.filter===appState.filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+    $$('[data-episode-view]').forEach((button)=>{const active=button.dataset.episodeView===view;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
     return;
   }
   const episodes=filteredEpisodes(),visible=episodes.slice(0,appState.episodeRenderLimit);
@@ -1010,8 +1065,8 @@ function renderEpisodes() {
   updateLoadMoreEpisodesButton(episodes.length,visible.length);
   renderActiveFilters(episodes.length);
   $('clearSearch').classList.toggle('hidden',!appState.search);
-  $$('#statusFilters [data-filter]').forEach((button)=>button.classList.toggle('active',button.dataset.filter===appState.filter));
-  $$('[data-episode-view]').forEach((button)=>button.classList.toggle('active',button.dataset.episodeView===view));
+  $$('#statusFilters [data-filter]').forEach((button)=>{const active=button.dataset.filter===appState.filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+  $$('[data-episode-view]').forEach((button)=>{const active=button.dataset.episodeView===view;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
 }
 
 function renderRanking() {
@@ -1039,17 +1094,29 @@ function playlistCard(item,curated=false) {
   const playlist=curated?resolveCuratedPlaylist(item):getPlaylist(item.id);
   const stats=playlistStats(playlist.episodes);
   const id=curated?`curated:${item.id}`:item.id;
-  const open=`<button class="playlist-card" data-open-playlist="${esc(id)}"><span class="playlist-icon">${curated?item.icon:'☷'}</span><span><strong>${esc(curated?item.title:item.name)}</strong><p>${esc((curated?item.description:item.description)||'Eigene Playlist')}</p></span><small>${stats.heard}/${stats.total} gehört · ${stats.total?(stats.unknown?`Mindestens ${stats.duration?formatDuration(stats.duration):'0 Min.'}`:formatDuration(stats.duration)):'Leere Liste'}</small></button>`;
+  const previews=playlist.episodes.filter(e=>coverCandidates(e).length).slice(0,3);
+  const art=previews.length?`<span class="fk-collection-art" aria-hidden="true">${previews.map(e=>`<span>${coverImageMarkup(e)}<b>${e.nr>=10000?'✦':e.nr}</b></span>`).join('')}</span>`:'';
+  const open=`<button class="playlist-card" data-open-playlist="${esc(id)}">${art||`<span class="playlist-icon">${curated?item.icon:'☷'}</span>`}<span><strong>${esc(curated?item.title:item.name)}</strong><p>${esc((curated?item.description:item.description)||'Eigene Playlist')}</p></span><small>${stats.heard}/${stats.total} gehört · ${stats.total?(stats.unknown?`Mindestens ${stats.duration?formatDuration(stats.duration):'0 Min.'}`:formatDuration(stats.duration)):'Leere Liste'}</small></button>`;
   return curated?open:`<div class="fk-playlist-own">${open}<button class="fk-list-delete" type="button" data-action="delete-playlist" data-playlist-id="${esc(id)}" aria-label="Playlist ${esc(item.name)} löschen" title="Playlist löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div>`;
 }
+let queueView={items:[],epoch:0};
+let playlistCardViews=new Map(),playlistDetailView=null,playlistEditorView=null;
+function playlistActionView(playlist){
+  return {id:playlist.id,epoch:userWriteEpoch(),name:playlist.name,description:playlist.description,
+    items:playlist.episodeNrs?.slice()||playlist.episodes.map(episode=>episode.nr),
+    revision:playlist.episodeNrs?playlistRevision(playlist):null};
+}
 function renderPlaylists() {
-  const queue=appState.user.settings.queue.map(getEpisode).filter(Boolean);
+  queueView={items:appState.user.settings.queue.slice(),epoch:userWriteEpoch()};
+  playlistCardViews=new Map(appState.user.playlists.map(playlist=>[playlist.id,playlistActionView(playlist)]));
+  const queue=queueView.items.map(getEpisode).filter(Boolean);
   $('queueList').innerHTML=queue.length?queue.map((episode)=>miniRow(episode,true)).join(''):'<p class="muted">Noch keine Folge in „Als Nächstes“.</p>';
   const old=$('playlistGrid');
-  const isOpen={essentials:old.querySelector('#fkCuratedEssentials')?.open??true,themes:old.querySelector('#fkCuratedThemes')?.open??false};
+  const isOpen={essentials:old.querySelector('#fkCuratedEssentials')?.open??true,themes:old.querySelector('#fkCuratedThemes')?.open??false,personal:old.querySelector('#fkCuratedPersonal')?.open??true};
   const mine=appState.user.playlists.length?appState.user.playlists.map((item)=>playlistCard(item)).join(''):'<p class="muted fk-empty-list">Noch keine eigene Playlist. Erstelle eine über „Neue Playlist“.</p>';
-  const curated=(type)=>curatedPlaylists(type).map((item)=>playlistCard(item,true)).join('');
+  const curated=(type)=>curatedPlaylists(type).filter(item=>type!=='personal'||resolveCuratedPlaylist(item).episodes.length).map((item)=>playlistCard(item,true)).join('');
   old.innerHTML=`<section class="fk-collection"><h2>Deine Sammlung <small>${appState.user.playlists.length}</small></h2><div class="playlist-grid">${mine}</div></section>
+    <details id="fkCuratedPersonal" class="fk-curated" ${isOpen.personal?'open':''}><summary><span>Wiederentdecken<small>Aus deinem persönlichen Hörverlauf</small></span><span class="fk-chevron" aria-hidden="true">⌄</span></summary><div class="playlist-grid">${curated('personal')||'<p class="muted fk-empty-list">Hier erscheinen Fälle, die du mindestens 90 Tage nicht mehr gehört hast.</p>'}</div></details>
     <details id="fkCuratedEssentials" class="fk-curated" ${isOpen.essentials?'open':''}><summary><span>★ Essentials<small>Klassiker und wichtige Zusammenhänge</small></span><span class="fk-chevron" aria-hidden="true">⌄</span></summary><div class="playlist-grid">${curated('essentials')}</div></details>
     <details id="fkCuratedThemes" class="fk-curated" ${isOpen.themes?'open':''}><summary><span>Themen<small>Stimmungen, Figuren und besondere Folgen</small></span><span class="fk-chevron" aria-hidden="true">⌄</span></summary><div class="playlist-grid">${curated('themes')}</div></details>`;
 }
@@ -1090,6 +1157,7 @@ function renderPlaylistDetail(id) {
   const playlist=getPlaylist(id); if (!playlist) return;
   if(appState.currentPlaylistId!==id) appState.playlistSearch='';
   appState.currentPlaylistId=id;
+  playlistDetailView=playlistActionView(playlist);
 
   const stats=playlistStats(playlist.episodes);
   const personal=!String(id).startsWith('curated:')?id:null;
@@ -1102,11 +1170,11 @@ function renderPlaylistDetail(id) {
 }
 function startInlinePlaylistEdit(id,field) {
   if(!['name','description'].includes(field)) return;
-  const playlist=appState.user.playlists.find((entry)=>entry.id===id);
+  const shown=playlistDetailView?.id===id?playlistDetailView:null;
   const wrapper=field==='name'?$('playlistDialogTitle')?.querySelector('.fk-inline-heading'):$('playlistDialogBody')?.querySelector('.fk-inline-desc');
-  if(!playlist||!wrapper||wrapper.querySelector('form')) return;
+  if(!shown||!wrapper||wrapper.querySelector('form')) return;
   const previous=wrapper.innerHTML;
-  const original=String(playlist[field]||'');
+  const original=String(shown[field]||'');
   const form=document.createElement('form');
   form.className='fk-inline-form';
   const fieldEl=document.createElement(field==='name'?'input':'textarea');
@@ -1124,16 +1192,20 @@ function startInlinePlaylistEdit(id,field) {
     if(event.key==='Escape'){event.preventDefault();event.stopPropagation();abort();}
     if(event.key==='Enter'&&(field==='name'||event.ctrlKey||event.metaKey)){event.preventDefault();form.requestSubmit();}
   });
-  form.addEventListener('submit',(event)=>{
+  form.addEventListener('submit',async(event)=>{
     event.preventDefault();
     const value=fieldEl.value.trim();
     if(field==='name'){
       if(!value){toast('Bitte einen Playlist-Namen eingeben.','warning');fieldEl.focus();return;}
-      if(appState.user.playlists.some((other)=>other.id!==id&&normalizeText(other.name)===normalizeText(value))){toast('Eine Playlist mit diesem Namen existiert bereits.','warning');fieldEl.focus();return;}
     }
     const scroll=$('playlistDialogBody')?.scrollTop||0;
-    const updated=updatePlaylist(id,{[field]:value});
-    if(!updated){toast('Playlist nicht gefunden.','warning');return;}
+    try{
+      await commitPersonalAction(user=>{
+        if(field==='name'&&user.playlists.some(other=>other.id!==id&&normalizeText(other.name)===normalizeText(value)))
+          throw conflictError('Eine Playlist mit diesem Namen existiert bereits.');
+        return editPlaylistInUser(user,id,{[field]:value},shown);
+      },{expectedEpoch:shown.epoch,capture:false});
+    }catch(error){toast(error.message,'warning');return;}
     renderPlaylists();renderPlaylistDetail(id);
     if($('playlistDialogBody'))$('playlistDialogBody').scrollTop=scroll;
     toast(field==='name'?'Playlist umbenannt.':'Beschreibung gespeichert.');
@@ -1143,6 +1215,7 @@ function startInlinePlaylistEdit(id,field) {
 
 function openPlaylistEditor(id=null,seedNr=null) {
   const playlist=id?appState.user.playlists.find((item)=>item.id===id):null; $('playlistEditorTitle').textContent=playlist?'Playlist bearbeiten':'Playlist erstellen'; $('playlistEditorId').value=playlist?.id||''; $('playlistEditorSeedNr').value=seedNr||''; $('playlistName').value=playlist?.name||''; $('playlistDescription').value=playlist?.description||''; openDialog('playlistEditorDialog'); setTimeout(()=>$('playlistName').focus(),100);
+  playlistEditorView=playlist?playlistActionView(playlist):{epoch:userWriteEpoch()};
 }
 
 function smartPlaylistOptionsFromForm() {
@@ -1188,7 +1261,7 @@ async function createSmartPlaylistPreview(options=smartPlaylistOptionsFromForm()
   }
   appState.smartPlaylistHistory=proposalHistory;
   setSmartPlannerButtonLoading(!regenerate); renderSmartPlaylistLoading(regenerate); openDialog('smartPlaylistDialog');
-  const started=performance.now();
+  const started=performance.now(),epoch=userWriteEpoch();
   try {
     await waitForPaint();
     const result=generateSmartPlaylist(options,{recentProposals:proposalHistory});
@@ -1204,7 +1277,7 @@ async function createSmartPlaylistPreview(options=smartPlaylistOptionsFromForm()
       }
       return;
     }
-    appState.smartPlaylistOptions=options; appState.smartPlaylistDraft=result; if($('toast')?.dataset.type==='warning')hideToast(); renderSmartPlaylistPreview();
+    appState.smartPlaylistOptions=options; appState.smartPlaylistDraft={...result,epoch}; if($('toast')?.dataset.type==='warning')hideToast(); renderSmartPlaylistPreview();
     if (regenerate) {
       const count=Number(result.newEpisodes)||0;
       if (count>=result.episodes.length) toast('Komplett neuer Vorschlag.');
@@ -1549,7 +1622,7 @@ function updateProfileEditorPreview() {
 }
 let favoriteEditorBaseline=null;
 function openProfileEditor({returnTo='profile',firstOpen=false}={}) {
-  profileEditorReturn=returnTo; const settings=appState.user.settings,favorites=settings.profileFavoriteNrs||[];favoriteEditorBaseline={slots:[...favorites],name:settings.profileName||''};
+  profileEditorReturn=returnTo; const settings=appState.user.settings,favorites=settings.profileFavoriteNrs||[];favoriteEditorBaseline={slots:[...favorites],name:settings.profileName||'',epoch:userWriteEpoch()};
   $('profileEditorTitle').textContent=firstOpen?'Dein Profil einrichten':'Profil bearbeiten'; $('profileNameInput').value=settings.profileName||'';
   ['profileFavorite1','profileFavorite2','profileFavorite3'].forEach((id,index)=>{$(id).innerHTML=profileFavoriteOptions(favorites[index]||'');});
   for(const id of ['profileFavorite1','profileFavorite2','profileFavorite3']){const el=$(id);if(el.options.length===1){el.options[0].textContent='Markiere zuerst eine Folge als gehört';el.disabled=true;}else el.disabled=false;} $('profileEditorSkip').classList.toggle('hidden',!firstOpen); updateProfileEditorPreview(); openDialog('profileEditorDialog');
@@ -1582,9 +1655,74 @@ function tasteDetailsHtml(insights){
   if(!rows.length&&!insights.pairs.length)return '';
   return `<details class="fk-detail-disclosure fk-taste-profile"><summary><span>Dein Geschmacksprofil</span><small></small><b aria-hidden="true"></b></summary><div class="fk-disclosure-content">${rows.length?`<h4>Hörspielarten</h4>${rows.map(x=>`<div class="fk-taste-row"><span>${esc(x.label)}</span><strong>${Math.round(50+45*x.score)}/100</strong><small>${x.count} Bewertungen</small><div class="progress-track"><span style="width:${Math.round(50+45*x.score)}%"></span></div></div>`).join('')}`:' '}${insights.pairs.length?`<h4>Bevorzugte Themenkombinationen</h4><div class="chips">${insights.pairs.map(x=>`<span>${esc(x.label)}</span>`).join('')}</div>`:' '}<p class="muted">Aus Bewertungen berechnet; wenige Bewertungen werden vorsichtig gewichtet.</p></div></details>`;
 }
+let selectedAnnualYear=null;
+const annualMonthLabels=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+function annualDurationLabel(stats){
+  if(!stats.minutes)return stats.unknownDuration?'Unbekannt':'0 Min.';
+  return (stats.unknownDuration?'Mind. ':'')+formatDuration(stats.minutes);
+}
+function annualDataNote(stats){
+  return 'Aus gespeicherten Hörterminen; Laufzeit entspricht der Katalogdauer, nicht gemessener Wiedergabe.'+(stats.unknownDuration?' Bei '+stats.unknownDuration+' Hörvorgängen fehlt die Laufzeit.':'');
+}
+function annualYears(){
+  const now=new Date().getFullYear(),years=new Set([now]);
+  for(const entry of appState.user.history||[]){const d=new Date(entry.at),year=d.getFullYear();if(Number.isInteger(year)&&year>=1900&&year<=9999)years.add(year);}
+  return [...years].sort((a,b)=>b-a);
+}
+function renderAnnual(year=selectedAnnualYear??new Date().getFullYear()){
+  const years=annualYears();selectedAnnualYear=years.includes(Number(year))?Number(year):years[0];
+  const select=$('annualYear');
+  select.innerHTML=years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+  select.value=String(selectedAnnualYear);
+  const stats=annualListeningStats(appState.user,appState.catalog,selectedAnnualYear),max=Math.max(1,...stats.months);
+  $('annualContent').innerHTML=stats.listens?
+    '<section class="fk-annual-hero"><span class="eyebrow">Mein Hörjahr</span><strong>'+stats.year+'</strong><span>'+stats.listens+' erfasste Hörvorgänge</span></section>'+
+    '<div class="profile-stats fk-annual-stats"><div class="profile-stat"><strong>'+stats.distinct+'</strong><span>verschiedene Folgen</span></div><div class="profile-stat"><strong>'+stats.activeDays+'</strong><span>Hörtage</span></div><div class="profile-stat"><strong>'+esc(annualDurationLabel(stats))+'</strong><span>Kataloglaufzeit</span></div></div>'+
+    '<section class="insight-block fk-annual-months"><h3>Dein Hörjahr im Verlauf</h3><div class="fk-month-chart">'+stats.months.map((n,i)=>'<div aria-label="'+annualMonthLabels[i]+': '+n+' Hörvorgänge"><span>'+n+'</span><i style="--month-height:'+Math.round(n/max*100)+'%"></i><small>'+annualMonthLabels[i]+'</small></div>').join('')+'</div></section>'+
+    '<section class="insight-block"><h3>Am häufigsten gehört</h3><div class="mini-list">'+stats.top.map(item=>'<div class="fk-annual-top"><span><strong>'+esc(item.title)+'</strong><small>Folge '+item.nr+'</small></span><b>'+item.count+'×</b></div>').join('')+'</div></section>'+
+    '<p class="muted fk-annual-note">'+esc(annualDataNote(stats))+'</p><button class="button primary full" data-action="share-annual">Jahresrückblick als Bild teilen</button>':
+    '<div class="info-card">Für '+stats.year+' sind noch keine Hörtermine gespeichert.</div>';
+}
+function openAnnual(){renderAnnual();openDialog('annualDialog');}
+async function annualImageBlob(stats){
+  const canvas=document.createElement('canvas'),scale=2,width=1080,height=1370;
+  canvas.width=width*scale;canvas.height=height*scale;
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas nicht verfügbar');
+  ctx.scale(scale,scale);
+  const bg=ctx.createLinearGradient(0,0,width,height);bg.addColorStop(0,'#1b2c46');bg.addColorStop(1,'#0b111c');ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
+  const font='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  const draw=(s,x,y,size,weight=650,color='#eef3fc',max=920)=>{ctx.font=weight+' '+size+'px '+font;ctx.fillStyle=color;let text=String(s);if(ctx.measureText(text).width>max){while(text.length>1&&ctx.measureText(text+'…').width>max)text=text.slice(0,-1);text=text.trimEnd()+'…';}ctx.fillText(text,x,y);};
+  roundedRect(ctx,28,28,width-56,height-56,32,'rgba(0,0,0,0)','#425878');
+  draw('DIE FALLKARTEI',72,100,24,800,'#a9bfdc');
+  draw('Mein Hörjahr '+stats.year,72,177,62,850);
+  draw(stats.listens+' Hörvorgänge',72,241,40,800,'#a9d2ff');
+  const tiles=[[stats.distinct,'Verschiedene Folgen'],[stats.activeDays,'Hörtage'],[annualDurationLabel(stats),'Kataloglaufzeit']];
+  tiles.forEach(([value,label],i)=>{const x=72+i*318;roundedRect(ctx,x,286,300,120,20,'#1d2b40','#3c506f');draw(value,x+16,340,31,800,'#eef3fc',268);draw(label,x+16,380,19,600,'#b3c2d8',268);});
+  draw('HÖRVERLAUF',72,474,23,800,'#a9bfdc');
+  const max=Math.max(1,...stats.months);
+  stats.months.forEach((n,i)=>{const x=76+i*78,bottom=724,h=n?Math.max(3,Math.round(n/max*180)):0;roundedRect(ctx,x,bottom-180,58,180,9,'#26344a');if(h)roundedRect(ctx,x,bottom-h,58,h,Math.min(9,h/2),'#6ea7ef');ctx.textAlign='center';draw(n,x+29,bottom-h-12,20,700);draw(annualMonthLabels[i],x+29,754,18,650,'#b3c2d8');ctx.textAlign='left';});
+  draw('AM HÄUFIGSTEN GEHÖRT',72,832,23,800,'#a9bfdc');
+  stats.top.forEach((item,i)=>{const y=854+i*68;roundedRect(ctx,72,y,936,56,12,'#1d2b40');draw(item.title,92,y+36,23,700,'#eef3fc',770);ctx.textAlign='right';draw(item.count+'×',984,y+36,23,800,'#a9d2ff');ctx.textAlign='left';});
+  ctx.font='500 20px '+font;ctx.fillStyle='#b3c2d8';drawWrappedText(ctx,annualDataNote(stats),72,1234,936,26,3);
+  draw('Persönliche Statistik · lokal erfasst',72,1310,19,600,'#8ca2bd');
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Bild konnte nicht erstellt werden')),'image/png'));
+}
+async function shareAnnualImage(){
+  const stats=annualListeningStats(appState.user,appState.catalog,selectedAnnualYear??new Date().getFullYear());
+  if(!stats.listens)return;
+  try{
+    const blob=await annualImageBlob(stats),filename='fallkartei-hoerjahr-'+stats.year+'.png';
+    const file=typeof File==='function'?new File([blob],filename,{type:'image/png'}):null;
+    if(file&&navigator.share){
+      try{if(typeof navigator.canShare!=='function'||navigator.canShare({files:[file]})){await navigator.share({title:'Mein Hörjahr '+stats.year,files:[file]});return;}}
+      catch(error){if(error?.name==='AbortError')return;}
+    }
+    downloadBlob(blob,filename);toast('Jahresrückblick wurde gespeichert.');
+  }catch(error){console.error(error);toast('Jahresrückblick konnte nicht exportiert werden.','error');}
+}
 function renderProfile() {
   const data=profileSnapshot(),{profile,insights,heard,hours,ratings}=data;
-  $('profileContent').innerHTML=`${profileIdentityHtml(data)}<div class="profile-stats"><div class="profile-stat"><strong>${heard}</strong><span>Hauptreihe + Advent</span></div><div class="profile-stat"><strong>${ratings}</strong><span>bewertet</span></div><div class="profile-stat"><strong>${hours}</strong><span>Hörstunden</span></div></div>${archiveBadgeHtml(data)}${categoryProgressHtml()}${fourthQuestionMarkBannerHtml(data)}${archiveShareStyleHtml(data)}<p class="profile-summary">${esc(profileSummary(insights,profile.ratingCount))}</p><button class="profile-share-button ${data.archiveShareStyle==='gold'?'archive-gold':''}" data-action="share-profile"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg></span><span><strong>Statistik als Bild teilen</strong><small>Als Bild speichern oder teilen</small></span><b>›</b></button>${profileTasteSummary(data)}${profileRatingDistribution(data)}${profileFavoritesHtml(data)}${data.mostListened?`<section class="insight-block"><h3>Meistgehört</h3><div class="profile-favorite-list"><button data-open-episode="${data.mostListened.episode.nr}"><span class="fk-profile-favorite-thumb"><span>✦</span>${coverImageMarkup(data.mostListened.episode)}</span><div><strong>${esc(data.mostListened.episode.titel)}</strong><small>${episodeTypeLabel(data.mostListened.episode)} · ${data.mostListened.count} Hörvorgänge</small></div><b>›</b></button></div></section>`:''}${tasteDetailsHtml(insights)}${insights.negativeTags.length||insights.negativeAuthors.length?`<div class="insight-block"><h3>Passt eher nicht</h3><div class="chips">${[...insights.negativeTags,...insights.negativeAuthors].slice(0,6).map((item)=>`<span>${esc(item.label)}</span>`).join('')}</div></div>`:''}<div class="profile-actions"><div class="button-row"><button class="button primary" data-action="open-quick-rate">Schnell bewerten</button><button class="button secondary" data-action="open-my-ratings">Meine Bewertungen</button></div></div>`; openDialog('profileDialog');
+  $('profileContent').innerHTML=`${profileIdentityHtml(data)}<div class="profile-stats"><div class="profile-stat"><strong>${heard}</strong><span>Hauptreihe + Advent</span></div><div class="profile-stat"><strong>${ratings}</strong><span>bewertet</span></div><div class="profile-stat"><strong>${hours}</strong><span>Hörstunden</span></div></div>${archiveBadgeHtml(data)}${categoryProgressHtml()}${fourthQuestionMarkBannerHtml(data)}${archiveShareStyleHtml(data)}<p class="profile-summary">${esc(profileSummary(insights,profile.ratingCount))}</p><p class="profile-confidence">Profilstärke: <strong>${profile.ratingCount>=40?'Hoch':profile.ratingCount>=15?'Mittel':profile.ratingCount>=2?'Im Aufbau':'Noch allgemein'}</strong> · ${profile.ratingCount} bewertet${profile.ratingCount===1?'e Geschichte':'e Geschichten'}</p><button class="profile-share-button ${data.archiveShareStyle==='gold'?'archive-gold':''}" data-action="share-profile"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg></span><span><strong>Statistik als Bild teilen</strong><small>Als Bild speichern oder teilen</small></span><b>›</b></button><button class="profile-share-button fk-annual-entry" data-action="open-annual"><span class="share-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5v3m4-5v5m4-2v2"/></svg></span><span><strong>Jahresrückblick</strong><small>Dein Hörjahr in Zahlen</small></span><b>›</b></button>${profileTasteSummary(data)}${profileRatingDistribution(data)}${profileFavoritesHtml(data)}${data.mostListened?`<section class="insight-block"><h3>Meistgehört</h3><div class="profile-favorite-list"><button data-open-episode="${data.mostListened.episode.nr}"><span class="fk-profile-favorite-thumb"><span>✦</span>${coverImageMarkup(data.mostListened.episode)}</span><div><strong>${esc(data.mostListened.episode.titel)}</strong><small>${episodeTypeLabel(data.mostListened.episode)} · ${data.mostListened.count} Hörvorgänge</small></div><b>›</b></button></div></section>`:''}${tasteDetailsHtml(insights)}${insights.negativeTags.length||insights.negativeAuthors.length?`<div class="insight-block"><h3>Passt eher nicht</h3><div class="chips">${[...insights.negativeTags,...insights.negativeAuthors].slice(0,6).map((item)=>`<span>${esc(item.label)}</span>`).join('')}</div></div>`:''}<div class="profile-actions"><div class="button-row"><button class="button primary" data-action="open-quick-rate">Schnell bewerten</button><button class="button secondary" data-action="open-my-ratings">Meine Bewertungen</button></div></div>`; openDialog('profileDialog');
 }
 function openProfileEntry() { if(!appState.user.settings.profileSetupSeen){openProfileEditor({returnTo:'profile',firstOpen:true});return;} renderProfile(); }
 function detailNeighbors(nr) { const current=getEpisode(nr);const available=appState.catalog.filter(e=>current&&episodeGroup(e)===episodeGroup(current)); const index=available.findIndex((episode)=>episode.nr===Number(nr)); return {prev:available[index-1],next:available[index+1]}; }
@@ -1604,7 +1742,7 @@ function episodeKnowledgeHtml(episode,opened){
 function archiveFactsHtml(episode){
   const fields=[['Verfügbarkeit',AVAILABILITY_LABELS[episodeAvailability(episode)]],['Sprache',episode.language],['Verlag / Label',episode.publisher],['Medium',episode.medium],['Produktion',episode.production],['Sprecher der Lesung',episode.narrator],['Jahr',episode.year],['Laufzeit',episode.durationMin?formatDuration(episode.durationMin):'']];
   const info=episodeGroup(episode)==='archive'||episodeAvailability(episode)!=='streaming';
-  return info?`<section class="detail-section"><h3>${episodeGroup(episode)==='archive'?'Zur Ausgabe':'Verfügbarkeit'}</h3><div class="facts-grid">${fields.filter(([,v])=>v).map(([k,v])=>`<div class="fact"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}</div></section>`:'';
+  return info?`<section class="detail-section"><h3>${episodeGroup(episode)==='archive'?'Zur Ausgabe':'Verfügbarkeit'}</h3>${episodeAvailability(episode)==='announced'&&episode.formatNote?`<p class="muted fk-format-note">${esc(episode.formatNote)}</p>`:''}<div class="facts-grid">${fields.filter(([,v])=>v).map(([k,v])=>`<div class="fact"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}</div></section>`:'';
 }
 function otherStoryKnown(episode){
   return !statusOf(episode.nr).heard&&appState.catalog.some(e=>e.nr!==episode.nr&&storyKey(e)===storyKey(episode)&&(statusOf(e.nr).heard||statusOf(e.nr).rating));
@@ -1642,7 +1780,7 @@ function streamingSectionHtml(episode) {
     const external=(url,label)=>/^https?:\/\//i.test(url||'')?`<a class="button secondary full" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:'';
     return `<p class="muted">${esc(note)}</p><div class="fk-source-links">${external(episode.providerHub,status==='event'?'Veranstaltungsinfos':'Offizielle Anbieterauswahl')}${status==='streaming'?external(episode.searchProviderUrl,episode.searchProviderLabel||'Beim Anbieter suchen'):''}${external(episode.metadataSource,'Quelle / Ausgabe ansehen')}</div>`;
   }
-  const others=options.filter((entry)=>entry.id!==preferred?.id);
+  const others=appState.user.settings.preferredServiceOnly?[]:options.filter((entry)=>entry.id!==preferred?.id);
   return `<div class="streaming-primary">${preferred?`<a class="button primary full" href="${esc(preferred.url)}" target="_blank" rel="noopener">▶ Bei ${esc(preferred.label)} anhören</a>`:''}</div>${others.length?`<details class="provider-details"><summary><span>Weitere Anbieter</span><small>${others.length} verfügbar</small><b>＋</b></summary><div class="provider-grid">${others.map((entry)=>`<a href="${esc(entry.url)}" target="_blank" rel="noopener"><strong>${esc(entry.label)}</strong><span>Öffnen</span></a>`).join('')}</div></details>`:''}`;
 }
 function setupListenHistoryInteractions() {
@@ -1738,7 +1876,8 @@ function setupListenHistoryInteractions() {
 function noteConflictHtml(nr){
   const options=appState.user.settings.noteConflicts?.[nr]||[];
   if(options.length<2)return '';
-  return '<section class="note-conflict" aria-label="Konkurrierende Notizfassungen"><strong>Mehrere Notizfassungen vorhanden</strong><p>Diese Notiz wurde in mehreren Tabs geändert. Alle '+options.length+' Fassungen bleiben erhalten, bis du dich entscheidest.</p>'+options.map((text,index)=>'<div><p>'+esc(text||'(Leere Notiz)')+'</p><button class="button secondary" data-action="resolve-note-conflict" data-nr="'+Number(nr)+'" data-conflict-index="'+index+'">Fassung '+(index+1)+' übernehmen</button></div>').join('')+'</section>';
+  const revision=esc(noteConflictRevision(nr));
+  return '<section class="note-conflict" aria-label="Konkurrierende Notizfassungen" data-conflict-revision="'+revision+'"><strong>Mehrere Notizfassungen vorhanden</strong><p>Für diese Notiz liegen unterschiedliche Texte vor. Alle '+options.length+' Fassungen bleiben erhalten, bis du dich entscheidest.</p>'+options.map((text,index)=>'<div><p>'+esc(text||'(Leere Notiz)')+'</p><button class="button secondary" data-action="resolve-note-conflict" data-nr="'+Number(nr)+'" data-conflict-index="'+index+'" data-conflict-note="'+esc(JSON.stringify(text))+'" '+actionEpoch()+'>Fassung '+(index+1)+' übernehmen</button></div>').join('')+'</section>';
 }
 function renderEpisodeDetail(nr,{preserveScroll=false,fromHistory=false}={}) {
   const episode=getEpisode(nr);
@@ -1762,9 +1901,11 @@ function renderEpisodeDetail(nr,{preserveScroll=false,fromHistory=false}={}) {
   }
   appState.detailNr=episode.nr;
   const status=statusOf(episode.nr),pinned=appState.user.pinned.includes(episode.nr),queued=appState.user.settings.queue.includes(episode.nr),similar=similarEpisodes(episode),relationsHtml=relationSectionHtml(episode),listens=appState.user.history.filter((item)=>item.nr===episode.nr).sort((a,b)=>new Date(a.at)-new Date(b.at)),preferred=preferredStreaming(episode),neighbors=detailNeighbors(episode.nr);
+  detailHearingView=hearingView(episode.nr);
   $('episodeDialogTitle').innerHTML=`<span class="eyebrow">${episodeTypeLabel(episode)}</span><h2 id="episodeHeading">Folgendetails</h2>`;
-  $('episodeDialogBody').innerHTML=`${detailCoverMarkup(episode)}<section class="detail-hero">${otherStoryKnown(episode)?'<p class="muted fk-known-story">Geschichte bereits bekannt · diese Fassung noch nicht gehört.</p>':''}${episode.beschreibung?`<p>${esc(episode.beschreibung)}</p>`:'<p class="muted">Noch keine verifizierte Inhaltsangabe verfügbar.</p>'}${episode.formatNote?`<p class="muted fk-format-note">${esc(episode.formatNote)}</p>`:''}<div class="episode-tags">${tagChipsHtml(episode)}</div></section><section class="detail-section detail-section-primary status-section"><h3>Dein Status</h3>${ratingButtons(episode.nr,status.rating)}<div class="detail-action-grid"><button data-action="heard" data-nr="${episode.nr}" class="button secondary ${status.heard?'active':''}">${status.heard?'✓ Gehört':'Als gehört markieren'}</button><button data-action="queue" data-nr="${episode.nr}" class="button secondary ${queued?'active':''}">${queued?'✓ Als Nächstes':'＋ Als Nächstes'}</button><button data-action="pin" data-nr="${episode.nr}" class="button secondary pin-action ${pinned?'active':''}">${pinIcon(pinned)}<span>${pinned?'Angeheftet':'Anheften'}</span></button></div></section><div class="episode-link-action"><button data-action="share-episode-link" data-nr="${episode.nr}" class="text-button" aria-label="Direktlink zu ${esc(episode.titel)} teilen">↗ Folgenlink teilen</button></div><section class="detail-section detail-section-primary streaming-section"><h3>Hören & Verfügbarkeit</h3>${streamingSectionHtml(episode)}</section>${archiveFactsHtml(episode)}${relatedEditionHtml(episode)}${episodeKnowledgeHtml(episode,opened)}<section class="detail-section detail-section-secondary"><h3>Hörverlauf</h3>${listens.length?`<div class="listen-history">${listens.slice(-20).map((item,index)=>`<div class="listen-history-item" data-listen-row="${esc(item.id)}"><button class="listen-history-delete" data-action="delete-listen" data-listen-id="${esc(item.id)}" data-nr="${episode.nr}" aria-label="${Math.max(0,listens.length-20)+index+1}. Hörvorgang löschen">×</button><div class="listen-history-content"><span>${Math.max(0,listens.length-20)+index+1}. Hören</span><strong>${formatDate(item.at)}</strong></div></div>`).join('')}</div><small class="listen-history-hint">Zum Löschen einen Eintrag nach links wischen.</small>`:'<p class="muted">Noch kein Hörvorgang erfasst.</p>'}<button data-action="add-listen" data-nr="${episode.nr}" class="text-button">Weiteren Hörvorgang hinzufügen</button></section><section class="detail-section detail-section-secondary"><h3>Persönliche Notiz</h3><textarea id="episodeNote" rows="6" placeholder="Was möchtest du dir merken?">${esc(status.note||'')}</textarea><small id="noteSaveState" class="muted" role="status"></small><div id="noteConflictArea">${noteConflictHtml(episode.nr)}</div></section><section class="detail-section detail-section-secondary"><h3>Zu Playlists hinzufügen</h3><div class="playlist-check-list">${appState.user.playlists.length?appState.user.playlists.map((playlist)=>`<label><input type="checkbox" data-playlist-check="${esc(playlist.id)}" data-nr="${episode.nr}" ${playlist.episodeNrs.includes(episode.nr)?'checked':''}><span>${esc(playlist.name)}</span></label>`).join(''):'<p class="muted">Noch keine eigene Playlist vorhanden.</p>'}<button data-action="new-playlist-with" data-nr="${episode.nr}" class="text-button">＋ Neue Playlist mit dieser Folge</button></div></section>${relationsHtml}${similar.length?`<section class="detail-section detail-section-secondary"><h3>Ähnliche Folgen</h3><p class="detail-section-caption">Nach Inhalt, Geschmack und Metadaten – nicht zwingend Teil desselben Handlungsstrangs.</p><div class="mini-list">${similar.map((entry)=>miniRow(entry.episode)).join('')}</div></section>`:''}<div class="detail-nav"><button class="button secondary" data-action="detail-prev" ${neighbors.prev?'':'disabled'}>← Vorherige</button><button class="button secondary" data-action="detail-next" ${neighbors.next?'':'disabled'}>Nächste →</button></div>`;
-  $('episodeStickyActions').innerHTML=`${preferred?`<a href="${esc(preferred.url)}" target="_blank" rel="noopener" class="button primary">▶ Anhören</a>`:''}<button data-action="heard" data-nr="${episode.nr}" class="button sticky-tertiary">${status.heard?'✓ Gehört':'Gehört'}</button><button data-action="rate-focus" class="button secondary sticky-secondary">Bewerten</button>`;
+  $('episodeDialogBody').innerHTML=`${detailCoverMarkup(episode)}<section class="detail-hero">${otherStoryKnown(episode)?'<p class="muted fk-known-story">Geschichte bereits bekannt · diese Fassung noch nicht gehört.</p>':''}${displayEpisodeDescription(episode)?`<p>${esc(displayEpisodeDescription(episode))}</p>`:''}${episode.formatNote&&episodeAvailability(episode)!=='announced'?`<p class="muted fk-format-note">${esc(episode.formatNote)}</p>`:''}${tagChipsHtml(episode)?`<div class="episode-tags">${tagChipsHtml(episode)}</div>`:''}</section><section class="detail-section detail-section-primary status-section"><h3>Dein Status</h3>${ratingButtons(episode.nr,status.rating)}<div class="detail-action-grid"><button ${episodeAvailability(episode)==='announced'?'disabled aria-label="Noch nicht veröffentlicht"':''} data-action="heard" data-nr="${episode.nr}" class="button secondary ${status.heard?'active':''}">${status.heard?'✓ Gehört':'Als gehört markieren'}</button><button data-action="queue" data-nr="${episode.nr}" data-member="${queued}" ${actionEpoch()} class="button secondary ${queued?'active':''}">${queued?'✓ Als Nächstes':'＋ Als Nächstes'}</button><button data-action="pin" data-nr="${episode.nr}" data-member="${pinned}" ${actionEpoch()} class="button secondary pin-action ${pinned?'active':''}">${pinIcon(pinned)}<span>${pinned?'Angeheftet':'Anheften'}</span></button></div></section><div class="episode-link-action"><button data-action="share-episode-link" data-nr="${episode.nr}" class="text-button" aria-label="Direktlink zu ${esc(episode.titel)} teilen">↗ Folgenlink teilen</button></div>${episodeAvailability(episode)==='announced'&&!streamingOptions(episode).length?'':`<section class="detail-section detail-section-primary streaming-section"><h3>Hören & Verfügbarkeit</h3>${streamingSectionHtml(episode)}</section>`}${archiveFactsHtml(episode)}${relatedEditionHtml(episode)}${episodeKnowledgeHtml(episode,opened)}<section class="detail-section detail-section-secondary"><h3>Hörverlauf</h3>${listenTotals(appState.user,episode.nr).undated?`<p class="muted">${listenTotals(appState.user,episode.nr).undated} Hörvorgänge ohne gespeichertes Datum.</p>`:''}${listens.length?`<div class="listen-history">${listens.slice(-20).map((item,index)=>`<div class="listen-history-item" data-listen-row="${esc(item.id)}"><button class="listen-history-delete" data-action="delete-listen" data-listen-id="${esc(item.id)}" data-nr="${episode.nr}" aria-label="${Math.max(0,listens.length-20)+index+1}. Hörvorgang löschen">×</button><div class="listen-history-content"><span>${Math.max(0,listens.length-20)+index+1}. Hören</span><strong>${formatDate(item.at)}</strong></div></div>`).join('')}</div><small class="listen-history-hint">Zum Löschen einen Eintrag nach links wischen.</small>`:'<p class="muted">Noch kein Hörvorgang erfasst.</p>'}<button ${episodeAvailability(episode)==='announced'?'disabled':''} data-action="add-listen" data-nr="${episode.nr}" ${actionEpoch()} class="text-button">Weiteren Hörvorgang hinzufügen</button></section><section class="detail-section detail-section-secondary"><h3>Persönliche Notiz</h3><textarea id="episodeNote" ${actionEpoch()} rows="6" placeholder="Was möchtest du dir merken?">${esc(status.note||'')}</textarea><small id="noteSaveState" class="muted" role="status"></small><div id="noteConflictArea">${noteConflictHtml(episode.nr)}</div></section><section class="detail-section detail-section-secondary"><h3>Zu Playlists hinzufügen</h3><div class="playlist-check-list">${appState.user.playlists.length?appState.user.playlists.map((playlist)=>`<label><input type="checkbox" data-playlist-check="${esc(playlist.id)}" data-nr="${episode.nr}" ${actionEpoch()} ${playlist.episodeNrs.includes(episode.nr)?'checked':''}><span>${esc(playlist.name)}</span></label>`).join(''):'<p class="muted">Noch keine eigene Playlist vorhanden.</p>'}<button data-action="new-playlist-with" data-nr="${episode.nr}" class="text-button">＋ Neue Playlist mit dieser Folge</button></div></section>${relationsHtml}${similar.length?`<section class="detail-section detail-section-secondary"><h3>Ähnliche Folgen</h3><p class="detail-section-caption">Nach Inhalt, Geschmack und Metadaten – nicht zwingend Teil desselben Handlungsstrangs.</p><div class="mini-list">${similar.map((entry)=>miniRow(entry.episode)).join('')}</div></section>`:''}<div class="detail-nav"><button class="button secondary" data-action="detail-prev" ${neighbors.prev?'':'disabled'}>← Vorherige</button><button class="button secondary" data-action="detail-next" ${neighbors.next?'':'disabled'}>Nächste →</button></div>`;
+  $('episodeStickyActions').innerHTML=`${preferred?`<a href="${esc(preferred.url)}" target="_blank" rel="noopener" class="button primary">▶ Anhören</a>`:''}<button ${episodeAvailability(episode)==='announced'?'disabled aria-label="Noch nicht veröffentlicht"':''} data-action="heard" data-nr="${episode.nr}" class="button sticky-tertiary">${status.heard?'✓ Gehört':'Gehört'}</button><button ${episodeAvailability(episode)==='announced'?'disabled':''} data-action="rate-focus" class="button secondary sticky-secondary">Bewerten</button>`;
+  detailBody.querySelectorAll('.detail-cover-art img').forEach(image=>{if(image.complete&&image.naturalWidth)updateDetailGlow(image);});
   setupListenHistoryInteractions();
 
   const renderedBody=$('episodeDialogBody');
@@ -1787,15 +1928,16 @@ function quickRateCandidates() {
   return [...new Map([...heardUnrated,...popular].map((episode)=>[episode.nr,episode])).values()];
 }
 function openQuickRate() { appState.quickRateQueue=quickRateCandidates().slice(0,12); appState.quickRateIndex=0; appState.quickRateHistory=[]; renderQuickRate(); openDialog('quickRateDialog'); }
-function captureQuickRateStep(episode) {
-  const nr=episode.nr,hasState=Object.prototype.hasOwnProperty.call(appState.user.episodes,nr);
-  appState.quickRateHistory.push({nr,index:appState.quickRateIndex,hasState,status:hasState?cloneValue(appState.user.episodes[nr]):null,history:cloneValue(appState.user.history.filter((item)=>item.nr===nr))});
+function captureQuickRateStep(episode,change=null){
+  appState.quickRateHistory.push({nr:episode.nr,index:appState.quickRateIndex,change});
 }
-function restoreQuickRateStep() {
-  const step=appState.quickRateHistory.pop(); if (!step) return;
-  if (step.hasState) appState.user.episodes[step.nr]=step.status; else delete appState.user.episodes[step.nr];
-  appState.user.history=appState.user.history.filter((item)=>item.nr!==step.nr).concat(step.history).sort((a,b)=>new Date(b.at)-new Date(a.at));
-  appState.quickRateIndex=step.index; saveUser(); renderQuickRate(); renderHome(); renderRanking(); toast('Letzte Auswahl zurückgenommen.');
+async function restoreQuickRateStep(){
+  const step=appState.quickRateHistory.at(-1);if(!step)return;
+  try{
+    if(step.change)await undoUserChange(step.change.after,step.change.before,{epoch:step.change.epoch});
+    appState.quickRateHistory.pop();appState.quickRateIndex=step.index;
+    renderQuickRate();renderHome();renderRanking();toast('Letzte Auswahl zurückgenommen.');
+  }catch(error){await syncUser().catch(console.error);toast(error.message||'Rückgängig fehlgeschlagen.','warning');}
 }
 function renderQuickRate() {
   const total=appState.quickRateQueue.length,episode=appState.quickRateQueue[appState.quickRateIndex],count=profileRatingCount(),canGoBack=appState.quickRateHistory.length>0;
@@ -1808,12 +1950,35 @@ function renderQuickRate() {
     return;
   }
   const position=appState.quickRateIndex+1,progress=Math.min(100,position/total*100);
+  quickHearingView=hearingView(episode.nr);
   $('quickRateContent').innerHTML=`<div class="quick-rate-progress-copy"><span>Folge ${position} von ${total}</span><strong>${Math.round(progress)} %</strong></div><div class="quick-rate-progress" role="progressbar" aria-label="Fortschritt der Schnellbewertung" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${position}"><span style="width:${progress}%"></span></div><div class="quick-rate-card"><span class="episode-number">${episode.nr>=10000?'✦':episode.nr}</span><small>Folge ${episode.nr}</small><button class="quick-rate-title" data-open-episode="${episode.nr}" aria-label="Details zu ${esc(episode.titel)} öffnen"><h3>${esc(episode.titel)}</h3></button><p class="muted quick-rate-meta">${metaLine(episode)}</p><div class="quick-rate-actions">${['minus','neutral','plus','super'].map((rating)=>`<button class="${rating}" data-quick-rating="${rating}" aria-label="${RATING_LABELS[rating]}">${symbols[rating]}</button>`).join('')}</div><div class="quick-rate-navigation"><button class="button secondary" data-quick-action="back" ${canGoBack?'':'disabled'}>← Zurück</button><button class="button secondary" data-quick-action="unheard">Nicht gehört</button><button class="button ghost" data-quick-action="skip">Überspringen</button></div><p class="muted quick-rate-profile">${count} ${count===1?'Bewertung':'Bewertungen'} · Profil ${count>=18?'stark':count>=7?'mittel':'im Aufbau'}</p><small class="quick-rate-hint">Du kannst jede Bewertung später jederzeit ändern.</small></div>`;
 }
 function advanceQuickRate() { appState.quickRateIndex+=1; renderQuickRate(); }
+async function handleQuickRate(action){
+  if(action.dataset.quickAction==='back'){await restoreQuickRateStep();return;}
+  const episode=appState.quickRateQueue[appState.quickRateIndex];
+  if(!episode)return;
+  const view=quickHearingView;
+  try{
+    let change=null;
+    if(action.dataset.quickRating){
+      change=await setRating(episode.nr,action.dataset.quickRating,{capture:true,visible:null,expectedEpoch:view.epoch});
+    }else if(action.dataset.quickAction==='unheard'&&view.heard){
+      if(!await confirmHearingClear(view))return;
+      change=await setHeard(episode.nr,false,{expected:view.revision,expectedEpoch:view.epoch,capture:true});
+    }
+    captureQuickRateStep(episode,change);
+    if(action.dataset.quickRating&&profileRatingCount()%5===0)toast('Dein Geschmacksprofil wurde verbessert.');
+    advanceQuickRate();renderHome();renderRanking();
+  }catch(error){
+    await syncUser().catch(console.error);
+    renderQuickRate();
+    toast(error.message||'Die Auswahl konnte nicht gespeichert werden.','warning');
+  }
+}
 function renderFeedback() {
   const episode=getEpisode(appState.recommendationNr); if (!episode) return; const options=feedbackOptions(episode);
-  $('feedbackContent').innerHTML=`<p class="muted">Wähle, welcher Teil von „${esc(episode.titel)}“ künftig stärker oder schwächer gewichtet werden soll.</p><div class="feedback-options">${options.map((item)=>`<article class="feedback-option"><strong>${esc(item.label)}</strong><div><button class="button secondary" data-feedback-key="${esc(item.key)}" data-feedback-direction="-1">Weniger davon</button><button class="button secondary" data-feedback-key="${esc(item.key)}" data-feedback-direction="1">Mehr davon</button></div></article>`).join('')}</div>`; openDialog('feedbackDialog');
+  $('feedbackContent').innerHTML=`<p class="muted">Wähle, welcher Teil von „${esc(episode.titel)}“ künftig stärker oder schwächer gewichtet werden soll.</p><div class="feedback-options">${options.map((item)=>`<article class="feedback-option"><strong>${esc(item.label)}</strong><div><button class="button secondary" data-feedback-key="${esc(item.key)}" data-feedback-direction="-1" ${actionEpoch()}>Weniger davon</button><button class="button secondary" data-feedback-key="${esc(item.key)}" data-feedback-direction="1" ${actionEpoch()}>Mehr davon</button></div></article>`).join('')}</div>`; openDialog('feedbackDialog');
 }
 
 function backupStatusHtml() {
@@ -1842,15 +2007,27 @@ function diagnosticsText() {
   const status=navigator.serviceWorker?.controller?'aktiv':'nicht kontrolliert',covers=appState.catalog.filter((episode)=>episode.coverUrl).length,providers=appState.catalog.reduce((max,episode)=>Math.max(max,streamingOptions(episode).length),0);
   return [`App-Version: ${APP_VERSION}`,`Katalog: ${appState.catalog.length} Folgen`,`Cover verfügbar: ${covers}`,`Streamingdienste: bis zu ${providers}`,`Metadaten aktualisiert: ${formatRelativeDate(appState.metadataUpdatedAt)}`,`Rocky-Beach-Daten: ${appState.rockyUpdatedAt?formatRelativeDate(appState.rockyUpdatedAt):'lokaler Ersatzstand'}`,`Persönliche Zustände: ${Object.keys(appState.user.episodes).length}`,`Bewertungen: ${profileRatingCount()}`,`Playlists: ${appState.user.playlists.length}`,`Warteschlange: ${appState.user.settings.queue.length}`,`Service Worker: ${status}`,`IndexedDB: ${'indexedDB' in window?'verfügbar':'nicht verfügbar'}`].join('\n');
 }
+const appearanceMedia=window.matchMedia('(prefers-color-scheme: dark)');
+function applyAppearance(){
+  const choice=appState.user?.settings?.appearance||'dark';
+  const theme=choice==='system'?(appearanceMedia.matches?'dark':'light'):choice;
+  document.documentElement.dataset.theme=theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='light'?'#f4f5f8':'#08090c');
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content',theme);
+  $$('[data-appearance]').forEach(button=>{const active=button.dataset.appearance===choice;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+}
 function renderSettings() {
-  $('streamingServiceSelect').value=appState.user.settings.preferredService; $$('[data-episode-view]').forEach((button)=>button.classList.toggle('active',button.dataset.episodeView===appState.user.settings.episodeView));
+  applyAppearance();
+  document.documentElement.classList.toggle('fk-motion-reduced',appState.user.settings.reducedMotion);
+  $('reducedMotion').checked=appState.user.settings.reducedMotion;
+  $('streamingServiceSelect').value=appState.user.settings.preferredService; $('preferredServiceOnly').checked=appState.user.settings.preferredServiceOnly; $$('[data-episode-view]').forEach((button)=>{const active=button.dataset.episodeView===appState.user.settings.episodeView;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
   if($('backupStatusCard')) $('backupStatusCard').innerHTML=backupStatusHtml();
   if($('catalogStatusCard')) $('catalogStatusCard').innerHTML=catalogStatusHtml();
   $('diagnosticsCard').innerHTML=diagnosticsText().split('\n').map((line)=>{const [label,...rest]=line.split(': ');return`<div class="diagnostic"><span>${esc(label)}</span><strong>${esc(rest.join(': '))}</strong></div>`;}).join('');
   $('stopArchiveDebug').classList.toggle('hidden',!appState.debugArchivePreview);
 }
 function populateSelects() {
-  const authors=[...new Set(appState.catalog.map((episode)=>episode.author).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  const authors=[...new Set(appState.catalog.flatMap(authorNames))].sort((a,b)=>a.localeCompare(b,'de'));
   const eras=[...new Set(appState.catalog.map((episode)=>episode.era).filter(Boolean))];
   const years=[...new Set(appState.catalog.map((episode)=>episode.year).filter(Boolean))].sort((a,b)=>b-a);
   const authorOptions=authors.map((value)=>`<option>${esc(value)}</option>`).join('');
@@ -1880,7 +2057,9 @@ function populateSelects() {
   appState.yearFilter=years.map(String).includes(String(appState.yearFilter))?String(appState.yearFilter):'all'; $('yearFilter').value=appState.yearFilter;
   $('episodeSort').value=appState.sort;
 }
+let importView=null;
 function renderImportPreview(candidate) {
+  importView={expected:personalDataRevision(),expectedEpoch:userWriteEpoch()};
   appState.importCandidate=candidate; const preview=backupPreview(candidate); $('importPreview').innerHTML=`<p>Backup ${preview.exportedAt?`vom <strong>${formatDate(preview.exportedAt)}</strong>`:'ohne Datumsangabe'} · Version ${esc(preview.version)}</p><div class="import-summary"><div><strong>${preview.episodeStates}</strong><span>Folgenstände</span></div><div><strong>${preview.playlists}</strong><span>Playlists</span></div><div><strong>${preview.pinned}</strong><span>Anheftungen</span></div><div><strong>${preview.history}</strong><span>Verlaufseinträge</span></div></div><p class="muted">${preview.conflicts} Einträge unterscheiden sich vom aktuellen Stand.</p>${candidate.warnings?.length?`<p class="muted">Hinweise zur Sicherung: ${esc(candidate.warnings.join(' · '))}. Übernimm diese Daten nur, wenn du den Unterschied akzeptierst.</p>`:''}<div class="button-row"><button class="button primary" data-import-mode="merge">Zusammenführen</button><button class="button danger" data-import-mode="replace">Ersetzen</button></div><p class="muted">Beim Ersetzen wird vorher automatisch dein aktueller Stand heruntergeladen und lokal gesichert.${preview.episodeStates===0&&preview.history===0?' Diese Sicherung enthält keine Hörstände. Beim Ersetzen werden bestehende Hörstände aus dem aktuellen Profil entfernt.':''}</p>`; openDialog('importDialog');
 }
 function releaseVersionParts(version) {
@@ -1950,7 +2129,7 @@ function pageScroller(page=appState.page) {
 function scrollTabToTop(page,{smooth=false}={}) {
   const scroller=pageScroller(page);
   if(!scroller) return;
-  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const reduced=appState.user.settings.reducedMotion||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   scroller.scrollTo({
     top:0,
     left:0,
@@ -1994,26 +2173,67 @@ function refreshViews(detailNr=null) {
     renderEpisodeDetail(detailNr,{preserveScroll:true});
   }
 }
-async function toggleHeardAction(nr) {
-  const status=statusOf(nr);
-  if(!status.heard&&!availableEpisode(getEpisode(nr))){if(!await confirmAction({title:'Vor Veröffentlichung gehört?',text:'Markiere die Folge nur als gehört, wenn du bereits Vorabzugang hattest.',accept:'Vorab gehört'}))return;}
-  if (status.heard) {
-    const count=appState.user.history.filter(item=>item.nr===Number(nr)).length;const yes=await confirmAction({title:'Wieder auf ungehört setzen?',text:`${count===1?'Ein gespeicherter Hörtermin wird':`${count} gespeicherte Hörtermine werden`} entfernt.${status.rating?' Deine Bewertung wird ebenfalls entfernt.':''} Notiz und Playlists bleiben erhalten.`,accept:'Auf ungehört setzen'});
-    if (!yes) return;
-  }
-  const wasQueued=appState.user.settings.queue.includes(Number(nr));
-  const snapshot=cloneUserSnapshot(); const nextStatus=setHeard(nr,!status.heard);if(nextStatus.heard)window.dispatchEvent(new Event('fallkartei-first-activity'));
-  const message=nextStatus.heard
-    ? wasQueued?'Als gehört markiert und aus „Als Nächstes“ entfernt.':'Als gehört markiert.'
-    : 'Auf ungehört gesetzt.';
-  if(nextStatus.heard)toast(message);else reversibleUserAction(message,snapshot,{detailNr:nr}); refreshViews(nr);
+function pulseAction(nr,action,rating=null){
+  if(appState.user.settings.reducedMotion||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;
+  const scope=$('episodeDialog').open?$('episodeDialog'):pageScroller(appState.page);
+  if(!scope)return;
+  scope.querySelectorAll('[data-action][data-nr]').forEach(node=>{
+    if(Number(node.dataset.nr)!==Number(nr)||node.dataset.action!==action||(rating&&node.dataset.rating!==rating))return;
+    if(!node.getClientRects().length)return;
+    node.classList.add('fk-action-pulse');
+    node.addEventListener('animationend',()=>node.classList.remove('fk-action-pulse'),{once:true});
+  });
 }
-async function handleRating(nr,rating) {
+async function toggleHeardAction(nr,view) {
+  const heard=!view.heard;
+  if(heard&&!availableEpisode(getEpisode(nr))){if(!await confirmAction({title:'Vor Veröffentlichung gehört?',text:'Markiere die Folge nur als gehört, wenn du bereits Vorabzugang hattest.',accept:'Vorab gehört'}))return;}
+  if(!heard&&!await confirmHearingClear(view))return;
+  const wasQueued=appState.user.settings.queue.includes(Number(nr));
+  try{
+    const change=await setHeard(nr,heard,{expected:view.revision,expectedEpoch:view.epoch,capture:true}),nextStatus=change.status;
+    if(nextStatus.heard)window.dispatchEvent(new Event('fallkartei-first-activity'));
+    const message=nextStatus.heard?(wasQueued?'Als gehört markiert und aus „Als Nächstes“ entfernt.':'Als gehört markiert.'):'Auf ungehört gesetzt.';
+    if(nextStatus.heard)toast(message);else reversibleUserAction(message,change.before,{detailNr:nr,committedAfter:change.after,epoch:change.epoch});
+    refreshViews(nr);pulseAction(nr,'heard');
+  }catch(error){await syncUser().catch(console.error);refreshViews(nr);toast(error.message||'Hörstatus konnte nicht gespeichert werden.','warning');}
+}
+async function handleRating(nr,rating,visible,expectedEpoch) {
   if(!availableEpisode(getEpisode(nr))&&!statusOf(nr).heard){if(!await confirmAction({title:'Vor Veröffentlichung gehört?',text:'Diese Folge ist noch nicht regulär erschienen. Falls du sie bereits vorab gehört hast, kannst du sie trotzdem bewerten.',accept:'Vorab gehört'}))return;}
   const wasQueued=appState.user.settings.queue.includes(Number(nr));
-  const status=setRating(nr,rating);if(status.heard)window.dispatchEvent(new Event('fallkartei-first-activity'));
-  const message=status.rating?`${RATING_LABELS[status.rating]} gespeichert.`:'Bewertung entfernt.';
-  refreshViews(nr);try{await flushUser();toast(wasQueued&&status.heard?`${message} Aus „Als Nächstes“ entfernt.`:message);}catch(error){console.error(error);}
+  try{
+    const status=await setRating(nr,rating,{visible,expectedEpoch});
+    if(status.heard)window.dispatchEvent(new Event('fallkartei-first-activity'));
+    const message=status.rating?`${RATING_LABELS[status.rating]} gespeichert.`:'Bewertung entfernt.';
+    refreshViews(nr);pulseAction(nr,'rate',rating);
+    toast(wasQueued&&status.heard?`${message} Aus „Als Nächstes“ entfernt.`:message);
+  }catch(error){await syncUser().catch(console.error);refreshViews(nr);toast(error.message||'Bewertung konnte nicht gespeichert werden.','warning');}
+}
+async function changeVisibleList(mutate,{epoch,detailNr=null,playlistId=null,message,undo=false}){
+  try{
+    const change=await commitPersonalAction(mutate,{capture:undo,expectedEpoch:epoch});
+    refreshViews(detailNr);
+    if(playlistId&&$('playlistDialog').open)renderPlaylistDetail(playlistId);
+    if(change.result&&undo)reversibleUserAction(message,change.before,{detailNr,playlistId,committedAfter:change.after,epoch:change.epoch});
+    else if(change.result&&message)toast(message);
+    return change;
+  }catch(error){
+    await syncUser().catch(console.error);
+    refreshViews(detailNr);
+    if(playlistId&&$('playlistDialog').open){
+      if(getPlaylist(playlistId))renderPlaylistDetail(playlistId);
+      else closeDialog('playlistDialog');
+    }
+    toast(error.message||'Die Änderung wurde nicht gespeichert.','warning');
+    return null;
+  }
+}
+function changePlaylistMember(id,nr,include,{epoch,detailNr=null,playlistId=null}){
+  return changeVisibleList(user=>{
+    const playlist=requirePlaylist(user,id);
+    if(!setListMembership(playlist.episodeNrs,nr,include))return false;
+    playlist.updatedAt=nowIso();
+    return true;
+  },{epoch,detailNr,playlistId,message:include?'Zur Playlist hinzugefügt.':'Aus Playlist entfernt.',undo:!include});
 }
 async function sharePlaylist(id) {
   const playlist=getPlaylist(id); if (!playlist) return; const text=[playlist.name||playlist.title,...playlist.episodes.map((episode)=>`${episode.nr}. ${episode.titel}`)].join('\n');
@@ -2032,39 +2252,68 @@ function bindDelegatedEvents() {
     const tagControl=event.target.closest('[data-tag-context]');if(tagControl){const context=tagControl.dataset.tagContext,state=appState.tagFilters[context];if(state){const tag=tagControl.dataset.filterTag;if(tag)state.tags=state.tags.includes(tag)?state.tags.filter(t=>t!==tag):[...state.tags,tag];if(tagControl.dataset.tagMode)state.mode=tagControl.dataset.tagMode;if(tagControl.dataset.tagSecondary)state.includeSecondary=!state.includeSecondary;if(tagControl.dataset.tagReset)appState.tagFilters[context]=normalizeTagFilter();updateTagContext(context);}return;}
     const tagClear=event.target.closest('[data-clear-tag]');if(tagClear){appState.tagFilters.episodes.tags=appState.tagFilters.episodes.tags.filter(t=>t!==tagClear.dataset.clearTag);updateTagContext('episodes');return;}
     const clear=event.target.closest('[data-clear-filter]');if(clear){const key=clear.dataset.clearFilter;if(key==='all'||key==='group'){appState.groupFilter='central';appState.collectionFilter='all';}if(key==='all'||key==='availability')appState.availabilityFilter='all';if(key==='all')appState.tagFilters.episodes=normalizeTagFilter();if(key==='all'||key==='filter')appState.filter='all';if(key==='all'||key==='collection')appState.collectionFilter='all';if(key==='all'||key==='author')appState.authorFilter='all';if(key==='all'||key==='era')appState.eraFilter='all';if(key==='all'||key==='year')appState.yearFilter='all';if(key==='all'||key==='search'){appState.search='';$('episodeSearch').value='';}appState.episodeRenderLimit=40;populateSelects();persistFilters();renderEpisodes();return;}
-    const quickRating=event.target.closest('[data-quick-rating]'); if(quickRating){const episode=appState.quickRateQueue[appState.quickRateIndex];if(episode){captureQuickRateStep(episode);setRating(episode.nr,quickRating.dataset.quickRating);if(profileRatingCount()%5===0)toast('Dein Geschmacksprofil wurde verbessert.');advanceQuickRate();renderHome();renderRanking();}return;}
-    const quickAction=event.target.closest('[data-quick-action]'); if(quickAction){if(quickAction.dataset.quickAction==='back'){restoreQuickRateStep();return;}const episode=appState.quickRateQueue[appState.quickRateIndex];if(!episode)return;captureQuickRateStep(episode);if(quickAction.dataset.quickAction==='unheard'&&statusOf(episode.nr).heard)setHeard(episode.nr,false);advanceQuickRate();renderHome();renderRanking();return;}
-    const feedback=event.target.closest('[data-feedback-key]'); if(feedback){adjustFeatureFeedback(feedback.dataset.feedbackKey,Number(feedback.dataset.feedbackDirection));closeDialog('feedbackDialog');pickRecommendation();toast('Deine Präferenz wurde gespeichert.');return;}
-    const importButton=event.target.closest('[data-import-mode]'); if(importButton){const mode=importButton.dataset.importMode;try{if(mode==='replace')await exportBackup({forceDownload:true});await applyImport(appState.importCandidate,mode);}catch(error){toast(error?.message||'Import abgebrochen. Dein bisheriger Stand bleibt erhalten.','error');return;}closeDialog('importDialog');setStoredFilters();populateSelects();renderAll();toast(mode==='replace'?'Backup ersetzt aktuellen Stand.':'Backup wurde zusammengeführt.');return;}
+    const quickAction=event.target.closest('[data-quick-rating],[data-quick-action]');
+    if(quickAction){await handleQuickRate(quickAction);return;}
+    const feedback=event.target.closest('[data-feedback-key]');
+    if(feedback){
+      try{
+        await commitPersonalAction(user=>adjustFeatureFeedbackInUser(user,feedback.dataset.feedbackKey,Number(feedback.dataset.feedbackDirection)),
+          {capture:false,expectedEpoch:renderedEpoch(feedback)});
+        closeDialog('feedbackDialog');pickRecommendation();toast('Deine Präferenz wurde gespeichert.');
+      }catch(error){toast(error.message||'Die Präferenz wurde nicht gespeichert.','warning');}
+      return;
+    }
+    const importButton=event.target.closest('[data-import-mode]');
+    if(importButton){
+      const mode=importButton.dataset.importMode,candidate=appState.importCandidate,shown=importView;
+      try{
+        if(mode==='replace')await exportBackup({forceDownload:true});
+        await applyImport(candidate,mode,shown);
+      }catch(error){
+        if(error.name==='ConflictError'&&shown.expectedEpoch===userWriteEpoch()){
+          await syncUser().catch(console.error);
+          renderImportPreview(candidate);
+        }
+        toast(error.message||'Import abgebrochen. Dein bisheriger Stand bleibt erhalten.','error');return;
+      }
+      closeDialog('importDialog');setStoredFilters();populateSelects();renderAll();toast(mode==='replace'?'Backup ersetzt aktuellen Stand.':'Backup wurde zusammengeführt.');return;
+    }
     const tutorialProfileSave=event.target.closest('[data-tutorial-profile-save]');if(tutorialProfileSave){appState.user.settings.profileName=cleanProfileName($('tutorialProfileName')?.value);appState.user.settings.profileSetupSeen=true;saveUser();renderTutorial(1);return;}
     if(event.target.closest('[data-tutorial-profile-skip]')){appState.user.settings.profileSetupSeen=true;saveUser();renderTutorial(1);return;}
     const tutorialNext=event.target.closest('[data-tutorial-next]'); if(tutorialNext){const step=Number(tutorialNext.dataset.tutorialNext);if(step>=3){appState.user.settings.tutorialCompleted=true;saveUser();closeDialog('tutorialDialog');}else renderTutorial(step+1);return;}
     if(event.target.closest('[data-tutorial-skip]')){appState.user.settings.tutorialCompleted=true;saveUser();closeDialog('tutorialDialog');return;}
     const action=event.target.closest('[data-action]'); if(!action)return; const nr=Number(action.dataset.nr);
+    if(['rate','heard','add-listen'].includes(action.dataset.action)&&episodeAvailability(getEpisode(nr))==='announced'){return;}
     switch(action.dataset.action){
-      case'rate':handleRating(nr,action.dataset.rating);break;
-      case'heard':await toggleHeardAction(nr);break;
-      case'resolve-note-conflict':{const option=appState.user.settings.noteConflicts?.[nr]?.[Number(action.dataset.conflictIndex)];if(typeof option!=='string')break;const revision=noteConflictRevision(nr);if(!await confirmAction({title:'Notizfassung übernehmen?',text:'Die gewählte Fassung wird als deine Notiz gespeichert. Andere Konfliktfassungen werden entfernt.',accept:'Übernehmen'}))break;try{await resolveNoteConflict(nr,option,revision);renderEpisodeDetail(nr,{preserveScroll:true});toast('Notizfassung übernommen.');}catch(error){await syncUser().catch(console.error);renderEpisodeDetail(nr,{preserveScroll:true});toast(error.message||'Die Notiz konnte nicht übernommen werden.','warning');}break;}
-      case'add-listen':addListen(nr);toast('Weiterer Hörvorgang hinzugefügt.');refreshViews(nr);break;
+      case'rate':await handleRating(nr,action.dataset.rating,action.dataset.visibleRating||null,renderedEpoch(action));break;
+      case'heard':await toggleHeardAction(nr,renderedHearingView(action));break;
+      case'resolve-note-conflict':{
+        const {conflictNote}=action.dataset,conflictRevision=action.closest(".note-conflict")?.dataset.conflictRevision,epoch=renderedEpoch(action);
+        if(!await confirmAction({title:'Notizfassung übernehmen?',text:'Die gewählte Fassung wird als deine Notiz gespeichert. Andere Konfliktfassungen werden entfernt.',accept:'Übernehmen'}))break;
+        try{await resolveNoteConflict(nr,JSON.parse(conflictNote),conflictRevision,{expectedEpoch:epoch});renderEpisodeDetail(nr,{preserveScroll:true});toast('Notizfassung übernommen.');}
+        catch(error){await syncUser().catch(console.error);renderEpisodeDetail(nr,{preserveScroll:true});toast(error.message||'Die Notiz konnte nicht übernommen werden.','warning');}
+        break;
+      }
+      case'add-listen':try{await addListen(nr,{expectedEpoch:renderedEpoch(action)});toast('Weiterer Hörvorgang hinzugefügt.');refreshViews(nr);}catch(error){await syncUser().catch(console.error);refreshViews(nr);toast(error.message||'Hörvorgang konnte nicht gespeichert werden.','warning');}break;
       case'share-episode-link':await shareEpisodeLink(nr);break;
       case'delete-listen':{
         const listenId=action.dataset.listenId;
-        const count=appState.user.history.filter((item)=>item.nr===nr).length;
-        const last=count<=1;
+        const view=renderedHearingView(action),{total,dated,undated}=view;
+        const last=total===1;
         const yes=await confirmAction({
           title:'Hörvorgang löschen?',
           text:last
-            ?'Das ist der einzige Hörvorgang. Die Folge wird dadurch auf ungehört gesetzt und eine vorhandene Bewertung entfernt. Notiz und Playlists bleiben erhalten.'
-            :'Nur dieser einzelne Verlaufseintrag wird entfernt. Die übrigen Hörvorgänge bleiben erhalten.',
+            ?'Das ist der einzige Hörvorgang (1 datierter Termin). Die Folge wird auf ungehört gesetzt und eine vorhandene Bewertung entfernt. Notiz und Playlists bleiben erhalten.'
+            :`Von insgesamt ${total} Hörvorgängen sind ${dated} datiert und ${undated} ohne Datum. Nur dieser datierte Termin wird gelöscht. ${total-1} Hörvorgänge, Hörstatus und Bewertung bleiben erhalten.`,
           accept:'Hörvorgang löschen'
         });
         if(!yes) break;
-        const snapshot=cloneUserSnapshot();
-        const result=removeListen(listenId);
-        if(result) {
+        try{
+          const result=await removeListen(listenId,{expectedLast:last,expected:view.revision,expectedEpoch:view.epoch});
           refreshViews(nr);
-          reversibleUserAction(last?'Hörvorgang entfernt und Folge auf ungehört gesetzt.':'Hörvorgang entfernt.',snapshot,{detailNr:nr});
-        }
+          if(result)reversibleUserAction(result.remaining===0?'Hörvorgang entfernt und Folge auf ungehört gesetzt.':'Hörvorgang entfernt.',result.before,{detailNr:nr,removal:result});
+          else toast('Dieser Hörtermin wurde bereits entfernt.','warning');
+        }catch(error){await syncUser().catch(console.error);refreshViews(nr);toast(error.message||'Der Hörtermin konnte nicht gelöscht werden.','warning');}
         break;
       }
       case'clear-playlist-search':
@@ -2072,23 +2321,25 @@ function bindDelegatedEvents() {
         if($('playlistEpisodeSearch')) $('playlistEpisodeSearch').value='';
         renderPlaylistSearchResults(action.dataset.playlistId||appState.currentPlaylistId);
         break;
-      case'pin':{
-        const removing=appState.user.pinned.includes(nr),snapshot=removing?cloneUserSnapshot():null;
-        const added=togglePinned(nr); refreshViews(nr);
-        if(removing) reversibleUserAction('Anheftung entfernt.',snapshot,{detailNr:nr}); else toast(added?'Folge angeheftet.':'Anheftung entfernt.');
-        break;
-      }
+      case'pin':
       case'queue':{
-        const removing=appState.user.settings.queue.includes(nr),snapshot=removing?cloneUserSnapshot():null;
-        const added=toggleQueue(nr); refreshViews(nr);
-        if(removing) reversibleUserAction('Aus „Als Nächstes“ entfernt.',snapshot,{detailNr:nr}); else toast(added?'Zur Warteschlange hinzugefügt.':'Aus der Warteschlange entfernt.');
+        const pin=action.dataset.action==='pin',include=action.dataset.member==='false';
+        const message=pin?(include?'Folge angeheftet.':'Anheftung entfernt.'):(include?'Zur Warteschlange hinzugefügt.':'Aus „Als Nächstes“ entfernt.');
+        const change=await changeVisibleList(user=>setListMembership(pin?user.pinned:user.settings.queue,nr,include,{prepend:pin}),
+          {epoch:renderedEpoch(action),detailNr:nr,message,undo:!include});
+        if(change?.result)pulseAction(nr,action.dataset.action);
         break;
       }
-      case'queue-up':moveQueueItem(nr,-1);renderPlaylists();renderHome();break;
-      case'queue-down':moveQueueItem(nr,1);renderPlaylists();renderHome();break;
+      case'queue-up':
+      case'queue-down':{
+        const shown=queueView,direction=action.dataset.action==='queue-up'?-1:1;
+        await changeVisibleList(user=>moveListMember(user.settings.queue,nr,direction,shown.items),{epoch:shown.epoch});
+        break;
+      }
       case'queue-remove':{
-        const snapshot=cloneUserSnapshot(); removeFromQueue(nr); renderPlaylists(); renderHome();
-        reversibleUserAction('Aus „Als Nächstes“ entfernt.',snapshot); break;
+        await changeVisibleList(user=>setListMembership(user.settings.queue,nr,false),
+          {epoch:queueView.epoch,message:'Aus „Als Nächstes“ entfernt.',undo:true});
+        break;
       }
       case'snooze':snoozeRecommendation(nr);appState.recommendationNr=null;renderHome();toast('Die Folge wird sieben Tage nicht empfohlen.');break;case'hide-recommendation':hideRecommendation(nr);appState.recommendationNr=null;renderHome();toast('Die Folge wurde ausgeblendet.');break;
       case'archive-badge':{
@@ -2127,22 +2378,75 @@ function bindDelegatedEvents() {
         toast(style==='gold'?'Archivgold-Hintergrund aktiviert.':'Normaler Hintergrund aktiviert.');
         break;
       }
-      case'share-profile':await shareProfileImage();break;case'edit-profile':closeDialog('profileDialog');openProfileEditor({returnTo:'profile'});break;case'open-quick-rate':closeDialog('profileDialog');openQuickRate();break;case'open-my-ratings':appState.ranking='mine';renderRanking();closeDialog('profileDialog');navigate('ranking',{restore:false});break;case'rate-focus':$('episodeDialogBody').querySelector('.rating-buttons')?.scrollIntoView({behavior:'smooth',block:'center'});break;case'new-playlist-with':openPlaylistEditor(null,nr);break;
-      case'queue-playlist':{const playlist=getPlaylist(action.dataset.playlistId);if(playlist){addManyToQueue(playlist.episodes.map((episode)=>episode.nr));renderPlaylists();renderHome();toast(`${playlist.episodes.length} Folgen vorgemerkt.`);}break;}
-      case'share-playlist':await sharePlaylist(action.dataset.playlistId);break;case'playlist-up':movePlaylistEpisode(action.dataset.playlistId,nr,-1);renderPlaylistDetail(action.dataset.playlistId);renderPlaylists();break;case'playlist-down':movePlaylistEpisode(action.dataset.playlistId,nr,1);renderPlaylistDetail(action.dataset.playlistId);renderPlaylists();break;
-      case'playlist-remove':{
-        const id=action.dataset.playlistId,snapshot=cloneUserSnapshot();
-        removeEpisodeFromPlaylist(id,nr);renderPlaylistDetail(id);renderPlaylists();
-        reversibleUserAction('Aus Playlist entfernt.',snapshot,{playlistId:id});break;
+      case'open-annual':openAnnual();break;case'share-annual':await shareAnnualImage();break;case'share-profile':await shareProfileImage();break;case'edit-profile':closeDialog('profileDialog');openProfileEditor({returnTo:'profile'});break;case'open-quick-rate':closeDialog('profileDialog');openQuickRate();break;case'open-my-ratings':appState.ranking='mine';renderRanking();closeDialog('profileDialog');navigate('ranking',{restore:false});break;case'rate-focus':$('episodeDialogBody').querySelector('.rating-buttons')?.scrollIntoView({behavior:'smooth',block:'center'});break;case'new-playlist-with':openPlaylistEditor(null,nr);break;
+      case'queue-playlist':{
+        const shown=playlistDetailView;
+        await changeVisibleList(user=>{
+          if(shown.revision&&playlistRevision(requirePlaylist(user,shown.id))!==shown.revision)
+            throw conflictError('Die Playlist wurde geändert. Bitte prüfe die aktuelle Liste.');
+          for(const nr of shown.items)if(getEpisode(nr))setListMembership(user.settings.queue,nr,true);
+          return true;
+        },{epoch:shown.epoch,playlistId:shown.id,message:`${shown.items.filter(getEpisode).length} Folgen vorgemerkt.`});
+        break;
       }
-      case'playlist-add':addEpisodeToPlaylist(action.dataset.playlistId,nr);renderPlaylistDetail(action.dataset.playlistId);renderPlaylists();toast('Zur Playlist hinzugefügt.');break;
+      case'share-playlist':await sharePlaylist(action.dataset.playlistId);break;
+      case'playlist-up':
+      case'playlist-down':{
+        const shown=playlistDetailView,id=action.dataset.playlistId,direction=action.dataset.action==='playlist-up'?-1:1;
+        await changeVisibleList(user=>{
+          const playlist=requirePlaylist(user,id);
+          if(!moveListMember(playlist.episodeNrs,nr,direction,shown.items))return false;
+          playlist.updatedAt=nowIso();
+          return true;
+        },{epoch:shown.epoch,playlistId:id});
+        break;
+      }
+      case'playlist-remove':
+      case'playlist-add':{
+        const id=action.dataset.playlistId;
+        await changePlaylistMember(id,nr,action.dataset.action==='playlist-add',{epoch:playlistDetailView.epoch,playlistId:id});
+        break;
+      }
       case'inline-playlist-edit':startInlinePlaylistEdit(action.dataset.playlistId,action.dataset.field);break;
       case'edit-playlist':{const id=action.dataset.playlistId;closeDialog('playlistDialog');openPlaylistEditor(id);break;}
-      case'delete-playlist':{const id=action.dataset.playlistId;if(await confirmAction({title:'Playlist löschen?',text:'Die enthaltenen Folgen und Bewertungen bleiben erhalten.',accept:'Playlist löschen'})){const snapshot=cloneUserSnapshot();deletePlaylist(id);closeDialog('playlistDialog');renderPlaylists();reversibleUserAction('Playlist gelöscht.',snapshot);}break;}
+      case'delete-playlist':{
+        const id=action.dataset.playlistId,shown=action.closest('#playlistDialog')?playlistDetailView:playlistCardViews.get(id);
+        if(!shown||!await confirmAction({title:'Playlist löschen?',text:`„${shown.name}“ wird gelöscht. Die enthaltenen Folgen und Bewertungen bleiben erhalten.`,accept:'Playlist löschen'}))break;
+        const change=await changeVisibleList(user=>{
+          if(playlistRevision(requirePlaylist(user,id))!==shown.revision)
+            throw conflictError('Die Playlist wurde seit der Anzeige geändert. Bitte prüfe sie vor dem Löschen erneut.');
+          user.playlists=user.playlists.filter(playlist=>playlist.id!==id);
+          return true;
+        },{epoch:shown.epoch,message:'Playlist gelöscht.',undo:true});
+        if(change&&$('playlistDialog').open)closeDialog('playlistDialog');
+        break;
+      }
       case'smart-regenerate':{if(appState.smartPlaylistOptions)await createSmartPlaylistPreview(appState.smartPlaylistOptions,{regenerate:true});break;}
       case'smart-remove':{const draft=appState.smartPlaylistDraft;if(draft){draft.episodes=draft.episodes.filter((episode)=>episode.nr!==nr);draft.episodeNrs=draft.episodes.map((episode)=>episode.nr);draft.duration=draft.episodes.reduce((sum,episode)=>sum+(episode.durationMin||0),0);renderSmartPlaylistPreview();}break;}
-      case'smart-queue':{const draft=appState.smartPlaylistDraft;if(draft?.episodes.length){addManyToQueue(draft.episodes.map((episode)=>episode.nr));closeDialog('smartPlaylistDialog');renderPlaylists();renderHome();toast(`${draft.episodes.length} Vorschläge wurden als Nächstes vorgemerkt.`);}break;}
-      case'smart-save':{const draft=appState.smartPlaylistDraft;if(draft?.episodes.length){const playlist=createPlaylist({name:draft.name,description:draft.description,episodeNrs:draft.episodes.map((episode)=>episode.nr),generated:true});appState.playlistTab='mine';appState.user.settings.playlistTab='mine';saveUser();closeDialog('smartPlaylistDialog');renderPlaylists();renderPlaylistDetail(playlist.id);toast(`Playlist mit ${draft.episodes.length} Folgen gespeichert.`);}break;}
+      case'smart-queue':{
+        const draft=appState.smartPlaylistDraft;
+        if(!draft?.episodes.length)break;
+        const change=await changeVisibleList(user=>{
+          for(const episode of draft.episodes)setListMembership(user.settings.queue,episode.nr,true);
+          return true;
+        },{epoch:draft.epoch,message:`${draft.episodes.length} Vorschläge wurden als Nächstes vorgemerkt.`});
+        if(change)closeDialog('smartPlaylistDialog');
+        break;
+      }
+      case'smart-save':{
+        const draft=appState.smartPlaylistDraft;
+        if(!draft?.episodes.length)break;
+        const change=await changeVisibleList(user=>{
+          user.settings.playlistTab='mine';
+          return createPlaylistInUser(user,{name:draft.name,description:draft.description,episodeNrs:draft.episodes.map(episode=>episode.nr),generated:true});
+        },{epoch:draft.epoch,message:`Playlist mit ${draft.episodes.length} Folgen gespeichert.`});
+        if(change){
+          appState.playlistTab='mine';
+          closeDialog('smartPlaylistDialog');
+          renderPlaylistDetail(change.result.id);
+        }
+        break;
+      }
       case'detail-prev':{const previous=detailNeighbors(appState.detailNr).prev;if(previous)renderEpisodeDetail(previous.nr);break;}case'detail-next':{const next=detailNeighbors(appState.detailNr).next;if(next)renderEpisodeDetail(next.nr);break;}
     }
   });
@@ -2161,6 +2465,11 @@ function setupZoomLock() {
   });
 }
 function bindStaticEvents() {
+  $('drawRandomCase').addEventListener('click',drawRandomCase);
+  $('randomCaseDialog').addEventListener('close',()=>{if(randomDrawPending){randomDrawToken++;randomDrawPending=false;$('drawRandomCase').disabled=false;}});
+  $('annualYear').addEventListener('change',event=>renderAnnual(Number(event.target.value)));
+  {const onChange=()=>{if(appState.user?.settings?.appearance==='system')applyAppearance();};if(appearanceMedia.addEventListener)appearanceMedia.addEventListener('change',onChange);else appearanceMedia.addListener?.(onChange);}
+  $$('[data-appearance]').forEach(button=>button.addEventListener('click',()=>{appState.user.settings.appearance=button.dataset.appearance;applyAppearance();saveUser();}));
   bindDelegatedEvents(); $('profileButton').addEventListener('click',openProfileEntry); $('findRecommendation').addEventListener('click',pickRecommendation); $('anotherRecommendation').addEventListener('click',pickRecommendation); $('recommendationFeedback').addEventListener('click',renderFeedback); $('quickRateHome').addEventListener('click',openQuickRate);
   for (const [id,key] of [
     ['recommendationStatus','recommendationStatus'],
@@ -2185,25 +2494,31 @@ function bindStaticEvents() {
   $('openEpisodeFilters').addEventListener('click',()=>{$('episodeFiltersDialog').querySelector('.dialog-body').scrollTop=0;openDialog('episodeFiltersDialog');});
   $('resetAdvancedFilters').addEventListener('click',resetAdvancedEpisodeFilters);
   $('episodeFiltersDialog').addEventListener('cancel',(event)=>{event.preventDefault();closeDialog('episodeFiltersDialog');});
-  $('statusFilters').addEventListener('click',(event)=>{if(event.target.closest('#moreStatusFilters')){const expanded=$('statusFilters').classList.toggle('show-more');$('moreStatusFilters').setAttribute('aria-expanded',String(expanded));$('moreStatusFilters').textContent=expanded?'Weniger':'Weitere';return;}const button=event.target.closest('[data-filter]');if(!button)return;appState.filter=button.dataset.filter;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
+  $('statusFilters').addEventListener('click',(event)=>{const button=event.target.closest('[data-filter]');if(!button)return;appState.filter=button.dataset.filter;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
   for(const [id,key] of [['availabilityFilter','availabilityFilter'],['collectionFilter','collectionFilter'],['authorFilter','authorFilter'],['eraFilter','eraFilter'],['yearFilter','yearFilter'],['episodeSort','sort']])$(id).addEventListener('change',(event)=>{appState[key]=event.target.value;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
   $('loadMoreEpisodes').addEventListener('click',()=>appendMoreEpisodes(40));
   $('rankingMode').addEventListener('click',(event)=>{const button=event.target.closest('[data-ranking]');if(!button)return;appState.ranking=button.dataset.ranking;renderRanking();});
   $('newPlaylistButton').addEventListener('click',()=>openPlaylistEditor());
-  $('playlistEditorForm').addEventListener('submit',(event)=>{
+  $('playlistEditorForm').addEventListener('submit',async(event)=>{
     event.preventDefault();
     const id=$('playlistEditorId').value;
     const seedNr=Number($('playlistEditorSeedNr').value);
     const name=$('playlistName').value;
     const description=$('playlistDescription').value;
-    const playlist=id
-      ?updatePlaylist(id,{name,description})
-      :createPlaylist({name,description,episodeNrs:Number.isFinite(seedNr)&&seedNr?[seedNr]:[]});
-    if(!playlist) return;
+    const shown=playlistEditorView;
+    let playlist;
+    try{
+      ({result:playlist}=await commitPersonalAction(user=>{
+        user.settings.playlistTab='mine';
+        if(!id)return createPlaylistInUser(user,{name,description,episodeNrs:seedNr?[seedNr]:[]});
+        const patch={};
+        if(name!==shown.name)patch.name=name;
+        if(description!==shown.description)patch.description=description;
+        return editPlaylistInUser(user,id,patch,shown);
+      },{expectedEpoch:shown.epoch,capture:false}));
+    }catch(error){toast(error.message||'Die Playlist wurde nicht gespeichert.','warning');return;}
     appState.playlistTab='mine';
-    appState.user.settings.playlistTab='mine';
     appState.playlistSearch='';
-    saveUser();
     closeDialog('playlistEditorDialog');
     if($('episodeDialog')?.open) closeDialog('episodeDialog');
     renderPlaylists();
@@ -2215,7 +2530,19 @@ function bindStaticEvents() {
     event.preventDefault();const favorites=['profileFavorite1','profileFavorite2','profileFavorite3'].map(id=>Number($(id).value)||0);
     if(new Set(favorites.filter(Boolean)).size!==favorites.filter(Boolean).length){toast('Bitte wähle jede Lieblingsfolge nur einmal.','warning');return;}
     const name=cleanProfileName($('profileNameInput').value);
-    try{const before=favoriteEditorBaseline||{slots:[],name:''};await commitUserChange(user=>{user.settings.profileFavoriteNrs=mergeFavoriteSlots(before.slots,favorites,user.settings.profileFavoriteNrs||[]);if(name!==before.name)user.settings.profileName=name;user.settings.profileSetupSeen=true;return user;});}
+    try{
+      const before=favoriteEditorBaseline;
+      await commitUserChange(user=>{
+        user.settings.profileFavoriteNrs=mergeFavoriteSlots(before.slots,favorites,user.settings.profileFavoriteNrs||[]);
+        if(name!==before.name){
+          if(user.settings.profileName!==before.name&&user.settings.profileName!==name)
+            throw conflictError('Der Profilname wurde in einem anderen Tab geändert. Bitte öffne das Profil erneut.');
+          user.settings.profileName=name;
+        }
+        user.settings.profileSetupSeen=true;
+        return user;
+      },{expectedEpoch:before.epoch});
+    }
     catch(error){toast(error.message||'Profil konnte nicht gespeichert werden.','error');return;}
     closeDialog('profileEditorDialog');renderProfile();toast('Dein Profil wurde gespeichert.');
   });
@@ -2223,15 +2550,38 @@ function bindStaticEvents() {
   $('createSmartPlaylist').addEventListener('click',async()=>{await createSmartPlaylistPreview();});
   window.addEventListener('popstate',()=>{const episode=episodeFromHash();if(episode){if(!history.state?.fkDetail)navigate('episodes',{updateUrl:false});renderEpisodeDetail(episode.nr,{fromHistory:true});return;}if($('episodeDialog')?.open){const index=dialogStack.lastIndexOf('episodeDialog');for(const id of dialogStack.slice(index+1).reverse())closeDialog(id,{fromHistory:true});closeDialog('episodeDialog',{fromHistory:true});}const page=location.hash.slice(1);navigate(['episodes','ranking','playlists','settings'].includes(page)?page:'home',{updateUrl:false});});
   $('episodeDialogBody').addEventListener('scroll',()=>{const heading=$('episodeHeading'),episode=getEpisode(appState.detailNr);if(heading&&episode)heading.textContent=$('episodeDialogBody').scrollTop>100?episode.titel:'Folgendetails';},{passive:true});
-  $('clearQueue').addEventListener('click',async()=>{if(!appState.user.settings.queue.length)return;if(await confirmAction({title:'Warteschlange leeren?',text:'Bewertungen und Playlists bleiben erhalten.',accept:'Leeren'})){appState.user.settings.queue=[];saveUser();renderPlaylists();renderHome();}});
-  $('episodeDialogBody').addEventListener('input',(event)=>{if(event.target.id!=='episodeNote')return;const nr=appState.detailNr,value=event.target.value,field=event.target,state=$('noteSaveState');const baseNote=field.dataset.previousNote??field.defaultValue;field.dataset.previousNote=value;if(state)state.textContent='Speichert …';setNote(nr,value,{baseNote}).then(()=>{if(field.isConnected&&field.value===value&&appState.detailNr===nr&&state){state.textContent='Gespeichert';const area=$('noteConflictArea');if(area)area.innerHTML=noteConflictHtml(nr);}},()=>{if(field.isConnected&&state)state.textContent='Nicht gespeichert – bitte erneut versuchen';});});
+  $('clearQueue').addEventListener('click',async()=>{
+    const shown=queueView;
+    if(!shown.items.length||!await confirmAction({title:'Warteschlange leeren?',text:'Bewertungen und Playlists bleiben erhalten.',accept:'Leeren'}))return;
+    await changeVisibleList(user=>{
+      if(!user.settings.queue.length)return false;
+      if(JSON.stringify(user.settings.queue)!==JSON.stringify(shown.items))
+        throw conflictError('Die Warteschlange wurde geändert. Bitte prüfe sie vor dem Leeren erneut.');
+      user.settings.queue=[];
+      return true;
+    },{epoch:shown.epoch});
+  });
+  $('episodeDialogBody').addEventListener('input',(event)=>{if(event.target.id!=='episodeNote')return;const nr=appState.detailNr,value=event.target.value,field=event.target,state=$('noteSaveState');const baseNote=field.dataset.previousNote??field.defaultValue;field.dataset.previousNote=value;if(state){state.classList.remove('fk-note-saved');state.textContent='Speichert …';}setNote(nr,value,{baseNote,expectedEpoch:renderedEpoch(field)}).then(()=>{if(field.isConnected&&field.value===value&&appState.detailNr===nr&&state){state.textContent='Gespeichert';state.classList.add('fk-note-saved');const area=$('noteConflictArea');if(area)area.innerHTML=noteConflictHtml(nr);}},()=>{if(field.isConnected&&state)state.textContent='Nicht gespeichert – bitte erneut versuchen';});});
   $('playlistDialogBody').addEventListener('input',(event)=>{
     if(event.target.id!=='playlistEpisodeSearch') return;
     appState.playlistSearch=event.target.value;
     renderPlaylistSearchResults(appState.currentPlaylistId);
   });
-  $('episodeDialogBody').addEventListener('change',(event)=>{const box=event.target.closest('[data-playlist-check]');if(!box)return;const id=box.dataset.playlistCheck,nr=Number(box.dataset.nr);if(box.checked){addEpisodeToPlaylist(id,nr);renderPlaylists();toast('Zur Playlist hinzugefügt.');}else{const snapshot=cloneUserSnapshot();removeEpisodeFromPlaylist(id,nr);renderPlaylists();reversibleUserAction('Aus Playlist entfernt.',snapshot,{detailNr:nr});}});
-  $('exportBackup').addEventListener('click',async()=>{await exportBackup();renderHome();renderSettings();toast('Backup wurde bereitgestellt.');}); $('backupNow').addEventListener('click',async()=>{await exportBackup();renderHome();toast('Backup wurde bereitgestellt.');}); $('dismissBackupReminder').addEventListener('click',()=>{appState.user.settings.backupReminderDismissedAt=nowIso();saveUser();renderHome();}); $('importBackup').addEventListener('click',()=>$('backupFile').click()); $('backupFile').addEventListener('change',async(event)=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{renderImportPreview(parseBackupText(await file.text()));}catch(error){toast(error.message,'error');}});
+  $('episodeDialogBody').addEventListener('change',async(event)=>{
+    const box=event.target.closest('[data-playlist-check]');
+    if(!box)return;
+    const nr=Number(box.dataset.nr);
+    await changePlaylistMember(box.dataset.playlistCheck,nr,box.checked,{epoch:renderedEpoch(box),detailNr:nr});
+  });
+  const provideBackup=async()=>{
+    try{
+      if(!await exportBackup())return;
+      renderHome();renderSettings();toast('Backup wurde bereitgestellt.');
+    }catch(error){toast(error.name==='ConflictError'?error.message:'Backup konnte nicht erstellt werden. Dein gespeicherter Stand bleibt erhalten.','error');}
+  };
+  $('exportBackup').addEventListener('click',provideBackup);
+  $('backupNow').addEventListener('click',provideBackup);
+  $('dismissBackupReminder').addEventListener('click',()=>{appState.user.settings.backupReminderDismissedAt=nowIso();saveUser();renderHome();}); $('importBackup').addEventListener('click',()=>$('backupFile').click()); $('backupFile').addEventListener('change',async(event)=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{renderImportPreview(parseBackupText(await file.text()));}catch(error){toast(error.message,'error');}});
   $('refreshMetadata').addEventListener('click',async()=>{const button=$('refreshMetadata');button.disabled=true;try{const [result,rockyResult]=await Promise.all([refreshMetadata({force:true}),refreshRockyRankings().catch((error)=>{console.warn('Rocky-Beach-Daten konnten nicht aktualisiert werden.',error);return{updated:false,count:0};})]);populateSelects();renderAll();toast(result.updated||rockyResult.updated?'Folgenwissen wurde aktualisiert.':'Folgenwissen ist aktuell.');}catch(error){toast(`Aktualisierung fehlgeschlagen: ${error.message}`,'error');}finally{button.disabled=false;}});
   $('resetCatalog').addEventListener('click',async()=>{
     if(!await confirmAction({title:'Katalog-Cache zurücksetzen?',text:'Persönliche Daten bleiben erhalten. Folgenwissen und Cover werden anschließend sofort erneut geladen.',accept:'Katalog neu laden',danger:false})) return;
@@ -2252,7 +2602,17 @@ function bindStaticEvents() {
       button.disabled=false;
     }
   });
-  $('restoreRecommendations').addEventListener('click',()=>{restoreHiddenRecommendations();toast('Ausgeblendete Empfehlungen wurden zurückgesetzt.');renderSettings();});
+  $('restoreRecommendations').addEventListener('click',async()=>{
+    const revision=user=>JSON.stringify([user.settings.hiddenRecommendations,user.settings.snoozedRecommendations]);
+    const expected=revision(appState.user),epoch=userWriteEpoch();
+    if(expected==='[[],{}]'||!await confirmAction({title:'Ausgeblendete Empfehlungen zurücksetzen?',text:'Ausgeblendete und zurückgestellte Folgen können danach wieder empfohlen werden.',accept:'Zurücksetzen'}))return;
+    await changeVisibleList(user=>{
+      if(revision(user)!==expected)throw conflictError('Die ausgeblendeten Empfehlungen wurden geändert. Bitte bestätige erneut.');
+      user.settings.hiddenRecommendations=[];
+      user.settings.snoozedRecommendations={};
+      return true;
+    },{epoch,message:'Ausgeblendete Empfehlungen wurden zurückgesetzt.'});
+  });
   const revealDeveloperSettings=()=>{
     $('developerSettings').classList.remove('hidden');
     $('developerSettings').scrollIntoView({behavior:'smooth',block:'center'});
@@ -2313,13 +2673,47 @@ function bindStaticEvents() {
     renderAll();
     toast('Debug-Vorschau beendet. Alle Teständerungen wurden verworfen.');
   });
-  $('exportLegacyData').addEventListener('click',async()=>{const data=await recoverLegacyData();if(!data){toast('Kein älterer Stand vorhanden.','warning');return;}if(!await confirmAction({title:'Älteren Stand exportieren?',text:'Dies ist nur der zuletzt gespeicherte Stand alter App-Versionen. Alte Tabs können sich gegenseitig überschreiben. Schließe ältere Tabs nach jeweils eigener Sicherung. Der aktuelle Stand bleibt unverändert.',accept:'Exportieren'}))return;downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:data.version,exportedAt:nowIso(),data},null,2)],{type:'application/json'}),'fallkartei-alter-stand.json');toast('Alter Stand exportiert. Prüfe ihn vor einem Import.');});
-  $('exportRecoveryData').addEventListener('click',async()=>{const data=await recoverPersonalData();if(!data){toast('Keine lokale Sicherung vorhanden.','warning');return;}downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:data.version,exportedAt:nowIso(),data},null,2)],{type:'application/json'}),'fallkartei-wiederherstellung.json');toast('Lokale Sicherung exportiert.');});
-  $('clearRecoveryData').addEventListener('click',async()=>{if(await confirmAction({title:'Lokale Sicherungen löschen?',text:'Dein aktuelles Profil bleibt erhalten. Die internen Wiederherstellungskopien werden entfernt.',accept:'Sicherungen löschen'})){await clearRecoveryData();toast('Lokale Sicherungen gelöscht.');}});
-  $('resetPersonalData').addEventListener('click',async()=>{if(await confirmAction({title:'Alle persönlichen Daten löschen?',text:'Hörstatus, Bewertungen, Notizen, Playlists, Verlauf und Einstellungen werden aus deinem aktuellen Profil entfernt. Eine lokale Sicherung bleibt bis zu ihrer Löschung in den Einstellungen erhalten.',accept:'Alles löschen'})){try{await commitUserChange(()=>emptyPersonalData(),{replace:true});}catch(error){toast('Zurücksetzen abgebrochen. Dein bisheriger Stand bleibt erhalten.','error');return;}resetRuntimeState();setStoredFilters();populateSelects();renderAll();navigate('home',{restore:false});toast('Persönliche Daten wurden gelöscht.');}});
-  $('startTutorial').addEventListener('click',()=>renderTutorial(0)); $('openHelp').addEventListener('click',()=>openDialog('helpDialog')); $('openWhatsNew').addEventListener('click',()=>showWhatsNew({markSeen:false,allowPrevious:true})); $('openFaq').addEventListener('click',()=>openProjectPage('FAQ.md')); $('openImprint').addEventListener('click',()=>openDialog('imprintDialog')); $('openPrivacy').addEventListener('click',()=>openDialog('privacyDialog')); $('openAttributions').addEventListener('click',()=>openProjectPage('ATTRIBUTIONS.md')); $('copyDiagnostics').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(diagnosticsText());toast('Diagnose kopiert.');}catch{toast('Kopieren nicht möglich.','error');}}); $('validateCatalog').addEventListener('click',()=>{const result=catalogValidation();if(result.ok)toast(`Katalogprüfung erfolgreich: ${result.count} Folgen.`);else{console.table(result.issues.map((issue)=>({issue})));toast(`${result.issues.length} Kataloghinweise gefunden.`,'warning');}});
+  const downloadOlderBackup=(data,kind,filename)=>downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:data.version,exportedAt:nowIso(),recovery:{kind},data},null,2)],{type:'application/json'}),filename);
+  $('exportLegacyData').addEventListener('click',async()=>{
+    try{
+      if(!await confirmAction({title:'Älteren Stand exportieren?',text:'Dies ist nur der zuletzt gespeicherte Stand alter App-Versionen. Alte Tabs können sich gegenseitig überschreiben. Schließe ältere Tabs nach jeweils eigener Sicherung. Der aktuelle Stand bleibt unverändert.',accept:'Exportieren'}))return;
+      const data=await recoverLegacyData();
+      if(!data){toast('Kein älterer Stand vorhanden.','warning');return;}
+      downloadOlderBackup(data,'legacy','fallkartei-alter-stand.json');
+      toast('Alter Stand exportiert. Prüfe ihn vor einem Import.');
+    }catch(error){toast(error.message||'Alter Stand konnte nicht exportiert werden.','error');}
+  });
+  $('exportRecoveryData').addEventListener('click',async()=>{
+    try{
+      const data=await recoverPersonalData();
+      if(!data){toast('Keine lokale Sicherung vorhanden.','warning');return;}
+      downloadOlderBackup(data,'previous','fallkartei-wiederherstellung.json');
+      toast('Lokale Wiederherstellungskopie exportiert.');
+    }catch(error){toast(error.message||'Die Wiederherstellungskopie konnte nicht exportiert werden.','error');}
+  });
+  $('clearRecoveryData').addEventListener('click',async()=>{
+    const epoch=userWriteEpoch();
+    if(!await confirmAction({title:'Lokale Sicherungen löschen?',text:'Dein aktuelles Profil bleibt erhalten. Die internen Wiederherstellungskopien werden entfernt.',accept:'Sicherungen löschen'}))return;
+    try{await clearRecoveryData(epoch);toast('Lokale Sicherungen gelöscht.');}
+    catch(error){toast(error.message||'Die Sicherungen wurden nicht gelöscht.','warning');}
+  });
+  $('resetPersonalData').addEventListener('click',async()=>{
+    const expected=personalDataRevision(),expectedEpoch=userWriteEpoch();
+    if(!await confirmAction({title:'Alle persönlichen Daten löschen?',text:'Hörstatus, Bewertungen, Notizen, Playlists, Verlauf und Einstellungen werden aus deinem aktuellen Profil entfernt. Eine lokale Sicherung bleibt bis zu ihrer Löschung in den Einstellungen erhalten.',accept:'Alles löschen'}))return;
+    try{
+      await commitUserChange(current=>{
+        if(personalDataRevision(current)!==expected)
+          throw conflictError('Deine Daten wurden inzwischen geändert. Bitte prüfe den aktuellen Stand vor dem Zurücksetzen.');
+        return emptyPersonalData();
+      },{replace:true,expectedEpoch});
+    }catch(error){toast(error.name==='ConflictError'?error.message:'Zurücksetzen abgebrochen. Dein bisheriger Stand bleibt erhalten.','error');return;}
+    resetRuntimeState();setStoredFilters();populateSelects();renderAll();navigate('home',{restore:false});toast('Persönliche Daten wurden gelöscht.');
+  });
+  $('startTutorial').addEventListener('click',()=>renderTutorial(0)); $('openHelp').addEventListener('click',()=>openDialog('helpDialog')); $('openWhatsNew').addEventListener('click',()=>showWhatsNew({markSeen:false,allowPrevious:true})); $('openProjectFeedback').addEventListener('click',()=>window.open('https://github.com/LetsMAgic/fallkartei/issues/new','_blank','noopener,noreferrer')); $('openFaq').addEventListener('click',()=>openProjectPage('FAQ.md')); $('openImprint').addEventListener('click',()=>openDialog('imprintDialog')); $('openPrivacy').addEventListener('click',()=>openDialog('privacyDialog')); $('openAttributions').addEventListener('click',()=>openProjectPage('ATTRIBUTIONS.md')); $('copyDiagnostics').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(diagnosticsText());toast('Diagnose kopiert.');}catch{toast('Kopieren nicht möglich.','error');}}); $('validateCatalog').addEventListener('click',()=>{const result=catalogValidation();if(result.ok)toast(`Katalogprüfung erfolgreich: ${result.count} Folgen.`);else{console.table(result.issues.map((issue)=>({issue})));toast(`${result.issues.length} Kataloghinweise gefunden.`,'warning');}});
+  $('reducedMotion').addEventListener('change',event=>{appState.user.settings.reducedMotion=event.target.checked;saveUser();renderSettings();});
+  $('preferredServiceOnly').addEventListener('change',event=>{appState.user.settings.preferredServiceOnly=event.target.checked;saveUser();renderSettings();});
   $('streamingServiceSelect').addEventListener('change',(event)=>{appState.user.settings.preferredService=event.target.value;saveUser();renderSettings();renderHome();if(appState.detailNr&&$('episodeDialog').open)renderEpisodeDetail(appState.detailNr,{preserveScroll:true});}); document.addEventListener('click',(event)=>{const button=event.target.closest('[data-episode-view]');if(!button)return;appState.user.settings.episodeView=button.dataset.episodeView;saveUser();renderEpisodes();renderSettings();});
-  document.addEventListener('load',(event)=>{const image=event.target;if(image?.matches?.('img.fk-archival-cover'))markArchiveCoverLoaded(image);},true);
+  document.addEventListener('load',(event)=>{const image=event.target;if(image?.matches?.('[data-cover-image]')){image.classList.add('fk-cover-ready');markArchiveCoverLoaded(image);updateDetailGlow(image);markReleaseCoverReady(image);}},true);
   document.addEventListener('error',(event)=>{const image=event.target;if(image?.matches?.('[data-cover-image]'))void recoverCover(image);},true);
   $('confirmCancel').addEventListener('click',()=>{closeDialog('confirmDialog');confirmResolver?.(false);confirmResolver=null;}); $('confirmAccept').addEventListener('click',()=>{closeDialog('confirmDialog');confirmResolver?.(true);confirmResolver=null;}); $('confirmDialog').addEventListener('cancel',(event)=>{event.preventDefault();closeDialog('confirmDialog');confirmResolver?.(false);confirmResolver=null;}); $('applyUpdate').addEventListener('click',applyPendingUpdate);
 }
@@ -2327,6 +2721,7 @@ function syncAppViewportHeight() {
   const ua = navigator.userAgent || '';
   const isIOS = /iPad|iPhone|iPod/.test(ua) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  document.documentElement.classList.toggle('fk-ios',isIOS);
   const isIOSStandalone =
     window.navigator.standalone === true ||
     (isIOS && Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches));
@@ -2374,18 +2769,77 @@ function registerServiceWorker() {
 function renderAll(){renderHome();renderEpisodes();renderRanking();renderPlaylists();renderSettings();}
 export async function startApp() {
   setupAppViewportHeight();
-  $('loadingText').textContent='Lade Folgenkatalog …';await loadCatalog();$('loadingText').textContent='Lade persönliche Daten …';await loadUser();
+  $('loadingText').textContent='Lade Folgenkatalog …';await loadCatalog();$('loadingText').textContent='Lade persönliche Daten …';await loadUser();applyAppearance();
   const shouldShowWhatsNew=Boolean(
     appState.user?.settings?.lastVersionSeen
     &&appState.user.settings.lastVersionSeen!==APP_VERSION
     &&RELEASE_NOTES[APP_VERSION]
   );
   const storageWarning=$('storageWarning');
-  window.addEventListener('fallkartei-atomic-busy',e=>{for(const element of [$('app'),...$$('dialog')])if(element)element.inert=Boolean(e.detail);});
+  const savingStatus=$('savingStatus');
+  let savingTimer,lockedWhileSaving=[],saving=false;
+  document.addEventListener('cancel',event=>{if(saving)event.preventDefault();},true);
+  window.addEventListener('fallkartei-atomic-busy',event=>{
+    saving=Boolean(event.detail);
+    if(saving){
+      const dialog=topOpenDialog();
+      (dialog||document.body).append(savingStatus);
+      savingStatus.classList.toggle('in-dialog',Boolean(dialog));
+      lockedWhileSaving=[$('app'),$('toast'),...$$('dialog').filter(item=>item!==dialog),...[...(dialog?.children||[])].filter(item=>item!==savingStatus&&item!==$('toast'))].filter(item=>!item.inert);
+      for(const item of lockedWhileSaving)item.inert=true;
+      $('app').setAttribute('aria-busy','true');
+      savingTimer=setTimeout(()=>{savingStatus.textContent='Wird gespeichert … Weitere Eingaben sind kurz gesperrt.';},180);
+      return;
+    }
+    clearTimeout(savingTimer);
+    savingStatus.textContent='';
+    document.body.append(savingStatus);
+    $('app').removeAttribute('aria-busy');
+    for(const item of lockedWhileSaving)item.inert=false;
+    lockedWhileSaving=[];
+  });
   window.addEventListener('beforeunload',event=>{if(hasVolatileRecovery()){event.preventDefault();event.returnValue='';}});
   function showStorageWarning(detail){const epochError=detail?.message?.includes('anderen Tab ersetzt');const message=detail?.name==='ConflictError'?detail.message:detail?.atomic?'Der Vorgang wurde abgebrochen. Dein bisheriger Datenstand bleibt erhalten. Wiederhole die ursprüngliche Aktion nur bei Bedarf.':detail?.volatile?'Nicht gespeichert: Auch die lokale Sicherung ist fehlgeschlagen. Nicht neu laden! Erstelle jetzt ein Notfall-Backup oder versuche es erneut.':epochError?'Dein Profil wurde in einem anderen Tab ersetzt. Lade neu, bevor du weiterarbeitest.':detail?.name==='QuotaExceededError'?'Nicht gespeichert: Der Browserspeicher ist voll. Sichere deinen Stand und gib Speicher frei.':'Änderungen konnten nicht gespeichert werden. Versuche es erneut oder sichere deinen aktuellen Stand.';
     $('storageWarningMessage').textContent=message;storageWarning.classList.remove('hidden');toast(message,'error',{label:'Notfall-Backup',run:()=>emergencyBackup()});}
-  function emergencyBackup(){const drafts=pendingRecovery(),data=drafts.length?drafts[drafts.length-1].local:appState.user;downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),data},null,2)],{type:'application/json'}),'fallkartei-notfall-backup.json');}
+  let emergencyExportBusy=false;
+  async function emergencyBackup(){
+    if(emergencyExportBusy)return;
+    emergencyExportBusy=true;
+    try{
+      const snapshots=await emergencyExportSnapshots();
+      const names={saved:'gespeichert',residual:'restentwurf-pruefen',raw:'alte-rohkopie-pruefen',memory:'arbeitsspeicher-pruefen'};
+      const labels={saved:'Gespeicherter Stand',residual:'Restentwurf – prüfen',raw:'Alte Rohkopie – prüfen',memory:'Arbeitsspeicher-Kopie – prüfen'};
+      const notices={saved:'Aktuell gespeicherter Stand.',residual:'Nur noch offene Entwurfsfelder auf dem aktuell gespeicherten Stand. Enthält möglicherweise Konflikte; vor Import prüfen.',raw:'Älterer Rohentwurf; kann bereits übernommene oder später geänderte Werte enthalten. Nicht ungeprüft importieren.',memory:'Arbeitsspeicher-Kopie; nicht als aktuell gespeicherter Stand verifiziert.'};
+      const list=$('emergencyExportFiles');list.replaceChildren();
+      for(const [index,snapshot] of snapshots.entries()){
+        const {kind,sourceKey}=snapshot;
+        const item=document.createElement('section');item.className='fk-emergency-file';
+        const text=document.createElement('p');text.textContent=notices[kind];text.className='muted';
+        const button=document.createElement('button');button.type='button';button.className='button '+(kind==='saved'?'primary':'secondary')+' full';button.dataset.recoveryDownload=kind;
+        button.textContent=labels[kind]+' sichern';
+        button.addEventListener('click',async()=>{
+          if(emergencyExportBusy)return;
+          emergencyExportBusy=true;button.disabled=true;
+          let refresh=false;
+          try{
+            const latest=await emergencyExportSnapshots();
+            const selected=latest.find(x=>x.kind===kind&&x.sourceKey===sourceKey);
+            if(!selected){
+              refresh=true;
+              toast('Die verfügbaren Sicherungen haben sich geändert. Bitte wähle erneut.','warning');
+              return;
+            }
+            downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),recovery:{kind,notice:notices[kind],fields:selected.fields||[]},data:selected.data},null,2)],{type:'application/json'}),'fallkartei-notfall-'+names[kind]+'-'+(index+1)+'.json');
+          }catch(error){toast('Notfall-Export fehlgeschlagen: '+(error.message||'Unbekannter Fehler'),'error');}
+          finally{emergencyExportBusy=false;button.disabled=false;if(refresh&&$('emergencyExportDialog').open)await emergencyBackup();}
+        });
+        item.append(button,text);list.append(item);
+      }
+      openDialog('emergencyExportDialog');
+    }catch(error){toast('Notfall-Export fehlgeschlagen: '+(error.message||'Unbekannter Fehler'),'error');}
+    finally{emergencyExportBusy=false;}
+  }
+  $('emergencyExportDialog').addEventListener('close',()=>$('emergencyExportFiles').replaceChildren());
   window.addEventListener('fallkartei-storage-error',e=>showStorageWarning(e.detail));
   if(pendingRecovery().length){$('storageWarningMessage').textContent='Es gibt ungesicherte Änderungen aus einer früheren Sitzung. Du kannst sie erneut speichern oder als Notfall-Backup sichern.';storageWarning.classList.remove('hidden');}
   const recoveryLabels={rating:'Bewertung',note:'Notiz',heard:'Hörstatus',heardAt:'Letzter Hörtermin',listenCount:'Anzahl Hörvorgänge',history:'Hörverlauf',playlists:'Playlists',episodeNrs:'Folgen',pinned:'Anheftungen',queue:'Warteschlange',profileFavoriteNrs:'Lieblingsfolgen',preferredService:'Streamingdienst',profileName:'Profilname',settings:'Einstellungen',name:'Name',description:'Beschreibung',nr:'Folge',at:'Zeitpunkt',id:'Kennung',updatedAt:'Geändert am',createdAt:'Erstellt am',generated:'Automatisch erstellt',noteConflicts:'Notizfassungen',episodeView:'Katalogansicht',filters:'Filter'};
@@ -2399,7 +2853,7 @@ export async function startApp() {
     if(Array.isArray(value)){
       if(!value.length)return 'Leer';
       return value.map((v,i)=>{if(field==='history'&&v&&typeof v==='object')return 'Folge '+v.nr+' · '+recoveryValue(v.at,'at')+' · Kennung '+v.id;
-        if(field==='playlists'&&v&&typeof v==='object')return (v.name||'Unbenannte Playlist')+' · '+(v.episodeNrs||[]).length+' Folgen: '+(v.episodeNrs||[]).join(', ')+' · Kennung '+v.id;
+        if(field==='playlists'&&v&&typeof v==='object')return (i+1)+'. Playlist\n'+recoveryValue(v,path+'.Eintrag');
         return (i+1)+'. '+recoveryValue(v,path+'.Eintrag');}).join('\n');
     }
     if(typeof value==='object')return Object.entries(value).map(([k,v])=>(recoveryLabels[k]||k)+': '+recoveryValue(v,path+'.'+k)).join('\n');
@@ -2418,11 +2872,11 @@ export async function startApp() {
         const restored=error.restored?error.restored+' konfliktfreie Änderungsfelder wurden bereits gespeichert.\n':'';
         const discard=await confirmAction({title:'Neuere Änderungen vorhanden',text:restored+'Dein aktueller Stand bleibt geschützt. Dieser verbleibende Entwurf enthält '+conflicts.length+' Änderungsfelder. Beim Verwerfen werden ausschließlich die nachfolgend vollständig aufgeführten Entwurfsänderungen entfernt, nicht die gespeicherten Werte.\n\n'+lines.join('\n\n')+'\n\n'+(error.remainingDrafts>1?'Weitere Entwürfe bleiben separat erhalten.\n':'')+'Abbrechen behält den Restentwurf für ein Notfall-Backup oder eine spätere Prüfung.',accept:'Restentwurf verwerfen',eyebrow:'Wiederherstellung'});
         if(discard&&await discardRecoveryDraft(error.draft)){if(!pendingRecovery().length)storageWarning.classList.add('hidden');toast('Gespeicherte Änderungen bleiben erhalten. Restentwurf verworfen.');}
-        else{$('storageWarningMessage').textContent='Der verbleibende Entwurf wurde nicht übernommen. Gespeicherte und bereits wiederhergestellte Änderungen bleiben erhalten. Du kannst den Restentwurf als Notfall-Backup sichern.';storageWarning.classList.remove('hidden');}
+        else{$('storageWarningMessage').textContent='Der verbleibende Entwurf wurde nicht übernommen. Gespeicherte und bereits wiederhergestellte Änderungen bleiben erhalten. Der Notfall-Export unterscheidet den gespeicherten Stand von prüfpflichtigen Entwürfen.';storageWarning.classList.remove('hidden');}
       }else showStorageWarning({name:error?.name,message:error?.message||'Speicherung abgebrochen.'});
     }finally{button.disabled=false;}
   });
-  $('emergencyBackup').addEventListener('click',()=>{const drafts=pendingRecovery();if(drafts.length){for(const [index,d] of drafts.entries())downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),data:d.local},null,2)],{type:'application/json'}),'fallkartei-notfall-'+(index+1)+'.json');}else emergencyBackup();});
+  $('emergencyBackup').addEventListener('click',emergencyBackup);
   window.addEventListener('fallkartei-user-synced',()=>{renderProfileProgress();if($('episodeDialog')?.open&&$('noteConflictArea'))$('noteConflictArea').innerHTML=noteConflictHtml(appState.detailNr);if(!document.querySelector('dialog[open]'))renderAll();else externalRefreshPending=true;});
   setStoredFilters();appState.playlistTab=appState.user.settings.playlistTab||'essentials';populateSelects();bindStaticEvents();setupSheetInteractions();renderAll();
   const deepEpisode=episodeFromHash();

@@ -1,0 +1,553 @@
+{
+  "schema": 1,
+  "description": "Portable behavior contract for PWA and SwiftUI. All events are synthetic. Counts are total, dated, undated; ratings use canonical identifiers.",
+  "cases": [
+    {
+      "id": "FK-71-counter",
+      "initial": {
+        "total": 10,
+        "rating": "super",
+        "dated": [
+          "old"
+        ]
+      },
+      "operations": [
+        "delete old",
+        "add new",
+        "undo delete old"
+      ],
+      "expected": {
+        "total": 11,
+        "dated": 2,
+        "undated": 9,
+        "rating": "super",
+        "ids": [
+          "new",
+          "old"
+        ]
+      }
+    },
+    {
+      "id": "FK-71-rating",
+      "initial": {
+        "total": 1,
+        "rating": "super",
+        "dated": [
+          "old"
+        ]
+      },
+      "operations": [
+        "delete old",
+        "add new",
+        "set rating minus",
+        "undo delete old"
+      ],
+      "expected": {
+        "total": 2,
+        "dated": 2,
+        "undated": 0,
+        "rating": "minus",
+        "ids": [
+          "new",
+          "old"
+        ]
+      }
+    },
+    {
+      "id": "FK-71-immediate",
+      "initial": {
+        "total": 1,
+        "rating": "super",
+        "dated": [
+          "old"
+        ]
+      },
+      "operations": [
+        "delete old",
+        "undo delete old",
+        "undo delete old again"
+      ],
+      "expected": {
+        "total": 1,
+        "dated": 1,
+        "undated": 0,
+        "rating": "super",
+        "ids": [
+          "old"
+        ]
+      }
+    },
+    {
+      "id": "FK-70-export",
+      "initial": {
+        "savedNote": "before",
+        "heldNote": "draft"
+      },
+      "operations": [
+        "open emergency export",
+        "commit savedNote after in second tab",
+        "download saved and residual"
+      ],
+      "expected": {
+        "savedNote": "after",
+        "residualSavedNote": "after",
+        "residualHeldNote": "draft"
+      }
+    },
+    {
+      "id": "recommendation-neutral",
+      "initial": {
+        "ratings": [],
+        "heardWithoutRating": [
+          25
+        ]
+      },
+      "expected": {
+        "ratingCount": 0,
+        "personal": 0
+      }
+    },
+    {
+      "id": "FK-76-restore-first",
+      "initial": {
+        "total": 10,
+        "rating": "super",
+        "dated": [
+          "old"
+        ]
+      },
+      "operations": [
+        "delete old",
+        "queue undo delete old",
+        "queue add new",
+        "release write lock"
+      ],
+      "expected": {
+        "total": 11,
+        "dated": 2,
+        "undated": 9,
+        "rating": "super",
+        "ids": [
+          "new",
+          "old"
+        ]
+      },
+      "fixture": {
+        "episodeNr": 1,
+        "oldAt": "2026-10-12T10:00:00.000Z",
+        "newAt": "2026-10-13T10:00:00.000Z"
+      },
+      "verification": [
+        "persistent state",
+        "reload",
+        "actual downloaded backup"
+      ]
+    },
+    {
+      "id": "FK-76-add-first",
+      "initial": {
+        "total": 10,
+        "rating": "super",
+        "dated": [
+          "old"
+        ]
+      },
+      "operations": [
+        "delete old",
+        "queue add new",
+        "queue undo delete old",
+        "release write lock"
+      ],
+      "expected": {
+        "total": 11,
+        "dated": 2,
+        "undated": 9,
+        "rating": "super",
+        "ids": [
+          "new",
+          "old"
+        ]
+      },
+      "fixture": {
+        "episodeNr": 1,
+        "oldAt": "2026-10-12T10:00:00.000Z",
+        "newAt": "2026-10-13T10:00:00.000Z"
+      },
+      "verification": [
+        "persistent state",
+        "reload",
+        "actual downloaded backup"
+      ]
+    },
+    {
+      "id": "FK-77-converged-residual",
+      "initial": {
+        "savedNote": "new",
+        "heldNote": "draft"
+      },
+      "operations": [
+        "open emergency export",
+        "commit heldNote draft in second tab",
+        "click residual export"
+      ],
+      "expected": {
+        "savedNote": "draft",
+        "residualAvailable": false
+      }
+    },
+    {
+      "id": "FK-78-quick-reset-stale",
+      "initial": {
+        "total": 10,
+        "dated": [
+          "old"
+        ],
+        "undated": 9,
+        "rating": null,
+        "note": "keep"
+      },
+      "operations": [
+        "open quick rating in tab A",
+        "add new and set rating minus in tab B",
+        "sync tab A without changing its open card",
+        "click Not heard in tab A",
+        "confirm the previously displayed hearing state"
+      ],
+      "expected": {
+        "conflict": true,
+        "total": 11,
+        "dated": 2,
+        "undated": 9,
+        "ids": [
+          "old",
+          "new"
+        ],
+        "rating": "minus",
+        "note": "keep"
+      }
+    },
+    {
+      "id": "FK-78-quick-reset-cancel-and-undo",
+      "initial": {
+        "total": 10,
+        "dated": [
+          "old"
+        ],
+        "undated": 9,
+        "rating": null,
+        "note": "keep"
+      },
+      "operations": [
+        "open quick rating",
+        "cancel Not heard",
+        "confirm Not heard without a conflict",
+        "undo in quick rating"
+      ],
+      "expected": {
+        "unchangedAfterCancel": true,
+        "totalAfterConfirmation": 0,
+        "totalAfterUndo": 10,
+        "idsAfterUndo": [
+          "old"
+        ],
+        "note": "keep"
+      }
+    },
+    {
+      "id": "FK-79-visible-active-rating",
+      "initial": {
+        "rating": "super",
+        "total": 10
+      },
+      "operations": [
+        "display Super as active in tab A",
+        "commit Minus in tab B",
+        "sync tab A while its active button still displays Super",
+        "click the active Super button in tab A"
+      ],
+      "expected": {
+        "conflict": true,
+        "rating": "minus",
+        "total": 10
+      }
+    },
+    {
+      "id": "view-state-confirm-listen-removal",
+      "initial": {
+        "total": 10,
+        "dated": [
+          "old"
+        ],
+        "rating": "super"
+      },
+      "operations": [
+        "open remove old confirmation in tab A",
+        "commit Minus in tab B",
+        "accept the old confirmation"
+      ],
+      "expected": {
+        "conflict": true,
+        "total": 10,
+        "ids": [
+          "old"
+        ],
+        "rating": "minus"
+      }
+    },
+    {
+      "id": "view-state-membership",
+      "initial": {
+        "pinned": [],
+        "queue": [
+          2,
+          3
+        ]
+      },
+      "operations": [
+        "show add buttons in tab A",
+        "pin and queue episode 1 in tab B",
+        "click the same add buttons in tab A",
+        "open clear queue confirmation in tab A",
+        "remove episode 1 from queue in tab B",
+        "accept the old confirmation"
+      ],
+      "expected": {
+        "pinned": [
+          1
+        ],
+        "queue": [
+          2,
+          3
+        ],
+        "clearConflict": true
+      }
+    },
+    {
+      "id": "view-state-playlist-conflicts",
+      "initial": {
+        "playlistId": "qa-list",
+        "episodeNrs": [
+          1,
+          2
+        ],
+        "description": "Original"
+      },
+      "operations": [
+        "confirm playlist deletion after a concurrent member removal",
+        "submit a stale description after a concurrent description edit"
+      ],
+      "expected": {
+        "deletionConflict": true,
+        "descriptionConflict": true,
+        "episodeNrs": [
+          2
+        ],
+        "description": "Neuerer Text"
+      }
+    },
+    {
+      "id": "view-state-profile-confirmation",
+      "initial": {
+        "rating": "super",
+        "note": "Ursprüngliche Notiz"
+      },
+      "operations": [
+        "open profile reset and change rating to minus in tab B",
+        "accept the old reset confirmation",
+        "open replacement import preview in tab A",
+        "change note in tab B",
+        "accept the old replacement preview"
+      ],
+      "expected": {
+        "resetConflict": true,
+        "replaceConflict": true,
+        "rating": "minus",
+        "note": "Nach Importvorschau gespeichert"
+      }
+    },
+    {
+      "id": "FK-13-backup-merge-historical",
+      "initial": {
+        "left": {
+          "version": "1.8.0",
+          "episodes": {
+            "1": {
+              "heard": true,
+              "rating": "super",
+              "heardAt": "2026-12-14T12:29:25.384Z",
+              "listenCount": 11,
+              "note": "Behalten",
+              "updatedAt": "2026-12-14T12:29:25.384Z"
+            }
+          },
+          "history": [
+            {
+              "id": "listen-mxn924ug-5mde7zf",
+              "nr": 1,
+              "at": "2026-12-14T12:29:25.384Z"
+            },
+            {
+              "id": "alt",
+              "nr": 1,
+              "at": "2026-10-12T10:00:00.000Z"
+            }
+          ]
+        },
+        "right": {
+          "version": "1.8.0",
+          "episodes": {
+            "1": {
+              "heard": true,
+              "rating": "super",
+              "heardAt": "2026-12-14T12:29:25.384Z",
+              "listenCount": 11,
+              "note": "Behalten",
+              "updatedAt": "2026-12-14T12:29:25.384Z"
+            }
+          },
+          "history": [
+            {
+              "id": "listen-mxn924ug-0sq3qke",
+              "nr": 1,
+              "at": "2026-12-14T12:29:25.384Z"
+            },
+            {
+              "id": "alt",
+              "nr": 1,
+              "at": "2026-10-12T10:00:00.000Z"
+            }
+          ]
+        }
+      },
+      "operations": [
+        "merge both orders",
+        "reimport right",
+        "export",
+        "reload and import exported backup"
+      ],
+      "expected": {
+        "total": 12,
+        "dated": 3,
+        "undated": 9,
+        "rating": "super",
+        "ids": [
+          "alt",
+          "listen-mxn924ug-0sq3qke",
+          "listen-mxn924ug-5mde7zf"
+        ]
+      }
+    },
+    {
+      "id": "FK-81-backup-merge-unresolved-notes",
+      "initial": {
+        "left": {
+          "episodes": {
+            "1": {
+              "note": "Fassung B",
+              "updatedAt": "2026-10-12T10:00:00.000Z"
+            }
+          },
+          "settings": {
+            "noteConflicts": {
+              "1": [
+                "Fassung A",
+                "Fassung B"
+              ]
+            }
+          }
+        },
+        "empty": {
+          "version": "1.7.5",
+          "episodes": {}
+        },
+        "right": {
+          "episodes": {
+            "1": {
+              "note": "Fassung D",
+              "updatedAt": "2026-10-13T10:00:00.000Z"
+            }
+          },
+          "settings": {
+            "noteConflicts": {
+              "1": [
+                "Fassung C",
+                "Fassung D"
+              ]
+            }
+          }
+        }
+      },
+      "operations": [
+        "merge empty legacy file",
+        "merge right twice",
+        "export and reimport",
+        "explicitly choose Fassung A",
+        "separately replace with right"
+      ],
+      "expected": {
+        "afterEmpty": [
+          "Fassung A",
+          "Fassung B"
+        ],
+        "afterMerge": [
+          "Fassung A",
+          "Fassung B",
+          "Fassung C",
+          "Fassung D"
+        ],
+        "active": "Fassung D",
+        "afterResolution": "Fassung A",
+        "afterReplace": [
+          "Fassung C",
+          "Fassung D"
+        ]
+      }
+    },
+    {
+      "id": "FK-82-committed-backup-profile-epoch",
+      "initial": {
+        "oldEpisode": 1,
+        "newEpisode": 3
+      },
+      "operations": [
+        "open profile in two sessions",
+        "queue an export behind a held replacement",
+        "commit replacement",
+        "attempt regular download and sharing in stale session",
+        "export again from current session",
+        "download explicitly labelled recovery copy"
+      ],
+      "expected": {
+        "staleDownload": false,
+        "staleShare": false,
+        "currentEpisodes": [
+          3
+        ],
+        "recoveryEpisodes": [
+          1
+        ],
+        "oldCanChangeBackupReminder": false
+      }
+    },
+    {
+      "id": "FK-80-blocked-write-feedback",
+      "initial": {
+        "total": 10
+      },
+      "operations": [
+        "hold a persistence transaction",
+        "tap add listening event",
+        "tap again while controls are blocked",
+        "release and commit",
+        "abort a second transaction",
+        "retry with a new tap"
+      ],
+      "expected": {
+        "pendingStatusVisible": true,
+        "afterFirstCommit": 11,
+        "afterAbortedCommit": 11,
+        "afterRetry": 12
+      }
+    }
+  ]
+}

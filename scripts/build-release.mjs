@@ -10,5 +10,8 @@ if(!index.includes('fallkartei-build:'+version)||!index.includes('build/'+versio
 const paths=['index.html',...assets.map(p=>'build/'+version+'/'+p)],hashes={};
 for(const p of paths)hashes['./'+p]=createHash('sha256').update(await readFile(new URL(p,root))).digest('hex');
 const swUrl=new URL('sw.js',root),sw=await readFile(swUrl,'utf8');
-if(!sw.includes("const BUILD='"+version+"'")||!/^const HASHES=.*;$/m.test(sw))throw Error('sw.js muss dieselbe Version und HASHES verwenden');
-await writeFile(swUrl,sw.replace(/^const HASHES=.*;$/m,'const HASHES='+JSON.stringify(hashes)+';'));
+if(!sw.includes("const BUILD='"+version+"'")||!/^const HASHES=.*;$/m.test(sw)||!/^const BUILD_REVISION='[a-f0-9]*';$/m.test(sw))
+  throw Error('sw.js muss dieselbe Version, HASHES und BUILD_REVISION verwenden');
+const manifest=JSON.stringify(hashes),revision=createHash('sha256').update(manifest).digest('hex');
+await writeFile(swUrl,sw.replace(/^const HASHES=.*;$/m,'const HASHES='+manifest+';')
+  .replace(/^const BUILD_REVISION=.*;$/m,"const BUILD_REVISION='"+revision+"';"));

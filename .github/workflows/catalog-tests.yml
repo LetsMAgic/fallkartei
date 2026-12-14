@@ -15,7 +15,7 @@ jobs:
           node-version: '22'
       - run: |
           for f in core.js catalog.js recommendations.js playlists.js app-controller.js backup.js app.js sw.js; do node --check --experimental-default-type=module "$f"; done
-          node --experimental-default-type=module --test tests/catalog.test.mjs
+          node --experimental-default-type=module --test tests/catalog.test.mjs tests/quality.test.mjs
   browser:
     strategy:
       fail-fast: false
@@ -35,3 +35,10 @@ jobs:
       - run: node --experimental-default-type=module scripts/quality-browser.mjs
         env:
           QA_BROWSER: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: design-screenshots-${{ matrix.engine }}
+          path: qa-screenshots/
+          if-no-files-found: ignore
+          retention-days: 7

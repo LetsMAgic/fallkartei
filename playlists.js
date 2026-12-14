@@ -1,4 +1,4 @@
-import { appState, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, knownStoryKeys, matchesDiscovery, storyKey, clamp, getEpisode, nowIso, saveUser, uid } from './core.js';
+import { appState, matchesAuthor, availableEpisode, recommendableEpisode, matchesArchiveGroup, matchesEpisodeTags, knownStoryKeys, matchesDiscovery, storyKey, clamp, getEpisode, nowIso, saveUser, uid, conflictError } from './core.js';
 import { moodMatches } from './catalog.js';
 import { buildTasteProfile, recommendationScore, similarEpisodes } from './recommendations.js';
 
@@ -13,6 +13,11 @@ export const CURATED_PLAYLISTS = [
   { id:'summer', icon:'≈', title:'Sommer, Meer & Inseln', description:'Küste, Schiffe, Tauchen und Inseln.', category:'themes', type:'mood', mood:'meer', max:18 },
   { id:'skinny', icon:'⚡', title:'Skinny Norris', description:'Folgen mit dem ewigen Rivalen.', category:'themes', type:'mood', mood:'skinny', max:18 },
   { id:'familie', icon:'⌂', title:'Familie & Rocky Beach', description:'Tante Mathilda, Onkel Titus und vertraute Gesichter.', category:'themes', type:'mood', mood:'familie', max:18 },
+  { id:'tag-psychothriller', icon:'◇', title:'Psychologische Spannung', description:'Dynamisch aus dem Thema Psycho-Thriller zusammengestellt.', category:'themes', type:'tags', tags:['Psycho-Thriller'] },
+  { id:'tag-kunst', icon:'✎', title:'Kunst & Geheimnisse', description:'Fälle mit dem Thema Kunst.', category:'themes', type:'tags', tags:['Kunst'] },
+  { id:'tag-raetsel', icon:'?', title:'Rätselhafte Fälle', description:'Fälle mit dem Thema Rätsel.', category:'themes', type:'tags', tags:['Rätsel'] },
+  { id:'personal-relisten', icon:'↻', title:'Lange nicht gehört', description:'Verfügbare Fälle mit einem letzten Hörtermin vor mindestens 90 Tagen.', category:'personal', type:'relisten', max:12 },
+  { id:'personal-favorites', icon:'★', title:'Vergessene Lieblingsfälle', description:'Mit Plus oder Super bewertete Fälle, die mindestens 90 Tage zurückliegen.', category:'personal', type:'relisten-favorites', max:12 },
   { id:'football', icon:'⚽', title:'Fußballfälle', description:'Stadien, Spieler, Fouls und Turniere.', category:'themes', type:'numbers', numbers:[63,81,123,141,153,164,176,245] },
 ];
 export const STORY_RELATIONS = [
@@ -79,8 +84,17 @@ export function curatedPlaylists(category='essentials') { return CURATED_PLAYLIS
 export function resolveCuratedPlaylist(definition) {
   let episodes = [];
   if (definition.type === 'numbers') episodes = definition.numbers.map(getEpisode).filter(Boolean);
-  if (definition.type === 'author') episodes = appState.catalog.filter((episode) => episode.author === definition.author && availableEpisode(episode));
+  if (definition.type === 'author') episodes = appState.catalog.filter((episode) => matchesAuthor(episode,definition.author) && availableEpisode(episode));
   if (definition.type === 'mood') episodes = appState.catalog.filter((episode) => moodMatches(episode,definition.mood) && availableEpisode(episode));
+  if (definition.type === 'tags') episodes=appState.catalog.filter(episode=>recommendableEpisode(episode)&&matchesEpisodeTags(episode,definition.tags));
+  if (['relisten','relisten-favorites'].includes(definition.type)){
+    const user=appState.user,dates=new Map();
+    const add=(nr,at)=>{const t=Date.parse(at);if(Number.isFinite(t))dates.set(Number(nr),Math.max(t,dates.get(Number(nr))??-Infinity));};
+    for(const entry of user.history||[])add(entry.nr,entry.at);
+    for(const [nr,status] of Object.entries(user.episodes||{}))if(status.heard)add(nr,status.heardAt);
+    const cutoff=Date.now()-90*86400000;
+    episodes=appState.catalog.filter(e=>recommendableEpisode(e)&&user.episodes?.[e.nr]?.heard&&dates.has(e.nr)&&dates.get(e.nr)<=cutoff&&(definition.type!=='relisten-favorites'||['plus','super'].includes(user.episodes[e.nr].rating))).sort((a,b)=>dates.get(a.nr)-dates.get(b.nr)||a.nr-b.nr);
+  }
   if (definition.max) episodes = episodes.slice(0,definition.max);
   return { ...definition,id:`curated:${definition.id}`,name:definition.title,episodes };
 }
@@ -88,9 +102,31 @@ export function getPlaylist(id) {
   if (String(id).startsWith('curated:')) { const definition = CURATED_PLAYLISTS.find((item) => item.id === String(id).slice(8)); return definition ? resolveCuratedPlaylist(definition) : null; }
   const playlist = appState.user.playlists.find((item) => item.id === id); return playlist ? { ...playlist,episodes:playlist.episodeNrs.map(getEpisode).filter(Boolean) } : null;
 }
-export function createPlaylist({name,description='',episodeNrs=[],generated=false}) {
+export function createPlaylistInUser(user,{name,description='',episodeNrs=[],generated=false}) {
   const playlist = { id:uid('playlist'),name:String(name || 'Neue Playlist').trim().slice(0,60),description:String(description).trim().slice(0,240),episodeNrs:[...new Set(episodeNrs.map(Number).filter(Number.isFinite))],createdAt:nowIso(),updatedAt:nowIso(),generated };
-  appState.user.playlists.unshift(playlist); saveUser(); return playlist;
+  user.playlists.unshift(playlist);
+  return playlist;
+}
+export function createPlaylist(options){const playlist=createPlaylistInUser(appState.user,options);saveUser();return playlist;}
+export function requirePlaylist(user,id){
+  const playlist=user.playlists.find(item=>item.id===id);
+  if(!playlist)throw conflictError('Die Playlist wurde in einem anderen Tab gelöscht.');
+  return playlist;
+}
+export function playlistRevision(playlist){
+  return JSON.stringify([playlist.name,playlist.description,playlist.episodeNrs,playlist.createdAt,playlist.generated]);
+}
+export function editPlaylistInUser(user,id,patch,displayed){
+  const playlist=requirePlaylist(user,id);
+  for(const field of ['name','description']){
+    if(patch[field]===undefined)continue;
+    const value=String(patch[field]).trim().slice(0,field==='name'?60:240);
+    if(playlist[field]!==displayed[field]&&playlist[field]!==value)
+      throw conflictError('Die Playlist wurde in einem anderen Tab geändert. Bitte öffne sie erneut.');
+    playlist[field]=value;
+  }
+  playlist.updatedAt=nowIso();
+  return playlist;
 }
 export function updatePlaylist(id,patch) { const playlist = appState.user.playlists.find((item) => item.id === id); if (!playlist) return null; if (patch.name != null) playlist.name = String(patch.name).trim().slice(0,60); if (patch.description != null) playlist.description = String(patch.description).trim().slice(0,240); playlist.updatedAt = nowIso(); saveUser(); return playlist; }
 export function deletePlaylist(id) { appState.user.playlists = appState.user.playlists.filter((item) => item.id !== id); saveUser(); }
@@ -123,7 +159,7 @@ function filteredSmartPool({status,mood,author,collection='central',tags=[],mode
     .filter(episode=>matchesArchiveGroup(episode,collection)&&matchesEpisodeTags(episode,tags,mode,includeSecondary)&&matchesDiscovery(episode,collection,status,known))
     .filter((episode)=>status==='mixed'||(status==='heard')===Boolean(appState.user.episodes?.[episode.nr]?.heard))
     .filter((episode)=>mood==='any'||moodMatches(episode,mood))
-    .filter((episode)=>author==='all'||episode.author===author)
+    .filter((episode)=>matchesAuthor(episode,author))
     .filter((episode)=>!excludedNrs.has(episode.nr));
 }
 function smartCombinations(items,min=2,max=4) {

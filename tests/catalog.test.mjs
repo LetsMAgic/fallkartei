@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {appState,defaultUser,normalizeUser,normalizeText,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
+import {appState,defaultUser,normalizeUser,normalizeText,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,authorNames,matchesAuthor,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
 import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,mergeEpisode,sourceDescription,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
 import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS,recurringCharacterFeatures,topProfileInsights} from '../recommendations.js';
-import {generateSmartPlaylist} from '../playlists.js';
+import {generateSmartPlaylist, getPlaylist} from '../playlists.js';
 
 const read = name=>readFile(new URL('../'+name,import.meta.url),'utf8');
 const rows=JSON.parse(await read('episodes.json'));
@@ -71,7 +71,7 @@ test('Alte Kategorie, Hörstände und Datenbank bleiben erhalten',()=>{
 test('Originaler Controllerfilter: DiE DR3i, Hauptreihe und UND-Themen',async()=>{
   reset();const src=await read('app-controller.js');
   const body=src.slice(src.indexOf('function filteredEpisodes()'),src.indexOf('function renderGroupFilters'));
-  const actual=new Function('appState','buildTasteProfile','searchScore','relationSearchScore','statusOf','recommendationScore','RATING_ORDER','matchesEpisodeCollection','matchesEpisodeTags','normalizeText',body+'\nreturn filteredEpisodes;')(appState,buildTasteProfile,searchScore,()=>0,()=>({}),recommendationScore,RATING_ORDER,matchesEpisodeCollection,matchesEpisodeTags,normalizeText);
+  const actual=new Function('appState','buildTasteProfile','searchScore','relationSearchScore','statusOf','recommendationScore','RATING_ORDER','matchesEpisodeCollection','matchesEpisodeTags','normalizeText','matchesAuthor',body+'\nreturn filteredEpisodes;')(appState,buildTasteProfile,searchScore,()=>0,()=>({}),recommendationScore,RATING_ORDER,matchesEpisodeCollection,matchesEpisodeTags,normalizeText,matchesAuthor);
   appState.groupFilter='all';appState.collectionFilter='dr3i';assert.equal(actual().length,9);
   appState.groupFilter='main';appState.collectionFilter='all';assert.equal(actual().length,episodes.filter(e=>e.collection==='main').length);
   appState.tagFilters.episodes={tags:['Psycho-Thriller','Verbrechen'],mode:'and',includeSecondary:false};
@@ -178,6 +178,8 @@ test('Normalisierte Scores für 5 bis 200 Bewertungen ohne Höchstwert-Sättigun
     assert.ok(values.length>0);assert.ok(values.every(x=>Number.isFinite(x)&&x>=5&&x<=95));
     assert.ok(new Set(values).size>=3,'variation '+count);
     assert.ok(values.filter(x=>x===95).length===0,'saturation '+count);
+    const sorted=values.slice().sort((a,b)=>a-b);
+    console.log('SCORE DISTRIBUTION '+JSON.stringify({ratings:count,candidates:values.length,min:sorted[0],median:sorted[Math.floor(sorted.length/2)],max:sorted.at(-1),distinct:new Set(values).size,at95:values.filter(x=>x===95).length}));
     assert.ok(Math.abs(Object.values(p.weights).reduce((a,b)=>a+b,0)-100)<1e-8);
   }
   reset();
@@ -189,6 +191,17 @@ test('Hörspielart wird relativ zur Bewertung gelernt, nicht zur Zahl der Folgen
   const p=buildTasteProfile();
   assert.ok(p.featureMap.get('group:specials').score>p.featureMap.get('group:hauptreihe').score);
   assert.equal(DEFAULT_WEIGHTS.tag+DEFAULT_WEIGHTS.secondary+DEFAULT_WEIGHTS.pair,50);
+  reset();
+});
+test('Portable recommendation contract: heard without rating remains neutral',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const contract=JSON.parse(await readFile(new URL('./reference-contract-v1.json',import.meta.url),'utf8')).cases.find(x=>x.id==='recommendation-neutral');
+  reset();
+  const nr=contract.initial.heardWithoutRating[0];
+  appState.user.episodes[nr]={heard:true,listenCount:1};
+  const profile=buildTasteProfile();
+  assert.equal(profile.ratingCount,contract.expected.ratingCount);
+  assert.equal(recommendationScore(byNr.get(nr),profile).personal,contract.expected.personal);
   reset();
 });
 test('Mehr Tags allein erhöhen nicht die Passung; fehlende Bewertungen bleiben neutral',()=>{
@@ -326,3 +339,39 @@ test('Profil und Export zeigen dieselbe einzelne Figur und getrennte Adventssamm
 
 // Include the release reliability suite in the existing CI entrypoint.
 import './quality.test.mjs';
+
+test('Dynamische Themensammlungen verwenden freigegebene Hauptthemen',()=>{
+  reset();
+  for(const [id,tag] of [['tag-psychothriller','Psycho-Thriller'],['tag-kunst','Kunst'],['tag-raetsel','Rätsel']]){
+    const playlist=getPlaylist('curated:'+id);
+    assert.ok(playlist.episodes.length>0,id);
+    assert.ok(playlist.episodes.every(e=>recommendableEpisode(e)&&matchesEpisodeTags(e,[tag])),id);
+    assert.equal(playlist.episodes.length,episodes.filter(e=>recommendableEpisode(e)&&matchesEpisodeTags(e,[tag])).length,id);
+  }
+  reset();
+});
+test('Wiederentdecken beachtet letzten Hörtermin, Hörstatus und Bewertung',()=>{
+  reset();
+  const [a,b,c,d,e]=episodes.filter(recommendableEpisode).slice(0,5),now=Date.now();
+  const days=n=>new Date(now-n*86400000).toISOString();
+  appState.user.episodes[a.nr]={heard:true,heardAt:days(170),rating:'plus'};
+  appState.user.episodes[b.nr]={heard:true,heardAt:days(120),rating:'neutral'};
+  appState.user.episodes[c.nr]={heard:true,heardAt:days(200),rating:'super'};
+  appState.user.episodes[d.nr]={heard:true,heardAt:days(20),rating:'super'};
+  appState.user.episodes[e.nr]={heard:false,heardAt:days(300)};
+  appState.user.history=[{id:'recent',nr:c.nr,at:days(2)}];
+  assert.deepEqual(getPlaylist('curated:personal-relisten').episodes.map(x=>x.nr),[a.nr,b.nr]);
+  assert.deepEqual(getPlaylist('curated:personal-favorites').episodes.map(x=>x.nr),[a.nr]);
+  reset();
+});
+
+test('Multi-author filters list individual complete credits without splitting a joint surname',()=>{
+ const multi=byNr.get(175);
+ assert.deepEqual(authorNames(multi),['Christoph Dittert','Kari Erlhoff','Hendrik Buchna']);
+ assert.equal(matchesAuthor(multi,'Kari Erlhoff'),true);
+ assert.equal(matchesAuthor(multi,'Hendrik Buchna'),true);
+ assert.equal(matchesAuthor(multi,'Ben Nevis'),false);
+ assert.equal(matchesAuthor(multi,multi.author),true);
+ assert.deepEqual(authorNames(byNr.get(47)),['Megan & H. William Stine']);
+ assert.deepEqual(authorNames({}),[]);
+});
