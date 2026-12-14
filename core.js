@@ -636,31 +636,48 @@ export function addListen(nr) {
   appState.user.history.unshift({ id: uid('listen'), nr: Number(nr), at }); status.listenCount = Math.max(previousCount+1,appState.user.history.filter((item) => item.nr === Number(nr)).length);
   status.updatedAt = at; saveUser(); return status;
 }
-export function removeListen(id) {
-  const listenId=String(id||'');
-  const index=appState.user.history.findIndex((item)=>String(item.id)===listenId);
-  if(index<0) return null;
-
-  const [removed]=appState.user.history.splice(index,1);
-  const status=episodeState(removed.nr);
-  const remaining=appState.user.history.filter((item)=>item.nr===Number(removed.nr));
-  status.listenCount=remaining.length;
-
-  if(remaining.length) {
-    status.heard=true;
-    status.heardAt=remaining.reduce(
-      (latest,item)=>new Date(item.at)>new Date(latest)?item.at:latest,
-      remaining[0].at
-    );
-  } else {
-    status.heard=false;
-    status.rating=null;
-    status.heardAt=null;
+// A total counter can include imported historical listens without dates.
+// Removing one recorded event must never discard those undated listens.
+export function listenTotals(user,nr){
+  const dated=user.history.filter(item=>Number(item.nr)===Number(nr)).length;
+  const status=user.episodes[nr];
+  const total=Math.max(dated,status?.heard?1:0,Number(status?.listenCount)||0);
+  return {total,dated,undated:total-dated};
+}
+export function removeListenFromUser(user,id,{expectedLast}={}){
+  const index=user.history.findIndex(item=>String(item.id)===String(id||''));
+  if(index<0)return null;
+  const removed=user.history[index],nr=Number(removed.nr),counts=listenTotals(user,nr);
+  if(typeof expectedLast==='boolean'&&expectedLast!==(counts.total===1)){
+    throw conflictError('Der Hörstand hat sich geändert. Bitte prüfe die Folge und bestätige erneut.');
   }
-
+  user.history.splice(index,1);
+  const status=user.episodes[nr]||(user.episodes[nr]=normalizeEpisodeState({}));
+  const remaining=user.history.filter(item=>Number(item.nr)===nr);
+  status.listenCount=Math.max(remaining.length,counts.total-1);
+  status.heard=status.listenCount>0;
+  // Do not invent dates for the undated remainder. A deleted last known
+  // date must not survive in heardAt, which normalizeUser would recreate.
+  status.heardAt=remaining.length?remaining.reduce((latest,item)=>new Date(item.at)>new Date(latest)?item.at:latest,remaining[0].at):null;
+  if(!status.heard)status.rating=null;
   status.updatedAt=nowIso();
-  saveUser();
-  return {removed,status,remaining:remaining.length};
+  return {removed,status,remaining:status.listenCount,dated:remaining.length,undated:status.listenCount-remaining.length};
+}
+export async function removeListen(id,options={}){
+  let before,result;
+  if(appState.debugArchivePreview){
+    before=cloneUserData(appState.user);
+    result=removeListenFromUser(appState.user,id,options);
+    return result?{...result,before}:null;
+  }
+  // Serialize against the current persisted profile, not a stale tab snapshot.
+  // This also prevents duplicate deletion from subtracting twice.
+  await commitUserChange(user=>{
+    before=cloneUserData(user);
+    result=removeListenFromUser(user,id,options);
+    return user;
+  });
+  return result?{...result,before}:null;
 }
 export function setRating(nr, rating) {
   const status = episodeState(nr); const normalized = normalizeRating(rating);

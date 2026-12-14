@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultUser, normalizeUser, mergeLocalChanges, completionPercent, annualListeningStats, displayEpisodeDescription, releaseHighlights } from '../core.js';
+import { defaultUser, normalizeUser, mergeLocalChanges, completionPercent, annualListeningStats, displayEpisodeDescription, releaseHighlights, removeListenFromUser, listenTotals } from '../core.js';
 import {parseBackupText} from '../backup.js';
 import {normalizeEpisode,searchScore} from '../catalog.js';
 test('no history truncation',()=>{const history=Array.from({length:3005},(_,i)=>({id:'i'+i,nr:1,at:new Date(1e12+i*86400000).toISOString()}));const u=normalizeUser({history});assert.equal(u.history.length,3005);assert.deepEqual(normalizeUser(u).history,u.history);});
@@ -84,4 +84,37 @@ test('1.7.5 local profile retains notes, ratings, repeats, playlists and prefere
  delete old.settings.appearance;delete old.settings.preferredServiceOnly;delete old.settings.reducedMotion;
  const migrated=normalizeUser(old);
  assert.equal(migrated.version,'1.8.0');assert.deepEqual(migrated.episodes[1],old.episodes[1]);assert.deepEqual(migrated.history.map(x=>x.id),['two','one']);assert.deepEqual(migrated.pinned,[1]);assert.deepEqual(migrated.playlists[0],old.playlists[0]);assert.deepEqual(migrated.settings.queue,[2]);assert.equal(migrated.settings.profileName,'Testprofil');assert.equal(migrated.settings.preferredService,'deezer');assert.equal(migrated.settings.appearance,'dark');assert.equal(migrated.settings.reducedMotion,false);
+});
+
+const fk68Date='2026-10-12T10:00:00.000Z',fk68Date2='2026-11-12T10:00:00.000Z';
+function fk68Fixture(total=10,dates=[fk68Date]){
+  const user=defaultUser();
+  user.episodes[1]={heard:true,rating:'super',heardAt:dates.at(-1)||null,listenCount:total,note:'Behalten',updatedAt:fk68Date};
+  user.history=dates.map((at,i)=>({id:'fk68-'+i,nr:1,at}));
+  user.pinned=[1];user.playlists=[{id:'p',name:'Abend',description:'',episodeNrs:[1],createdAt:fk68Date,updatedAt:fk68Date,generated:false}];
+  return normalizeUser(user);
+}
+test('FK-68 deletes one dated event while retaining nine undated listens, rating, note and backup',()=>{
+  let user=fk68Fixture();
+  assert.deepEqual(listenTotals(user,1),{total:10,dated:1,undated:9});
+  assert.equal(removeListenFromUser(user,'fk68-0',{expectedLast:false}).remaining,9);
+  user=normalizeUser(user);
+  assert.deepEqual(listenTotals(user,1),{total:9,dated:0,undated:9});
+  assert.equal(user.episodes[1].heard,true);assert.equal(user.episodes[1].rating,'super');assert.equal(user.episodes[1].heardAt,null);assert.equal(user.episodes[1].note,'Behalten');
+  assert.deepEqual(user.pinned,[1]);assert.deepEqual(user.playlists[0].episodeNrs,[1]);assert.equal(user.history.length,0);
+  const imported=parseBackupText(JSON.stringify({app:'die-fallkartei',version:'1.8.0',data:user}));
+  assert.deepEqual(normalizeUser(imported.data||imported).episodes[1],user.episodes[1]);
+  assert.equal(removeListenFromUser(user,'fk68-0'),null);assert.equal(user.episodes[1].listenCount,9);
+});
+test('FK-68 removes newest date without losing undated listens or other dates',()=>{
+  const user=fk68Fixture(10,[fk68Date,fk68Date2]);removeListenFromUser(user,'fk68-1');
+  assert.deepEqual(listenTotals(user,1),{total:9,dated:1,undated:8});assert.equal(user.episodes[1].heardAt,fk68Date);assert.equal(user.episodes[1].rating,'super');
+  removeListenFromUser(user,'fk68-0');assert.deepEqual(listenTotals(user,1),{total:8,dated:0,undated:8});
+});
+test('FK-68 actual last listen clears status and rating only, stale confirmation cannot do so',()=>{
+  const user=fk68Fixture(1);
+  assert.throws(()=>removeListenFromUser(user,'fk68-0',{expectedLast:false}),/Hörstand hat sich geändert/);
+  assert.equal(user.history.length,1);assert.equal(user.episodes[1].rating,'super');
+  removeListenFromUser(user,'fk68-0',{expectedLast:true});
+  assert.equal(user.episodes[1].listenCount,0);assert.equal(user.episodes[1].heard,false);assert.equal(user.episodes[1].rating,null);assert.equal(user.episodes[1].heardAt,null);assert.equal(user.episodes[1].note,'Behalten');assert.deepEqual(user.pinned,[1]);assert.deepEqual(user.playlists[0].episodeNrs,[1]);
 });

@@ -199,7 +199,7 @@ try{
   // Serve the previous shipped shell, then switch the origin to the candidate.
   // This is a real Service Worker install -> waiting -> activation -> reload,
   // not merely a normalizeUser fixture.
-  const upgrade=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
+  const upgrade=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow',acceptDownloads:true});
   const upgraded=await upgrade.newPage();
   const oldPath='/build/1.7.5/core.js';
   const workerBuild=page=>page.evaluate(async()=>{const worker=navigator.serviceWorker.controller;if(!worker)return null;return await new Promise(resolve=>{const channel=new MessageChannel(),timer=setTimeout(()=>resolve(null),3000);channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data.build);};worker.postMessage({type:'GET_BUILD'},[channel.port2]);});});
@@ -207,7 +207,7 @@ try{
     servePreviousRelease=true;await upgraded.goto(url);await loaded(upgraded);
     await upgraded.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
     assert.equal(await workerBuild(upgraded),'1.7.5');
-    await upgraded.evaluate(async path=>{const c=await import(path),u=c.defaultUser(),at='2026-10-12T10:00:00.000Z';u.episodes[1]={heard:true,rating:'plus',heardAt:at,listenCount:1,note:'Update-Prüfung',updatedAt:at};u.history=[{id:'upgrade-event',nr:1,at}];u.playlists=[{id:'upgrade-list',name:'Update-Liste',description:'',episodeNrs:[1,2],createdAt:at,updatedAt:at,generated:false}];u.pinned=[1];u.settings.queue=[2];u.settings.preferredService='deezer';u.settings.profileSetupSeen=true;u.settings.tutorialCompleted=true;await c.commitUserChange(()=>u,{replace:true});},oldPath);
+    await upgraded.evaluate(async path=>{const c=await import(path),u=c.defaultUser(),at='2026-10-12T10:00:00.000Z';u.episodes[1]={heard:true,rating:'plus',heardAt:at,listenCount:1,note:'Update-Prüfung',updatedAt:at};u.episodes[3]={heard:true,rating:'super',heardAt:at,listenCount:10,note:'FK-68 Notiz',updatedAt:at};u.history=[{id:'upgrade-event',nr:1,at},{id:'fk68-upgrade',nr:3,at}];u.playlists=[{id:'upgrade-list',name:'Update-Liste',description:'',episodeNrs:[1,2],createdAt:at,updatedAt:at,generated:false}];u.pinned=[1];u.settings.queue=[2];u.settings.preferredService='deezer';u.settings.profileSetupSeen=true;u.settings.tutorialCompleted=true;const backup=await import('/build/1.7.5/backup.js');await backup.applyImport(backup.parseBackupText(JSON.stringify({app:'die-fallkartei',version:'1.7.5',data:u})),'replace');},oldPath);
     servePreviousRelease=false;
     await upgraded.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update();});
     await upgraded.waitForFunction(async()=>Boolean((await navigator.serviceWorker.getRegistration())?.waiting),{},{timeout:25000});
@@ -218,9 +218,26 @@ try{
     assert.equal(await workerBuild(upgraded),'1.8.0');
     assert.equal(await upgraded.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.8.0');
     const migrated=await state(upgraded);
-    assert.equal(migrated.episodes[1].note,'Update-Prüfung');assert.equal(migrated.episodes[1].rating,'plus');assert.deepEqual(migrated.history.map(x=>x.id),['upgrade-event']);
+    assert.equal(migrated.episodes[1].note,'Update-Prüfung');assert.equal(migrated.episodes[1].rating,'plus');assert.deepEqual(migrated.history.map(x=>x.id).sort(),['fk68-upgrade','upgrade-event']);assert.equal(migrated.episodes[3].listenCount,10);
     assert.deepEqual(migrated.playlists[0].episodeNrs,[1,2]);assert.deepEqual(migrated.pinned,[1]);assert.deepEqual(migrated.settings.queue,[2]);assert.equal(migrated.settings.preferredService,'deezer');assert.equal(migrated.settings.appearance,'dark');
     console.log('PASS installed 1.7.5 to 1.8.0 update preserves local profile');
+    await detail(upgraded,3);
+    await upgraded.locator('[data-listen-row="fk68-upgrade"] .listen-history-content').click();
+    await upgraded.locator('[data-listen-id="fk68-upgrade"]').click();
+    await upgraded.locator('#confirmDialog').waitFor({state:'visible'});
+    const warning=await upgraded.locator('#confirmText').textContent();
+    assert.match(warning,/10 Hörvorgängen/);assert.match(warning,/1 datiert/);assert.match(warning,/9 ohne Datum/);
+    await upgraded.locator('#confirmAccept').click();
+    await upgraded.waitForFunction(async path=>(await (await import(path)).dbGet((await import(path)).USER_KEY)).episodes[3].listenCount===9,corePath);
+    await upgraded.reload();await loaded(upgraded);
+    const after=await state(upgraded);
+    assert.equal(after.episodes[3].listenCount,9);assert.equal(after.episodes[3].heard,true);assert.equal(after.episodes[3].rating,'super');assert.equal(after.episodes[3].heardAt,null);assert.equal(after.episodes[3].note,'FK-68 Notiz');
+    assert.deepEqual(after.history.map(x=>x.id),['upgrade-event']);
+    const backupDownload=upgraded.waitForEvent('download');
+    await upgraded.evaluate(async()=>{await (await import('/build/1.8.0/backup.js')).exportBackup({forceDownload:true});});
+    const exported=JSON.parse(await readFile(await (await backupDownload).path(),'utf8'));
+    assert.equal(exported.data.episodes[3].listenCount,9);assert.equal(exported.data.episodes[3].rating,'super');assert.equal(exported.data.episodes[3].heard,true);assert.equal(exported.data.episodes[3].heardAt,null);assert.deepEqual(exported.data.history.map(x=>x.id),['upgrade-event']);
+    console.log('PASS FK-68 actual old-backup import, PWA upgrade, single dated deletion, reload and exported backup');
   }finally{servePreviousRelease=false;await upgrade.close();}
 
   // An actual legacy core module remains open while the new app migrates the same database.
