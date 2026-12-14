@@ -1,4 +1,129 @@
 {
   "schemaVersion": 1,
-  "episodes": []
+  "episodes": [
+    {
+      "nr": 242,
+      "titel": "Das weiße Auge",
+      "collection": "main",
+      "archiveGroup": "main",
+      "metadataId": 433,
+      "metadataSource": "https://dreimetadaten.de/data/Serie/242/metadata.json",
+      "sourceRevision": "2026-12-10T23:06:09.000Z",
+      "releaseDate": "2026-12-18",
+      "availability": "announced",
+      "author": "Marco Sonnleitner",
+      "coverUrl": "https://cdn.prod.website-files.com/67a0fbbab6c2dd9f092cc10c/69cd2fd03584e296ee4d348d_DDF_CD_242.jpg",
+      "coverAlternates": [
+        "https://cdn.prod.website-files.com/67a0fbbab6c2dd9f092cc10c/69cd2fd03584e296ee4d348d_DDF_CD_242.jpg"
+      ],
+      "coverSource": "EUROPA",
+      "coverSourceUrl": "https://music.apple.com/de/album/6823539999",
+      "appleMusicUrl": "https://music.apple.com/de/album/6823539999",
+      "bookbeatUrl": "https://www.bookbeat.com/de/book/2130482",
+      "amazonMusicUrl": "https://music.amazon.de/albums/B0HN7MY735",
+      "amazonUrl": "https://www.amazon.de/gp/product/B0HJ6PNX3D",
+      "themeTags": [
+        "Mystery"
+      ],
+      "secondaryTags": [
+        "Verschwinden"
+      ],
+      "characters": [],
+      "chapters": [],
+      "speakers": [],
+      "onlineManaged": true
+    },
+    {
+      "nr": 243,
+      "titel": "Fußball-Skandal",
+      "collection": "main",
+      "archiveGroup": "main",
+      "metadataId": 439,
+      "metadataSource": "https://dreimetadaten.de/data/Serie/243/metadata.json",
+      "sourceRevision": "2026-12-10T23:06:09.000Z",
+      "releaseDate": "2027-02-19",
+      "availability": "announced",
+      "author": "Christoph Dittert",
+      "coverAlternates": [],
+      "coverSourceUrl": "https://dreimetadaten.de/data/Serie/243/metadata.json",
+      "themeTags": [
+        "Sport"
+      ],
+      "secondaryTags": [],
+      "characters": [],
+      "chapters": [],
+      "speakers": [],
+      "onlineManaged": true
+    },
+    {
+      "nr": 244,
+      "titel": "Das Lied der Knochenflöte",
+      "collection": "main",
+      "archiveGroup": "main",
+      "metadataId": 440,
+      "metadataSource": "https://dreimetadaten.de/data/Serie/244/metadata.json",
+      "sourceRevision": "2026-12-10T23:06:09.000Z",
+      "releaseDate": "2027-03-19",
+      "availability": "announced",
+      "author": "Kari Erlhoff",
+      "coverAlternates": [],
+      "coverSourceUrl": "https://dreimetadaten.de/data/Serie/244/metadata.json",
+      "themeTags": [
+        "Musik"
+      ],
+      "secondaryTags": [],
+      "characters": [],
+      "chapters": [],
+      "speakers": [],
+      "onlineManaged": true
+    },
+    {
+      "nr": 245,
+      "titel": "Rätsel des Mondes",
+      "collection": "main",
+      "archiveGroup": "main",
+      "metadataId": 441,
+      "metadataSource": "https://dreimetadaten.de/data/Serie/245/metadata.json",
+      "sourceRevision": "2026-12-10T23:06:09.000Z",
+      "releaseDate": "2027-05-14",
+      "availability": "announced",
+      "author": "Hendrik Buchna",
+      "coverAlternates": [],
+      "coverSourceUrl": "https://dreimetadaten.de/data/Serie/245/metadata.json",
+      "themeTags": [
+        "Mystery"
+      ],
+      "secondaryTags": [],
+      "characters": [],
+      "chapters": [],
+      "speakers": [],
+      "onlineManaged": true
+    },
+    {
+      "nr": 246,
+      "titel": "Spuk in Hollywood",
+      "collection": "main",
+      "archiveGroup": "main",
+      "metadataId": 442,
+      "metadataSource": "https://dreimetadaten.de/data/Serie/246/metadata.json",
+      "sourceRevision": "2026-12-10T23:06:09.000Z",
+      "releaseDate": "2027-07-09",
+      "availability": "announced",
+      "author": "Fritz Schaefer",
+      "coverUrl": "https://cdn.prod.website-files.com/67a0fbbab6c2dd9f092cc10c/6aa26fc6dbd332ed11986e82_Cover_DDF_246%20(2).jpg",
+      "coverAlternates": [
+        "https://cdn.prod.website-files.com/67a0fbbab6c2dd9f092cc10c/6aa26fc6dbd332ed11986e82_Cover_DDF_246%20(2).jpg"
+      ],
+      "coverSource": "EUROPA",
+      "coverSourceUrl": "https://dreimetadaten.de/data/Serie/246/metadata.json",
+      "themeTags": [
+        "Grusel"
+      ],
+      "secondaryTags": [],
+      "characters": [],
+      "chapters": [],
+      "speakers": [],
+      "onlineManaged": true
+    }
+  ]
 }
