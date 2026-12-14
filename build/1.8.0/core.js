@@ -387,6 +387,42 @@ export function residualRecovery(current,held){
   for(const x of held){setRecoveryValue(base,x.keys,x.base);setRecoveryValue(local,x.keys,x.draft);}
   return {base,local};
 }
+// The durable receipt is authoritative for exports too. A failed narrowing
+// must not resurrect fields already applied or explicitly discarded.
+export function recoveryExportSnapshot(current,draft,receipt){
+  if(receipt&&receipt.epoch===draft.epoch&&Array.isArray(receipt.held)){
+    if(!receipt.held.length)return {kind:'saved',data:cloneUserData(current)};
+    const residual=residualRecovery(current,receipt.held);
+    return {kind:'residual',data:residual.local,fields:receipt.held.map(x=>x.path)};
+  }
+  if(receipt&&receipt.epoch===draft.epoch&&receipt.remaining){
+    const plan=planRecovery(receipt.remaining.base,receipt.remaining.local,current);
+    const held=[...plan.safe,...plan.held];
+    return {kind:'residual',data:residualRecovery(current,held).local,fields:held.map(x=>x.path)};
+  }
+  return {kind:'raw',data:cloneUserData(draft.local)};
+}
+export async function emergencyExportSnapshots(){
+  const drafts=pendingRecovery(),out=[];
+  if(!drafts.length){
+    try{const result=await userTransaction((raw,epoch)=>({write:false,epoch,data:reconcileHistory(normalizeUser(raw||{}))}));out.push({kind:'saved',data:result.data});}
+    catch{out.push({kind:'memory',data:cloneUserData(appState.user)});}
+    return out;
+  }
+  for(const draft of drafts){
+    try{
+      const result=await userTransaction((raw,epoch,store,legacy,receipt)=>{
+        if(epoch!==draft.epoch||epoch!==localEpoch)throw conflictError('Der Entwurf gehört zu einem älteren Profil.');
+        if(receipt&&receipt.epoch!==epoch)throw conflictError('Die Wiederherstellungsquittung gehört zu einem älteren Profil.');
+        const current=reconcileHistory(normalizeUser(raw||{}));
+        return {write:false,saved:current,snapshot:recoveryExportSnapshot(current,draft,receipt)};
+      },draft.key===null?null:'recoveryReceipt:'+draft.key);
+      if(!out.some(x=>x.kind==='saved'))out.push({kind:'saved',data:result.saved});
+      if(result.snapshot.kind!=='saved')out.push(result.snapshot);
+    }catch{out.push({kind:'raw',data:cloneUserData(draft.local)});}
+  }
+  return out;
+}
 function narrowRecoveryDraft(d,remaining){
   const replacement={epoch:d.epoch,...remaining};
   if(d.key===null){

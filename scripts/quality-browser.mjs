@@ -83,8 +83,13 @@ try{
   await polish.locator('#drawRandomCase').click();
   await polish.locator('#episodeDialog').waitFor({state:'visible'});
   await polish.locator('#episodeDialog [data-close-dialog="episodeDialog"]').click();
-  await polish.locator('#drawRandomCase').click();
-  await polish.locator('#randomCaseDialog [data-close-dialog="randomCaseDialog"]').click();
+  // Cancel within the 520 ms reveal window, independent of engine scheduling.
+  await polish.evaluate(()=>{
+    document.getElementById('drawRandomCase').click();
+    const dialog=document.getElementById('randomCaseDialog');
+    if(!dialog.open)throw Error('Random dialog failed to open');
+    dialog.querySelector('[data-close-dialog="randomCaseDialog"]').click();
+  });
   await polish.waitForTimeout(600);
   assert.equal(await polish.locator('#episodeDialog').evaluate(e=>e.open),false);
   assert.equal(await polish.locator('#drawRandomCase').isEnabled(),true);
@@ -367,12 +372,44 @@ try{
   assert.equal(localFailure,true);assert.equal((await state(failure)).episodes[15].note,'draft 15');
   await failure.evaluate(async path=>{await (await import(path)).setNote(15,'base 15');},corePath);
   await failure.reload();await loaded(failure);
+  // FK-70: export after durable partial recovery and subsequent edit, before retry.
+  const recoveryFiles=[];
+  const onRecoveryDownload=d=>recoveryFiles.push(d);
+  failure.on('download',onRecoveryDownload);
+  await failure.locator('#emergencyBackup').click();
+  await failure.waitForFunction(()=>document.getElementById('toast').textContent.includes('Notfall-Dateien'));
+  for(let n=0;n<40&&recoveryFiles.length<2;n++)await failure.waitForTimeout(100);
+  failure.off('download',onRecoveryDownload);
+  assert.equal(recoveryFiles.length,2);
+  const recoveryData=await Promise.all(recoveryFiles.map(async d=>JSON.parse(await readFile(await d.path(),'utf8'))));
+  assert.equal(recoveryData.find(x=>x.recovery.kind==='saved').data.episodes[15].note,'base 15');
+  const residualExport=recoveryData.find(x=>x.recovery.kind==='residual');
+  assert.equal(residualExport.data.episodes[15].note,'base 15');
+  assert.equal(residualExport.data.episodes[14].note,'draft 14');
+  assert.ok(!residualExport.recovery.fields.includes('episodes.15.note'));
+  console.log('PASS FK-70 receipt-aware emergency export preserves newer edit');
   await failure.locator('#retryStorage').click();await failure.locator('#confirmDialog').waitFor({state:'visible'});
   assert.match(await failure.locator('#confirmText').textContent(),/new 14.*draft 14/s);
   assert.equal((await state(failure)).episodes[15].note,'base 15');
   await failure.locator('#confirmAccept').click();await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
   assert.equal((await state(failure)).episodes[15].note,'base 15');
   console.log('PASS durable recovery receipt prevents replay after failed draft narrowing');
+  // FK-65/FK-67: conflicting descriptions must both be fully visible.
+  await failure.evaluate(async path=>{const c=await import(path),at=new Date().toISOString();
+    await c.commitUserChange(u=>{u.playlists=[{id:'fk67',name:'Abend',description:'Original',episodeNrs:[1,2],createdAt:at,updatedAt:at,generated:false}];return u;});
+    const base=structuredClone(c.appState.user),local=structuredClone(base);
+    local.playlists[0].description='Entwurf FK-67 vollständig';
+    localStorage.setItem('fallkartei-v2-unsaved:fk67-test',JSON.stringify({epoch:await c.dbGet('userWriteEpochV2')||0,base,local}));
+    await c.commitUserChange(u=>{u.playlists[0].description='Gespeichert FK-67 vollständig';return u;});
+  },corePath);
+  await failure.reload();await loaded(failure);await failure.locator('#retryStorage').click();
+  await failure.locator('#confirmDialog').waitFor({state:'visible'});
+  const conflictDescription=await failure.locator('#confirmText').textContent();
+  assert.match(conflictDescription,/Gespeichert FK-67 vollständig/);assert.match(conflictDescription,/Entwurf FK-67 vollständig/);
+  await failure.locator('#confirmAccept').click();
+  await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
+  assert.equal((await state(failure)).playlists[0].description,'Gespeichert FK-67 vollständig');
+  console.log('PASS FK-65/FK-67 full playlist descriptions and safe discard');
   // Simulate interrupted removal after explicit discard and verify that the
   // leftover LocalStorage entry can never apply an already discarded change.
   await failure.evaluate(async path=>{const c=await import(path);await c.setNote(16,'base 16');const base=structuredClone(c.appState.user),local=structuredClone(base);local.episodes[16].note='draft 16';localStorage.setItem('fallkartei-v2-unsaved:discard-receipt',JSON.stringify({epoch:await c.dbGet('userWriteEpochV2')||0,base,local}));await c.setNote(16,'new 16');try{await c.retryPendingRecovery();}catch{}const d=c.pendingRecovery()[0],original=Storage.prototype.removeItem;Storage.prototype.removeItem=function(key){if(key===d.key)throw new DOMException('Removal interrupted','QuotaExceededError');return original.apply(this,arguments);};try{await c.discardRecoveryDraft(d);}finally{Storage.prototype.removeItem=original;}await c.setNote(16,'base 16');},corePath);

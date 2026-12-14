@@ -2705,3 +2705,12 @@ html[data-theme="light"] .detail-cover-hero::before{opacity:.15}
 .fk-release-row[data-upcoming-release]:not(.fk-release-ready){display:none}
 .recommendation-card.fk-recommendation-enter{animation:fkRecommendationIn var(--fk-motion-normal) var(--fk-ease)}
 @keyframes fkRecommendationIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* FK-69: reserve title space rather than squeezing three touch targets beside it. */
+.section-heading:has(#clearQueue){display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.section-heading:has(#clearQueue)>div{min-width:0;flex:1 1 160px}
+.section-heading #clearQueue{flex:0 0 auto;min-height:44px}
+.fk-queue-row .mini-main strong{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3}
+.fk-queue-row .mini-main>span:last-child{flex:1}
+.fk-queue-row .row-actions{flex-shrink:0;gap:5px}
+@media(max-width:480px){.fk-queue-row{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}.fk-queue-row .mini-main{width:100%;min-height:44px}.fk-queue-row .row-actions{justify-self:end}.fk-queue-row .row-actions button{width:44px;height:44px}}

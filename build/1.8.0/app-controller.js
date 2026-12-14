@@ -1,7 +1,7 @@
 /* fallkartei-build:1.8.0 */
 import {
   APP_VERSION, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, AVAILABILITY_LABELS, episodeCategory, episodeCategoryLabel, episodeGroup, episodeAvailability, storyKey, knownStoryKeys, matchesDiscovery, matchesArchiveGroup, matchesEpisodeCollection, matchesEpisodeTags, normalizeTagFilter, recommendableEpisode, STREAMING_SERVICES, appState, RATING_LABELS, RATING_ORDER, activityCount, addListen, addManyToQueue, availableEpisode, beginArchiveDebugSession, completionEligibleEpisode,
-  annualListeningStats, displayEpisodeDescription, releaseHighlights, cleanProfileName, completionPercent, mergeLocalChanges, mergeFavoriteSlots, syncUser, flushUser, commitUserChange, noteConflictRevision, hasVolatileRecovery, recoverPersonalData, clearRecoveryData, recoverLegacyData, pendingRecovery, retryPendingRecovery, discardRecoveryDraft, resolveNoteConflict, downloadBlob, esc, formatDate, formatDuration, formatRelativeDate, getArchiveCode, getEpisode, loadUser, moveQueueItem, nowIso, persistFilters,
+  annualListeningStats, displayEpisodeDescription, releaseHighlights, cleanProfileName, completionPercent, mergeLocalChanges, mergeFavoriteSlots, syncUser, flushUser, commitUserChange, noteConflictRevision, hasVolatileRecovery, recoverPersonalData, clearRecoveryData, recoverLegacyData, pendingRecovery, emergencyExportSnapshots, retryPendingRecovery, discardRecoveryDraft, resolveNoteConflict, downloadBlob, esc, formatDate, formatDuration, formatRelativeDate, getArchiveCode, getEpisode, loadUser, moveQueueItem, nowIso, persistFilters,
   endArchiveDebugSession, normalizeText, profileInitials, profileRatingCount, removeFromQueue, removeListen, listenTotals, resetRuntimeState, saveUser, setArchiveShareStyle, setHeard, setNote, setRating, setStoredFilters,
   togglePinned, toggleQueue, unlockArchiveDossier, unlockFourthQuestionMark,
 } from './core.js';
@@ -504,7 +504,7 @@ function pinIcon(pinned) {
 }
 function ratingButtons(nr,current,compact=false) { if(episodeAvailability(getEpisode(nr))==='announced')return ''; return `<div class="rating-buttons ${compact?'compact':''}">${['minus','neutral','plus','super'].map((rating)=>`<button class="rating-${rating} ${current===rating?'active':''}" data-action="rate" data-nr="${nr}" data-rating="${rating}" aria-pressed="${current===rating}" aria-label="${RATING_LABELS[rating]}">${symbols[rating]}${compact?'':`<small>${RATING_LABELS[rating]}</small>`}</button>`).join('')}</div>`; }
 function miniRow(episode,queueControls=false) {
-  const status=statusOf(episode.nr); return `<article class="mini-row"><button class="mini-main" data-open-episode="${episode.nr}"><span class="episode-number">${episode.nr>=10000?'✦':episode.nr}</span><span><strong>${esc(episode.titel)}</strong><small>${metaLine(episode)}</small></span></button>${queueControls?`<div class="row-actions"><button data-action="queue-up" data-nr="${episode.nr}">↑</button><button data-action="queue-down" data-nr="${episode.nr}">↓</button><button data-action="queue-remove" data-nr="${episode.nr}">×</button></div>`:`<div class="status-dots">${status.rating?`<span class="rating-dot ${status.rating}">${symbols[status.rating]}</span>`:status.heard?'<span class="heard-dot">✓</span>':''}</div>`}</article>`;
+  const status=statusOf(episode.nr); return `<article class="mini-row ${queueControls?'fk-queue-row':''}"><button class="mini-main" data-open-episode="${episode.nr}"><span class="episode-number">${episode.nr>=10000?'✦':episode.nr}</span><span><strong>${esc(episode.titel)}</strong><small>${metaLine(episode)}</small></span></button>${queueControls?`<div class="row-actions"><button data-action="queue-up" data-nr="${episode.nr}" aria-label="Nach oben verschieben">↑</button><button data-action="queue-down" data-nr="${episode.nr}" aria-label="Nach unten verschieben">↓</button><button data-action="queue-remove" data-nr="${episode.nr}" aria-label="Aus Warteschlange entfernen">×</button></div>`:`<div class="status-dots">${status.rating?`<span class="rating-dot ${status.rating}">${symbols[status.rating]}</span>`:status.heard?'<span class="heard-dot">✓</span>':''}</div>`}</article>`;
 }
 function compactCard(episode) {
   const status=statusOf(episode.nr),pinned=appState.user.pinned.includes(episode.nr);
@@ -2523,7 +2523,18 @@ export async function startApp() {
   window.addEventListener('beforeunload',event=>{if(hasVolatileRecovery()){event.preventDefault();event.returnValue='';}});
   function showStorageWarning(detail){const epochError=detail?.message?.includes('anderen Tab ersetzt');const message=detail?.name==='ConflictError'?detail.message:detail?.atomic?'Der Vorgang wurde abgebrochen. Dein bisheriger Datenstand bleibt erhalten. Wiederhole die ursprüngliche Aktion nur bei Bedarf.':detail?.volatile?'Nicht gespeichert: Auch die lokale Sicherung ist fehlgeschlagen. Nicht neu laden! Erstelle jetzt ein Notfall-Backup oder versuche es erneut.':epochError?'Dein Profil wurde in einem anderen Tab ersetzt. Lade neu, bevor du weiterarbeitest.':detail?.name==='QuotaExceededError'?'Nicht gespeichert: Der Browserspeicher ist voll. Sichere deinen Stand und gib Speicher frei.':'Änderungen konnten nicht gespeichert werden. Versuche es erneut oder sichere deinen aktuellen Stand.';
     $('storageWarningMessage').textContent=message;storageWarning.classList.remove('hidden');toast(message,'error',{label:'Notfall-Backup',run:()=>emergencyBackup()});}
-  function emergencyBackup(){const drafts=pendingRecovery(),data=drafts.length?drafts[drafts.length-1].local:appState.user;downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),data},null,2)],{type:'application/json'}),'fallkartei-notfall-backup.json');}
+  async function emergencyBackup(){
+    try{
+      const snapshots=await emergencyExportSnapshots(),stamp=nowIso();
+      const names={saved:'gespeichert',residual:'restentwurf-pruefen',raw:'alte-rohkopie-pruefen',memory:'arbeitsspeicher-pruefen'};
+      const notices={saved:'Aktuell gespeicherter Stand.',residual:'Nur noch offene Entwurfsfelder auf dem aktuell gespeicherten Stand. Enthält möglicherweise Konflikte; vor Import prüfen.',raw:'Älterer Rohentwurf; kann bereits übernommene oder später geänderte Werte enthalten. Nicht ungeprüft importieren.',memory:'Arbeitsspeicher-Kopie; nicht als aktuell gespeicherter Stand verifiziert.'};
+      for(const [index,snapshot] of snapshots.entries()){
+        const {kind,data,fields}=snapshot;
+        downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:stamp,recovery:{kind,notice:notices[kind],fields:fields||[]},data},null,2)],{type:'application/json'}),'fallkartei-notfall-'+names[kind]+'-'+(index+1)+'.json');
+      }
+      toast(snapshots.some(x=>x.kind!=='saved')?'Notfall-Dateien exportiert. Entwürfe und Rohkopien vor Import prüfen.':'Gespeicherter Stand exportiert.','warning');
+    }catch(error){toast('Notfall-Export fehlgeschlagen: '+(error.message||'Unbekannter Fehler'),'error');}
+  }
   window.addEventListener('fallkartei-storage-error',e=>showStorageWarning(e.detail));
   if(pendingRecovery().length){$('storageWarningMessage').textContent='Es gibt ungesicherte Änderungen aus einer früheren Sitzung. Du kannst sie erneut speichern oder als Notfall-Backup sichern.';storageWarning.classList.remove('hidden');}
   const recoveryLabels={rating:'Bewertung',note:'Notiz',heard:'Hörstatus',heardAt:'Letzter Hörtermin',listenCount:'Anzahl Hörvorgänge',history:'Hörverlauf',playlists:'Playlists',episodeNrs:'Folgen',pinned:'Anheftungen',queue:'Warteschlange',profileFavoriteNrs:'Lieblingsfolgen',preferredService:'Streamingdienst',profileName:'Profilname',settings:'Einstellungen',name:'Name',description:'Beschreibung',nr:'Folge',at:'Zeitpunkt',id:'Kennung',updatedAt:'Geändert am',createdAt:'Erstellt am',generated:'Automatisch erstellt',noteConflicts:'Notizfassungen',episodeView:'Katalogansicht',filters:'Filter'};
@@ -2537,7 +2548,7 @@ export async function startApp() {
     if(Array.isArray(value)){
       if(!value.length)return 'Leer';
       return value.map((v,i)=>{if(field==='history'&&v&&typeof v==='object')return 'Folge '+v.nr+' · '+recoveryValue(v.at,'at')+' · Kennung '+v.id;
-        if(field==='playlists'&&v&&typeof v==='object')return (v.name||'Unbenannte Playlist')+' · '+(v.episodeNrs||[]).length+' Folgen: '+(v.episodeNrs||[]).join(', ')+' · Kennung '+v.id;
+        if(field==='playlists'&&v&&typeof v==='object')return (i+1)+'. Playlist\n'+recoveryValue(v,path+'.Eintrag');
         return (i+1)+'. '+recoveryValue(v,path+'.Eintrag');}).join('\n');
     }
     if(typeof value==='object')return Object.entries(value).map(([k,v])=>(recoveryLabels[k]||k)+': '+recoveryValue(v,path+'.'+k)).join('\n');
@@ -2556,11 +2567,11 @@ export async function startApp() {
         const restored=error.restored?error.restored+' konfliktfreie Änderungsfelder wurden bereits gespeichert.\n':'';
         const discard=await confirmAction({title:'Neuere Änderungen vorhanden',text:restored+'Dein aktueller Stand bleibt geschützt. Dieser verbleibende Entwurf enthält '+conflicts.length+' Änderungsfelder. Beim Verwerfen werden ausschließlich die nachfolgend vollständig aufgeführten Entwurfsänderungen entfernt, nicht die gespeicherten Werte.\n\n'+lines.join('\n\n')+'\n\n'+(error.remainingDrafts>1?'Weitere Entwürfe bleiben separat erhalten.\n':'')+'Abbrechen behält den Restentwurf für ein Notfall-Backup oder eine spätere Prüfung.',accept:'Restentwurf verwerfen',eyebrow:'Wiederherstellung'});
         if(discard&&await discardRecoveryDraft(error.draft)){if(!pendingRecovery().length)storageWarning.classList.add('hidden');toast('Gespeicherte Änderungen bleiben erhalten. Restentwurf verworfen.');}
-        else{$('storageWarningMessage').textContent='Der verbleibende Entwurf wurde nicht übernommen. Gespeicherte und bereits wiederhergestellte Änderungen bleiben erhalten. Du kannst den Restentwurf als Notfall-Backup sichern.';storageWarning.classList.remove('hidden');}
+        else{$('storageWarningMessage').textContent='Der verbleibende Entwurf wurde nicht übernommen. Gespeicherte und bereits wiederhergestellte Änderungen bleiben erhalten. Der Notfall-Export unterscheidet den gespeicherten Stand von prüfpflichtigen Entwürfen.';storageWarning.classList.remove('hidden');}
       }else showStorageWarning({name:error?.name,message:error?.message||'Speicherung abgebrochen.'});
     }finally{button.disabled=false;}
   });
-  $('emergencyBackup').addEventListener('click',()=>{const drafts=pendingRecovery();if(drafts.length){for(const [index,d] of drafts.entries())downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),data:d.local},null,2)],{type:'application/json'}),'fallkartei-notfall-'+(index+1)+'.json');}else emergencyBackup();});
+  $('emergencyBackup').addEventListener('click',emergencyBackup);
   window.addEventListener('fallkartei-user-synced',()=>{renderProfileProgress();if($('episodeDialog')?.open&&$('noteConflictArea'))$('noteConflictArea').innerHTML=noteConflictHtml(appState.detailNr);if(!document.querySelector('dialog[open]'))renderAll();else externalRefreshPending=true;});
   setStoredFilters();appState.playlistTab=appState.user.settings.playlistTab||'essentials';populateSelects();bindStaticEvents();setupSheetInteractions();renderAll();
   const deepEpisode=episodeFromHash();

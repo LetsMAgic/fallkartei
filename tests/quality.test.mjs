@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultUser, normalizeUser, mergeLocalChanges, completionPercent, annualListeningStats, displayEpisodeDescription, releaseHighlights, removeListenFromUser, listenTotals } from '../core.js';
+import { defaultUser, normalizeUser, mergeLocalChanges, completionPercent, annualListeningStats, displayEpisodeDescription, releaseHighlights, recoveryExportSnapshot, removeListenFromUser, listenTotals } from '../core.js';
 import {parseBackupText} from '../backup.js';
 import {normalizeEpisode,searchScore} from '../catalog.js';
 test('no history truncation',()=>{const history=Array.from({length:3005},(_,i)=>({id:'i'+i,nr:1,at:new Date(1e12+i*86400000).toISOString()}));const u=normalizeUser({history});assert.equal(u.history.length,3005);assert.deepEqual(normalizeUser(u).history,u.history);});
@@ -117,4 +117,16 @@ test('FK-68 actual last listen clears status and rating only, stale confirmation
   assert.equal(user.history.length,1);assert.equal(user.episodes[1].rating,'super');
   removeListenFromUser(user,'fk68-0',{expectedLast:true});
   assert.equal(user.episodes[1].listenCount,0);assert.equal(user.episodes[1].heard,false);assert.equal(user.episodes[1].rating,null);assert.equal(user.episodes[1].heardAt,null);assert.equal(user.episodes[1].note,'Behalten');assert.deepEqual(user.pinned,[1]);assert.deepEqual(user.playlists[0].episodeNrs,[1]);
+});
+
+test('FK-70 emergency export uses receipt and does not replay already applied fields',()=>{
+ const current=defaultUser(),base=defaultUser(),local=defaultUser();
+ current.episodes[1]={note:'new 1'};current.episodes[2]={note:''};
+ base.episodes[1]={note:'old 1'};base.episodes[2]={note:'old 2'};
+ local.episodes[1]={note:'draft 1'};local.episodes[2]={note:'draft 2'};
+ const draft={epoch:1,base,local},receipt={epoch:1,held:[{keys:['episodes','1','note'],path:'episodes.1.note',base:'old 1',draft:'draft 1'}]};
+ const result=recoveryExportSnapshot(current,draft,receipt);
+ assert.equal(result.kind,'residual');assert.equal(result.data.episodes[1].note,'draft 1');assert.equal(result.data.episodes[2].note,'');assert.equal(current.episodes[1].note,'new 1');
+ assert.equal(recoveryExportSnapshot(current,draft,{epoch:1,held:[]}).kind,'saved');
+ assert.equal(recoveryExportSnapshot(current,draft,null).kind,'raw');
 });
