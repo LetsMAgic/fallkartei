@@ -2,7 +2,8 @@ name: Rocky-Beach-Rankings aktualisieren
 
 'on':
   schedule:
-    - cron: '17 4 * * *'
+    - cron: '0 0 * * *'
+      timezone: 'Europe/Berlin'
   workflow_dispatch:
   push:
     paths:

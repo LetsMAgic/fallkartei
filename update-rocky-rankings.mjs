@@ -352,18 +352,18 @@ async function main() {
   const previous = await readJson(OUTPUT_PATH, { episodes: {} });
 
   const previousEpisodes = previous?.episodes && typeof previous.episodes === 'object' ? previous.episodes : {};
-  if (JSON.stringify(previousEpisodes) === JSON.stringify(episodes)) {
-    console.log(`Keine Änderung: ${Object.keys(episodes).length} Rocky-Beach-Hörspielwertungen sind bereits aktuell.`);
-    return;
-  }
-
+  const checkedAt = new Date().toISOString();
+  const unchanged = JSON.stringify(previousEpisodes) === JSON.stringify(episodes);
+  const previousDate = Date.parse(previous?.updatedAt || '');
   const output = {
     schemaVersion: 1,
     source: 'rocky-beach.com',
     sourceView: 'Die drei ??? Hörspielserie',
-    updatedAt: new Date().toISOString(),
+    updatedAt: unchanged && Number.isFinite(previousDate) && previousDate <= Date.parse(checkedAt) ? previous.updatedAt : checkedAt,
+    checkedAt,
     episodes,
   };
+  if (unchanged) console.log('Bewertungen unverändert; erfolgreicher Prüfzeitpunkt wird aktualisiert.');
   await writeFile(OUTPUT_PATH, `${JSON.stringify(output, null, 2)}\n`, 'utf8');
   console.log(`Aktualisiert: ${Object.keys(episodes).length} sicher zugeordnete Hörspielwertungen.`);
 }
