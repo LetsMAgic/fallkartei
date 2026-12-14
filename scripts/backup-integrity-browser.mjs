@@ -16,7 +16,38 @@ export async function testBackupIntegrity({browser,url,corePath,loaded,detail,st
   const output='qa-screenshots/'+engine+'-backup';
   await mkdir(output,{recursive:true});
   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',acceptDownloads:true});
-  await context.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
+  // This suite tests persistence, not third-party availability. Respond
+  // deterministically to catalog/artwork requests with normal CORS HTTP
+  // responses, rather than WebKit's synthetic access-control page errors.
+  await context.route('**/*',route=>{
+    const address=route.request().url();
+    if(address.startsWith(url))return route.continue();
+    if(address.startsWith('https://itunes.apple.com/lookup?'))
+      return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[]}'});
+    if(address.startsWith('https://dreimetadaten.de/data/'))
+      return route.fulfill({status:503,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{}'});
+    return route.abort();
+  });
+  // WebKit can report a pageerror for a cross-origin intercepted fetch
+  // before the route's CORS response is delivered. Keep this persistence
+  // suite independent of external APIs at the fetch boundary, including
+  // reloads and fresh documents. All same-origin requests remain real.
+  await context.addInitScript(()=>{
+    const actualFetch=window.fetch.bind(window);
+    window.qaExternalMetadataCalls=0;
+    window.fetch=function(input,init){
+      const address=new URL(typeof input==='string'||input instanceof URL?String(input):input.url,location.href);
+      const artwork=address.origin==='https://itunes.apple.com'&&address.pathname==='/lookup';
+      const metadata=address.origin==='https://dreimetadaten.de'&&address.pathname.startsWith('/data/');
+      if(!artwork&&!metadata)return actualFetch(input,init);
+      window.qaExternalMetadataCalls++;
+      const signal=init?.signal||(input instanceof Request?input.signal:null);
+      if(signal?.aborted)return Promise.reject(signal.reason||new DOMException('Aborted','AbortError'));
+      return Promise.resolve(new Response(artwork?'{"results":[]}':'{}',{
+        status:artwork?200:503,headers:{'content-type':'application/json'}
+      }));
+    };
+  });
   const a=await context.newPage(),b=await context.newPage(),lockTab=await context.newPage();
   const pageErrors=[];
   for(const page of [a,b])page.on('pageerror',error=>pageErrors.push(error.message));
@@ -74,29 +105,50 @@ export async function testBackupIntegrity({browser,url,corePath,loaded,detail,st
     },corePath);
   };
   const releaseLock=()=>lockTab.evaluate(async()=>{window.holdBackupLock=false;await window.backupLockDone;});
-  const arm=page=>page.evaluate(()=>{
-    const original=IDBDatabase.prototype.transaction;
-    window.backupOriginalTransaction=original;
+  // Catalog refreshes use the same object store, but must never satisfy
+  // a barrier intended for a personal-data transaction.
+  const arm=page=>page.evaluate(async path=>{
+    const {USER_KEY}=await import(path);
+    const original=IDBObjectStore.prototype.get;
+    window.backupOriginalGet=original;
     window.backupWrites=0;
-    IDBDatabase.prototype.transaction=function(stores,mode,...rest){
-      const tx=original.call(this,stores,mode,...rest);
-      if(mode==='readwrite')window.backupWrites++;
-      return tx;
-    };
-  });
-  const queued=(page,n=1)=>page.waitForFunction(count=>window.backupWrites>=count,n);
-  const disarm=page=>page.evaluate(()=>{IDBDatabase.prototype.transaction=window.backupOriginalTransaction;});
-  const abortNext=page=>page.evaluate(()=>{
-    const original=IDBDatabase.prototype.transaction;
-    IDBDatabase.prototype.transaction=function(stores,mode,...rest){
-      const tx=original.call(this,stores,mode,...rest);
-      if(mode==='readwrite'){
-        IDBDatabase.prototype.transaction=original;
-        queueMicrotask(()=>tx.abort());
+    const observed=new WeakSet();
+    IDBObjectStore.prototype.get=function(key){
+      const request=original.call(this,key);
+      const tx=this.transaction;
+      if(key===USER_KEY&&tx.mode==='readwrite'&&!observed.has(tx)){
+        observed.add(tx);window.backupWrites++;
       }
-      return tx;
+      return request;
     };
-  });
+  },corePath);
+  const queued=(page,n=1)=>page.waitForFunction(count=>window.backupWrites>=count,n);
+  const disarm=page=>page.evaluate(()=>{IDBObjectStore.prototype.get=window.backupOriginalGet;});
+  // Only abort a real readwrite transaction accessing the saved user.
+  // A concurrent catalog-cache write is allowed to finish normally.
+  const abortNext=async(page,selector)=>{
+    await page.evaluate(async({corePath,selector})=>{
+      const c=await import(corePath),original=IDBObjectStore.prototype.get;
+      window.backupAbortCount=0;
+      IDBObjectStore.prototype.get=function(key){
+        const request=original.call(this,key);
+        const tx=this.transaction;
+        if(key===c.USER_KEY&&tx.mode==='readwrite'){
+          IDBObjectStore.prototype.get=original;
+          tx.addEventListener('abort',()=>{window.backupAbortCount++;},{once:true});
+          queueMicrotask(()=>tx.abort());
+        }
+        return request;
+      };
+      // Prove unrelated cache writes do not consume the fault injection.
+      await c.dbSet('qa-catalog-write-probe',{ok:true});
+      await c.dbDelete('qa-catalog-write-probe');
+      // Dispatch in the same page, without switching focus and queuing an
+      // unrelated profile synchronization just before the tested operation.
+      document.querySelector(selector).click();
+    },{corePath,selector});
+    await page.waitForFunction(()=>window.backupAbortCount===1);
+  };
   try{
     const historical=scenario('FK-13-backup-merge-historical');
     const {left,right}=historical.initial;
@@ -227,9 +279,9 @@ export async function testBackupIntegrity({browser,url,corePath,loaded,detail,st
 
     // Aborting a consistent read must never trigger the normal JSON download.
     await open(a);
-    await abortNext(a);
-    await a.locator('#exportBackup').click();
+    await abortNext(a,'#exportBackup');
     await message(a,'Backup konnte nicht erstellt werden.');
+    assert.equal(await a.evaluate(()=>window.backupAbortCount),1);
     assert.equal(staleDownloads,beforeQueuedDownload);
     assert.deepEqual((await state(a)).episodes,{});
     assert.equal((await state(a)).settings.lastBackupAt,null);
@@ -285,8 +337,7 @@ export async function testBackupIntegrity({browser,url,corePath,loaded,detail,st
     assert.equal(await a.locator('#app').getAttribute('aria-busy'),null);
     assert.equal(await a.locator('#savingStatus').textContent(),'');
     assert.deepEqual(hearing(await state(a)),[feedback.expected.afterFirstCommit,2,'super']);
-    await abortNext(a);
-    await add.click();
+    await abortNext(a,'#episodeDialog [data-action=add-listen]');
     await a.locator('#episodeDialog [data-action=add-listen]').waitFor({state:'visible'});
     await a.waitForFunction(()=>!document.getElementById('app').hasAttribute('aria-busy'));
     assert.equal(await a.locator('#savingStatus').textContent(),'');

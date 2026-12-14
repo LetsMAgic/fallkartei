@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {appState,defaultUser,normalizeUser,normalizeText,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,authorNames,matchesAuthor,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
-import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,mergeEpisode,sourceDescription,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
+import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,mergeEpisode,sourceDescription,catalogValidation,timeMatches,moodMatches,searchScore,releaseProjection,mergeReleaseSource,makeReleaseFeed,mergeReleaseFeed} from '../catalog.js';
 import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS,recurringCharacterFeatures,topProfileInsights} from '../recommendations.js';
 import {generateSmartPlaylist, getPlaylist} from '../playlists.js';
 
@@ -374,4 +374,43 @@ test('Multi-author filters list individual complete credits without splitting a 
  assert.equal(matchesAuthor(multi,multi.author),true);
  assert.deepEqual(authorNames(byNr.get(47)),['Megan & H. William Stine']);
  assert.deepEqual(authorNames({}),[]);
+});
+
+test('release visibility follows Berlin midnight and never exposes metadata or skips a coverless next episode',()=>{
+ const before=new Date('2026-12-17T22:59:59Z'),after=new Date('2026-12-17T23:00:00Z');
+ const pre=releaseProjection(episodes,before),post=releaseProjection(episodes,after);
+ assert.deepEqual(pre.upcoming.map(e=>e.nr),[242]);
+ assert.ok(pre.released.every(e=>e.nr<242||e.nr>=10000));
+ assert.ok(!pre.upcoming[0].beschreibung&&!pre.upcoming[0].author&&!pre.upcoming[0].spotifyUrl&&!pre.upcoming[0].tags);
+ assert.ok(post.released.some(e=>e.nr===242));assert.equal(post.upcoming.length,0);
+ const synthetic=[...episodes,normalizeEpisode({nr:519999,titel:'Testspecial',collection:'special',archiveGroup:'specials',availability:'announced',releaseDate:'2027-01-03',coverUrl:'https://cdn-p.smehost.net/test.jpg'})];
+ assert.deepEqual(releaseProjection(synthetic,before).upcoming.map(e=>e.nr),[242,519999]);
+ assert.ok(releaseProjection(synthetic,new Date('2027-01-02T23:00:00Z')).released.some(e=>e.nr===519999));
+});
+test('automatic source discovery, identity, retry and no copied descriptions in the publication feed',()=>{
+ const now=new Date('2026-12-14T12:00:00Z');
+ const rows=episodes.filter(e=>e.collection==='main'&&e.nr<=241).map(e=>({nummer:e.nr,titel:e.titel,ids:{dreimetadaten:e.metadataId||e.nr},links:{json:'https://dreimetadaten.de/data/Serie/'+e.nr+'/metadata.json'}}));
+ rows.push({nummer:242,titel:'und das weiße Auge',ids:{dreimetadaten:433},veröffentlichungsdatum:'2026-12-18',gesamtbeschreibung:'Synthetische Testbeschreibung mit Musik.',gesamtdauer:3600000,sprechrollen:[{rolle:'Testfigur',sprecher:'Testsprecher'}],links:{json:'http://dreimetadaten.de/data/Serie/242/metadata.json',appleMusic:'https://music.apple.com/de/album/123'}});
+ rows.push({nummer:249,titel:'Testfall 249',ids:{dreimetadaten:9999},veröffentlichungsdatum:'2027-11-01',links:{json:'https://dreimetadaten.de/data/Serie/249/metadata.json',cover_dreifragezeichen:'https://cdn-p.smehost.net/test.jpg'}});
+ const source={serie:rows};
+ const direct=mergeReleaseSource(episodes,'main',source,{includeDescriptions:true,now});
+ assert.equal(direct.length,episodes.length+1);assert.equal(direct.find(e=>e.nr===242).beschreibung,'Synthetische Testbeschreibung mit Musik.');
+ assert.equal(direct.find(e=>e.nr===242).speakers[0].name,'Testsprecher');
+ assert.equal(direct.find(e=>e.nr===1),episodes[0]);
+ assert.deepEqual(makeReleaseFeed(mergeReleaseSource(direct,'main',source,{includeDescriptions:true,now})),makeReleaseFeed(direct));
+ const feed=makeReleaseFeed(direct);assert.ok(!JSON.stringify(feed).includes('Synthetische Testbeschreibung'));
+ assert.ok(mergeReleaseFeed(episodes,feed,{now}).some(e=>e.nr===249));
+ assert.throws(()=>mergeReleaseSource(direct,'main',{serie:[]},{now}));
+ assert.throws(()=>mergeReleaseSource(direct,'main',{serie:rows.slice(1)},{now}));
+ const changed=structuredClone(feed);changed.episodes.find(e=>e.nr===242).titel='Andere Identität';
+ assert.throws(()=>mergeReleaseFeed(direct,changed,{now}));
+ const special={spezial:[{titel:'Synthetisches Sonderhörspiel',ids:{dreimetadaten:19999},veröffentlichungsdatum:'2027-01-03',links:{json:'https://dreimetadaten.de/data/Spezial/Test/metadata.json',cover_dreifragezeichen:'https://cdn-p.smehost.net/test.jpg'}}]};
+ const all=mergeReleaseSource(direct,'spezial',special,{now});
+ assert.ok(all.some(e=>e.nr===519999&&e.collection==='special'));
+ assert.deepEqual(makeReleaseFeed(mergeReleaseSource(all,'spezial',special,{now})),makeReleaseFeed(all));
+ const later=structuredClone(source);delete later.serie.at(-2).gesamtbeschreibung;later.serie.at(-2).links.spotify='https://open.spotify.com/album/abc';
+ const enriched=mergeReleaseSource(direct,'main',later,{includeDescriptions:true,now:new Date('2026-12-18T00:00:00Z')});
+ assert.equal(enriched.find(e=>e.nr===242).beschreibung,'Synthetische Testbeschreibung mit Musik.');
+ assert.equal(enriched.find(e=>e.nr===242).availability,'streaming');
+ assert.equal(enriched.find(e=>e.nr===242).spotifyUrl,'https://open.spotify.com/album/abc');
 });

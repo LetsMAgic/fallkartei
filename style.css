@@ -2785,3 +2785,12 @@ html[data-theme="light"] [data-page="episodes"] #episodeViewToggle button.active
   .fk-queue-row .row-actions{display:flex;gap:2px;flex:0 0 auto}
   .fk-queue-row .row-actions button{width:44px;height:44px;flex:0 0 44px}
 }
+
+/* Noninteractive release preview, hidden until artwork is loaded. */
+.fk-catalog-preview{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);min-width:0}
+.fk-catalog-preview-cover{display:grid;gap:8px;align-content:start;padding:0;background:none;border:0}
+.fk-catalog-preview-cover .fk-release-art{width:100%;aspect-ratio:1;flex:none;border-radius:var(--radius-sm)}
+.fk-preview-date{color:var(--muted);font-size:13px;overflow-wrap:anywhere;line-height:1.35}
+.fk-release-row[data-upcoming-release]{cursor:default}
+.fk-release-row[data-upcoming-release]>.fk-preview-date{font-size:13px}
+.fk-catalog-preview:not(.fk-release-ready){display:none}

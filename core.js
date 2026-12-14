@@ -23,7 +23,7 @@ export const RATING_LABELS = { minus: 'Minus', neutral: 'Neutral', plus: 'Plus',
 export const RATING_VALUES = { minus: -1.7, neutral: 0, plus: 1, super: 2.15 };
 
 export const appState = {
-  catalog: [], user: null, page: 'home', detailNr: null, recommendationNr: null,
+  catalog: [], upcoming: [], user: null, page: 'home', detailNr: null, recommendationNr: null,
   filter: 'all', groupFilter:'central', collectionFilter: 'all', availabilityFilter:'all', tagFilters:{episodes:{tags:[],mode:'and',includeSecondary:false},recommendation:{tags:[],mode:'and',includeSecondary:false},smart:{tags:[],mode:'and',includeSecondary:false}}, recommendationGroup:'central', authorFilter: 'all', eraFilter: 'all', yearFilter: 'all', sort: 'nr',
   search: '', time: 'any', mood: 'any', recommendationStatus: 'unheard', recommendationAuthor: 'all', recommendationEra: 'all', recommendationSessionHistory: [], ranking: 'rocky', playlistTab: 'essentials',
   episodeRenderLimit: 40, quickRateQueue: [], quickRateIndex: 0, quickRateHistory: [], importCandidate: null,
@@ -954,8 +954,8 @@ export function episodeCategoryLabel(episode) { return ARCHIVE_CATEGORIES[episod
 export const ARCHIVE_GROUPS=Object.freeze({central:'Sammlung',main:'Hauptreihe',specials:'Specials',remakes:'Neuvertonungen',archive:'Archiv',all:'Alles'});
 export const AVAILABILITY_LABELS=Object.freeze({streaming:'Streaming',physical:'CD / Kassette / DVD',event:'Veranstaltung',historical:'Historische Ausgabe',announced:'Angekündigt',unknown:'Nicht bestätigt'});
 export function episodeAvailability(episode){
-  if(episodeCategory(episode)==='main'&&!availableEpisode(episode))return'announced';
-  if(episode.availability==='announced'&&availableEpisode(episode))return episode.spotifyUrl||episode.appleMusicUrl?'streaming':'unknown';
+  if(!availableEpisode(episode)&&(episodeCategory(episode)==='main'||episode.availability==='announced'||episode.releaseDate))return'announced';
+  if(episode.availability==='announced'&&availableEpisode(episode))return [episode.spotifyUrl,episode.appleMusicUrl,episode.bookbeatUrl,episode.amazonMusicUrl,episode.youtubeMusicUrl,episode.deezerUrl].some(Boolean)?'streaming':'unknown';
   return Object.hasOwn(AVAILABILITY_LABELS,episode.availability)?episode.availability:(episode.spotifyUrl||episode.appleMusicUrl?'streaming':'unknown');
 }
 export function episodeGroup(episode){
@@ -989,12 +989,28 @@ export function matchesEpisodeTags(episode,tags=[],mode='and',includeSecondary=f
 export function matchesEpisodeCollection(episode,{group='central',collection='all',availability='all'}={}){return matchesArchiveGroup(episode,group)&&(collection==='all'||(collection==='extras'?episodeCategory(episode)!=='main':episodeCategory(episode)===collection))&&(availability==='all'||episodeAvailability(episode)===availability);}
 export function recommendableEpisode(episode) { return availableEpisode(episode)&&!episode.catalogOnly&&matchesArchiveGroup(episode,'central')&&episodeAvailability(episode)==='streaming'&&Number(episode.durationMin)>0; }
 export function getEpisode(nr) { return appState.catalog.find((episode) => episode.nr === Number(nr)) || null; }
-export function availableEpisode(episode) { if (!episode) return false; if (!episode.releaseDate) return episode.collection!=='main'||episode.completionEligible===true; const date = new Date(episode.releaseDate); return Number.isNaN(date.getTime()) || date <= new Date(); }
+const berlinCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'});
+export function berlinDay(now=new Date()){
+  const parts=Object.fromEntries(berlinCalendar.formatToParts(now).map(p=>[p.type,p.value]));
+  return parts.year+'-'+parts.month+'-'+parts.day;
+}
+export function validReleaseDate(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const time=Date.parse(value);return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===value;
+}
+export function availableEpisode(episode,now=new Date()){
+  // Array.filter(availableEpisode) passes an index as its second argument.
+  if(!(now instanceof Date))now=new Date();
+  if(!episode||episode.previewOnly)return false;
+  if(validReleaseDate(episode.releaseDate))return episode.releaseDate<=berlinDay(now);
+  if(episode.releaseDate){const time=Date.parse(episode.releaseDate);return Number.isFinite(time)&&!/^\d{4}-\d{2}-\d{2}$/.test(episode.releaseDate)&&time<=now.getTime();}
+  if(episode.availability==='announced')return false;
+  return episode.collection!=='main'||episode.completionEligible===true;
+}
 export function completionEligibleEpisode(episode) {
   if(!episode||episode.completionEligible===false) return false;
   if(episode.completionEligible===true) return availableEpisode(episode);
-  // Reguläre Platzhalter ohne bestätigtes Veröffentlichungsdatum bleiben im
-  // Katalog sichtbar, zählen aber noch nicht zum 100%-Fortschritt.
+  // Unbestätigte Platzhalter zählen nicht zum Fortschritt.
   if(!episode.releaseDate) return false;
   return availableEpisode(episode);
 }
@@ -1053,7 +1069,7 @@ export function displayEpisodeDescription(episode){
 }
 export function releaseHighlights(catalog,hasCover,now=new Date()){
   const dated=(catalog||[]).filter(e=>e.collection==='main'&&!e.catalogOnly&&e.releaseDate&&Number.isFinite(Date.parse(e.releaseDate))).sort((a,b)=>Date.parse(a.releaseDate)-Date.parse(b.releaseDate)||a.nr-b.nr);
-  const latest=dated.filter(e=>Date.parse(e.releaseDate)<=now.getTime()).at(-1)||null;
-  const next=dated.find(e=>Date.parse(e.releaseDate)>now.getTime())||null;
+  const latest=dated.filter(e=>availableEpisode(e,now)).at(-1)||null;
+  const next=dated.find(e=>!availableEpisode(e,now))||null;
   return {latest,upcoming:next&&hasCover(next)?next:null};
 }
