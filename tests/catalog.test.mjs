@@ -178,6 +178,8 @@ test('Normalisierte Scores für 5 bis 200 Bewertungen ohne Höchstwert-Sättigun
     assert.ok(values.length>0);assert.ok(values.every(x=>Number.isFinite(x)&&x>=5&&x<=95));
     assert.ok(new Set(values).size>=3,'variation '+count);
     assert.ok(values.filter(x=>x===95).length===0,'saturation '+count);
+    const sorted=values.slice().sort((a,b)=>a-b);
+    console.log('SCORE DISTRIBUTION '+JSON.stringify({ratings:count,candidates:values.length,min:sorted[0],median:sorted[Math.floor(sorted.length/2)],max:sorted.at(-1),distinct:new Set(values).size,at95:values.filter(x=>x===95).length}));
     assert.ok(Math.abs(Object.values(p.weights).reduce((a,b)=>a+b,0)-100)<1e-8);
   }
   reset();

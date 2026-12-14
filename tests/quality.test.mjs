@@ -75,3 +75,13 @@ test('description placeholders and unverified announcements are hidden',()=>{
  assert.equal(displayEpisodeDescription({availability:'announced',beschreibung:'Belegter Text',descriptionSource:'https://example.com/'}),'Belegter Text');
  assert.equal(displayEpisodeDescription({beschreibung:'Vorhandener Alttext'}),'Vorhandener Alttext');
 });
+
+test('1.7.5 local profile retains notes, ratings, repeats, playlists and preferences in 1.8.0',()=>{
+ const old=defaultUser(),at='2026-10-12T10:00:00.000Z',at2='2026-11-12T10:00:00.000Z';
+ old.version='1.7.5';old.episodes[1]={heard:true,rating:'super',heardAt:at2,listenCount:2,note:'Meine Notiz',updatedAt:at2};
+ old.history=[{id:'one',nr:1,at},{id:'two',nr:1,at:at2}];old.pinned=[1];old.playlists=[{id:'p',name:'Abend',description:'Ruhige Fälle',episodeNrs:[1,2],createdAt:at,updatedAt:at,generated:false}];
+ old.settings.profileName='Testprofil';old.settings.profileFavoriteNrs=[1,0,0];old.settings.queue=[2];old.settings.preferredService='deezer';
+ delete old.settings.appearance;delete old.settings.preferredServiceOnly;delete old.settings.reducedMotion;
+ const migrated=normalizeUser(old);
+ assert.equal(migrated.version,'1.8.0');assert.deepEqual(migrated.episodes[1],old.episodes[1]);assert.deepEqual(migrated.history.map(x=>x.id),['two','one']);assert.deepEqual(migrated.pinned,[1]);assert.deepEqual(migrated.playlists[0],old.playlists[0]);assert.deepEqual(migrated.settings.queue,[2]);assert.equal(migrated.settings.profileName,'Testprofil');assert.equal(migrated.settings.preferredService,'deezer');assert.equal(migrated.settings.appearance,'dark');assert.equal(migrated.settings.reducedMotion,false);
+});
