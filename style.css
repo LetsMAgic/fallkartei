@@ -2785,3 +2785,14 @@ html[data-theme="light"] [data-page="episodes"] #episodeViewToggle button.active
   .fk-queue-row .row-actions{display:flex;gap:2px;flex:0 0 auto}
   .fk-queue-row .row-actions button{width:44px;height:44px;flex:0 0 44px}
 }
+
+/* Locked release announcements: real cover and date, never a placeholder. */
+.fk-announcement-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--fk-border,rgba(128,128,128,.25));border-radius:14px;min-width:0;background:var(--fk-surface-tint,transparent)}
+.fk-announcement-card:not(.fk-release-ready){display:none}
+.fk-announcement-art{display:block;width:60px;height:60px;flex:0 0 60px;overflow:hidden;border-radius:7px}
+.fk-announcement-art img{width:100%;height:100%;object-fit:contain;display:block}
+.fk-announcement-copy{min-width:0;display:grid;gap:4px;line-height:1.35}
+.fk-announcement-copy small{color:var(--muted);font-size:11px}
+.fk-announcement-copy strong{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+#episodeDialogBody>.fk-announcement-card{margin:12px 0;flex-direction:column;text-align:center;padding:20px}
+#episodeDialogBody>.fk-announcement-card .fk-announcement-art{width:min(220px,100%);height:auto;aspect-ratio:1;flex:none}

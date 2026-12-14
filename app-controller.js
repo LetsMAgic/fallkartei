@@ -4,7 +4,7 @@ import {
   endArchiveDebugSession, normalizeText, profileInitials, profileRatingCount, removeListen, restoreRemovedListen, undoUserChange, listenTotals, hearingRevision, resetRuntimeState, saveUser, setArchiveShareStyle, setHeard, setNote, setRating, setStoredFilters,
   unlockArchiveDossier, unlockFourthQuestionMark,
 } from './core.js';
-import { coverCandidates, lookupEpisodeArtwork, catalogValidation, clearCatalogCache, loadCatalog, moodMatches, refreshMetadata, refreshRockyRankings, searchScore, timeMatches } from './catalog.js';
+import { coverCandidates, lookupEpisodeArtwork, catalogValidation, clearCatalogCache, loadCatalog, moodMatches, refreshMetadata, refreshPublishedCatalog, refreshRockyRankings, searchScore, timeMatches } from './catalog.js';
 import {
   adjustFeatureFeedbackInUser, buildTasteProfile, chooseRecommendation, feedbackOptions, hideRecommendation, matchPresentation,
   recommendationScore, similarEpisodes, snoozeRecommendation, topProfileInsights,
@@ -34,6 +34,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.8.1':{title:'Automatische Katalogpflege',intro:'Neue Folgen werden automatisch nachgeführt.',items:[['Sammlung','Nur die nächste bestätigte Ankündigung mit Cover und Datum.'],['Katalog','Neue Folgen und verfügbare Metadaten werden automatisch nachgeführt.']]},
   '1.8.0':{title:'Design & Experience',intro:'Ruhigere Ansichten und einheitlichere Bedienung.',items:[['Oberfläche','Einheitliche Navigation, feinere Übergänge und kompakte Schnellfilter.'],['Entdecken','Cover-Vorschauen für Empfehlungen und Sammlungen.'],['Streaming','Auf Wunsch nur den bevorzugten Dienst anzeigen.'],['Wiederentdecken','Persönliche Sammlungen nach Hörverlauf und Bewertungen; weitere Themenlisten aus den Tags.'],['Bedienung','Neuerscheinungen auf der Startseite, Hell-, Dunkel- und Systemmodus sowie optional reduzierte Animationen.'],['Hörprofil','Jahresrückblick mit Monatsübersicht und eigenem Bildexport.'],['Fallakten','Individuelle Cover-Atmosphäre, animierte Zufallsakte und aufgeräumte Ankündigungen.']]},
   '1.7.5':{title:'Kompaktere Rankings',intro:'Deine persönlichen Empfehlungen stehen noch direkter im Mittelpunkt.',items:[['Ranking','Weniger Erklärungstext, mehr Platz für Folgen.']]},
   '1.7.4':{title:'Wiederherstellung im Detail',intro:'Konfliktfreie Änderungen können separat gesichert werden.',items:[['Wiederherstellung','Nur ungelöste Änderungsfelder bleiben im Restentwurf.'],['Übersicht','Vollständige Konfliktdetails und verständlichere Hinweise zu alten Sicherungen.']]},
@@ -521,6 +522,7 @@ function pinIcon(pinned) {
 }
 function ratingButtons(nr,current,compact=false) { if(episodeAvailability(getEpisode(nr))==='announced')return ''; return `<div class="rating-buttons ${compact?'compact':''}">${['minus','neutral','plus','super'].map((rating)=>`<button class="rating-${rating} ${current===rating?'active':''}" data-action="rate" data-nr="${nr}" data-rating="${rating}" data-visible-rating="${current||''}" ${actionEpoch()} aria-pressed="${current===rating}" aria-label="${RATING_LABELS[rating]}">${symbols[rating]}${compact?'':`<small>${RATING_LABELS[rating]}</small>`}</button>`).join('')}</div>`; }
 function miniRow(episode,queueControls=false) {
+  if(episode.releasePreview)return announcementCard(episode);
   const status=statusOf(episode.nr); return `<article class="mini-row ${queueControls?'fk-queue-row':''}"><button class="mini-main" data-open-episode="${episode.nr}"><span class="episode-number">${episode.nr>=10000?'✦':episode.nr}</span><span><strong>${esc(episode.titel)}</strong><small>${queueControls?esc([episode.durationMin?formatDuration(episode.durationMin):null,episode.year].filter(Boolean).join(' · ')||episodeCategoryLabel(episode)):metaLine(episode)}</small></span></button>${queueControls?`<div class="row-actions"><button data-action="queue-up" data-nr="${episode.nr}" aria-label="Nach oben verschieben">↑</button><button data-action="queue-down" data-nr="${episode.nr}" aria-label="Nach unten verschieben">↓</button><button data-action="queue-remove" data-nr="${episode.nr}" aria-label="Aus Warteschlange entfernen">×</button></div>`:`<div class="status-dots">${status.rating?`<span class="rating-dot ${status.rating}">${symbols[status.rating]}</span>`:status.heard?'<span class="heard-dot">✓</span>':''}</div>`}</article>`;
 }
 function compactCard(episode) {
@@ -533,7 +535,7 @@ function detailedCard(episode) {
 }
 function coverImageMarkup(episode,loading='lazy') {
   const url=coverCandidates(episode)[0];
-  return url?`<img src="${esc(url)}" alt="Cover zu ${esc(episode.titel)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer" data-cover-image data-cover-nr="${episode.nr}"${episodeGroup(episode)==='archive'?' class="fk-archival-cover"':''}>`:'';
+  return url?`<img src="${esc(url)}" alt="${episode.releasePreview?'Cover der angekündigten Folge':'Cover zu '+esc(episode.titel)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer" data-cover-image data-cover-nr="${episode.nr}"${episodeGroup(episode)==='archive'?' class="fk-archival-cover"':''}>`:'';
 }
 function markReleaseCoverReady(image){const row=image.closest('[data-upcoming-release]');if(row&&image.naturalWidth)row.classList.add('fk-release-ready');}
 function updateDetailGlow(image){
@@ -944,10 +946,11 @@ function backupDue() {
   return !dismissed && current>10 && (newActivity>=25||days>=30);
 }
 function renderHomeReleases(){
-  const {latest,upcoming}=releaseHighlights(appState.catalog,e=>coverCandidates(e).length>0);
+  const {latest}=releaseHighlights(appState.catalog,e=>coverCandidates(e).length>0);
+  const upcoming=appState.catalog.filter(e=>e.releasePreview&&coverCandidates(e).length).sort((a,b)=>a.releaseDate.localeCompare(b.releaseDate)||a.nr-b.nr)[0];
   const rows=[[latest,'Zuletzt erschienen'],[upcoming,'Als Nächstes angekündigt']].filter(([e])=>e);
   $('homeReleaseCard').classList.toggle('hidden',!rows.length);
-  $('homeReleases').innerHTML=rows.map(([e,label])=>`<button class="fk-release-row" ${e===upcoming?'data-upcoming-release':''} data-open-episode="${e.nr}"><span class="fk-release-art">${coverImageMarkup(e,e===upcoming?'eager':'lazy')}<b>${e.nr}</b></span><span class="fk-release-copy"><small>${esc(label)}</small><strong>${esc(e.titel)}</strong><small>Folge ${e.nr} · ${esc(formatDate(e.releaseDate))}</small></span><span aria-hidden="true">›</span></button>`).join('');
+  $('homeReleases').innerHTML=rows.map(([e,label])=>e.releasePreview?announcementCard(e):`<button class="fk-release-row" ${e===upcoming?'data-upcoming-release':''} data-open-episode="${e.nr}"><span class="fk-release-art">${coverImageMarkup(e,e===upcoming?'eager':'lazy')}<b>${e.nr}</b></span><span class="fk-release-copy"><small>${esc(label)}</small><strong>${esc(e.titel)}</strong><small>Folge ${e.nr} · ${esc(formatDate(e.releaseDate))}</small></span><span aria-hidden="true">›</span></button>`).join('');
 }
 function renderHome() {
   renderProfileProgress(); renderRecommendation(); renderHomeReleases();
@@ -962,6 +965,8 @@ function renderHome() {
 function filteredEpisodes() {
   const profile=buildTasteProfile(); let rows=appState.catalog.map((episode)=>({episode,search:Math.max(searchScore(episode,appState.search),relationSearchScore(episode,appState.search))})).filter((row)=>!appState.search||row.search>0);
   rows=rows.filter(({episode})=>matchesEpisodeCollection(episode,{group:appState.groupFilter,collection:appState.collectionFilter,availability:appState.availabilityFilter})&&matchesEpisodeTags(episode,appState.tagFilters.episodes.tags,appState.tagFilters.episodes.mode,appState.tagFilters.episodes.includeSecondary)).filter(({episode})=>{ const status=statusOf(episode.nr); if (appState.filter==='unheard') return !status.heard; if (appState.filter==='heard') return status.heard; if (appState.filter==='rated') return Boolean(status.rating); if (RATING_ORDER.includes(appState.filter)) return status.rating===appState.filter; if (appState.filter==='notes') return Boolean(status.note?.trim()); if (appState.filter==='reheard') return (status.listenCount||0)>1; return true; }).filter(({episode})=>matchesAuthor(episode,appState.authorFilter)).filter(({episode})=>appState.eraFilter==='all'||episode.era===appState.eraFilter).filter(({episode})=>appState.yearFilter==='all'||String(episode.year)===appState.yearFilter);
+  const nextPreview=rows.filter(({episode})=>episode.releasePreview).sort((a,b)=>a.episode.releaseDate.localeCompare(b.episode.releaseDate)||a.episode.nr-b.episode.nr)[0];
+  rows=rows.filter(row=>!row.episode.releasePreview||(row===nextPreview&&['all','unheard'].includes(appState.filter)));
   if(appState.search){const q=normalizeText(appState.search);const exactTitle=rows.filter(({episode})=>normalizeText(episode.titel)===q);const exactAuthor=rows.filter(({episode})=>normalizeText(episode.author)===q);if(exactTitle.length)rows=exactTitle;else if(exactAuthor.length)rows=exactAuthor;}
   rows.sort((a,b)=>{ if (appState.search&&b.search!==a.search) return b.search-a.search; switch(appState.sort){case'nr-desc':return b.episode.nr-a.episode.nr;case'title':return a.episode.titel.localeCompare(b.episode.titel,'de');case'author':return (a.episode.author||'').localeCompare(b.episode.author||'','de')||a.episode.nr-b.episode.nr;case'duration-asc':return (a.episode.durationMin||9999)-(b.episode.durationMin||9999);case'duration-desc':return (b.episode.durationMin||0)-(a.episode.durationMin||0);case'rocky-best':return (a.episode.rockyRanking??999)-(b.episode.rockyRanking??999);case'recommendation':return recommendationScore(b.episode,profile,{useDiversity:false}).total-recommendationScore(a.episode,profile,{useDiversity:false}).total;case'own':{const rank={super:4,plus:3,neutral:2,minus:1};return (rank[statusOf(b.episode.nr).rating]||0)-(rank[statusOf(a.episode.nr).rating]||0)||a.episode.nr-b.episode.nr;}default:return a.episode.nr-b.episode.nr;}}); return rows.map((row)=>row.episode);
 }
@@ -1021,7 +1026,11 @@ function resetAdvancedEpisodeFilters(){
   appState.tagFilters.episodes=normalizeTagFilter();
   appState.episodeRenderLimit=40;populateSelects();persistFilters();renderEpisodes();
 }
+function announcementCard(episode){
+  return '<article class="fk-announcement-card" data-upcoming-release><span class="fk-announcement-art">'+coverImageMarkup(episode,'eager')+'</span><span class="fk-announcement-copy"><small>Angekündigt</small><strong>Erscheint am '+esc(formatDate(episode.releaseDate))+'</strong></span></article>';
+}
 function episodeCardMarkup(episode,view) {
+  if(episode.releasePreview)return announcementCard(episode);
   return view==='detailed'?detailedCard(episode):view==='cover'?coverCard(episode):compactCard(episode);
 }
 function updateLoadMoreEpisodesButton(total,visibleCount=appState.episodeRenderLimit) {
@@ -1900,6 +1909,14 @@ function renderEpisodeDetail(nr,{preserveScroll=false,fromHistory=false}={}) {
     else if(location.hash!==hash)history.replaceState(history.state,'',hash);
   }
   appState.detailNr=episode.nr;
+  if(episode.releasePreview){
+    $('episodeDialogTitle').innerHTML='<span class="eyebrow">Vorschau</span><h2 id="episodeHeading">Angekündigt</h2>';
+    $('episodeDialogBody').innerHTML=announcementCard(episode);
+    $('episodeStickyActions').innerHTML='';$('episodeStickyActions').classList.add('hidden');
+    if(!sameOpenEpisode)openDialog('episodeDialog');
+    return;
+  }
+  $('episodeStickyActions').classList.remove('hidden');
   const status=statusOf(episode.nr),pinned=appState.user.pinned.includes(episode.nr),queued=appState.user.settings.queue.includes(episode.nr),similar=similarEpisodes(episode),relationsHtml=relationSectionHtml(episode),listens=appState.user.history.filter((item)=>item.nr===episode.nr).sort((a,b)=>new Date(a.at)-new Date(b.at)),preferred=preferredStreaming(episode),neighbors=detailNeighbors(episode.nr);
   detailHearingView=hearingView(episode.nr);
   $('episodeDialogTitle').innerHTML=`<span class="eyebrow">${episodeTypeLabel(episode)}</span><h2 id="episodeHeading">Folgendetails</h2>`;
@@ -1924,7 +1941,7 @@ function renderEpisodeDetail(nr,{preserveScroll=false,fromHistory=false}={}) {
 
 function quickRateCandidates() {
   const rated=new Set(Object.entries(appState.user.episodes).filter(([,status])=>status.rating).map(([nr])=>Number(nr)));
-  const heardUnrated=appState.catalog.filter((episode)=>statusOf(episode.nr).heard&&!rated.has(episode.nr)); const popular=appState.catalog.filter((episode)=>!rated.has(episode.nr)&&availableEpisode(episode)).sort((a,b)=>(a.rockyRanking??999)-(b.rockyRanking??999));
+  const heardUnrated=appState.catalog.filter((episode)=>availableEpisode(episode)&&statusOf(episode.nr).heard&&!rated.has(episode.nr)); const popular=appState.catalog.filter((episode)=>!rated.has(episode.nr)&&availableEpisode(episode)).sort((a,b)=>(a.rockyRanking??999)-(b.rockyRanking??999));
   return [...new Map([...heardUnrated,...popular].map((episode)=>[episode.nr,episode])).values()];
 }
 function openQuickRate() { appState.quickRateQueue=quickRateCandidates().slice(0,12); appState.quickRateIndex=0; appState.quickRateHistory=[]; renderQuickRate(); openDialog('quickRateDialog'); }
@@ -2582,7 +2599,7 @@ function bindStaticEvents() {
   $('exportBackup').addEventListener('click',provideBackup);
   $('backupNow').addEventListener('click',provideBackup);
   $('dismissBackupReminder').addEventListener('click',()=>{appState.user.settings.backupReminderDismissedAt=nowIso();saveUser();renderHome();}); $('importBackup').addEventListener('click',()=>$('backupFile').click()); $('backupFile').addEventListener('change',async(event)=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{renderImportPreview(parseBackupText(await file.text()));}catch(error){toast(error.message,'error');}});
-  $('refreshMetadata').addEventListener('click',async()=>{const button=$('refreshMetadata');button.disabled=true;try{const [result,rockyResult]=await Promise.all([refreshMetadata({force:true}),refreshRockyRankings().catch((error)=>{console.warn('Rocky-Beach-Daten konnten nicht aktualisiert werden.',error);return{updated:false,count:0};})]);populateSelects();renderAll();toast(result.updated||rockyResult.updated?'Folgenwissen wurde aktualisiert.':'Folgenwissen ist aktuell.');}catch(error){toast(`Aktualisierung fehlgeschlagen: ${error.message}`,'error');}finally{button.disabled=false;}});
+  $('refreshMetadata').addEventListener('click',async()=>{const button=$('refreshMetadata');button.disabled=true;try{await refreshPublishedCatalog();const [result,rockyResult]=await Promise.all([refreshMetadata({force:true}),refreshRockyRankings().catch((error)=>{console.warn('Rocky-Beach-Daten konnten nicht aktualisiert werden.',error);return{updated:false,count:0};})]);populateSelects();renderAll();toast(result.updated||rockyResult.updated?'Folgenwissen wurde aktualisiert.':'Folgenwissen ist aktuell.');}catch(error){toast(`Aktualisierung fehlgeschlagen: ${error.message}`,'error');}finally{button.disabled=false;}});
   $('resetCatalog').addEventListener('click',async()=>{
     if(!await confirmAction({title:'Katalog-Cache zurücksetzen?',text:'Persönliche Daten bleiben erhalten. Folgenwissen und Cover werden anschließend sofort erneut geladen.',accept:'Katalog neu laden',danger:false})) return;
     const button=$('resetCatalog'); button.disabled=true;
@@ -2895,4 +2912,20 @@ export async function startApp() {
   }
   refreshRockyRankings().then((result)=>{if(result.updated)renderAll();}).catch((error)=>console.warn('Rocky-Beach-Daten konnten nicht geladen werden; lokaler Datenstand bleibt aktiv.',error));
   refreshMetadata().then((result)=>{if(result.updated){populateSelects();renderAll();}}).catch((error)=>console.warn('Metadaten konnten nicht aktualisiert werden.',error));registerServiceWorker();
+  let checkingPublic=false,lastPublicCheck=Date.now();
+  const checkPublic=async(force=false)=>{
+    if(checkingPublic||document.visibilityState!=='visible'||document.querySelector('dialog[open]')||(!force&&Date.now()-lastPublicCheck<5*60*1000))return;
+    checkingPublic=true;lastPublicCheck=Date.now();
+    try{
+      if((await refreshPublishedCatalog()).updated){
+        populateSelects();renderAll();
+        await Promise.allSettled([refreshMetadata({force:true}),refreshRockyRankings()]);
+        populateSelects();renderAll();
+      }
+    }catch(error){console.warn('Öffentlicher Katalog konnte nicht aktualisiert werden.',error);}
+    finally{checkingPublic=false;}
+  };
+  window.addEventListener('online',()=>checkPublic(true));
+  document.addEventListener('visibilitychange',()=>checkPublic());
+  setInterval(()=>checkPublic(),30*60*1000);
 }

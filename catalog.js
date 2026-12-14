@@ -2,7 +2,8 @@ import { appState, asArray, availableEpisode, CATALOG_KEY, dbDelete, dbGet, dbSe
 
 const META_URL = 'https://dreimetadaten.de/data/Serie.json';
 const EXTRA_META = { spezial:'https://dreimetadaten.de/data/Spezial.json', kurzgeschichten:'https://dreimetadaten.de/data/Kurzgeschichten.json', die_dr3i:'https://dreimetadaten.de/data/DiE_DR3i.json', sonstige:'https://dreimetadaten.de/data/Sonstige.json' };
-const CATALOG_REVISION = '1.6.10';
+const CATALOG_REVISION = 'release-publisher-v1';
+const PUBLIC_CATALOG_KEY = 'publishedCatalogV1';
 const META_MAX_AGE = 1000 * 60 * 60 * 24 * 30;
 const SPECIAL_ARTWORK_KEY = 'fallkarteiSpecialArtworkV1';
 const ROCKY_RANKINGS_URL = './rocky-rankings.json';
@@ -52,6 +53,7 @@ function deriveTags(raw) {
   return unique(tags);
 }
 export function normalizeEpisode(raw = {}) {
+  if(raw.releasePreview===true)raw={...previewProjection(raw),themeTags:[],secondaryTags:[],tags:[]};
   const nr = number(raw.nr ?? raw.number ?? raw.nummer ?? raw.folge ?? raw.episode); if (!Number.isFinite(nr)) return null;
   const releaseDate = text(raw.releaseDate ?? raw.release_date ?? raw['veröffentlichungsdatum'] ?? raw.datum ?? raw.date) || null;
   const links = raw.links || {};
@@ -106,6 +108,7 @@ export function normalizeEpisode(raw = {}) {
 export function synchronizeStoryMetadata(catalog) {
   const originals=new Map(catalog.filter(e=>episodeCategory(e)==='main').map(e=>[String(e.nr),e]));
   return catalog.map(e=>{
+    if(e.releasePreview)return e;
     const original=originals.get(storyKey(e));
     if(!original||original.nr===e.nr)return e;
     return normalizeEpisode({...e,
@@ -127,6 +130,8 @@ export function sourceDescription(raw={}) {
   return '';
 }
 export function mergeEpisode(base,extra,{sourceUrl='',fromCache=false}={}) {
+  if(base.releasePreview||extra.releasePreview)return base;
+  const prefer=field=>fromCache&&base.autoCatalog?(base[field]||extra[field]):(extra[field]||base[field]);
   const incoming=fromCache?(extra.descriptionOrigin==='dreimetadaten'?sourceDescription(extra):''):sourceDescription(extra);
   const original=storyKey(base)===String(base.nr);
   const useIncoming=original&&Boolean(incoming);
@@ -137,17 +142,18 @@ export function mergeEpisode(base,extra,{sourceUrl='',fromCache=false}={}) {
     descriptionOrigin:useIncoming?'dreimetadaten':base.descriptionOrigin,
     descriptionBasis:useIncoming?'Inhaltsangabe aus den Online-Metadaten von dreimetadaten.de.':base.descriptionBasis,
     descriptionSource:useIncoming?actualSource:base.descriptionSource,
-    author: extra.author || base.author,
-    scriptAuthor: extra.scriptAuthor || base.scriptAuthor,
-    releaseDate: extra.releaseDate || base.releaseDate,
-    durationMin: extra.durationMin || base.durationMin,
-    spotifyUrl: extra.spotifyUrl || base.spotifyUrl,
-    appleMusicUrl: extra.appleMusicUrl || base.appleMusicUrl,
-    bookbeatUrl: extra.bookbeatUrl || base.bookbeatUrl,
-    amazonMusicUrl: extra.amazonMusicUrl || base.amazonMusicUrl,
-    youtubeMusicUrl: extra.youtubeMusicUrl || base.youtubeMusicUrl,
-    deezerUrl: extra.deezerUrl || base.deezerUrl,
-    amazonUrl: extra.amazonUrl || base.amazonUrl,
+    author: prefer('author'),
+    scriptAuthor: prefer('scriptAuthor'),
+    releaseDate: base.autoCatalog ? base.releaseDate : extra.releaseDate || base.releaseDate,
+    themeTags:base.autoCatalog&&useIncoming?deriveTags({...base,beschreibung:incoming}):base.themeTags,
+    durationMin: prefer('durationMin'),
+    spotifyUrl: prefer('spotifyUrl'),
+    appleMusicUrl: prefer('appleMusicUrl'),
+    bookbeatUrl: prefer('bookbeatUrl'),
+    amazonMusicUrl: prefer('amazonMusicUrl'),
+    youtubeMusicUrl: prefer('youtubeMusicUrl'),
+    deezerUrl: prefer('deezerUrl'),
+    amazonUrl: prefer('amazonUrl'),
     coverUrl: base.coverUrl || extra.coverUrl,
     coverAlternates:unique([...coverCandidates(base),...coverCandidates(extra)]),
     coverSource: base.coverUrl ? base.coverSource : extra.coverSource,
@@ -172,6 +178,43 @@ function sameCatalogIdentity(base,extra) {
   if(base.collection==='main'&&base.nr<242)return true;
   return catalogTitleKey(base.titel)===catalogTitleKey(extra.titel);
 }
+// Public preview data is deliberately allowlisted, including when restoring legacy caches.
+function previewProjection(e){
+  const out={};
+  for(const key of ['nr','titel','collection','archiveCategory','archiveGroup','metadataCollection','metadataId','releaseDate','coverUrl','availability','releasePreview','autoCatalog','completionEligible'])if(e[key]!==undefined)out[key]=e[key];
+  return {...out,archiveGroup:e.archiveGroup||(e.collection==='main'?'main':'specials'),availability:'announced',releasePreview:true,autoCatalog:true,completionEligible:false};
+}
+export function selectPublicRows(rows){
+  const published=[],pending=new Map();
+  for(const e of asArray(rows)){
+    if(!e||!Number.isSafeInteger(e.nr)||!e.titel)continue;
+    if(!e.releasePreview&&e.availability!=='announced'){published.push(e);continue;}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(e.releaseDate||'')||!Number.isFinite(Date.parse(e.releaseDate)))continue;
+    const candidate=previewProjection(e),group=candidate.archiveGroup,previous=pending.get(group);
+    if(!previous||candidate.releaseDate<previous.releaseDate||(candidate.releaseDate===previous.releaseDate&&candidate.nr<previous.nr))pending.set(group,candidate);
+  }
+  return [...published,...[...pending.values()].filter(e=>/^https:\/\//i.test(e.coverUrl||''))].sort((a,b)=>a.nr-b.nr);
+}
+function validPublicSnapshot(raw,baseline){
+  if(!Array.isArray(raw)||raw.some(e=>!e||!Number.isSafeInteger(e.nr)||!e.titel)||new Set(raw.map(e=>e.nr)).size!==raw.length)return null;
+  const rows=selectPublicRows(raw),map=new Map(rows.filter(e=>!e.releasePreview).map(e=>[e.nr,e]));
+  if([...map.values()].filter(e=>e.collection==='main').length<241)return null;
+  if(selectPublicRows(baseline).some(e=>!e.releasePreview&&(!map.has(e.nr)||(e.metadataId!=null&&map.get(e.nr).metadataId!==e.metadataId))))return null;
+  return rows;
+}
+async function publicSnapshot(seed){
+  const saved=await dbGet(PUBLIC_CATALOG_KEY);
+  const local=validPublicSnapshot(saved?.rows,seed)||selectPublicRows(seed);
+  try{
+    const incoming=validPublicSnapshot(await fetchWithTimeout('./episodes.json',4500),local);
+    if(incoming){
+      if(JSON.stringify(saved?.rows)!==JSON.stringify(incoming))await dbSet(PUBLIC_CATALOG_KEY,{rows:incoming});
+      return incoming;
+    }
+  }catch{/* Offline or invalid responses must not replace the last known public catalogue. */}
+  return local;
+}
+
 function catalogFrom(raw) {
   const map = new Map(); for (const item of asArray(raw)) { const episode = normalizeEpisode(item); if (episode) map.set(episode.nr,episode); }
   return [...map.values()].sort((a,b) => a.nr - b.nr);
@@ -200,6 +243,7 @@ function largeAppleArtwork(url='') {
 }
 function applySpecialArtwork(catalog,covers={}) {
   return catalog.map((episode)=>{
+    if(episode.releasePreview)return episode;
     const cover=link(covers?.[episode.nr]);
     if(!cover) return episode;
     if(episode.coverUrl) return normalizeEpisode({...episode,coverAlternates:unique([...coverCandidates(episode),cover])});
@@ -288,7 +332,7 @@ export async function refreshRockyRankings() {
   const catalogByNumber = new Map(appState.catalog.filter((episode)=>episode.collection==='main').map((episode)=>[episode.nr,episode]));
   for (const live of entries) {
     const episode = catalogByNumber.get(live.nr);
-    if (!episode) continue;
+    if (!episode||episode.releasePreview) continue;
     if (rockyTitleKey(live.title) !== rockyTitleKey(episode.titel)) throw new Error(`Rocky-Beach-Zuordnung für Folge ${live.nr} stimmt nicht mit dem lokalen Katalog überein.`);
     const rating = number(live.rating), rank = number(live.rank), votes = number(live.votes);
     if (!Number.isFinite(rating) || rating < 1 || rating > 6 || !Number.isFinite(rank) || rank < 1 || !Number.isFinite(votes) || votes < 0) throw new Error(`Rocky-Beach-Werte für Folge ${live.nr} sind ungültig.`);
@@ -296,7 +340,7 @@ export async function refreshRockyRankings() {
   let applied = 0;
   const candidate = appState.catalog.map((episode) => {
     const live = map.get(episode.nr);
-    if (!live || episode.collection!=='main') return episode;
+    if (!live || episode.collection!=='main'||episode.releasePreview) return episode;
     applied += 1;
     return normalizeEpisode({ ...episode, rockyRanking:number(live.rating), rockyRank:number(live.rank), rockyVotes:number(live.votes) });
   });
@@ -305,19 +349,27 @@ export async function refreshRockyRankings() {
   appState.rockyUpdatedAt = raw.updatedAt && !Number.isNaN(new Date(raw.updatedAt).getTime()) ? new Date(raw.updatedAt).toISOString() : null;
   return { updated:true,count:applied,updatedAt:appState.rockyUpdatedAt };
 }
-export async function loadCatalog() {
-  let seed = asArray(window.DDF_EPISODES_SEED);
-  if (!seed.length) { try { seed = await fetch('./episodes.json').then((response) => response.json()); } catch { seed = []; } }
-  let catalog = catalogFrom(seed); let cached = await dbGet(CATALOG_KEY);
+let lastPublicSignature='';
+export async function loadCatalog({snapshot=null}={}) {
+  const seed = asArray(window.DDF_EPISODES_SEED);
+  const rows=snapshot||await publicSnapshot(seed);
+  lastPublicSignature=JSON.stringify(rows);
+  let catalog = catalogFrom(rows); let cached = await dbGet(CATALOG_KEY);
   if (!cached) { for (const key of LEGACY_CATALOG_KEYS) { cached = await dbGet(key); if (cached) break; } }
-  if ([CATALOG_REVISION,'1.6.1'].includes(cached?.catalogRevision)&&cached.episodes?.length) {
+  if (cached?.catalogRevision===CATALOG_REVISION&&cached.episodes?.length) {
     const extras = new Map(catalogFrom(cached.episodes).map((episode) => [episode.nr,episode]));
-    catalog = catalog.map((episode) => sameCatalogIdentity(episode,extras.get(episode.nr)) ? mergeEpisode(episode,extras.get(episode.nr),{fromCache:true}) : episode);
+    catalog = catalog.map((episode) => !episode.releasePreview&&sameCatalogIdentity(episode,extras.get(episode.nr)) ? mergeEpisode(episode,extras.get(episode.nr),{fromCache:true}) : episode);
     appState.metadataUpdatedAt = cached.updatedAt || null;
   }
   const artworkCache=await dbGet(SPECIAL_ARTWORK_KEY);
   if(artworkCache?.covers) catalog=applySpecialArtwork(catalog,artworkCache.covers);
   appState.catalog = synchronizeStoryMetadata(catalog); return appState.catalog;
+}
+export async function refreshPublishedCatalog(){
+  const rows=await publicSnapshot(asArray(window.DDF_EPISODES_SEED));
+  if(JSON.stringify(rows)===lastPublicSignature)return {updated:false};
+  await loadCatalog({snapshot:rows});
+  return {updated:true};
 }
 export async function refreshMetadata({ force = false } = {}) {
   const cached = await dbGet(CATALOG_KEY);
@@ -337,7 +389,7 @@ export async function refreshMetadata({ force = false } = {}) {
           const map=new Map(metadata.map(episode=>[episode.nr,episode]));
           appState.catalog=appState.catalog.map(episode=>{
             const extra=map.get(episode.nr);
-            if(episode.collection!=='main'||!sameCatalogIdentity(episode,extra))return episode;
+            if(episode.releasePreview||episode.collection!=='main'||!sameCatalogIdentity(episode,extra))return episode;
             matched++;return mergeEpisode(episode,extra,{sourceUrl:episode.metadataSource||META_URL});
           });
           continue;
@@ -346,7 +398,7 @@ export async function refreshMetadata({ force = false } = {}) {
         if(!Array.isArray(entries)||!entries.length){partial=true;continue;}
         const map=new Map(entries.filter(item=>item.ids?.dreimetadaten!=null).map(item=>[String(item.ids.dreimetadaten),item]));
         appState.catalog=appState.catalog.map(episode=>{
-          if(episode.metadataCollection!==kind||!episode.metadataId)return episode;
+          if(episode.releasePreview||episode.metadataCollection!==kind||!episode.metadataId)return episode;
           const item=map.get(String(episode.metadataId));if(!item)return episode;
           const chapters=item.teile?.length?item.teile.flatMap(part=>[part.titel,...(part.kapitel||[]).map(chapter=>part.titel+' – '+chapter.titel)]):item.kapitel;
           const extra=normalizeEpisode({...item,beschreibung:sourceDescription(item),nr:episode.nr,metadataId:episode.metadataId,collection:episode.collection,chapters,speakers:(item.sprechrollen||[]).filter(role=>role.rolle&&role.sprecher).map(role=>({role:role.rolle,name:role.sprecher}))});

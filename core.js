@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.8.1';
 // Der bisherige Datenbankname bleibt absichtlich erhalten, damit vorhandene lokale Daten übernommen werden.
 export const DB_NAME = 'ddf-tracker';
 export const DB_VERSION = 1;
@@ -954,6 +954,7 @@ export function episodeCategoryLabel(episode) { return ARCHIVE_CATEGORIES[episod
 export const ARCHIVE_GROUPS=Object.freeze({central:'Sammlung',main:'Hauptreihe',specials:'Specials',remakes:'Neuvertonungen',archive:'Archiv',all:'Alles'});
 export const AVAILABILITY_LABELS=Object.freeze({streaming:'Streaming',physical:'CD / Kassette / DVD',event:'Veranstaltung',historical:'Historische Ausgabe',announced:'Angekündigt',unknown:'Nicht bestätigt'});
 export function episodeAvailability(episode){
+  if(episode?.releasePreview===true)return'announced';
   if(episodeCategory(episode)==='main'&&!availableEpisode(episode))return'announced';
   if(episode.availability==='announced'&&availableEpisode(episode))return episode.spotifyUrl||episode.appleMusicUrl?'streaming':'unknown';
   return Object.hasOwn(AVAILABILITY_LABELS,episode.availability)?episode.availability:(episode.spotifyUrl||episode.appleMusicUrl?'streaming':'unknown');
@@ -989,7 +990,7 @@ export function matchesEpisodeTags(episode,tags=[],mode='and',includeSecondary=f
 export function matchesEpisodeCollection(episode,{group='central',collection='all',availability='all'}={}){return matchesArchiveGroup(episode,group)&&(collection==='all'||(collection==='extras'?episodeCategory(episode)!=='main':episodeCategory(episode)===collection))&&(availability==='all'||episodeAvailability(episode)===availability);}
 export function recommendableEpisode(episode) { return availableEpisode(episode)&&!episode.catalogOnly&&matchesArchiveGroup(episode,'central')&&episodeAvailability(episode)==='streaming'&&Number(episode.durationMin)>0; }
 export function getEpisode(nr) { return appState.catalog.find((episode) => episode.nr === Number(nr)) || null; }
-export function availableEpisode(episode) { if (!episode) return false; if (!episode.releaseDate) return episode.collection!=='main'||episode.completionEligible===true; const date = new Date(episode.releaseDate); return Number.isNaN(date.getTime()) || date <= new Date(); }
+export function availableEpisode(episode) { if (!episode||episode.releasePreview===true) return false; if(episode.autoCatalog===true)return true; if (!episode.releaseDate) return episode.collection!=='main'||episode.completionEligible===true; const date = new Date(episode.releaseDate); return Number.isNaN(date.getTime()) || date <= new Date(); }
 export function completionEligibleEpisode(episode) {
   if(!episode||episode.completionEligible===false) return false;
   if(episode.completionEligible===true) return availableEpisode(episode);
@@ -1048,12 +1049,12 @@ export function matchesAuthor(episode,author='all'){
 export function displayEpisodeDescription(episode){
   const value=String(episode?.beschreibung||'').trim();
   if(!value||/^(?:Noch keine (?:abschließend bestätigte Hörspielbeschreibung|verifizierte Inhaltsangabe)|Stichwortsuche über den Titel|Metadaten werden beim ersten Online-Start|Keine Beschreibung verfügbar|Inhaltsangabe folgt)/i.test(value))return '';
-  if(episode?.availability==='announced'&&!episode.descriptionSource)return '';
+  if(episode?.releasePreview===true||(episode?.availability==='announced'&&!episode.descriptionSource))return '';
   return value;
 }
 export function releaseHighlights(catalog,hasCover,now=new Date()){
   const dated=(catalog||[]).filter(e=>e.collection==='main'&&!e.catalogOnly&&e.releaseDate&&Number.isFinite(Date.parse(e.releaseDate))).sort((a,b)=>Date.parse(a.releaseDate)-Date.parse(b.releaseDate)||a.nr-b.nr);
-  const latest=dated.filter(e=>Date.parse(e.releaseDate)<=now.getTime()).at(-1)||null;
-  const next=dated.find(e=>Date.parse(e.releaseDate)>now.getTime())||null;
+  const latest=dated.filter(e=>!e.releasePreview&&(e.autoCatalog||Date.parse(e.releaseDate)<=now.getTime())).at(-1)||null;
+  const next=dated.find(e=>e.releasePreview||(!e.autoCatalog&&Date.parse(e.releaseDate)>now.getTime()))||null;
   return {latest,upcoming:next&&hasCover(next)?next:null};
 }
