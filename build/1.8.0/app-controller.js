@@ -5,7 +5,7 @@ import {
   endArchiveDebugSession, normalizeText, profileInitials, profileRatingCount, removeListen, restoreRemovedListen, undoUserChange, listenTotals, hearingRevision, resetRuntimeState, saveUser, setArchiveShareStyle, setHeard, setNote, setRating, setStoredFilters,
   unlockArchiveDossier, unlockFourthQuestionMark,
 } from './core.js';
-import { coverCandidates, lookupEpisodeArtwork, catalogValidation, clearCatalogCache, loadCatalog, moodMatches, refreshMetadata, refreshRockyRankings, searchScore, timeMatches } from './catalog.js';
+import { coverCandidates, lookupEpisodeArtwork, catalogValidation, clearCatalogCache, loadCatalog, moodMatches, refreshMetadata, refreshReleaseVisibility, refreshRockyRankings, searchScore, timeMatches } from './catalog.js';
 import {
   adjustFeatureFeedbackInUser, buildTasteProfile, chooseRecommendation, feedbackOptions, hideRecommendation, matchPresentation,
   recommendationScore, similarEpisodes, snoozeRecommendation, topProfileInsights,
@@ -550,14 +550,14 @@ function markArchiveCoverLoaded(image) {
 }
 async function recoverCover(image) {
   image.classList.remove('is-loaded','fk-cover-ready');
-  const episode=getEpisode(Number(image.dataset.coverNr));
+  const episode=getEpisode(Number(image.dataset.coverNr))||appState.upcoming.find(e=>e.nr===Number(image.dataset.coverNr));
   if(!episode||!image.isConnected){image.classList.add('hidden');return;}
   const tried=new Set(JSON.parse(image.dataset.coverTried||'[]'));
   tried.add(image.getAttribute('src'));
   image.dataset.coverTried=JSON.stringify([...tried]);
   const next=coverCandidates(episode).find(url=>!tried.has(url));
   if(next){image.src=next;return;}
-  if(!image.dataset.coverLookup){
+  if(!episode.previewOnly&&!image.dataset.coverLookup){
     image.dataset.coverLookup='1';
     const fallback=await lookupEpisodeArtwork(episode);
     if(!image.isConnected)return;
@@ -945,10 +945,10 @@ function backupDue() {
   return !dismissed && current>10 && (newActivity>=25||days>=30);
 }
 function renderHomeReleases(){
-  const {latest,upcoming}=releaseHighlights(appState.catalog,e=>coverCandidates(e).length>0);
-  const rows=[[latest,'Zuletzt erschienen'],[upcoming,'Als Nächstes angekündigt']].filter(([e])=>e);
-  $('homeReleaseCard').classList.toggle('hidden',!rows.length);
-  $('homeReleases').innerHTML=rows.map(([e,label])=>`<button class="fk-release-row" ${e===upcoming?'data-upcoming-release':''} data-open-episode="${e.nr}"><span class="fk-release-art">${coverImageMarkup(e,e===upcoming?'eager':'lazy')}<b>${e.nr}</b></span><span class="fk-release-copy"><small>${esc(label)}</small><strong>${esc(e.titel)}</strong><small>Folge ${e.nr} · ${esc(formatDate(e.releaseDate))}</small></span><span aria-hidden="true">›</span></button>`).join('');
+  const {latest}=releaseHighlights(appState.catalog,e=>coverCandidates(e).length>0);
+  const upcoming=appState.upcoming.find(e=>episodeGroup(e)==='main');
+  $('homeReleaseCard').classList.toggle('hidden',!latest&&!upcoming);
+  $('homeReleases').innerHTML=(latest?'<button class="fk-release-row" data-open-episode="'+latest.nr+'"><span class="fk-release-art">'+coverImageMarkup(latest)+'<b>'+latest.nr+'</b></span><span class="fk-release-copy"><small>Zuletzt erschienen</small><strong>'+esc(latest.titel)+'</strong><small>Folge '+latest.nr+' · '+esc(formatDate(latest.releaseDate))+'</small></span><span aria-hidden="true">›</span></button>':'')+(upcoming?announcementMarkup(upcoming,'home'):'');
 }
 function renderHome() {
   renderProfileProgress(); renderRecommendation(); renderHomeReleases();
@@ -968,7 +968,7 @@ function filteredEpisodes() {
 }
 function renderGroupFilters(){
   $('archiveGroupSelect').value=appState.groupFilter;
-  const pool=appState.catalog.filter(e=>matchesArchiveGroup(e,appState.groupFilter));
+  const pool=[...appState.catalog,...appState.upcoming].filter(e=>matchesArchiveGroup(e,appState.groupFilter));
   const cats=Object.entries(ARCHIVE_CATEGORIES).filter(([k])=>pool.some(e=>episodeCategory(e)===k));
   const valid=['all',...cats.map(([k])=>k),...(['all','central'].includes(appState.groupFilter)?['extras']:[])];
   if(!valid.includes(appState.collectionFilter))appState.collectionFilter='all';
@@ -1022,6 +1022,18 @@ function resetAdvancedEpisodeFilters(){
   appState.tagFilters.episodes=normalizeTagFilter();
   appState.episodeRenderLimit=40;populateSelects();persistFilters();renderEpisodes();
 }
+function announcementMarkup(episode,view){
+  const cover=coverImageMarkup(episode,'eager');if(!cover)return '';
+  const date=episode.releaseDate.split('-').reverse().join('.');
+  const cls=view==='home'?'fk-release-row':view==='cover'?'fk-catalog-preview fk-catalog-preview-cover':'fk-catalog-preview';
+  return '<article class="'+cls+'" data-upcoming-release aria-label="Angekündigtes Hörspiel, erscheint am '+esc(date)+'"><span class="fk-release-art">'+cover+'</span><span class="fk-preview-date">Erscheint am '+esc(date)+'</span></article>';
+}
+function catalogPreviews(){
+  if(appState.search||appState.filter!=='all'||appState.tagFilters.episodes.tags.length||
+     [appState.authorFilter,appState.eraFilter,appState.yearFilter].some(v=>v!=='all')||
+     !['all','announced'].includes(appState.availabilityFilter))return [];
+  return appState.upcoming.filter(e=>matchesEpisodeCollection(e,{group:appState.groupFilter,collection:appState.collectionFilter,availability:appState.availabilityFilter}));
+}
 function episodeCardMarkup(episode,view) {
   return view==='detailed'?detailedCard(episode):view==='cover'?coverCard(episode):compactCard(episode);
 }
@@ -1060,9 +1072,8 @@ function renderEpisodes() {
   const episodes=filteredEpisodes(),visible=episodes.slice(0,appState.episodeRenderLimit);
   $('episodeCount').textContent=`${episodes.length} Folge${episodes.length===1?'':'n'}`;
   $('episodeList').className=`episode-list ${view==='cover'?'cover-view':''}`;
-  $('episodeList').innerHTML=visible.length
-    ?visible.map((episode)=>episodeCardMarkup(episode,view)).join('')
-     :'<div class="info-card">Keine passenden Folgen gefunden. <button type="button" data-clear-filter="all" class="text-button">Alle Filter zurücksetzen</button></div>';
+  const previews=catalogPreviews().map(e=>announcementMarkup(e,view)).join('');
+  $('episodeList').innerHTML=previews+(visible.length?visible.map(episode=>episodeCardMarkup(episode,view)).join(''):previews?'':'<div class="info-card">Keine passenden Folgen gefunden. <button type="button" data-clear-filter="all" class="text-button">Alle Filter zurücksetzen</button></div>');
   updateLoadMoreEpisodesButton(episodes.length,visible.length);
   renderActiveFilters(episodes.length);
   $('clearSearch').classList.toggle('hidden',!appState.search);
@@ -1994,15 +2005,13 @@ function backupStatusHtml() {
   return `<div class="settings-status-head"><span class="settings-status-dot ${due?'warning':at?'good':'neutral'}" aria-hidden="true"></span><div><strong>${due?'Backup empfohlen':at?'Backup vorhanden':'Noch kein Backup'}</strong><small>${at?`Letzter Export ${esc(formatRelativeDate(at))}`:'Deine Daten liegen nur lokal auf diesem Gerät.'}</small></div></div><div class="settings-status-grid"><div><span>Seit Backup</span><strong>${at?changed:'—'}</strong></div><div><span>Bewertungen</span><strong>${ratings}</strong></div><div><span>Hörvorgänge</span><strong>${listens}</strong></div><div><span>Playlists</span><strong>${playlists}</strong></div></div>${due?'<p>Seit der letzten Sicherung hat sich genug verändert, dass ein neuer Export sinnvoll ist.</p>':''}`;
 }
 function catalogStatusHtml() {
-  const now=Date.now();
   const released=appState.catalog.filter(completionEligibleEpisode).length;
-  const future=appState.catalog.filter((episode)=>episode.releaseDate&&new Date(episode.releaseDate).getTime()>now).length;
-  const placeholders=appState.catalog.filter((episode)=>episode.collection==='main'&&!episode.releaseDate&&episode.completionEligible!==true).length;
+  const future=appState.upcoming.length;
   const extras=appState.catalog.filter((episode)=>episode.completionEligible===false).length;
   const covers=appState.catalog.filter((episode)=>episode.coverUrl).length;
   const online=navigator.onLine!==false;
   const rockyStatus=appState.rockyUpdatedAt?`Rocky Beach ${esc(formatRelativeDate(appState.rockyUpdatedAt))}`:'Rocky Beach: lokaler Ersatzstand';
-  return `<div class="settings-status-head"><span class="settings-status-dot ${online?'good':'neutral'}" aria-hidden="true"></span><div><strong>${online?'Katalog bereit':'Offline · lokaler Katalog aktiv'}</strong><small>${appState.metadataUpdatedAt?`Online-Metadaten ${esc(formatRelativeDate(appState.metadataUpdatedAt))} · ${rockyStatus}`:rockyStatus}</small></div></div><div class="settings-status-grid"><div><span>Einträge</span><strong>${appState.catalog.length}</strong></div><div><span>Für 100 %</span><strong>${released}</strong></div><div><span>Cover</span><strong>${covers}</strong></div><div><span>Vorschau</span><strong>${future+placeholders}</strong></div></div><p>${future} angekündigt · ${placeholders} Platzhalter · ${extras} Zusatzinhalte außerhalb des normalen 100%-Zählers.</p>`;
+  return `<div class="settings-status-head"><span class="settings-status-dot ${online?'good':'neutral'}" aria-hidden="true"></span><div><strong>${online?'Katalog bereit':'Offline · lokaler Katalog aktiv'}</strong><small>${appState.metadataUpdatedAt?`Online-Metadaten ${esc(formatRelativeDate(appState.metadataUpdatedAt))} · ${rockyStatus}`:rockyStatus}</small></div></div><div class="settings-status-grid"><div><span>Einträge</span><strong>${appState.catalog.length}</strong></div><div><span>Für 100 %</span><strong>${released}</strong></div><div><span>Cover</span><strong>${covers}</strong></div><div><span>Vorschau</span><strong>${future}</strong></div></div><p>${future} angekündigt · ${extras} Zusatzinhalte außerhalb des normalen 100%-Zählers.</p>`;
 }
 function diagnosticsText() {
   const status=navigator.serviceWorker?.controller?'aktiv':'nicht kontrolliert',covers=appState.catalog.filter((episode)=>episode.coverUrl).length,providers=appState.catalog.reduce((max,episode)=>Math.max(max,streamingOptions(episode).length),0);
@@ -2895,5 +2904,14 @@ export async function startApp() {
     setTimeout(()=>showWhatsNew({markSeen:true,version:APP_VERSION}),420);
   }
   refreshRockyRankings().then((result)=>{if(result.updated)renderAll();}).catch((error)=>console.warn('Rocky-Beach-Daten konnten nicht geladen werden; lokaler Datenstand bleibt aktiv.',error));
-  refreshMetadata().then((result)=>{if(result.updated){populateSelects();renderAll();}}).catch((error)=>console.warn('Metadaten konnten nicht aktualisiert werden.',error));registerServiceWorker();
+  const checkCatalog=()=>{
+    if(refreshReleaseVisibility()){populateSelects();renderAll();}
+    if(document.visibilityState==='hidden')return;
+    refreshMetadata().then(result=>{if(result.updated){populateSelects();renderAll();}}).catch(error=>console.warn('Metadaten konnten nicht aktualisiert werden.',error));
+  };
+  checkCatalog();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkCatalog();});
+  window.addEventListener('online',checkCatalog);
+  setInterval(()=>{if(document.visibilityState!=='hidden')checkCatalog();},30000);
+  registerServiceWorker();
 }

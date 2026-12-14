@@ -999,6 +999,8 @@ export function validReleaseDate(value){
   const time=Date.parse(value);return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===value;
 }
 export function availableEpisode(episode,now=new Date()){
+  // Array.filter(availableEpisode) passes an index as its second argument.
+  if(!(now instanceof Date))now=new Date();
   if(!episode||episode.previewOnly)return false;
   if(validReleaseDate(episode.releaseDate))return episode.releaseDate<=berlinDay(now);
   if(episode.releaseDate){const time=Date.parse(episode.releaseDate);return Number.isFinite(time)&&!/^\d{4}-\d{2}-\d{2}$/.test(episode.releaseDate)&&time<=now.getTime();}
@@ -1008,8 +1010,7 @@ export function availableEpisode(episode,now=new Date()){
 export function completionEligibleEpisode(episode) {
   if(!episode||episode.completionEligible===false) return false;
   if(episode.completionEligible===true) return availableEpisode(episode);
-  // Reguläre Platzhalter ohne bestätigtes Veröffentlichungsdatum bleiben im
-  // Katalog sichtbar, zählen aber noch nicht zum 100%-Fortschritt.
+  // Unbestätigte Platzhalter zählen nicht zum Fortschritt.
   if(!episode.releaseDate) return false;
   return availableEpisode(episode);
 }

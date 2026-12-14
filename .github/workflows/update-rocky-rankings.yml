@@ -6,6 +6,7 @@ name: Rocky-Beach-Rankings aktualisieren
       timezone: 'Europe/Berlin'
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'episodes.json'
       - 'update-rocky-rankings.mjs'
@@ -16,7 +17,7 @@ permissions:
   pages: write
 
 concurrency:
-  group: rocky-beach-rankings
+  group: fallkartei-data-publish
   cancel-in-progress: false
 
 jobs:
