@@ -106,6 +106,94 @@
         "ratingCount": 0,
         "personal": 0
       }
+    },
+    {
+      "id": "FK-76-restore-first",
+      "initial": {
+        "total": 10,
+        "rating": "super",
+        "dated": [
+          "old"
+        ]
+      },
+      "operations": [
+        "delete old",
+        "queue undo delete old",
+        "queue add new",
+        "release write lock"
+      ],
+      "expected": {
+        "total": 11,
+        "dated": 2,
+        "undated": 9,
+        "rating": "super",
+        "ids": [
+          "new",
+          "old"
+        ]
+      },
+      "fixture": {
+        "episodeNr": 1,
+        "oldAt": "2026-10-12T10:00:00.000Z",
+        "newAt": "2026-10-13T10:00:00.000Z"
+      },
+      "verification": [
+        "persistent state",
+        "reload",
+        "actual downloaded backup"
+      ]
+    },
+    {
+      "id": "FK-76-add-first",
+      "initial": {
+        "total": 10,
+        "rating": "super",
+        "dated": [
+          "old"
+        ]
+      },
+      "operations": [
+        "delete old",
+        "queue add new",
+        "queue undo delete old",
+        "release write lock"
+      ],
+      "expected": {
+        "total": 11,
+        "dated": 2,
+        "undated": 9,
+        "rating": "super",
+        "ids": [
+          "new",
+          "old"
+        ]
+      },
+      "fixture": {
+        "episodeNr": 1,
+        "oldAt": "2026-10-12T10:00:00.000Z",
+        "newAt": "2026-10-13T10:00:00.000Z"
+      },
+      "verification": [
+        "persistent state",
+        "reload",
+        "actual downloaded backup"
+      ]
+    },
+    {
+      "id": "FK-77-converged-residual",
+      "initial": {
+        "savedNote": "new",
+        "heldNote": "draft"
+      },
+      "operations": [
+        "open emergency export",
+        "commit heldNote draft in second tab",
+        "click residual export"
+      ],
+      "expected": {
+        "savedNote": "draft",
+        "residualAvailable": false
+      }
     }
   ]
 }

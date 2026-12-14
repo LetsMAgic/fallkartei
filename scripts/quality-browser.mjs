@@ -199,7 +199,7 @@ try{
       await undoA.locator('#confirmDialog').waitFor({state:'visible'});
       await undoA.locator('#confirmAccept').click();
       await undoA.locator('[data-toast-action]').waitFor({state:'visible'});
-      await undoB.evaluate(async({path,nr,total})=>{const c=await import(path);await c.syncUser();if(total===1)c.setRating(nr,'minus');else c.addListen(nr);await c.flushUser();},{path:corePath,nr,total});
+      await undoB.evaluate(async({path,nr,total})=>{const c=await import(path);await c.syncUser();if(total===1)await c.setRating(nr,'minus');else await c.addListen(nr);await c.flushUser();},{path:corePath,nr,total});
       await undoA.locator('[data-toast-action]').evaluate(e=>e.click());
       await undoA.waitForFunction(async({path,nr,expected})=>{const c=await import(path);return (await c.dbGet(c.USER_KEY)).episodes[nr]?.listenCount===expected;},{path:corePath,nr,expected});
       await undoA.reload();await loaded(undoA);
@@ -210,6 +210,65 @@ try{
       assert.equal(exported.data.episodes[nr].listenCount,expected);assert.equal(exported.data.episodes[nr].rating,rating);assert.equal(exported.data.history.filter(x=>x.nr===nr).length,2);
     }
     console.log('PASS FK-71 UI undo preserves concurrent count and rating after reload and export');
+    const lockTab=await undoContext.newPage();await lockTab.goto(url+'test-blank');
+    const beginLock=async()=>{
+      await lockTab.evaluate(async path=>{
+        const c=await import(path),db=await c.openDB();
+        await new Promise((resolve,reject)=>{
+          const tx=db.transaction(c.STORE_NAME,'readwrite'),store=tx.objectStore(c.STORE_NAME);
+          window.qaHold=true;window.qaLockDone=new Promise((done,fail)=>{tx.oncomplete=done;tx.onabort=()=>fail(tx.error);});
+          function pump(){const request=store.get(c.USER_KEY);request.onerror=()=>reject(request.error);request.onsuccess=()=>{resolve();if(window.qaHold)pump();};}pump();
+        });
+      },corePath);
+    };
+    const releaseLock=()=>lockTab.evaluate(async()=>{window.qaHold=false;await window.qaLockDone;});
+    const arm=page=>page.evaluate(()=>{
+      window.qaQueued=0;const original=IDBDatabase.prototype.transaction;
+      window.qaOriginalTx=original;
+      IDBDatabase.prototype.transaction=function(stores,mode,...rest){const tx=original.call(this,stores,mode,...rest);if(mode==='readwrite')window.qaQueued++;return tx;};
+    });
+    const disarm=page=>page.evaluate(()=>{if(window.qaOriginalTx)IDBDatabase.prototype.transaction=window.qaOriginalTx;});
+    const queued=page=>page.waitForFunction(()=>window.qaQueued>0,{},{timeout:10000});
+    const perform=async(page,operation,nr)=>page.evaluate(async({path,operation,nr})=>{
+      const c=await import(path);
+      if(operation==='restore')return c.restoreRemovedListen(window.qaRemoval);
+      if(operation==='add')return c.addListen(nr);
+      if(operation==='remove')return c.removeListen('race-'+nr);
+      if(operation==='rate')return c.setRating(nr,'minus');
+      if(operation==='note')return c.setNote(nr,'parallel note');
+      throw Error('unknown action '+operation);
+    },{path:corePath,operation,nr});
+    const runOverlap=async(first,second,nr)=>{
+      await arm(undoA);await arm(undoB);await beginLock();
+      let one,two;
+      try{
+        one=perform(undoA,first,nr);one.catch(()=>{});await queued(undoA);
+        two=perform(undoB,second,nr);two.catch(()=>{});await queued(undoB);
+      }finally{await releaseLock();}
+      try{await Promise.all([one,two]);}finally{await disarm(undoA);await disarm(undoB);}
+    };
+    for(const [nr,first,second,expected,dated] of [[5,'restore','add',11,2],[6,'add','restore',11,2],[7,'add','add',12,3],[8,'add','remove',10,1],[9,'remove','add',10,1],[10,'rate','restore',10,1],[11,'restore','rate',10,1],[12,'restore','restore',10,1],[13,'note','add',11,2]]){
+      await undoA.evaluate(async({path,nr})=>{const c=await import(path),at='2026-10-12T10:00:00.000Z';await c.commitUserChange(u=>{u.episodes[nr]={heard:true,listenCount:10,rating:'super',heardAt:at,note:'keep',updatedAt:at};u.history.push({id:'race-'+nr,nr,at});return u;});},{path:corePath,nr});
+      if(first==='restore'||second==='restore'){
+        const removal=await undoA.evaluate(async({path,nr})=>(await import(path)).removeListen('race-'+nr),{path:corePath,nr});
+        for(const page of [undoA,undoB])await page.evaluate(removal=>{window.qaRemoval=removal;},removal);
+      }
+      for(const page of [undoA,undoB])await page.evaluate(async path=>{await (await import(path)).syncUser();},corePath);
+      await runOverlap(first,second,nr);
+      await undoA.reload();await loaded(undoA);
+      const data=await state(undoA),count=data.history.filter(x=>x.nr===nr).length;
+      assert.deepEqual([data.episodes[nr].listenCount,count,data.episodes[nr].listenCount-count],[expected,dated,9]);
+      if(first==='rate'||second==='rate')assert.equal(data.episodes[nr].rating,'minus');
+      if(first==='note')assert.equal(data.episodes[nr].note,'parallel note');
+      const download=undoA.waitForEvent('download');
+      await undoA.evaluate(async()=>{await (await import('/build/1.8.0/backup.js')).exportBackup({forceDownload:true});});
+      const exported=JSON.parse(await readFile(await (await download).path(),'utf8')),n=exported.data.history.filter(x=>x.nr===nr).length;
+      assert.deepEqual([exported.data.episodes[nr].listenCount,n,exported.data.episodes[nr].listenCount-n],[expected,dated,9]);
+      assert.equal(exported.data.episodes[nr].rating,data.episodes[nr].rating);
+      assert.equal(exported.data.episodes[nr].note,data.episodes[nr].note);
+    }
+    await lockTab.close();
+    console.log('PASS FK-76 forced IndexedDB overlap, both orders, add/add, add/delete, rating/undo, duplicate undo, note/add and real backups');
   }finally{await undoContext.close();}
   const a=await context.newPage();await detail(a,2);
   await a.locator('#episodeNote').fill('original two');
@@ -226,7 +285,7 @@ try{
   await loaded(a);await a.waitForFunction(()=>document.querySelector('#episodeNote')?.value==='last keystroke');
   console.log('PASS immediate reload note recovery');
   const b=await context.newPage();await detail(b,4);await detail(a,3);
-  const rate=(p,n)=>p.evaluate(async({path,n})=>{const c=await import(path);c.setRating(n,'plus');await c.flushUser();},{path:corePath,n});
+  const rate=(p,n)=>p.evaluate(async({path,n})=>{const c=await import(path);await c.setRating(n,'plus');await c.flushUser();},{path:corePath,n});
   await Promise.all([rate(a,3),rate(b,4)]);
   u=await state(a);assert.equal(u.episodes[3].rating,'plus');assert.equal(u.episodes[4].rating,'plus');assert.equal(u.history.filter(x=>x.nr===3||x.nr===4).length,2);
   await a.reload();await loaded(a);await b.reload();await loaded(b);
@@ -355,7 +414,7 @@ try{
   console.log('PASS independent favorite slots');
   await Promise.all(tabs.slice(0,2).map(p=>rate(p,21)));
   assert.equal((await state(modern)).history.filter(x=>x.nr===21).length,1);
-  await Promise.all(tabs.slice(0,2).map(p=>p.evaluate(async path=>{const c=await import(path);c.addListen(21);await c.flushUser();},corePath)));
+  await Promise.all(tabs.slice(0,2).map(p=>p.evaluate(async path=>{const c=await import(path);await c.addListen(21);await c.flushUser();},corePath)));
   assert.equal((await state(modern)).history.filter(x=>x.nr===21).length,3);
   console.log('PASS one initial hearing, two explicit repeats');
   await Promise.all(tabs.slice(0,2).map((p,i)=>p.evaluate(async({path,i})=>{const c=await import(path);await c.setNote(45,['Version A','Version B'][i],{baseNote:''});},{path:corePath,i})));
@@ -369,8 +428,7 @@ try{
   const failed=await failure.evaluate(async path=>{
     const c=await import(path),original=IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY)throw new DOMException('Test quota','QuotaExceededError');return original.apply(this,arguments);};
-    c.setRating(46,'plus');
-    try{await c.flushUser();return false;}catch{return true;}finally{IDBObjectStore.prototype.put=original;}
+    try{await c.setRating(46,'plus');await c.flushUser();return false;}catch{return true;}finally{IDBObjectStore.prototype.put=original;}
   },corePath);
   assert.equal(failed,true);await failure.locator('#storageWarning').waitFor({state:'visible'});
   assert.equal((await state(failure)).episodes[46],undefined);
@@ -385,7 +443,7 @@ try{
   await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
   await failure.locator('#storageWarning').waitFor({state:'hidden'});
   console.log('PASS quota failure recovery after reload');
-  await failure.evaluate(async path=>{const c=await import(path);c.setRating(77,'plus');await c.flushUser();const original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY)throw new DOMException('Test quota','QuotaExceededError');return original.apply(this,arguments);};try{c.setRating(77,'super');await c.flushUser();}catch{}finally{IDBObjectStore.prototype.put=original;}c.setRating(77,'minus');await c.flushUser();},corePath);
+  await failure.evaluate(async path=>{const c=await import(path);await c.setRating(77,'plus');await c.flushUser();const original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY)throw new DOMException('Test quota','QuotaExceededError');return original.apply(this,arguments);};try{await c.setRating(77,'super');await c.flushUser();}catch{}finally{IDBObjectStore.prototype.put=original;}await c.setRating(77,'minus');await c.flushUser();},corePath);
   assert.equal((await state(failure)).episodes[77].rating,'minus');
   assert.ok(await failure.evaluate(async path=>(await import(path)).pendingRecovery().some(d=>d.local.episodes[77]?.rating==='super'),corePath),'failed super draft exists before reload');
   await failure.reload();await loaded(failure);
@@ -478,6 +536,22 @@ try{
   await failure.locator('#confirmAccept').click();await failure.waitForFunction(async path=>(await import(path)).pendingRecovery().length===0,corePath);
   assert.equal((await state(failure)).episodes[15].note,'base 15');
   console.log('PASS durable recovery receipt prevents replay after failed draft narrowing');
+  // FK-77: an open residual choice must disappear when a later commit
+  // fulfills the last held field; clicking the old button must not download.
+  await failure.evaluate(async path=>{const c=await import(path);await c.setNote(14,'base 77');const base=structuredClone(c.appState.user),local=structuredClone(base);local.episodes[14].note='draft 77';localStorage.setItem('fallkartei-v2-unsaved:converged77',JSON.stringify({epoch:await c.dbGet('userWriteEpochV2')||0,base,local}));await c.setNote(14,'new 77');try{await c.retryPendingRecovery();}catch(e){if(e.name!=='RecoveryConflictError')throw e;}},corePath);
+  await failure.reload();await loaded(failure);await failure.locator('#emergencyBackup').click();
+  await failure.locator('[data-recovery-download="residual"]').waitFor({state:'visible'});
+  const converged=await migration.newPage();await detail(converged,14);
+  await converged.evaluate(async path=>{await (await import(path)).setNote(14,'draft 77');},corePath);await converged.close();
+  let residualDownloads=0;const countDownload=()=>residualDownloads++;failure.on('download',countDownload);
+  await failure.locator('[data-recovery-download="residual"]').click();
+  await failure.locator('[data-recovery-download="residual"]').waitFor({state:'detached'});
+  assert.equal(residualDownloads,0);failure.off('download',countDownload);
+  assert.equal(await failure.locator('[data-recovery-download="saved"]').count(),1);
+  await failure.locator('#emergencyExportDialog header [data-close-dialog="emergencyExportDialog"]').click();
+  await failure.evaluate(async path=>{await (await import(path)).retryPendingRecovery();},corePath);
+  assert.equal((await state(failure)).episodes[14].note,'draft 77');
+  console.log('PASS FK-77 converged residual omitted at download');
   // FK-65/FK-67: conflicting descriptions must both be fully visible.
   await failure.evaluate(async path=>{const c=await import(path),at=new Date().toISOString();
     await c.commitUserChange(u=>{u.playlists=[{id:'fk67',name:'Abend',description:'Original',episodeNrs:[1,2],createdAt:at,updatedAt:at,generated:false}];return u;});

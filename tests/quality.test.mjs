@@ -171,3 +171,32 @@ test('FK-71 later explicit rating clear is not undone',()=>{
  assert.equal(user.episodes[1].rating,null);
  assert.equal(user.episodes[1].listenCount,1);
 });
+
+import {addListenToUser,setHeardInUser,setRatingInUser,hearingRevision} from '../core.js';
+for(const order of ['restore-first','add-first'])test('FK-76 '+order+' preserves historical undated count',()=>{
+  const user=fk68Fixture(),before=structuredClone(user),removal={...structuredClone(removeListenFromUser(user,'fk68-0')),before};
+  if(order==='restore-first'){restoreRemovedListenToUser(user,removal);addListenToUser(user,1);}
+  else{addListenToUser(user,1);restoreRemovedListenToUser(user,removal);}
+  assert.deepEqual(listenTotals(user,1),{total:11,dated:2,undated:9});
+  assert.equal(user.episodes[1].rating,'super');
+  assert.equal(restoreRemovedListenToUser(user,removal),false);
+  assert.deepEqual(listenTotals(parseBackupText(JSON.stringify({app:'die-fallkartei',version:'1.8.0',data:user})).user,1),{total:11,dated:2,undated:9});
+});
+test('hearing mutations keep undated count and reject stale destructive confirmation',()=>{
+ const user=fk68Fixture(),revision=hearingRevision(1,user);
+ addListenToUser(user,1);addListenToUser(user,1);
+ assert.deepEqual(listenTotals(user,1),{total:12,dated:3,undated:9});
+ assert.throws(()=>setHeardInUser(user,1,false,{expected:revision}),/Hörstand hat sich geändert/);
+ setRatingInUser(user,1,'minus');assert.equal(user.episodes[1].rating,'minus');
+ assert.throws(()=>setRatingInUser(user,1,null,{expectedRating:'super'}),/Bewertung wurde/);
+ assert.equal(user.episodes[1].rating,'minus');assert.equal(user.episodes[1].listenCount,12);
+});
+test('FK-77 receipt export omits converged fields without changing receipt',()=>{
+ const current=normalizeUser({episodes:{1:{note:'draft 1'},2:{note:'new 2'}}});
+ const draft={epoch:1,base:structuredClone(current),local:structuredClone(current)};
+ const receipt={epoch:1,held:[{keys:['episodes','1','note'],path:'episodes.1.note',base:'base 1',draft:'draft 1'},{keys:['episodes','2','note'],path:'episodes.2.note',base:'base 2',draft:'draft 2'}]};
+ let out=recoveryExportSnapshot(current,draft,receipt);
+ assert.equal(out.kind,'residual');assert.deepEqual(out.fields,['episodes.2.note']);assert.equal(out.data.episodes[1].note,'draft 1');
+ current.episodes[2].note='draft 2';out=recoveryExportSnapshot(current,draft,receipt);
+ assert.equal(out.kind,'saved');assert.deepEqual(out.data,current);assert.equal(receipt.held.length,2);
+});

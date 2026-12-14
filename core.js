@@ -390,13 +390,17 @@ export function residualRecovery(current,held){
 // must not resurrect fields already applied or explicitly discarded.
 export function recoveryExportSnapshot(current,draft,receipt){
   if(receipt&&receipt.epoch===draft.epoch&&Array.isArray(receipt.held)){
-    if(!receipt.held.length)return {kind:'saved',data:cloneUserData(current)};
-    const residual=residualRecovery(current,receipt.held);
-    return {kind:'residual',data:residual.local,fields:receipt.held.map(x=>x.path)};
+    // A held field can converge through a later successful edit. Do not
+    // advertise already fulfilled fields, or offer an identical residual.
+    const held=receipt.held.filter(x=>!sameData(x.keys.reduce((value,key)=>value?.[key],current),x.draft));
+    if(!held.length)return {kind:'saved',data:cloneUserData(current)};
+    const residual=residualRecovery(current,held);
+    return {kind:'residual',data:residual.local,fields:held.map(x=>x.path)};
   }
   if(receipt&&receipt.epoch===draft.epoch&&receipt.remaining){
     const plan=planRecovery(receipt.remaining.base,receipt.remaining.local,current);
     const held=[...plan.safe,...plan.held];
+    if(!held.length)return {kind:'saved',data:cloneUserData(current)};
     return {kind:'residual',data:residualRecovery(current,held).local,fields:held.map(x=>x.path)};
   }
   return {kind:'raw',data:cloneUserData(draft.local)};
@@ -518,10 +522,11 @@ export function endArchiveDebugSession() {
 }
 // Staged mutations are built from the committed snapshot inside the write transaction.
 // A failed destructive operation is never exposed to appState or queued for retry.
-export async function commitUserChange(transform,{replace=false,allowFailedWrite=false,recoveryKey=null}={}){
+export async function commitUserChange(transform,{replace=false,allowFailedWrite=false,recoveryKey=null,recoverFailed=false}={}){
   if(atomicPending)throw conflictError('Ein anderer Speichervorgang läuft bereits.');
   if(appState.debugArchivePreview)throw conflictError('Dieser Vorgang ist in der Vorschau nicht möglich.');
   atomicPending=true;
+  let failedDraft=null;
   if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-atomic-busy',{detail:true}));
   try{
     await writeQueue;
@@ -533,6 +538,7 @@ export async function commitUserChange(transform,{replace=false,allowFailedWrite
         const current=reconcileHistory(normalizeUser(raw||{}));
         const user=reconcileHistory(normalizeUser(transform(cloneUserData(current),{store,receipt,epoch})));
         user.version=APP_VERSION;user.updatedAt=nowIso();
+        if(recoverFailed)failedDraft={base:current,local:user};
         if(replace){store.put({at:nowIso(),data:raw||defaultUser()},RECOVERY_KEY);store.put(epoch+1,EPOCH_KEY);}
         return {user,epoch:replace?epoch+1:epoch,write:true};
       },recoveryKey);
@@ -542,7 +548,16 @@ export async function commitUserChange(transform,{replace=false,allowFailedWrite
       return result.user;
     }finally{pendingWrites--;}
   }catch(error){
-    if(!['ConflictError','RecoveryConflictError'].includes(error?.name)){const normalized=transactionError(error);normalized.atomic=true;storageFailure(normalized);throw normalized;}
+    if(!['ConflictError','RecoveryConflictError'].includes(error?.name)){
+      const normalized=transactionError(error);
+      // Non-destructive input may be recovered explicitly, but never replay
+      // destructive actions automatically. Drafts use the actual DB base.
+      if(failedDraft&&!sameData(failedDraft.base,failedDraft.local)){
+        keepFailedWrite(failedDraft.base,failedDraft.local);
+        normalized.atomic=false;
+      }else normalized.atomic=true;
+      storageFailure(normalized);throw normalized;
+    }
     throw error;
   }finally{atomicPending=false;if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('fallkartei-atomic-busy',{detail:false}));}
 }
@@ -645,32 +660,68 @@ export function episodeState(nr) {
   const key = Number(nr); if (!appState.user.episodes[key]) appState.user.episodes[key] = normalizeEpisodeState({});
   return appState.user.episodes[key];
 }
-function removeCompletedFromQueue(nr) {
-  const number=Number(nr);
-  const queue=appState.user?.settings?.queue;
-  if (!Array.isArray(queue)||!queue.includes(number)) return false;
-  appState.user.settings.queue=queue.filter((item)=>item!==number);
-  return true;
+function hearingState(user,nr){
+  const key=Number(nr);
+  return user.episodes[key]||(user.episodes[key]=normalizeEpisodeState({}));
 }
-export function setHeard(nr, heard, { addHistory = true } = {}) {
-  const status = episodeState(nr);
-  if (heard) {
-    const wasHeard = status.heard;
-    const at = nowIso(); status.heard = true; status.heardAt = at;
-    removeCompletedFromQueue(nr);
-    if (addHistory&&!wasHeard) appState.user.history.unshift({ id: uid('initial'), nr: Number(nr), at });
-    status.listenCount = addHistory ? Math.max(1,Number(status.listenCount)||0,appState.user.history.filter((item) => item.nr === Number(nr)).length) : Math.max(1,Number(status.listenCount)||0,wasHeard?1:0);
-  } else {
-    status.heard = false; status.rating = null; status.heardAt = null; status.listenCount = 0;
-    appState.user.history = appState.user.history.filter((item) => item.nr !== Number(nr));
+function removeCompletedFromQueue(nr,user){
+  const number=Number(nr),queue=user.settings?.queue;
+  if(!Array.isArray(queue)||!queue.includes(number))return false;
+  user.settings.queue=queue.filter(item=>item!==number);return true;
+}
+// A destructive confirmation must refer to the hearing state the user saw,
+// not to unrelated notes or settings. IDs and dates are included.
+export function hearingRevision(nr,user=appState.user){
+  const s=user.episodes[nr]||{};
+  return JSON.stringify([listenTotals(user,nr).total,Boolean(s.heard),s.rating??null,s.heardAt??null,
+    user.history.filter(x=>Number(x.nr)===Number(nr)).map(x=>[x.id,x.at]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])))]);
+}
+export function setHeardInUser(user,nr,heard,{addHistory=true,expected}={}){
+  if(!heard&&expected!==undefined&&hearingRevision(nr,user)!==expected)
+    throw conflictError('Der Hörstand hat sich geändert. Bitte prüfe die Folge und bestätige erneut.');
+  const status=hearingState(user,nr),counts=listenTotals(user,nr);
+  if(heard){
+    if(!counts.total){
+      const at=nowIso();
+      status.listenCount=1;
+      status.heardAt=addHistory?at:null;
+      if(addHistory)user.history.unshift({id:uid('initial'),nr:Number(nr),at});
+    }else status.listenCount=counts.total;
+    status.heard=true;removeCompletedFromQueue(nr,user);
+  }else{
+    status.heard=false;status.rating=null;status.heardAt=null;status.listenCount=0;
+    user.history=user.history.filter(item=>Number(item.nr)!==Number(nr));
   }
-  status.updatedAt = nowIso(); saveUser(); return status;
+  status.updatedAt=nowIso();return status;
 }
-export function addListen(nr) {
-  const status = episodeState(nr); const previousCount=Number(status.listenCount)||0; const at = nowIso(); status.heard = true; status.heardAt = at;
-  removeCompletedFromQueue(nr);
-  appState.user.history.unshift({ id: uid('listen'), nr: Number(nr), at }); status.listenCount = Math.max(previousCount+1,appState.user.history.filter((item) => item.nr === Number(nr)).length);
-  status.updatedAt = at; saveUser(); return status;
+export function addListenToUser(user,nr){
+  const counts=listenTotals(user,nr),status=hearingState(user,nr),at=nowIso();
+  user.history.unshift({id:uid('listen'),nr:Number(nr),at});
+  status.heard=true;status.listenCount=counts.total+1;
+  if(!status.heardAt||new Date(at)>new Date(status.heardAt))status.heardAt=at;
+  status.updatedAt=at;removeCompletedFromQueue(nr,user);return status;
+}
+// All hearing mutations derive their status and counter inside the same
+// persisted read/write transaction. UI receives only committed snapshots.
+async function commitHearingChange(nr,mutate,{recoverFailed=false,capture=false}={}){
+  let before,after,epoch=localEpoch;
+  if(appState.debugArchivePreview){
+    before=cloneUserData(appState.user);mutate(appState.user);
+    after=cloneUserData(appState.user);
+  }else{
+    const committed=await commitUserChange((user,context)=>{
+      epoch=context.epoch;before=cloneUserData(user);mutate(user);return user;
+    },{allowFailedWrite:recoverFailed,recoverFailed});
+    after=cloneUserData(committed);
+  }
+  const status=cloneUserData(after.episodes[Number(nr)]);
+  return capture?{status,before,after,epoch}:status;
+}
+export async function setHeard(nr,heard,{addHistory=true,expected=heard?undefined:hearingRevision(nr),capture=false}={}){
+  return commitHearingChange(nr,user=>setHeardInUser(user,nr,heard,{addHistory,expected}),{recoverFailed:heard,capture});
+}
+export async function addListen(nr){
+  return commitHearingChange(nr,user=>addListenToUser(user,nr),{recoverFailed:true});
 }
 // A total counter can include imported historical listens without dates.
 // Removing one recorded event must never discard those undated listens.
@@ -700,20 +751,20 @@ export function removeListenFromUser(user,id,{expectedLast}={}){
   return {removed,status,remaining:status.listenCount,dated:remaining.length,undated:status.listenCount-remaining.length};
 }
 export async function removeListen(id,options={}){
-  let before,result;
+  let before,result,epoch=localEpoch;
   if(appState.debugArchivePreview){
     before=cloneUserData(appState.user);
     result=removeListenFromUser(appState.user,id,options);
-    return result?{...result,before}:null;
+    return result?{...result,before,epoch}:null;
   }
   // Serialize against the current persisted profile, not a stale tab snapshot.
   // This also prevents duplicate deletion from subtracting twice.
-  await commitUserChange(user=>{
-    before=cloneUserData(user);
+  await commitUserChange((user,context)=>{
+    epoch=context.epoch;before=cloneUserData(user);
     result=removeListenFromUser(user,id,options);
     return user;
   });
-  return result?{...result,before}:null;
+  return result?{...result,before,epoch}:null;
 }
 // Undo one removal against the current profile, not a stale absolute counter.
 export function restoreRemovedListenToUser(user,{removed,before,status:after}){
@@ -739,26 +790,38 @@ export function restoreRemovedListenToUser(user,{removed,before,status:after}){
 export async function restoreRemovedListen(removal){
   if(appState.debugArchivePreview)return restoreRemovedListenToUser(appState.user,removal);
   let restored=false;
-  await commitUserChange(user=>{restored=restoreRemovedListenToUser(user,removal);return user;});
+  await commitUserChange((user,{epoch})=>{
+    if(removal.epoch!==undefined&&removal.epoch!==epoch)throw conflictError('Der Hörtermin gehört zu einem älteren Profil.');
+    restored=restoreRemovedListenToUser(user,removal);return user;
+  });
   return restored;
 }
 // Other undo actions use a conservative inverse patch. If a changed field
 // was edited again, abort the entire inverse instead of overwriting it.
-export async function undoUserChange(after,before){
+export async function undoUserChange(after,before,{epoch:expectedEpoch}={}){
   if(appState.debugArchivePreview){appState.user=mergeLocalChanges(after,before,appState.user);return;}
-  return commitUserChange(current=>{
+  return commitUserChange((current,{epoch})=>{
+    if(expectedEpoch!==undefined&&expectedEpoch!==epoch)throw conflictError('Die Aktion gehört zu einem älteren Profil.');
     const inverse=planRecovery(after,before,current);
     if(inverse.held.length)throw conflictError('Seit der Aktion wurden betroffene Daten geändert. Rückgängig wurde zur Sicherheit abgebrochen.');
     return inverse.next;
   });
 }
-export function setRating(nr, rating) {
-  const status = episodeState(nr); const normalized = normalizeRating(rating);
-  if (normalized && !status.heard) setHeard(nr,true);
-  status.rating = status.rating === normalized ? null : normalized;
-  status.heard = status.heard || Boolean(status.rating);
-  if (status.heard) removeCompletedFromQueue(nr);
-  status.updatedAt = nowIso(); saveUser(); return status;
+export function setRatingInUser(user,nr,desired,{expectedRating}={}){
+  const status=hearingState(user,nr);
+  // Clearing a visible rating must not silently erase a different newer one.
+  if(desired===null&&expectedRating!==undefined&&status.rating!==expectedRating&&status.rating!==null)
+    throw conflictError('Die Bewertung wurde in einem anderen Tab geändert. Bitte erneut prüfen.');
+  if(desired&&!status.heard)setHeardInUser(user,nr,true);
+  status.rating=desired;
+  if(status.heard)removeCompletedFromQueue(nr,user);
+  status.updatedAt=nowIso();return status;
+}
+export async function setRating(nr,rating,{capture=false}={}){
+  const normalized=normalizeRating(rating),visible=appState.user.episodes[nr]?.rating??null;
+  // Capture the user's selection, not a toggle of a later unseen DB value.
+  const desired=normalized===visible?null:normalized;
+  return commitHearingChange(nr,user=>setRatingInUser(user,nr,desired,{expectedRating:visible}),{recoverFailed:true,capture});
 }
 export function setNote(nr,note,{baseNote}={}) {
   const status=episodeState(nr),previous=String(status.note||''),next=String(note??'').slice(0,10000);
