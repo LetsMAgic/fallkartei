@@ -28,6 +28,26 @@ export async function testBackupIntegrity({browser,url,corePath,loaded,detail,st
       return route.fulfill({status:503,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{}'});
     return route.abort();
   });
+  // WebKit can report a pageerror for a cross-origin intercepted fetch
+  // before the route's CORS response is delivered. Keep this persistence
+  // suite independent of external APIs at the fetch boundary, including
+  // reloads and fresh documents. All same-origin requests remain real.
+  await context.addInitScript(()=>{
+    const actualFetch=window.fetch.bind(window);
+    window.qaExternalMetadataCalls=0;
+    window.fetch=function(input,init){
+      const address=new URL(typeof input==='string'||input instanceof URL?String(input):input.url,location.href);
+      const artwork=address.origin==='https://itunes.apple.com'&&address.pathname==='/lookup';
+      const metadata=address.origin==='https://dreimetadaten.de'&&address.pathname.startsWith('/data/');
+      if(!artwork&&!metadata)return actualFetch(input,init);
+      window.qaExternalMetadataCalls++;
+      const signal=init?.signal||(input instanceof Request?input.signal:null);
+      if(signal?.aborted)return Promise.reject(signal.reason||new DOMException('Aborted','AbortError'));
+      return Promise.resolve(new Response(artwork?'{"results":[]}':'{}',{
+        status:artwork?200:503,headers:{'content-type':'application/json'}
+      }));
+    };
+  });
   const a=await context.newPage(),b=await context.newPage(),lockTab=await context.newPage();
   const pageErrors=[];
   for(const page of [a,b])page.on('pageerror',error=>pageErrors.push(error.message));
