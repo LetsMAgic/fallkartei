@@ -2560,3 +2560,55 @@ body:has(#storageWarning:not(.hidden)) #installGuideReopen{display:none!importan
 .profile-stat strong,.ranking-value{font-variant-numeric:tabular-nums}
 .profile-stat{border-radius:var(--fk-control-radius)}
 .fk-motion-reduced *,.fk-motion-reduced *::before,.fk-motion-reduced *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+/* Appearance: semantic colors, no image inversion. Existing dark mode remains default. */
+:root{--fk-focus:#84b6ff;--fk-surface-tint:rgba(41,128,255,.13)}
+html,body{background:var(--bg)}
+.fk-appearance-card{width:100%;display:grid;gap:12px}
+.fk-appearance-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.fk-appearance-options button{min-width:0;display:grid;justify-items:center;gap:8px;padding:13px 4px;min-height:84px;border:1px solid var(--line);border-radius:var(--fk-card-radius);background:var(--surface-2);color:var(--muted);font:inherit;font-size:13px;cursor:pointer;transition:background-color var(--fk-motion-fast),border-color var(--fk-motion-fast)}
+.fk-appearance-options button svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fk-appearance-options button.active{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text);color:var(--text);font-weight:750}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:var(--fk-focus)}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f5f8;--surface:#fff;--surface-2:#eceef3;--surface-3:#e0e5ed;--line:#cbd2de;--text:#172131;--muted:#526174;--blue:#195dba;--green:#146a3b;--red:#a52332;--orange:#9a4c08;--yellow:#8b5a06;--shadow:0 12px 30px rgba(37,52,77,.12);--fk-focus:#195dba;--fk-surface-tint:rgba(25,93,186,.07)}
+html[data-theme="light"] :is(body,.app-shell){background:var(--bg)}
+html[data-theme="light"] :is(.info-card,.diagnostics-card,.about-card,.settings-status-card,.playlist-item,.smart-preview-item,.provider-details,.sheet-dialog,.confirm-dialog,.loading-screen){background:var(--surface);color:var(--text);border-color:var(--line)}
+html[data-theme="light"] :is(.sheet-dialog header,.sticky-dialog-actions,.smart-preview-actions){background:var(--surface);border-color:var(--line)}
+html[data-theme="light"] :is(.sheet-dialog header>.icon-button,.sticky-dialog-actions .sticky-secondary,.sticky-dialog-actions .sticky-tertiary,.settings-select select,.provider-grid a,.diagnostic,.settings-status-grid>div,.story-relation-episodes button,.story-relation-episodes b,.episode-number,.smart-preview-position,.legal-note,.fk-inline-form input,.fk-inline-form textarea){background:var(--surface-2);color:var(--text);border-color:var(--line)}
+html[data-theme="light"] :is(input,select,textarea){background:var(--surface);color:var(--text);border-color:var(--line)}
+html[data-theme="light"] .search-box input{background:transparent}
+html[data-theme="light"] :is(.eyebrow,.detail-cover-button>small,.detail-cover-control,.detail-cover-copy>span,.detail-cover-copy>p,.detail-cover-copy>small,.detail-section h3,.detail-section h4,.detail-hero .detail-meta,.settings-note,.settings-status-card>p,.quick-rate-hint,.smart-regenerate-hint,.cover-card-copy>small,.provider-details summary b,.playlist-card small,.profile-summary,.profile-share-button:not(.archive-gold) small,.profile-share-button:not(.archive-gold)>b,.tutorial-profile-step>p,.story-relation-card>p,.legal-content p,.release-notes-content p){color:var(--muted)}
+html[data-theme="light"] :is(.detail-cover-copy>strong,.detail-section p,.detail-hero>p,.detailed-card p,.recommendation-description,.legal-content h3,.release-notes-content h3,.playlist-search-result strong,.playlist-search-result>button:last-child,.playlist-check-list label>span,.smart-preview-main:hover strong,.quick-rate-title:hover h3){color:var(--text)}
+html[data-theme="light"] :is(.match-level,.text-button,.active-filters button,.story-relation-card>span,.legal-content a,.fk-inline-pencil){color:var(--blue)}
+html[data-theme="light"] :is(.button.primary,.filter-scroll button.active,.segmented button.active){background:var(--text);color:#fff;border-color:var(--text);box-shadow:none}
+html[data-theme="light"] :is(.text-icon-button.active,.rating-buttons button.active){color:var(--text);border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+html[data-theme="light"] :is(.mini-row,.profile-favorites,.insight-block,.listen-history-content,.profile-favorite-list>button){border-color:var(--line)}
+html[data-theme="light"] :is(.progress-track,.quick-rate-progress,.tutorial-dots span,.detail-hero .episode-tags span){background:var(--surface-3)}
+html[data-theme="light"] :is(.quick-rate-progress span,.tutorial-dots span.active){background:var(--blue)}
+html[data-theme="light"] :is(.profile-identity,.profile-personalize,.profile-share-button:not(.archive-gold),.story-relation-card,.smart-continuity-card,.recommendation-notice:not([data-type="warning"])){background:#e8effa;color:var(--text);border-color:#b9c9e2}
+html[data-theme="light"] :is(.profile-avatar,.profile-editor-avatar,.share-button-icon,.smart-continuity-icon){background:#dce7f7;color:#23436d;border-color:#a6bad7}
+html[data-theme="light"] .share-button-icon svg{stroke:currentColor}
+html[data-theme="light"] :is(.smart-continuity-card strong,.smart-continuity-card small){color:#23436d}
+html[data-theme="light"] :is(.backup-reminder,.recommendation-notice[data-type="warning"],.storage-warning,.note-conflict){background:#fff4db;color:#60420d;border-color:#c49c50}
+html[data-theme="light"] :is(.backup-reminder p,.note-conflict p){color:#60420d}
+html[data-theme="light"] :is(.button.danger,.fk-list-delete:hover,.fk-list-delete:focus-visible){background:#fce6e8;color:#922536;border-color:#e3a9af}
+html[data-theme="light"] :is(.text-button.danger,.danger-list strong,.form-error,.fk-list-delete){color:#a52332}
+html[data-theme="light"] .minus{background:#fbe2e6!important;color:#902538!important}
+html[data-theme="light"] .neutral{background:#e3e7ed!important;color:#3b4a60!important}
+html[data-theme="light"] .plus{background:#dceafa!important;color:#194e8f!important}
+html[data-theme="light"] .super{background:#fcebc5!important;color:#774b05!important}
+html[data-theme="light"] :is(.heard-dot,.heard-pill){background:#dcefe1;color:#165b32}
+html[data-theme="light"] .toast:not([data-type="error"]):not([data-type="warning"]){background:#172131;color:#fff}
+html[data-theme="light"] .toast [data-toast-action]{background:#fff;color:#172131}
+html[data-theme="light"] .bottom-nav button{color:var(--muted)}
+html[data-theme="light"] .bottom-nav button.active{color:var(--text)}
+html[data-theme="light"] .recommendation-card{background:radial-gradient(ellipse at 92% 8%,var(--fk-surface-tint),transparent 55%),var(--surface)}
+html[data-theme="light"] :is(.cover-art,.detail-cover-art,.cover-placeholder,.detail-cover-placeholder,.cover-preview-art,.cover-preview-placeholder){color:#f4f5f7}
+html[data-theme="light"] .cover-preview-dialog{background:#101216;color:#f4f5f7}
+html[data-theme="light"] :is(.archive-celebration-dialog,.archive-dossier,.archive-share-style,.archive-profile-badge,.archive-secret-unlock,.archive-clearance-card,.archive-secret-protocol,.fourth-question-search-result,.fourth-question-case,.fourth-question-unlock,.fourth-question-message,.fourth-question-profile-banner,.profile-share-button.archive-gold){color-scheme:dark;--text:#f4f5f7;--muted:#9da4af;--surface:#111318;--surface-2:#171a20;--surface-3:#20242c;--line:#2b303a;--blue:#2980ff;color:#f4f5f7}
+html[data-theme="light"] .profile-share-button.archive-gold .share-button-icon{background:#d0a344;color:#211605;border-color:#a17d34}
+html[data-theme="light"] .profile-button.archive-unlocked small{color:#c7aa68}
+html[data-theme="light"] .install-guide{color-scheme:dark}
+html[data-theme="light"] .install-guide input,html[data-theme="light"] .install-guide button{color-scheme:dark}
+/* Preserve full-color artwork and native-size touch targets on small displays. */
+@media(max-width:480px){.fk-appearance-options button{min-height:82px}.bottom-nav button{min-height:48px}.detail-cover-copy>strong{font-size:clamp(18px,5vw,23px)}}

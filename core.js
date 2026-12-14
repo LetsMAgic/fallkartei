@@ -135,7 +135,7 @@ export function defaultUser() {
   return {
     version: APP_VERSION, episodes: {}, playlists: [], pinned: [], history: [],
     settings: {
-      preferredService: DEFAULT_STREAMING_SERVICE, preferredServiceOnly: false, reducedMotion: false, tutorialCompleted: false, episodeView: 'compact', playlistTab: 'essentials',
+      preferredService: DEFAULT_STREAMING_SERVICE, preferredServiceOnly: false, reducedMotion: false, appearance: 'dark', tutorialCompleted: false, episodeView: 'compact', playlistTab: 'essentials',
       recommendationHistory: [], snoozedRecommendations: {}, hiddenRecommendations: [], featureFeedback: {}, queue: [],
       filters: { filter:'all', group:'central', collection:'all', availability:'all', tags:[], tagMode:'and', includeSecondary:false, author:'all', era:'all', year:'all', sort:'nr' },
       lastBackupAt: null, lastBackupActivityCount: 0, backupReminderDismissedAt: null, lastVersionSeen: APP_VERSION,
@@ -190,6 +190,7 @@ export function normalizeUser(raw = {}) {
       preferredService: STREAMING_SERVICES.some((service) => service.id === rawSettings.preferredService) ? rawSettings.preferredService : DEFAULT_STREAMING_SERVICE,
       preferredServiceOnly: rawSettings.preferredServiceOnly === true,
       reducedMotion: rawSettings.reducedMotion === true,
+      appearance: ['system','light','dark'].includes(rawSettings.appearance)?rawSettings.appearance:'dark',
       episodeView: ['compact','detailed','cover'].includes(rawSettings.episodeView) ? rawSettings.episodeView : 'compact',
       recommendationHistory: asArray(rawSettings.recommendationHistory).map(Number).filter(Number.isFinite).slice(-30),
       snoozedRecommendations: snoozed, hiddenRecommendations: [...new Set(hidden)], featureFeedback: feedback,

@@ -41,4 +41,8 @@ Karten nutzen --fk-card-radius, Controls --fk-control-radius. Standardabstand --
 
 ## Abnahme vor Freigabe
 
-Geprüfter Build mit passendem SHA-256-Manifest, Katalog- und Qualitäts-Tests, Chromium/Firefox/WebKit. Zusätzlich visuelle Kontrolle im tatsächlichen iOS-Standalone-Modus, kleine Displaybreiten, große Schrift, VoiceOver, Offline-Verhalten, Profilbildexport und alle Dialoge. Der Hell-/Systemmodus ist in diesem Entwicklungsstand noch nicht vollständig umgesetzt; keine Freigabe als abgeschlossene Funktion ohne konsistente Kontrast- und Komponentenprüfung.
+Geprüfter Build mit passendem SHA-256-Manifest, Katalog- und Qualitäts-Tests, Chromium/Firefox/WebKit. Zusätzlich visuelle Kontrolle im tatsächlichen iOS-Standalone-Modus, kleine Displaybreiten, große Schrift, VoiceOver, Offline-Verhalten, Profilbildexport und alle Dialoge. Hell-, Dunkel- und Systemmodus verwenden dieselben semantischen Tokens. Bestehende Profile behalten Dunkel als Standard; System reagiert auf prefers-color-scheme. Sondergrafiken bleiben in ihrer beabsichtigten Farbwelt. Vor der Freigabe: visuelle Kontrast- und Komponentenprüfung in beiden Modi.
+
+## Helle Palette
+
+Hintergrund `#f4f5f8`, Fläche `#ffffff`, sekundäre Fläche `#eceef3`, hervorgehobene Fläche `#e0e5ed`, Kontur `#cbd2de`, Text `#172131`, Sekundärtext `#526174`, Blau `#195dba`, Grün `#146a3b`. Cover bleiben unverändert. Kein globaler Invert-Filter.

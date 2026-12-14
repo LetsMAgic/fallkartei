@@ -4,6 +4,8 @@ Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumenti
 
 ## 1.8.0 – Design & Experience (Entwicklung)
 
+- Hell-, Dunkel- und Systemdarstellung mit gespeicherter Auswahl; bestehende Profile behalten zunächst Dunkel.
+
 - Einheitlichere Navigation und Karten, kompakte horizontal scrollbare Schnellfilter und dezente Übergänge.
 - Cover-Vorschauen für Empfehlungen und Sammlungen; vorhandene Bildquellen und Platzhalter werden weiterverwendet.
 - Optional nur den bevorzugten Streamingdienst anzeigen; verfügbare Ersatzanbieter bleiben erreichbar.

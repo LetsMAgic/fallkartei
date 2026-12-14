@@ -50,3 +50,5 @@ test('personalized ranking has no permanent methodology paragraph',async()=>{con
 test('preferred streaming visibility is opt-in and normalized',()=>{assert.equal(defaultUser().settings.preferredServiceOnly,false);assert.equal(normalizeUser({settings:{preferredServiceOnly:true}}).settings.preferredServiceOnly,true);assert.equal(normalizeUser({settings:{preferredServiceOnly:'false'}}).settings.preferredServiceOnly,false);});
 
 test('motion preference is opt-in and normalized',()=>{assert.equal(defaultUser().settings.reducedMotion,false);assert.equal(normalizeUser({settings:{reducedMotion:true}}).settings.reducedMotion,true);assert.equal(normalizeUser({settings:{reducedMotion:'true'}}).settings.reducedMotion,false);});
+
+test('appearance preferences preserve existing dark mode and validate choices',()=>{assert.equal(defaultUser().settings.appearance,'dark');for(const mode of ['light','dark','system'])assert.equal(normalizeUser({settings:{appearance:mode}}).settings.appearance,mode);assert.equal(normalizeUser({settings:{appearance:'invalid'}}).settings.appearance,'dark');});
