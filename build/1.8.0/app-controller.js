@@ -1054,7 +1054,7 @@ function renderEpisodes() {
     renderActiveFilters(1);
     $('clearSearch').classList.remove('hidden');
     $$('#statusFilters [data-filter]').forEach((button)=>{const active=button.dataset.filter===appState.filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
-    $('[data-episode-view]').forEach((button)=>{const active=button.dataset.episodeView===view;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+    $$('[data-episode-view]').forEach((button)=>{const active=button.dataset.episodeView===view;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
     return;
   }
   const episodes=filteredEpisodes(),visible=episodes.slice(0,appState.episodeRenderLimit);
@@ -1067,7 +1067,7 @@ function renderEpisodes() {
   renderActiveFilters(episodes.length);
   $('clearSearch').classList.toggle('hidden',!appState.search);
   $$('#statusFilters [data-filter]').forEach((button)=>{const active=button.dataset.filter===appState.filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
-  $('[data-episode-view]').forEach((button)=>{const active=button.dataset.episodeView===view;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+  $$('[data-episode-view]').forEach((button)=>{const active=button.dataset.episodeView===view;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
 }
 
 function renderRanking() {
@@ -2021,7 +2021,7 @@ function renderSettings() {
   applyAppearance();
   document.documentElement.classList.toggle('fk-motion-reduced',appState.user.settings.reducedMotion);
   $('reducedMotion').checked=appState.user.settings.reducedMotion;
-  $('streamingServiceSelect').value=appState.user.settings.preferredService; $('preferredServiceOnly').checked=appState.user.settings.preferredServiceOnly; $('[data-episode-view]').forEach((button)=>{const active=button.dataset.episodeView===appState.user.settings.episodeView;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+  $('streamingServiceSelect').value=appState.user.settings.preferredService; $('preferredServiceOnly').checked=appState.user.settings.preferredServiceOnly; $$('[data-episode-view]').forEach((button)=>{const active=button.dataset.episodeView===appState.user.settings.episodeView;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
   if($('backupStatusCard')) $('backupStatusCard').innerHTML=backupStatusHtml();
   if($('catalogStatusCard')) $('catalogStatusCard').innerHTML=catalogStatusHtml();
   $('diagnosticsCard').innerHTML=diagnosticsText().split('\n').map((line)=>{const [label,...rest]=line.split(': ');return`<div class="diagnostic"><span>${esc(label)}</span><strong>${esc(rest.join(': '))}</strong></div>`;}).join('');
