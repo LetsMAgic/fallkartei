@@ -122,8 +122,13 @@ try{
   // Real-device report IMG_0706: title switches when the body scrolls.
   // Inspect the entire grid column, controls and close button, not only scrollWidth.
   const iosDetail=await context.newPage();
+  // Exercise the iOS-specific rendering path in all engines. This is a
+  // simulated UA, not a substitute for installed iPhone/WebKit QA.
+  await iosDetail.addInitScript(()=>Object.defineProperty(navigator,'userAgent',{configurable:true,get:()=> 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}));
   await iosDetail.setViewportSize({width:320,height:740});
   await detail(iosDetail,11501);
+  assert.ok(await iosDetail.locator('html').evaluate(e=>e.classList.contains('fk-ios')));
+  assert.equal(await iosDetail.locator('#episodeDialog header').evaluate(e=>getComputedStyle(e).backdropFilter||getComputedStyle(e).webkitBackdropFilter||'none'),'none');
   await iosDetail.locator('#episodeDialogBody').evaluate(e=>e.scrollTop=180);
   await iosDetail.waitForFunction(()=>document.getElementById('episodeHeading').textContent.includes('Geisterinsel'));
   const detailBounds=await iosDetail.locator('#episodeDialog').evaluate(d=>{
@@ -140,8 +145,19 @@ try{
   await detail(iosDetail,243);
   assert.equal(await iosDetail.locator('#episodeDialogBody .detail-hero .fk-format-note').count(),0);
   assert.equal(await iosDetail.locator('#episodeDialogBody .detail-section .fk-format-note').count(),1);
+  await iosDetail.goto(url);await loaded(iosDetail);
+  await iosDetail.locator('#findRecommendation').click();
+  await iosDetail.locator('#recommendationCard .recommendation-title').waitFor({state:'visible'});
+  assert.equal(await iosDetail.locator('#recommendationCard').evaluate(e=>getComputedStyle(e).animationName),'none');
+  await iosDetail.locator('#recommendationCard .recommendation-title').click();
+  await iosDetail.locator('#episodeDialog').waitFor({state:'visible'});
+  assert.equal(await iosDetail.locator('[data-page="home"]').evaluate(e=>getComputedStyle(e).overflowY),'auto');
+  await iosDetail.locator('#episodeDialog header [data-close-dialog="episodeDialog"]').click();
+  await iosDetail.locator('#recommendationCard .recommendation-title').waitFor({state:'visible'});
+  assert.equal(await iosDetail.locator('.topbar').evaluate(e=>getComputedStyle(e).filter),'none');
+  await iosDetail.screenshot({path:'qa-screenshots/'+engine+'-ios-recommendation-after-dialog.png',animations:'disabled'});
   await iosDetail.close();
-  console.log('PASS narrow long-title detail after scrolling, author options and announcement note placement');
+  console.log('PASS narrow long-title detail after scrolling, author options, announcement note and simulated iOS scroll layers');
   const annualContext=await browser.newContext({viewport:{width:320,height:740},serviceWorkers:'block',acceptDownloads:true});
   // A deterministic, rights-free 600x600 test artwork verifies real PNG rendering
   // without any dependency on the external artwork provider or its CORS settings.
