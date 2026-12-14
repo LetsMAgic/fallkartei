@@ -2,6 +2,12 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.8.1 – Automatische Katalogpflege
+
+- Nur die nächste bestätigte Vorschau pro Sammlung, mit Cover und Datum; keine weiteren Platzhalter.
+- Veröffentlichung und regelmäßige Ergänzung des Katalogs über einen automatisierten Datenabgleich; Offline-Kopien können keine Ankündigung selbst freischalten.
+- Persönliche Daten und bisherige Folgen-IDs bleiben erhalten.
+
 ## 1.8.0 – Design & Experience (Entwicklung)
 
 - iPhone-Abnahme: Folgendetails bleiben auch bei langen Titeln in der Bildschirmbreite; stabilere iOS-Scroll- und Dialogebenen, unbeschnittene Cover, einzelne Autorenfilter bei Mehrfachautorenschaft und Veröffentlichungshinweise bei der Verfügbarkeit.

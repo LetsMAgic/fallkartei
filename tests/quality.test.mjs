@@ -13,7 +13,7 @@ test('exact episode numbers and non-text queries',()=>{const e=normalizeEpisode(
 test('concurrent note and rating on a new episode preserve both',()=>{const base=defaultUser(),a=structuredClone(base),b=structuredClone(base);a.episodes[1]={heard:false,rating:null,heardAt:null,listenCount:0,note:'Notiz',updatedAt:'2026-01-01'};b.episodes[1]={heard:true,rating:'plus',heardAt:'2026-01-01',listenCount:1,note:'',updatedAt:'2026-01-01'};const r=mergeLocalChanges(base,a,b);assert.equal(r.episodes[1].rating,'plus');assert.equal(r.episodes[1].note,'Notiz');});
 
 import {readFile} from 'node:fs/promises';
-test('current immutable build equals root source',async()=>{const paths=["style.css","install-guide.css","install-guide.js","app.js","episodes-seed.js","core.js","catalog.js","recommendations.js","playlists.js","backup.js","app-controller.js"];for(const p of paths){const root=await readFile(new URL('../'+p,import.meta.url),'utf8'),built=await readFile(new URL('../build/1.8.0/'+p,import.meta.url),'utf8');assert.equal(built,'/* fallkartei-build:1.8.0 */\n'+root,p);}});
+test('current immutable build equals root source',async()=>{const paths=["style.css","install-guide.css","install-guide.js","app.js","episodes-seed.js","core.js","catalog.js","recommendations.js","playlists.js","backup.js","app-controller.js"];for(const p of paths){const root=await readFile(new URL('../'+p,import.meta.url),'utf8'),built=await readFile(new URL('../build/1.8.1/'+p,import.meta.url),'utf8');assert.equal(built,'/* fallkartei-build:1.8.1 */\n'+root,p);}});
 
 test('malformed episode payload cannot replace personal data',()=>{for(const text of ['{"app":"die-fallkartei","data":{"episodes":{"nope":{"heard":true}}}}','{"app":"die-fallkartei","data":{"episodes":{"1":null}}}','{"app":"other","data":{"episodes":{}}}'])assert.throws(()=>parseBackupText(text));});
 
@@ -83,7 +83,7 @@ test('1.7.5 local profile retains notes, ratings, repeats, playlists and prefere
  old.settings.profileName='Testprofil';old.settings.profileFavoriteNrs=[1,0,0];old.settings.queue=[2];old.settings.preferredService='deezer';
  delete old.settings.appearance;delete old.settings.preferredServiceOnly;delete old.settings.reducedMotion;
  const migrated=normalizeUser(old);
- assert.equal(migrated.version,'1.8.0');assert.deepEqual(migrated.episodes[1],old.episodes[1]);assert.deepEqual(migrated.history.map(x=>x.id),['two','one']);assert.deepEqual(migrated.pinned,[1]);assert.deepEqual(migrated.playlists[0],old.playlists[0]);assert.deepEqual(migrated.settings.queue,[2]);assert.equal(migrated.settings.profileName,'Testprofil');assert.equal(migrated.settings.preferredService,'deezer');assert.equal(migrated.settings.appearance,'dark');assert.equal(migrated.settings.reducedMotion,false);
+ assert.equal(migrated.version,'1.8.1');assert.deepEqual(migrated.episodes[1],old.episodes[1]);assert.deepEqual(migrated.history.map(x=>x.id),['two','one']);assert.deepEqual(migrated.pinned,[1]);assert.deepEqual(migrated.playlists[0],old.playlists[0]);assert.deepEqual(migrated.settings.queue,[2]);assert.equal(migrated.settings.profileName,'Testprofil');assert.equal(migrated.settings.preferredService,'deezer');assert.equal(migrated.settings.appearance,'dark');assert.equal(migrated.settings.reducedMotion,false);
 });
 
 const fk68Date='2026-10-12T10:00:00.000Z',fk68Date2='2026-11-12T10:00:00.000Z';

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
+import {validatePublic} from '../scripts/sync-catalog.mjs';
 import {appState,defaultUser,normalizeUser,normalizeText,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,authorNames,matchesAuthor,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
 import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,mergeEpisode,sourceDescription,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
 import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS,recurringCharacterFeatures,topProfileInsights} from '../recommendations.js';
@@ -17,9 +18,11 @@ const reset=()=>{appState.catalog=episodes;appState.user=defaultUser();setStored
 reset();
 
 test('Katalog und Offline-Seed sind identisch; Hauptreihe und bekannte Archiv-IDs bleiben erhalten',()=>{
-  assert.equal(JSON.stringify(context.window.DDF_EPISODES_SEED),JSON.stringify(rows));
+  validatePublic(rows);
+  const published=new Map(rows.filter(e=>!e.releasePreview).map(e=>[e.nr,e]));
+  for(const e of context.window.DDF_EPISODES_SEED.filter(e=>!e.releasePreview)){assert.ok(published.has(e.nr),'Offline-Bestands-ID '+e.nr);assert.equal(published.get(e.nr).metadataId,e.metadataId);}
   assert.equal(byNr.size,rows.length);
-  for(let n=1;n<=248;n++)assert.ok(byNr.has(n),'Hauptfolge '+n);
+  for(let n=1;n<=241;n++)assert.ok(byNr.has(n),'Hauptfolge '+n);
   for(const n of [10007,10008,10009,10010,10011,10012,10013,10101,10102,10103,11401,11921,11922])assert.ok(byNr.has(n),'Bestands-ID '+n);
   assert.ok(catalogValidation().ok);
 });
@@ -28,7 +31,7 @@ test('Sammlung, Hauptreihe, Specials und Archiv bilden eindeutige Gruppen',()=>{
   for(const e of episodes){assert.ok(Object.hasOwn(counts,episodeGroup(e)));counts[episodeGroup(e)]++;}
   assert.equal(counts.main+counts.specials+counts.remakes+counts.archive,episodes.length);
   assert.equal(episodes.filter(e=>matchesArchiveGroup(e,'central')).length,counts.main+counts.specials+counts.remakes);
-  assert.equal(counts.remakes,3);assert.equal(counts.specials,26);
+  assert.ok(counts.remakes>=3);assert.ok(counts.specials>=26);
   assert.equal(episodes.filter(e=>matchesEpisodeCollection(e,{group:'all',collection:'dr3i'})).length,9);
   assert.ok(episodes.filter(e=>matchesEpisodeCollection(e,{group:'main'})).every(e=>e.collection==='main'));
   assert.ok(!matchesArchiveGroup(byNr.get(11921),'central'));
@@ -282,7 +285,7 @@ test('Neuvertonung verwendet weiterhin die Beschreibung der Originalfolge',()=>{
 
 
 test('Figuren aus dem Katalog normalisiert, keine generischen Rollen oder Hauptdetektive',()=>{
- const recognized=episodes.map(e=>recurringCharacterFeatures(e));assert.equal(recognized.length,339);assert.ok(recognized.filter(x=>x.length).length>30);assert.ok(recurringCharacterFeatures(byNr.get(125)).some(x=>x.label==='Victor Hugenay'));assert.ok(recurringCharacterFeatures(byNr.get(76)).some(x=>x.label==='Clarissa Franklin'));assert.deepEqual(recurringCharacterFeatures({characters:['Justus Jonas, Erster Detektiv','Erzähler','Polizist','Mann 1','Hugenay','Victor Hugenay'],speakers:[{role:'Hugenay'}]}),[{label:'Victor Hugenay',weight:.2}]);
+ const recognized=episodes.map(e=>recurringCharacterFeatures(e));assert.equal(recognized.length,episodes.length);assert.ok(recognized.filter(x=>x.length).length>30);assert.ok(recurringCharacterFeatures(byNr.get(125)).some(x=>x.label==='Victor Hugenay'));assert.ok(recurringCharacterFeatures(byNr.get(76)).some(x=>x.label==='Clarissa Franklin'));assert.deepEqual(recurringCharacterFeatures({characters:['Justus Jonas, Erster Detektiv','Erzähler','Polizist','Mann 1','Hugenay','Victor Hugenay'],speakers:[{role:'Hugenay'}]}),[{label:'Victor Hugenay',weight:.2}]);
 });
 test('Figurenpräferenz braucht mindestens drei unterschiedliche bewertete Geschichten',()=>{
  reset();appState.user.episodes[25]={heard:true,rating:'super'};appState.user.episodes[11309]={heard:true,rating:'super'};assert.ok(!topProfileInsights().characters.length);reset();for(const e of episodes.filter(e=>e.collection==='main'&&recurringCharacterFeatures(e).some(x=>x.label==='Victor Hugenay')))appState.user.episodes[e.nr]={heard:true,rating:'super'};for(const e of episodes.filter(e=>e.collection==='main'&&!recurringCharacterFeatures(e).some(x=>x.label==='Victor Hugenay')).slice(0,15))appState.user.episodes[e.nr]={heard:true,rating:'neutral'};assert.ok(topProfileInsights().characters.some(x=>x.label==='Victor Hugenay'));reset();

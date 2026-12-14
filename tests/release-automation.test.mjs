@@ -57,3 +57,17 @@ test('manual block and invalid image prevent previews',async()=>{
  assert.deepEqual(await projectCatalog([old],src,{today:'2026-12-17',verifyCover:async()=>false}),[old]);
  assert.deepEqual(await projectCatalog([old],src,{today:'2026-12-17',overrides:{blocked:['main:2']}}),[old]);
 });
+
+import {selectPublicRows,normalizeEpisode,mergeEpisode} from '../catalog.js';
+import {availableEpisode,completionEligibleEpisode,episodeAvailability,recommendableEpisode} from '../core.js';
+test('old cached previews are stripped, past preview stays locked until a published snapshot arrives',()=>{
+ const old={nr:2,titel:'Fall 2',collection:'main',availability:'announced',releaseDate:'2020-01-01',coverUrl:'https://example.com/2.jpg',author:'secret',beschreibung:'secret',spotifyUrl:'https://example.com'};
+ const later={...old,nr:3,releaseDate:'2099-01-01'};
+ const rows=selectPublicRows([old,later]);
+ assert.equal(rows.length,1);assert.equal(rows[0].author,undefined);
+ const preview=normalizeEpisode(rows[0]);
+ assert.equal(preview.beschreibung,'');assert.equal(preview.spotifyUrl,'');assert.equal(availableEpisode(preview),false);
+ assert.equal(episodeAvailability(preview),'announced');assert.equal(completionEligibleEpisode(preview),false);assert.equal(recommendableEpisode(preview),false);
+ assert.deepEqual(mergeEpisode(preview,normalizeEpisode({...old,releasePreview:false})),preview);
+ assert.equal(availableEpisode(normalizeEpisode({nr:2,titel:'Fall 2',collection:'main',autoCatalog:true,releaseDate:'2099-01-01',availability:'streaming'})),true);
+});

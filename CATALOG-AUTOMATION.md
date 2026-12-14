@@ -1,4 +1,4 @@
-# Automatische Katalogpflege (Entwicklungsstand)
+# Automatische Katalogpflege
 
 Die öffentliche App ist statisch. Deshalb veröffentlicht eine geplante GitHub Action ausschließlich den öffentlichen Katalog. Dreimetadaten-Quellen werden bei jedem Lauf vollständig neu gelesen. Unveröffentlichte Inhalte bleiben im Arbeitsspeicher des Jobs; sie werden nicht als Rohdaten, Logs, Cache-Artefakte oder Dateien im öffentlichen Repository gespeichert. Dreimetadaten selbst ist öffentlich.
 
@@ -11,4 +11,4 @@ Die öffentliche App ist statisch. Deshalb veröffentlicht eine geplante GitHub 
 - Manuelle Sperren und geprüfte Termin-/Kategorie-Korrekturen: release-overrides.json. Schlüssel main:242 bzw. spezial:443 oder kurzgeschichten:<Metadaten-ID>. Die Kategorie/Zuordnung für unbekannte Formate kann redaktionell korrigiert werden.
 - Probelauf: node --experimental-default-type=module scripts/sync-catalog.mjs --dry-run. Tests: node --experimental-default-type=module --test tests/release-automation.test.mjs.
 
-Die Integration in den App-Client und die automatische Veröffentlichung müssen zusammen freigegeben werden. Vorher darf ein produktiver Publisher nicht laufen.
+Der Client lädt den öffentlichen Katalog beim Start und nach Rückkehr in die App; offline bleibt der letzte validierte Stand bzw. der unveränderliche Offline-Seed erhalten. Der geplante Publisher aktualisiert nur episodes.json, nicht den versionierten App-Build. Vor einer Freigabe müssen CI und ein Probelauf erfolgreich sein. GitHub Actions/Pages sind nicht sekundengenau; nach einem Quellen- oder Deploymentfehler wird beim nächsten Lauf erneut versucht.

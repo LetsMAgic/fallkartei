@@ -18,7 +18,9 @@ const previousFiles=new Map(['index.html','sw.js'].map(name=>[name,execFileSync(
 const audit74='021b70dd116f5059f31850ae551fc0d974b0213f';
 const auditFiles=new Map(['index.html','sw.js',...execFileSync('git',['ls-tree','-r','--name-only',audit74,'build/1.8.0'],{cwd:candidate,encoding:'utf8'}).trim().split('\n')]
   .map(name=>[name,execFileSync('git',['show',audit74+':'+name],{cwd:candidate})]));
-let serveAudit74=false;
+const final180='8b46a8cc49ae1169f3cbeed90b5fcf08fca5abed';
+const final180Files=new Map(['index.html','sw.js',...execFileSync('git',['ls-tree','-r','--name-only',final180,'build/1.8.0'],{cwd:candidate,encoding:'utf8'}).trim().split('\n')].map(name=>[name,execFileSync('git',['show',final180+':'+name],{cwd:candidate})]));
+let serveAudit74=false,serveFinal180=false;
 let blocked='',corrupt='',networkUnavailable=false;const offlineIssues=[];
 const legacyCore=execFileSync('git',['show','a229c130bfafa0a69f418d107cc70a17cd688281:core.js'],{cwd:candidate,encoding:'utf8'});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8'};
@@ -30,10 +32,11 @@ const server=createServer(async(req,res)=>{
     if(pathname==='/offline-fixture/sw.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});res.end("self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(new Response('<!doctype html><title>Offline control</title><p id=offlineControl>Worker</p>',{headers:{'Content-Type':'text/html'}}));});");return;}
     if(pathname==='/legacy-core.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(legacyCore);return;}
     if(pathname==='/test-blank'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<!doctype html><title>Regression fixture</title>');return;}
-    if(corrupt&&pathname.endsWith(corrupt)){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end('/* fallkartei-build:1.8.0 */');return;}
+    if(corrupt&&pathname.endsWith(corrupt)){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end('/* fallkartei-build:1.8.1 */');return;}
     if(blocked&&pathname.endsWith(blocked)){res.writeHead(503);res.end('blocked');return;}
     const requested=pathname==='/'?'index.html':pathname.slice(1);
     if(serveAudit74&&auditFiles.has(requested)){res.writeHead(200,{'Content-Type':mime[extname(requested)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(auditFiles.get(requested));return;}
+    if(serveFinal180&&final180Files.has(requested)){res.writeHead(200,{'Content-Type':mime[extname(requested)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(final180Files.get(requested));return;}
     if(servePreviousRelease&&previousFiles.has(requested)){res.writeHead(200,{'Content-Type':mime[extname(requested)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(previousFiles.get(requested));return;}
     const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
     if(!file.startsWith(resolve(root)+sep)){res.writeHead(403);res.end();return;}
@@ -47,7 +50,7 @@ const browserType={chromium,firefox,webkit}[engine];if(!browserType)throw Error(
 const browser=await browserType.launch({headless:true});console.log('Browser:',engine,browser.version());
 const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
 await context.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
-const corePath='/build/1.8.0/core.js';
+const corePath='/build/1.8.1/core.js';
 const state=page=>page.evaluate(async path=>{const c=await import(path);return await c.dbGet(c.USER_KEY);},corePath);
 const loaded=async page=>{try{await page.locator('#loadingScreen').waitFor({state:'hidden',timeout:20000});}catch(error){console.error('Startup screen:',await page.locator('#loadingScreen').textContent().catch(()=>''));throw error;}};
 const detail=async(page,nr)=>{await page.goto(url+'#episode-'+nr);await loaded(page);await page.locator('#episodeNote').waitFor({state:'visible',timeout:15000});};
@@ -131,14 +134,21 @@ try{
   assert.equal(await polish.locator('#episodeDialog').evaluate(e=>e.open),true);
   await polish.screenshot({path:'qa-screenshots/'+engine+'-random-detail.png',animations:'disabled'});
   await polish.close();console.log('PASS compact filters, streaming visibility, appearance and random draw');
-  const preview=await context.newPage();await detail(preview,243);
-  assert.equal(await preview.locator('#episodeDialogBody .rating-buttons').count(),0);
-  assert.equal(await preview.locator('#episodeDialogBody [data-action="heard"]').isDisabled(),true);
-  assert.equal(await preview.locator('#episodeDialogBody [data-action="queue"]').isEnabled(),true);
-  assert.equal(await preview.locator('#episodeDialogBody .streaming-section').count(),0);
-  assert.ok(!(await preview.locator('#episodeDialogBody').innerText()).includes('Noch keine abschließend bestätigte Hörspielbeschreibung'));
+  // A deterministic future fixture keeps this test valid after the real next release rotates.
+  const fixtureRows=JSON.parse(await readFile(resolve(candidate,'episodes.json'),'utf8')).filter(e=>!e.releasePreview);
+  fixtureRows.push({nr:999,titel:'QA Preview',collection:'main',archiveCategory:'main',archiveGroup:'main',metadataId:999,releaseDate:'2099-12-31',coverUrl:'https://example.com/fk-preview.png',availability:'announced',releasePreview:true,autoCatalog:true,completionEligible:false});
+  const fixtureRoute=route=>route.fulfill({contentType:'application/json',body:JSON.stringify(fixtureRows)});
+  const imageRoute=route=>route.fulfill({contentType:'image/png',path:resolve(candidate,'icon-192.png')});
+  await context.route('**/episodes.json',fixtureRoute);await context.route('https://example.com/fk-preview.png',imageRoute);
+  const preview=await context.newPage();await preview.goto(url+'#episode-999');await loaded(preview);
+  await preview.locator('#episodeDialog .fk-announcement-card.fk-release-ready').waitFor({state:'visible'});
+  assert.equal(await preview.locator('#episodeDialogBody .rating-buttons,#episodeDialogBody [data-action],#episodeNote').count(),0);
+  assert.equal(await preview.locator('#episodeStickyActions button').count(),0);
+  assert.ok((await preview.locator('#episodeDialogBody').innerText()).includes('31.12.2099'));
+  assert.ok(!(await preview.locator('#episodeDialogBody').innerText()).includes('QA Preview'));
   await preview.screenshot({path:'qa-screenshots/'+engine+'-announced-detail.png',animations:'disabled'});
-  await preview.close();console.log('PASS announced episodes remain readable and queueable without false data');
+  await preview.close();await context.unroute('**/episodes.json',fixtureRoute);await context.unroute('https://example.com/fk-preview.png',imageRoute);
+  console.log('PASS locked preview exposes only cover and date');
   // Real-device report IMG_0706: title switches when the body scrolls.
   // Inspect the entire grid column, controls and close button, not only scrollWidth.
   const iosDetail=await context.newPage();
@@ -162,9 +172,6 @@ try{
   await iosDetail.locator('.bottom-nav [data-go="episodes"]').click();
   const authorOptions=await iosDetail.locator('#authorFilter option').allTextContents();
   assert.ok(authorOptions.includes('Kari Erlhoff')&&authorOptions.includes('Hendrik Buchna')&&!authorOptions.some(a=>a.includes(',')));
-  await detail(iosDetail,243);
-  assert.equal(await iosDetail.locator('#episodeDialogBody .detail-hero .fk-format-note').count(),0);
-  assert.equal(await iosDetail.locator('#episodeDialogBody .detail-section .fk-format-note').count(),1);
   await iosDetail.goto(url);await loaded(iosDetail);
   await iosDetail.locator('#findRecommendation').click();
   await iosDetail.locator('#recommendationCard .recommendation-title').waitFor({state:'visible'});
@@ -225,7 +232,7 @@ try{
       await undoA.reload();await loaded(undoA);
       const data=await state(undoA);assert.equal(data.episodes[nr].listenCount,expected);assert.equal(data.episodes[nr].rating,rating);assert.equal(data.history.filter(x=>x.nr===nr).length,2);
       const pendingDownload=undoA.waitForEvent('download');
-      await undoA.evaluate(async()=>{await (await import('/build/1.8.0/backup.js')).exportBackup({forceDownload:true});});
+      await undoA.evaluate(async()=>{await (await import('/build/1.8.1/backup.js')).exportBackup({forceDownload:true});});
       const exported=JSON.parse(await readFile(await (await pendingDownload).path(),'utf8'));
       assert.equal(exported.data.episodes[nr].listenCount,expected);assert.equal(exported.data.episodes[nr].rating,rating);assert.equal(exported.data.history.filter(x=>x.nr===nr).length,2);
     }
@@ -281,7 +288,7 @@ try{
       if(first==='rate'||second==='rate')assert.equal(data.episodes[nr].rating,'minus');
       if(first==='note')assert.equal(data.episodes[nr].note,'parallel note');
       const download=undoA.waitForEvent('download');
-      await undoA.evaluate(async()=>{await (await import('/build/1.8.0/backup.js')).exportBackup({forceDownload:true});});
+      await undoA.evaluate(async()=>{await (await import('/build/1.8.1/backup.js')).exportBackup({forceDownload:true});});
       const exported=JSON.parse(await readFile(await (await download).path(),'utf8')),n=exported.data.history.filter(x=>x.nr===nr).length;
       assert.deepEqual([exported.data.episodes[nr].listenCount,n,exported.data.episodes[nr].listenCount-n],[expected,dated,9]);
       assert.equal(exported.data.episodes[nr].rating,data.episodes[nr].rating);
@@ -314,7 +321,7 @@ try{
   assert.equal((await state(a)).episodes[4].rating,'plus');assert.equal((await state(b)).episodes[3].rating,'plus');console.log('PASS two-tab independent ratings');
   await b.close();
   const imported=await a.evaluate(async path=>{
-    const c=await import(path),backup=await import('/build/1.8.0/backup.js');const u=c.defaultUser();
+    const c=await import(path),backup=await import('/build/1.8.1/backup.js');const u=c.defaultUser();
     u.episodes[1]={heard:true,rating:'plus',heardAt:'2026-01-01T00:00:00.000Z',listenCount:15000,note:''};
     u.history=Array.from({length:15000},(_,i)=>({id:'history-'+i,nr:1,at:new Date(1e12+i*86400000).toISOString()}));
     await backup.applyImport(backup.parseBackupText(JSON.stringify({app:'die-fallkartei',data:u})),'replace');
@@ -334,19 +341,19 @@ try{
   const p=await offline.newPage();await p.goto(url);await loaded(p);
   await p.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
   const build=await p.evaluate(async()=>{const reg=navigator.serviceWorker.controller;return await new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=e=>resolve(e.data.build);reg.postMessage({type:'GET_BUILD'},[channel.port2]);});});
-  assert.equal(build,'1.8.0');
+  assert.equal(build,'1.8.1');
   // Separate actual cached navigation during server outage from the browser
   // automation's network emulation, which can fail before service worker dispatch.
   networkUnavailable=true;
   try{
     await p.goto(url+'?outage=1');await loaded(p);
-    assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.8.0');
+    assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.8.1');
     assert.ok(await p.evaluate(()=>Boolean(navigator.serviceWorker.controller)));
     console.log('PASS cached build during complete origin outage');
   }finally{networkUnavailable=false;}
   try{
     await offline.setOffline(true);await p.reload({timeout:15000});await loaded(p);
-    assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.8.0');
+    assert.equal(await p.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.8.1');
     console.log('PASS browser-emulated offline reload');
   }catch(error){offlineIssues.push(String(error));console.log('OFFLINE EMULATION FAILED:',String(error));}
   finally{await offline.setOffline(false);await offline.close();}
@@ -381,19 +388,19 @@ try{
     const navigation=upgraded.waitForNavigation({waitUntil:'domcontentloaded',timeout:25000});
     await upgraded.locator('#applyUpdate').click();await navigation;await loaded(upgraded);
     await upgraded.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
-    assert.equal(await workerBuild(upgraded),'1.8.0');
-    assert.equal(await upgraded.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.8.0');
+    assert.equal(await workerBuild(upgraded),'1.8.1');
+    assert.equal(await upgraded.evaluate(async path=>(await import(path)).APP_VERSION,corePath),'1.8.1');
     const migrated=await state(upgraded);
     assert.equal(migrated.episodes[1].note,'Update-Prüfung');assert.equal(migrated.episodes[1].rating,'plus');assert.deepEqual(migrated.history.map(x=>x.id).sort(),['fk68-upgrade','upgrade-event']);assert.equal(migrated.episodes[3].listenCount,10);
     assert.deepEqual(migrated.playlists[0].episodeNrs,[1,2]);assert.deepEqual(migrated.pinned,[1]);assert.deepEqual(migrated.settings.queue,[2]);assert.equal(migrated.settings.preferredService,'deezer');assert.equal(migrated.settings.appearance,'dark');
-    console.log('PASS installed 1.7.5 to 1.8.0 update preserves local profile');
+    console.log('PASS installed 1.7.5 to 1.8.1 update preserves local profile');
     // The upgrade schedules its release notes after startup. Wait explicitly,
     // acknowledge them in the real UI, and wait for the persisted seen marker.
     const releaseNotes=upgraded.locator('#whatsNewDialog');
     await releaseNotes.waitFor({state:'visible',timeout:15000});
     await releaseNotes.locator('header [data-close-dialog="whatsNewDialog"]').click();
     await releaseNotes.waitFor({state:'hidden'});
-    await upgraded.waitForFunction(async path=>(await (await import(path)).dbGet((await import(path)).USER_KEY)).settings.lastVersionSeen==='1.8.0',corePath);
+    await upgraded.waitForFunction(async path=>(await (await import(path)).dbGet((await import(path)).USER_KEY)).settings.lastVersionSeen==='1.8.1',corePath);
     await detail(upgraded,3);
     await upgraded.locator('[data-listen-row="fk68-upgrade"] .listen-history-content').click();
     await upgraded.locator('[data-listen-id="fk68-upgrade"]').click();
@@ -407,7 +414,7 @@ try{
     assert.equal(after.episodes[3].listenCount,9);assert.equal(after.episodes[3].heard,true);assert.equal(after.episodes[3].rating,'super');assert.equal(after.episodes[3].heardAt,null);assert.equal(after.episodes[3].note,'FK-68 Notiz');
     assert.deepEqual(after.history.map(x=>x.id),['upgrade-event']);
     const backupDownload=upgraded.waitForEvent('download');
-    await upgraded.evaluate(async()=>{await (await import('/build/1.8.0/backup.js')).exportBackup({forceDownload:true});});
+    await upgraded.evaluate(async()=>{await (await import('/build/1.8.1/backup.js')).exportBackup({forceDownload:true});});
     const exported=JSON.parse(await readFile(await (await backupDownload).path(),'utf8'));
     assert.equal(exported.data.episodes[3].listenCount,9);assert.equal(exported.data.episodes[3].rating,'super');assert.equal(exported.data.episodes[3].heard,true);assert.equal(exported.data.episodes[3].heardAt,null);assert.deepEqual(exported.data.history.map(x=>x.id),['upgrade-event']);
     console.log('PASS FK-68 actual old-backup import, PWA upgrade, single dated deletion, reload and exported backup');
@@ -432,7 +439,7 @@ try{
   await old.close();
   await modern.evaluate(async path=>{const c=await import(path);c.appState.user.playlists=[{id:'p',name:'Abend',description:'',episodeNrs:[1,4,50],createdAt:c.nowIso(),updatedAt:c.nowIso(),generated:false}];c.appState.user.settings.profileFavoriteNrs=[1,5,9];await c.saveUser(true);},corePath);
   const tabs=await Promise.all(Array.from({length:5},async()=>{const p=await migration.newPage();await p.goto(url);await loaded(p);return p;}));
-  await Promise.all(tabs.map((p,i)=>p.evaluate(async({path,n})=>{const c=await import(path),lists=await import('/build/1.8.0/playlists.js');lists.addEpisodeToPlaylist('p',n);await c.flushUser();},{path:corePath,n:[2,3,6,7,8][i]})));
+  await Promise.all(tabs.map((p,i)=>p.evaluate(async({path,n})=>{const c=await import(path),lists=await import('/build/1.8.1/playlists.js');lists.addEpisodeToPlaylist('p',n);await c.flushUser();},{path:corePath,n:[2,3,6,7,8][i]})));
   assert.deepEqual((await state(modern)).playlists[0].episodeNrs.slice().sort((a,b)=>a-b),[1,2,3,4,6,7,8,50]);
   console.log('PASS five simultaneous playlist additions');
   await Promise.all(tabs.slice(0,2).map((p,i)=>p.evaluate(async({path,i})=>{const c=await import(path);c.appState.user.settings.profileFavoriteNrs[i]=[2,3][i];await c.saveUser(true);},{path:corePath,i})));
@@ -607,7 +614,7 @@ try{
   const atomic=await migration.newPage();await atomic.goto(url);await loaded(atomic);
   for(const mode of ['reset','replace','merge']){
     const outcome=await atomic.evaluate(async({path,mode})=>{
-      const c=await import(path),backup=await import('/build/1.8.0/backup.js');
+      const c=await import(path),backup=await import('/build/1.8.1/backup.js');
       await c.commitUserChange(()=>{const u=c.defaultUser();for(let n=1;n<=65;n++)u.episodes[n]={heard:true,rating:'plus',heardAt:'2026-01-01T00:00:00.000Z',listenCount:1,note:''};u.settings.preferredService='deezer';u.playlists=[{id:'atomic-list',name:'Abend',episodeNrs:[1,2],createdAt:c.nowIso(),updatedAt:c.nowIso()}];return u;},{replace:true});
       const original=IDBObjectStore.prototype.put;let rejected=false;
       IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY)throw new DOMException('Test atomic failure','UnknownError');return original.apply(this,arguments);};
@@ -619,7 +626,7 @@ try{
     await atomic.reload();await loaded(atomic);assert.equal(Object.keys((await state(atomic)).episodes).length,65);
   }
   console.log('PASS failed reset and imports cannot leak into subsequent saves');
-  const aborted=await atomic.evaluate(async path=>{const c=await import(path),backup=await import('/build/1.8.0/backup.js'),original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY){const request=original.apply(this,arguments);this.transaction.abort();return request;}return original.apply(this,arguments);};try{await backup.applyImport(backup.parseBackupText(JSON.stringify({app:'die-fallkartei',data:c.defaultUser()})),'replace');return false;}catch(e){return Boolean(e?.message);}finally{IDBObjectStore.prototype.put=original;}},corePath);
+  const aborted=await atomic.evaluate(async path=>{const c=await import(path),backup=await import('/build/1.8.1/backup.js'),original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key===c.USER_KEY){const request=original.apply(this,arguments);this.transaction.abort();return request;}return original.apply(this,arguments);};try{await backup.applyImport(backup.parseBackupText(JSON.stringify({app:'die-fallkartei',data:c.defaultUser()})),'replace');return false;}catch(e){return Boolean(e?.message);}finally{IDBObjectStore.prototype.put=original;}},corePath);
   assert.equal(aborted,true);assert.equal(Object.keys((await state(atomic)).episodes).length,65);console.log('PASS explicit abort rejects with a readable error and retains data');
   await atomic.evaluate(async path=>{const c=await import(path);await c.commitUserChange(u=>{u.episodes[23]={heard:false,rating:null,heardAt:null,listenCount:0,note:'A',updatedAt:c.nowIso()};u.settings.noteConflicts[23]=['A','B'];return u;});},corePath);
   const stale=await atomic.evaluate(async path=>(await import(path)).noteConflictRevision(23),corePath);
@@ -632,7 +639,7 @@ try{
   // A correct version comment with truncated bytes must not install a worker.
   const damaged=await browser.newContext({serviceWorkers:'allow'});
   const q=await damaged.newPage();await q.goto(url+'test-blank');
-  corrupt='/build/1.8.0/app-controller.js';
+  corrupt='/build/1.8.1/app-controller.js';
   const rejected=await q.evaluate(async()=>{
     const r=await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}),w=r.installing;
     if(!w)return !r.active&&!r.waiting;
@@ -647,7 +654,7 @@ try{
     await same.goto(url);await loaded(same);
     await same.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
     assert.equal(await same.locator('#savingStatus').count(),0);
-    serveAudit74=false;corrupt='/build/1.8.0/backup.js';
+    serveAudit74=false;serveFinal180=true;corrupt='/build/1.8.0/backup.js';
     const failed=await same.evaluate(async()=>{
       const registration=await navigator.serviceWorker.getRegistration();
       const check=new Promise(resolve=>{
@@ -675,7 +682,7 @@ try{
     await loaded(same);
     assert.equal(await workerBuild(same),'1.8.0');
     console.log('PASS failed same-version update preserves installed 1.8.0 cache and corrected retry activates');
-  }finally{serveAudit74=false;corrupt='';networkUnavailable=false;await sameVersion.close();}
+  }finally{serveAudit74=false;serveFinal180=false;corrupt='';networkUnavailable=false;await sameVersion.close();}
   if(offlineIssues.length&&!offlineIssues.includes('CONTROL_FAILURE'))throw Error('App offline reload failed but independent control worked: '+offlineIssues.join(' '));
   if(offlineIssues.includes('CONTROL_FAILURE'))console.log('LIMITATION: browser-level offline reload fails for both app and independent minimal service-worker fixture; origin outage test passed.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
