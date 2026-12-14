@@ -2,6 +2,12 @@
 
 Alle wesentlichen Änderungen an Die Fallkartei werden in dieser Datei dokumentiert.
 
+## 1.8.0 – Design & Experience (Entwicklung)
+
+- Einheitlichere Navigation und Karten, kompakte horizontal scrollbare Schnellfilter und dezente Übergänge.
+- Cover-Vorschauen für Empfehlungen und Sammlungen; vorhandene Bildquellen und Platzhalter werden weiterverwendet.
+- Optional nur den bevorzugten Streamingdienst anzeigen; verfügbare Ersatzanbieter bleiben erreichbar.
+
 ## 1.7.5 – Kompaktere Rankings
 
 - Erklärungstext bei personalisierten Rankings entfernt. Die kurze Einstiegshilfe für neue Hörprofile bleibt erhalten.

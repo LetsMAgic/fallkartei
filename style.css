@@ -2490,3 +2490,51 @@ body:has(#storageWarning:not(.hidden)) #installGuideReopen{display:none!importan
 .detail-cover-interactive{position:relative;}.detail-cover-control{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:transparent;color:#aab3c0;font-size:12px;line-height:1.35;cursor:pointer;white-space:nowrap;}.detail-cover-interactive{padding-bottom:23px;}.detail-cover-control:focus-visible{outline:2px solid #dbe7ff;outline-offset:3px;border-radius:12px;}
 
 #confirmDialog #confirmText{max-height:48dvh;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;}
+
+/* 1.8.0 — central experience tokens; retain the established Fallkartei palette. */
+:root{--fk-motion-fast:130ms;--fk-motion-normal:220ms;--fk-ease:cubic-bezier(.2,.7,.25,1);--fk-gap:12px;--fk-card-radius:var(--radius);--fk-control-radius:12px;--fk-icon-size:20px;--fk-border:var(--line)}
+.topbar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate;border-color:var(--line)}
+.bottom-nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--line)}
+.bottom-nav button{min-width:0;border-radius:var(--fk-control-radius);transition:color var(--fk-motion-fast) var(--fk-ease),background-color var(--fk-motion-normal) var(--fk-ease)}
+.bottom-nav button.active{background:var(--surface-2);color:var(--text)}
+.bottom-nav .nav-icon,.bottom-nav button[data-go="ranking"] .nav-icon{width:24px;height:24px;font-size:20px}
+.bottom-nav .nav-icon-svg svg{width:var(--fk-icon-size);height:var(--fk-icon-size);stroke-width:1.7;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav button[data-go="settings"] .nav-icon-svg svg{width:18px;height:18px}
+.bottom-nav button small{font-weight:650}
+#statusFilters,#statusFilters:not(.show-more),#statusFilters.show-more{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:6px;max-width:100%;min-width:0;padding:4px 3px 9px;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+#statusFilters::-webkit-scrollbar{display:none}
+#statusFilters button,#statusFilters:not(.show-more) [data-filter]:not(.active):not([data-filter="all"]):not([data-filter="unheard"]):not([data-filter="heard"]){display:block;flex:0 0 auto;min-height:40px;white-space:nowrap;padding:8px 12px;border-radius:999px}
+#statusFilters button:focus-visible{outline-offset:1px}
+#moreStatusFilters{display:none!important}
+:where(.section-card,.info-card,.settings-card,.diagnostics-card,.about-card,.playlist-hero,.playlist-card,.episode-card,.ranking-row,.settings-list){border-radius:var(--fk-card-radius)}
+.section-card,.settings-card,.playlist-hero,.episode-card{background:var(--surface);box-shadow:none}
+.recommendation-card{background:radial-gradient(ellipse at 92% 8%,rgba(41,128,255,.13),transparent 55%),var(--surface);box-shadow:none;border-radius:var(--radius-lg)}
+.section-heading h2{line-height:1.22}.page-title h1{line-height:1.12}
+.hero{padding-block:clamp(20px,5vw,36px) 20px}
+.fk-recommendation-title{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:var(--fk-gap);width:100%;padding:14px 0}
+.fk-recommendation-art{display:grid;place-items:center;position:relative;aspect-ratio:1;border-radius:var(--fk-control-radius);overflow:hidden;background:var(--surface-3);color:var(--muted);font-size:27px}
+.fk-recommendation-art img,.fk-collection-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;background:var(--surface-2);font-size:0;color:transparent}
+.fk-recommendation-copy{min-width:0;display:grid;gap:3px}
+.fk-recommendation-copy strong{font-size:clamp(20px,5.4vw,28px);overflow-wrap:anywhere;line-height:1.13}
+.fk-collection-art{display:flex;align-items:center;gap:4px;width:100%;max-width:190px}
+.fk-collection-art>span{display:grid;place-items:center;position:relative;flex:1;min-width:0;max-width:62px;aspect-ratio:1;overflow:hidden;border-radius:9px;background:var(--surface-3);color:var(--muted)}
+.fk-collection-art b{font-size:12px}
+.fk-playlist-own .playlist-card,.playlist-card{gap:10px}
+.detail-cover-hero{padding:10px 0 20px;gap:16px}
+.detail-cover-art{border-radius:var(--fk-card-radius);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.detail-cover-copy>strong{line-height:1.2;overflow-wrap:anywhere}
+.fk-provider-setting{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:12px 0 0;min-width:0}
+.fk-provider-setting input{width:22px;height:22px;min-height:22px;flex-shrink:0;accent-color:var(--blue)}
+.fk-provider-setting>span{display:grid;gap:3px;margin:0;color:var(--text);font-size:13px;font-weight:650}
+.fk-provider-setting small{color:var(--muted);font-weight:400;line-height:1.4}
+.settings-list>button{min-height:52px;padding:14px 16px}
+:where(.button,.icon-button,.text-icon-button,.rating-buttons button,.filter-scroll button,.fk-tag-button,.playlist-card,.episode-card-main,.cover-card-main,.settings-list button){transition:background-color var(--fk-motion-fast) var(--fk-ease),border-color var(--fk-motion-fast) var(--fk-ease),color var(--fk-motion-fast) var(--fk-ease),transform var(--fk-motion-fast) var(--fk-ease)}
+@media(hover:none) and (prefers-reduced-motion:no-preference){:where(.button,.icon-button,.text-icon-button,.rating-buttons button,.filter-scroll button,.fk-tag-button):not(:disabled):active{transform:scale(.97)}}
+.page.active{animation:fkPageEnter var(--fk-motion-normal) var(--fk-ease)}
+@keyframes fkPageEnter{from{opacity:.72;transform:translateY(3px)}to{opacity:1;transform:none}}
+.sheet-dialog[open]{animation-duration:var(--fk-motion-normal);animation-timing-function:var(--fk-ease)}
+.fk-cover-ready:not(.hidden){animation:fkCoverIn var(--fk-motion-normal) var(--fk-ease)}
+@keyframes fkCoverIn{from{opacity:.35}to{opacity:1}}
+.progress-track span{transition:width var(--fk-motion-normal) var(--fk-ease)}
+@media(max-width:360px){.fk-recommendation-title{grid-template-columns:68px minmax(0,1fr)}.bottom-nav button small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

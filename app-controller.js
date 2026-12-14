@@ -23,6 +23,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.8.0':{title:'Design & Experience',intro:'Ruhigere Ansichten und einheitlichere Bedienung.',items:[['Oberfläche','Einheitliche Navigation, feinere Übergänge und kompakte Schnellfilter.'],['Entdecken','Cover-Vorschauen für Empfehlungen und Sammlungen.'],['Streaming','Auf Wunsch nur den bevorzugten Dienst anzeigen.']]},
   '1.7.5':{title:'Kompaktere Rankings',intro:'Deine persönlichen Empfehlungen stehen noch direkter im Mittelpunkt.',items:[['Ranking','Weniger Erklärungstext, mehr Platz für Folgen.']]},
   '1.7.4':{title:'Wiederherstellung im Detail',intro:'Konfliktfreie Änderungen können separat gesichert werden.',items:[['Wiederherstellung','Nur ungelöste Änderungsfelder bleiben im Restentwurf.'],['Übersicht','Vollständige Konfliktdetails und verständlichere Hinweise zu alten Sicherungen.']]},
   '1.7.3':{title:'Sichere Wiederherstellung',intro:'Neuere gespeicherte Änderungen sind vor älteren Entwürfen geschützt.',items:[['Wiederherstellung','Konflikte werden vor dem Speichern geprüft.'],['Stabilität','Abgebrochene Speichertransaktionen werden verständlich gemeldet.']]},
@@ -523,7 +524,7 @@ function markArchiveCoverLoaded(image) {
   image.style.setProperty('--fk-cover-preview-height',Math.round(image.naturalHeight*2)+'px');
 }
 async function recoverCover(image) {
-  image.classList.remove('is-loaded');
+  image.classList.remove('is-loaded','fk-cover-ready');
   const episode=getEpisode(Number(image.dataset.coverNr));
   if(!episode||!image.isConnected){image.classList.add('hidden');return;}
   const tried=new Set(JSON.parse(image.dataset.coverTried||'[]'));
@@ -887,7 +888,7 @@ function renderRecommendation() {
   const modeChip=status.heard
     ?`<span>Zuletzt gehört: ${esc(formatRelativeDate(status.heardAt))}</span>`
     :'<span>Noch ungehört</span>';
-  $('recommendationCard').innerHTML=`<div class="recommendation-topline"><span class="match-level">${esc(match.level)}</span>${match.ratingCount<5?'':`<span>Passungsindex ${match.scoreValue}/100</span>`}</div><button class="recommendation-title" data-open-episode="${episode.nr}"><small>${episodeTypeLabel(episode)}</small><strong>${esc(episode.titel)}</strong></button><p class="recommendation-description">${esc(episode.beschreibung?.slice(0,260)||'Ein starker Vorschlag aus deinem Katalog.')}${episode.beschreibung?.length>260?' …':''}</p><div class="reason-chips">${modeChip}${match.reasons.map((reason)=>`<span>${esc(reason)}</span>`).join('')}</div><div class="profile-confidence">Profilstärke: <strong>${match.strength}</strong> · ${match.ratingCount} bewertet${match.ratingCount===1?'e Geschichte':'e Geschichten'}</div>${stream?`<a class="button primary full" href="${esc(stream.url)}" target="_blank" rel="noopener">▶ In ${esc(stream.label)} anhören</a>`:`<button class="button primary full" data-open-episode="${episode.nr}">Details öffnen</button>`}<div class="recommendation-secondary"><button data-open-episode="${episode.nr}" class="text-button">Details</button><button data-action="queue" data-nr="${episode.nr}" class="text-button">${appState.user.settings.queue.includes(episode.nr)?'Aus Warteschlange':'Als Nächstes'}</button><button data-action="snooze" data-nr="${episode.nr}" class="text-button">Heute nicht</button><button data-action="hide-recommendation" data-nr="${episode.nr}" class="text-button">Ausblenden</button></div>`;
+  $('recommendationCard').innerHTML=`<div class="recommendation-topline"><span class="match-level">${esc(match.level)}</span>${match.ratingCount<5?'':`<span>Passungsindex ${match.scoreValue}/100</span>`}</div><button class="recommendation-title fk-recommendation-title" data-open-episode="${episode.nr}"><span class="fk-recommendation-art">${coverImageMarkup(episode)}<span aria-hidden="true">▤</span></span><span class="fk-recommendation-copy"><small>${episodeTypeLabel(episode)}</small><strong>${esc(episode.titel)}</strong></span></button><p class="recommendation-description">${esc(episode.beschreibung?.slice(0,260)||'Ein starker Vorschlag aus deinem Katalog.')}${episode.beschreibung?.length>260?' …':''}</p><div class="reason-chips">${modeChip}${match.reasons.map((reason)=>`<span>${esc(reason)}</span>`).join('')}</div><div class="profile-confidence">Profilstärke: <strong>${match.strength}</strong> · ${match.ratingCount} bewertet${match.ratingCount===1?'e Geschichte':'e Geschichten'}</div>${stream?`<a class="button primary full" href="${esc(stream.url)}" target="_blank" rel="noopener">▶ In ${esc(stream.label)} anhören</a>`:`<button class="button primary full" data-open-episode="${episode.nr}">Details öffnen</button>`}<div class="recommendation-secondary"><button data-open-episode="${episode.nr}" class="text-button">Details</button><button data-action="queue" data-nr="${episode.nr}" class="text-button">${appState.user.settings.queue.includes(episode.nr)?'Aus Warteschlange':'Als Nächstes'}</button><button data-action="snooze" data-nr="${episode.nr}" class="text-button">Heute nicht</button><button data-action="hide-recommendation" data-nr="${episode.nr}" class="text-button">Ausblenden</button></div>`;
 }
 function backupDue() {
   const current=activityCount(),last=Number(appState.user.settings.lastBackupActivityCount)||0,newActivity=current-last,lastDate=appState.user.settings.lastBackupAt?new Date(appState.user.settings.lastBackupAt):null;
@@ -997,7 +998,7 @@ function renderEpisodes() {
     $('loadMoreEpisodes').classList.add('hidden');
     renderActiveFilters(1);
     $('clearSearch').classList.remove('hidden');
-    $$('#statusFilters [data-filter]').forEach((button)=>button.classList.toggle('active',button.dataset.filter===appState.filter));
+    $$('#statusFilters [data-filter]').forEach((button)=>{const active=button.dataset.filter===appState.filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
     $$('[data-episode-view]').forEach((button)=>button.classList.toggle('active',button.dataset.episodeView===view));
     return;
   }
@@ -1010,7 +1011,7 @@ function renderEpisodes() {
   updateLoadMoreEpisodesButton(episodes.length,visible.length);
   renderActiveFilters(episodes.length);
   $('clearSearch').classList.toggle('hidden',!appState.search);
-  $$('#statusFilters [data-filter]').forEach((button)=>button.classList.toggle('active',button.dataset.filter===appState.filter));
+  $$('#statusFilters [data-filter]').forEach((button)=>{const active=button.dataset.filter===appState.filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
   $$('[data-episode-view]').forEach((button)=>button.classList.toggle('active',button.dataset.episodeView===view));
 }
 
@@ -1039,7 +1040,9 @@ function playlistCard(item,curated=false) {
   const playlist=curated?resolveCuratedPlaylist(item):getPlaylist(item.id);
   const stats=playlistStats(playlist.episodes);
   const id=curated?`curated:${item.id}`:item.id;
-  const open=`<button class="playlist-card" data-open-playlist="${esc(id)}"><span class="playlist-icon">${curated?item.icon:'☷'}</span><span><strong>${esc(curated?item.title:item.name)}</strong><p>${esc((curated?item.description:item.description)||'Eigene Playlist')}</p></span><small>${stats.heard}/${stats.total} gehört · ${stats.total?(stats.unknown?`Mindestens ${stats.duration?formatDuration(stats.duration):'0 Min.'}`:formatDuration(stats.duration)):'Leere Liste'}</small></button>`;
+  const previews=playlist.episodes.filter(e=>coverCandidates(e).length).slice(0,3);
+  const art=previews.length?`<span class="fk-collection-art" aria-hidden="true">${previews.map(e=>`<span>${coverImageMarkup(e)}<b>${e.nr>=10000?'✦':e.nr}</b></span>`).join('')}</span>`:'';
+  const open=`<button class="playlist-card" data-open-playlist="${esc(id)}">${art||`<span class="playlist-icon">${curated?item.icon:'☷'}</span>`}<span><strong>${esc(curated?item.title:item.name)}</strong><p>${esc((curated?item.description:item.description)||'Eigene Playlist')}</p></span><small>${stats.heard}/${stats.total} gehört · ${stats.total?(stats.unknown?`Mindestens ${stats.duration?formatDuration(stats.duration):'0 Min.'}`:formatDuration(stats.duration)):'Leere Liste'}</small></button>`;
   return curated?open:`<div class="fk-playlist-own">${open}<button class="fk-list-delete" type="button" data-action="delete-playlist" data-playlist-id="${esc(id)}" aria-label="Playlist ${esc(item.name)} löschen" title="Playlist löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7m4-7v7"/></svg></button></div>`;
 }
 function renderPlaylists() {
@@ -1642,7 +1645,7 @@ function streamingSectionHtml(episode) {
     const external=(url,label)=>/^https?:\/\//i.test(url||'')?`<a class="button secondary full" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:'';
     return `<p class="muted">${esc(note)}</p><div class="fk-source-links">${external(episode.providerHub,status==='event'?'Veranstaltungsinfos':'Offizielle Anbieterauswahl')}${status==='streaming'?external(episode.searchProviderUrl,episode.searchProviderLabel||'Beim Anbieter suchen'):''}${external(episode.metadataSource,'Quelle / Ausgabe ansehen')}</div>`;
   }
-  const others=options.filter((entry)=>entry.id!==preferred?.id);
+  const others=appState.user.settings.preferredServiceOnly?[]:options.filter((entry)=>entry.id!==preferred?.id);
   return `<div class="streaming-primary">${preferred?`<a class="button primary full" href="${esc(preferred.url)}" target="_blank" rel="noopener">▶ Bei ${esc(preferred.label)} anhören</a>`:''}</div>${others.length?`<details class="provider-details"><summary><span>Weitere Anbieter</span><small>${others.length} verfügbar</small><b>＋</b></summary><div class="provider-grid">${others.map((entry)=>`<a href="${esc(entry.url)}" target="_blank" rel="noopener"><strong>${esc(entry.label)}</strong><span>Öffnen</span></a>`).join('')}</div></details>`:''}`;
 }
 function setupListenHistoryInteractions() {
@@ -1843,7 +1846,7 @@ function diagnosticsText() {
   return [`App-Version: ${APP_VERSION}`,`Katalog: ${appState.catalog.length} Folgen`,`Cover verfügbar: ${covers}`,`Streamingdienste: bis zu ${providers}`,`Metadaten aktualisiert: ${formatRelativeDate(appState.metadataUpdatedAt)}`,`Rocky-Beach-Daten: ${appState.rockyUpdatedAt?formatRelativeDate(appState.rockyUpdatedAt):'lokaler Ersatzstand'}`,`Persönliche Zustände: ${Object.keys(appState.user.episodes).length}`,`Bewertungen: ${profileRatingCount()}`,`Playlists: ${appState.user.playlists.length}`,`Warteschlange: ${appState.user.settings.queue.length}`,`Service Worker: ${status}`,`IndexedDB: ${'indexedDB' in window?'verfügbar':'nicht verfügbar'}`].join('\n');
 }
 function renderSettings() {
-  $('streamingServiceSelect').value=appState.user.settings.preferredService; $$('[data-episode-view]').forEach((button)=>button.classList.toggle('active',button.dataset.episodeView===appState.user.settings.episodeView));
+  $('streamingServiceSelect').value=appState.user.settings.preferredService; $('preferredServiceOnly').checked=appState.user.settings.preferredServiceOnly; $$('[data-episode-view]').forEach((button)=>button.classList.toggle('active',button.dataset.episodeView===appState.user.settings.episodeView));
   if($('backupStatusCard')) $('backupStatusCard').innerHTML=backupStatusHtml();
   if($('catalogStatusCard')) $('catalogStatusCard').innerHTML=catalogStatusHtml();
   $('diagnosticsCard').innerHTML=diagnosticsText().split('\n').map((line)=>{const [label,...rest]=line.split(': ');return`<div class="diagnostic"><span>${esc(label)}</span><strong>${esc(rest.join(': '))}</strong></div>`;}).join('');
@@ -2185,7 +2188,7 @@ function bindStaticEvents() {
   $('openEpisodeFilters').addEventListener('click',()=>{$('episodeFiltersDialog').querySelector('.dialog-body').scrollTop=0;openDialog('episodeFiltersDialog');});
   $('resetAdvancedFilters').addEventListener('click',resetAdvancedEpisodeFilters);
   $('episodeFiltersDialog').addEventListener('cancel',(event)=>{event.preventDefault();closeDialog('episodeFiltersDialog');});
-  $('statusFilters').addEventListener('click',(event)=>{if(event.target.closest('#moreStatusFilters')){const expanded=$('statusFilters').classList.toggle('show-more');$('moreStatusFilters').setAttribute('aria-expanded',String(expanded));$('moreStatusFilters').textContent=expanded?'Weniger':'Weitere';return;}const button=event.target.closest('[data-filter]');if(!button)return;appState.filter=button.dataset.filter;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
+  $('statusFilters').addEventListener('click',(event)=>{const button=event.target.closest('[data-filter]');if(!button)return;appState.filter=button.dataset.filter;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
   for(const [id,key] of [['availabilityFilter','availabilityFilter'],['collectionFilter','collectionFilter'],['authorFilter','authorFilter'],['eraFilter','eraFilter'],['yearFilter','yearFilter'],['episodeSort','sort']])$(id).addEventListener('change',(event)=>{appState[key]=event.target.value;appState.episodeRenderLimit=40;persistFilters();renderEpisodes();});
   $('loadMoreEpisodes').addEventListener('click',()=>appendMoreEpisodes(40));
   $('rankingMode').addEventListener('click',(event)=>{const button=event.target.closest('[data-ranking]');if(!button)return;appState.ranking=button.dataset.ranking;renderRanking();});
@@ -2318,8 +2321,9 @@ function bindStaticEvents() {
   $('clearRecoveryData').addEventListener('click',async()=>{if(await confirmAction({title:'Lokale Sicherungen löschen?',text:'Dein aktuelles Profil bleibt erhalten. Die internen Wiederherstellungskopien werden entfernt.',accept:'Sicherungen löschen'})){await clearRecoveryData();toast('Lokale Sicherungen gelöscht.');}});
   $('resetPersonalData').addEventListener('click',async()=>{if(await confirmAction({title:'Alle persönlichen Daten löschen?',text:'Hörstatus, Bewertungen, Notizen, Playlists, Verlauf und Einstellungen werden aus deinem aktuellen Profil entfernt. Eine lokale Sicherung bleibt bis zu ihrer Löschung in den Einstellungen erhalten.',accept:'Alles löschen'})){try{await commitUserChange(()=>emptyPersonalData(),{replace:true});}catch(error){toast('Zurücksetzen abgebrochen. Dein bisheriger Stand bleibt erhalten.','error');return;}resetRuntimeState();setStoredFilters();populateSelects();renderAll();navigate('home',{restore:false});toast('Persönliche Daten wurden gelöscht.');}});
   $('startTutorial').addEventListener('click',()=>renderTutorial(0)); $('openHelp').addEventListener('click',()=>openDialog('helpDialog')); $('openWhatsNew').addEventListener('click',()=>showWhatsNew({markSeen:false,allowPrevious:true})); $('openFaq').addEventListener('click',()=>openProjectPage('FAQ.md')); $('openImprint').addEventListener('click',()=>openDialog('imprintDialog')); $('openPrivacy').addEventListener('click',()=>openDialog('privacyDialog')); $('openAttributions').addEventListener('click',()=>openProjectPage('ATTRIBUTIONS.md')); $('copyDiagnostics').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(diagnosticsText());toast('Diagnose kopiert.');}catch{toast('Kopieren nicht möglich.','error');}}); $('validateCatalog').addEventListener('click',()=>{const result=catalogValidation();if(result.ok)toast(`Katalogprüfung erfolgreich: ${result.count} Folgen.`);else{console.table(result.issues.map((issue)=>({issue})));toast(`${result.issues.length} Kataloghinweise gefunden.`,'warning');}});
+  $('preferredServiceOnly').addEventListener('change',event=>{appState.user.settings.preferredServiceOnly=event.target.checked;saveUser();renderSettings();});
   $('streamingServiceSelect').addEventListener('change',(event)=>{appState.user.settings.preferredService=event.target.value;saveUser();renderSettings();renderHome();if(appState.detailNr&&$('episodeDialog').open)renderEpisodeDetail(appState.detailNr,{preserveScroll:true});}); document.addEventListener('click',(event)=>{const button=event.target.closest('[data-episode-view]');if(!button)return;appState.user.settings.episodeView=button.dataset.episodeView;saveUser();renderEpisodes();renderSettings();});
-  document.addEventListener('load',(event)=>{const image=event.target;if(image?.matches?.('img.fk-archival-cover'))markArchiveCoverLoaded(image);},true);
+  document.addEventListener('load',(event)=>{const image=event.target;if(image?.matches?.('[data-cover-image]')){image.classList.add('fk-cover-ready');markArchiveCoverLoaded(image);}},true);
   document.addEventListener('error',(event)=>{const image=event.target;if(image?.matches?.('[data-cover-image]'))void recoverCover(image);},true);
   $('confirmCancel').addEventListener('click',()=>{closeDialog('confirmDialog');confirmResolver?.(false);confirmResolver=null;}); $('confirmAccept').addEventListener('click',()=>{closeDialog('confirmDialog');confirmResolver?.(true);confirmResolver=null;}); $('confirmDialog').addEventListener('cancel',(event)=>{event.preventDefault();closeDialog('confirmDialog');confirmResolver?.(false);confirmResolver=null;}); $('applyUpdate').addEventListener('click',applyPendingUpdate);
 }
