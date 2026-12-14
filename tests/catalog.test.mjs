@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {appState,defaultUser,normalizeUser,normalizeText,setStoredFilters,episodeGroup,storyKey,knownStoryKeys,matchesDiscovery,matchesArchiveGroup,matchesEpisodeCollection,matchesEpisodeTags,recommendableEpisode,completionEligibleEpisode,RATING_ORDER,DB_NAME,DB_VERSION} from '../core.js';
 import {coverCandidates,normalizeEpisode,synchronizeStoryMetadata,mergeEpisode,sourceDescription,catalogValidation,timeMatches,moodMatches,searchScore} from '../catalog.js';
 import {recommendationCandidates,buildTasteProfile,recommendationScore,matchPresentation,DEFAULT_WEIGHTS,recurringCharacterFeatures,topProfileInsights} from '../recommendations.js';
-import {generateSmartPlaylist} from '../playlists.js';
+import {generateSmartPlaylist, getPlaylist} from '../playlists.js';
 
 const read = name=>readFile(new URL('../'+name,import.meta.url),'utf8');
 const rows=JSON.parse(await read('episodes.json'));
@@ -326,3 +326,28 @@ test('Profil und Export zeigen dieselbe einzelne Figur und getrennte Adventssamm
 
 // Include the release reliability suite in the existing CI entrypoint.
 import './quality.test.mjs';
+
+test('Dynamische Themensammlungen verwenden freigegebene Hauptthemen',()=>{
+  reset();
+  for(const [id,tag] of [['tag-psychothriller','Psycho-Thriller'],['tag-kunst','Kunst'],['tag-raetsel','Rätsel']]){
+    const playlist=getPlaylist('curated:'+id);
+    assert.ok(playlist.episodes.length>0,id);
+    assert.ok(playlist.episodes.every(e=>recommendableEpisode(e)&&matchesEpisodeTags(e,[tag])),id);
+    assert.equal(playlist.episodes.length,episodes.filter(e=>recommendableEpisode(e)&&matchesEpisodeTags(e,[tag])).length,id);
+  }
+  reset();
+});
+test('Wiederentdecken beachtet letzten Hörtermin, Hörstatus und Bewertung',()=>{
+  reset();
+  const [a,b,c,d,e]=episodes.filter(recommendableEpisode).slice(0,5),now=Date.now();
+  const days=n=>new Date(now-n*86400000).toISOString();
+  appState.user.episodes[a.nr]={heard:true,heardAt:days(170),rating:'plus'};
+  appState.user.episodes[b.nr]={heard:true,heardAt:days(120),rating:'neutral'};
+  appState.user.episodes[c.nr]={heard:true,heardAt:days(200),rating:'super'};
+  appState.user.episodes[d.nr]={heard:true,heardAt:days(20),rating:'super'};
+  appState.user.episodes[e.nr]={heard:false,heardAt:days(300)};
+  appState.user.history=[{id:'recent',nr:c.nr,at:days(2)}];
+  assert.deepEqual(getPlaylist('curated:personal-relisten').episodes.map(x=>x.nr),[a.nr,b.nr]);
+  assert.deepEqual(getPlaylist('curated:personal-favorites').episodes.map(x=>x.nr),[a.nr]);
+  reset();
+});
