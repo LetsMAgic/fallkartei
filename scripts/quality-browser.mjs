@@ -466,7 +466,12 @@ try{
   assert.equal(residualExport.data.episodes[15].note,'new after dialog');
   assert.equal(residualExport.data.episodes[14].note,'draft 14');
   assert.ok(!residualExport.recovery.fields.includes('episodes.15.note'));
+  assert.equal((await state(failure)).episodes[15].note,'new after dialog');
   console.log('PASS FK-70 receipt-aware emergency export preserves newer edit');
+  // Restore the original ABA fixture: a later legitimate value equals the
+  // old draft base. The durable receipt must still prevent replay.
+  await failure.evaluate(async path=>{const c=await import(path);await c.syncUser();await c.setNote(15,'base 15');},corePath);
+  assert.equal((await state(failure)).episodes[15].note,'base 15');
   await failure.locator('#retryStorage').click();await failure.locator('#confirmDialog').waitFor({state:'visible'});
   assert.match(await failure.locator('#confirmText').textContent(),/new 14.*draft 14/s);
   assert.equal((await state(failure)).episodes[15].note,'base 15');
