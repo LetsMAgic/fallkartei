@@ -33,6 +33,19 @@ export function parseBackupText(text) {
   const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const fail=()=>{throw new Error('Diese Datei ist kein unterstütztes Fallkartei-Backup. Deine Daten bleiben unverändert.');};
   if(!object(raw))fail();
+  // Reject unsafe keys and excessively nested/large structures before the
+  // new extension fields can enter storage. Never silently discard them.
+  let nodes=0;
+  function validatePortable(value,depth=0){
+    if(++nodes>1000000||depth>48)fail();
+    if(value&&typeof value==='object'){
+      for(const [key,child] of Object.entries(value)){
+        if(['__proto__','constructor','prototype'].includes(key))fail();
+        validatePortable(child,depth+1);
+      }
+    } else if(typeof value==='number'&&!Number.isFinite(value))fail();
+  }
+  validatePortable(raw);
   if(raw.app&&!['die-fallkartei','ddf-tracker','spurzeichen'].includes(raw.app))fail();
   if(Object.hasOwn(raw,'data')&&!object(raw.data))fail();
   const candidate=raw.data||raw;
@@ -153,12 +166,16 @@ function pickFields(source,fields){
 }
 export function mergeBackupData(current,{user:incoming,explicitNotes,explicitRatings,settingsFields,filterFields}) {
   const merged=normalizeUser(current);
+  const knownRoot=new Set(['version','episodes','history','playlists','pinned','settings','updatedAt']);
+  for(const [key,value] of Object.entries(incoming)){
+    if(!knownRoot.has(key)&&!['__proto__','constructor','prototype'].includes(key))merged[key]=value;
+  }
   const localDates=datedCounts(merged.history),incomingDates=datedCounts(incoming.history);
   const history=new Map();
   for(const item of [...merged.history,...incoming.history]){
     const previous=history.get(item.id);
     if(previous&&(previous.nr!==item.nr||new Date(previous.at).getTime()!==new Date(item.at).getTime()))throw historyIdConflict();
-    history.set(item.id,item);
+    history.set(item.id,{...previous,...item});
   }
   merged.history=[...history.values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)||(a.id<b.id?-1:Number(a.id>b.id)));
   const mergedDates=datedCounts(merged.history);
@@ -176,7 +193,7 @@ export function mergeBackupData(current,{user:incoming,explicitNotes,explicitRat
       if(a&&b&&explicitNotes.has(Number(nr))){
         note=changeTime(a)===changeTime(b)?(a.note>b.note?a.note:b.note):newer(a,b).note;
       }
-      merged.episodes[nr]={...winner,note,listenCount,heard:listenCount>0,heardAt:null};
+      merged.episodes[nr]={...a,...b,...winner,note,listenCount,heard:listenCount>0,heardAt:null};
     }
     const alternatives=new Set([...(noteConflicts[nr]||[]),...(incoming.settings.noteConflicts[nr]||[])]);
     if(alternatives.size||a&&b&&explicitNotes.has(Number(nr))&&a.note!==b.note){
@@ -185,7 +202,7 @@ export function mergeBackupData(current,{user:incoming,explicitNotes,explicitRat
       if(alternatives.size>1)noteConflicts[nr]=[...alternatives].sort();
     }
   }
-  const playlists = new Map(merged.playlists.map((item) => [item.id,item])); for (const item of incoming.playlists) { const existing = playlists.get(item.id); playlists.set(item.id,existing ? newer(existing,item) : item); } merged.playlists = [...playlists.values()];
+  const playlists = new Map(merged.playlists.map((item) => [item.id,item])); for (const item of incoming.playlists) { const existing = playlists.get(item.id); playlists.set(item.id,existing ? {...existing,...item,...newer(existing,item)} : item); } merged.playlists = [...playlists.values()];
   merged.pinned = [...new Set([...merged.pinned,...incoming.pinned])];
   const queue = [...new Set([...merged.settings.queue,...incoming.settings.queue])];
   const hiddenRecommendations = [...new Set([...merged.settings.hiddenRecommendations,...incoming.settings.hiddenRecommendations])];
@@ -199,7 +216,8 @@ export function mergeBackupData(current,{user:incoming,explicitNotes,explicitRat
 }
 export function personalDataRevision(user=appState.user){
   const {lastBackupAt,lastBackupActivityCount,backupReminderDismissedAt,...settings}=user.settings;
-  return JSON.stringify([user.episodes,user.history,user.pinned,user.playlists,settings]);
+  const {version,updatedAt,episodes,history,pinned,playlists,settings:ignored,...extensions}=user;
+  return JSON.stringify([episodes,history,pinned,playlists,settings,extensions]);
 }
 export async function applyImport(candidate,mode='merge',{expectedEpoch,expected}={}){
   if(!['merge','replace'].includes(mode))throw new Error('Unbekannter Importmodus.');
