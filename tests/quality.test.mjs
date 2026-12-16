@@ -354,3 +354,34 @@ test('legacy counter without a heard flag survives import, normalization, export
   assert.deepEqual(imported.settings.noteConflicts[244],['historisch','Alternative']);
   assert.deepEqual(parseTestBackup(imported).user,imported);
 });
+
+test('native portable fields survive replacement, merge, repeat and local edits',()=>{
+  const data=defaultUser();
+  data.extraRoot={value:'keep'};
+  data.episodes[1]={heard:true,listenCount:2,rating:'plus',heardAt:null,note:'Test',updatedAt:null,extraState:'keep'};
+  data.playlists=[{id:'p',name:'Native',description:'',episodeNrs:[3,1,2],createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z',nativeCoverV1:{kind:'design',palette:'ocean',symbol:'star'},extraList:{value:'keep'}}];
+  data.settings.nativeAvatarV1={kind:'automatic'};
+  const parse=x=>parseBackupText(JSON.stringify({app:'die-fallkartei',version:'1.8.0',data:x}));
+  for(const candidate of [normalizeUser(parse(data).user),mergeBackupData(defaultUser(),parse(data))]){
+    candidate.playlists[0].name='PWA edited';candidate.episodes[1].note='PWA edited';
+    const result=parse(normalizeUser(candidate)).user;
+    assert.deepEqual(result.extraRoot,data.extraRoot);assert.equal(result.episodes[1].extraState,'keep');
+    assert.deepEqual(result.playlists[0].extraList,data.playlists[0].extraList);
+    assert.deepEqual(result.playlists[0].nativeCoverV1,data.playlists[0].nativeCoverV1);
+    assert.deepEqual(result.settings.nativeAvatarV1,data.settings.nativeAvatarV1);
+    assert.equal(result.episodes[1].listenCount,2);assert.equal(result.history.length,0);
+    assert.deepEqual(result.playlists[0].episodeNrs,[3,1,2]);assert.equal(result.version,'1.8.0');
+    assert.equal(result.playlists[0].name,'PWA edited');assert.equal(result.episodes[1].note,'PWA edited');
+  }
+  const reset=structuredClone(data);reset.playlists[0].nativeCoverV1={kind:'automatic'};reset.playlists[0].updatedAt='2026-02-01T00:00:00Z';
+  assert.deepEqual(mergeBackupData(parse(data).user,parse(reset)).playlists[0].nativeCoverV1,{kind:'automatic'});
+  delete reset.playlists[0].nativeCoverV1;
+  assert.deepEqual(mergeBackupData(parse(data).user,parse(reset)).playlists[0].nativeCoverV1,data.playlists[0].nativeCoverV1);
+});
+test('portable extension import rejects unsafe nested keys and excessive depth',()=>{
+  assert.throws(()=>parseBackupText('{"version":"1.8.0","episodes":{},"extra":{"__proto__":{"bad":true}}}'));
+  assert.throws(()=>parseBackupText('{"version":"1.8.0","episodes":{},"extra":{"constructor":{"prototype":{"bad":true}}}}'));
+  let extra={};for(let i=0;i<60;i++)extra={child:extra};
+  assert.throws(()=>parseBackupText(JSON.stringify({version:'1.8.0',episodes:{},extra})));
+  assert.equal({}.bad,undefined);
+});
