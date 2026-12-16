@@ -102,12 +102,16 @@ function normalizeRating(value) {
   if (value === '++' || value === 2 || value === 'favorite' || value === 'favourite') return 'super';
   return null;
 }
+// Preserve portable extension data without retaining historical aliases as
+// competing canonical fields. Import validates JSON keys and bounded depth.
+const portableFields=(raw,excluded)=>Object.fromEntries(Object.entries(raw||{}).filter(([key])=>!excluded.includes(key)&&!['__proto__','constructor','prototype'].includes(key)));
 function normalizeEpisodeState(raw = {}) {
   const rating = normalizeRating(raw.rating ?? raw.bewertung ?? raw.vote);
   const heardAt = raw.heardAt || raw.lastHeardAt || raw.gehoertAm || null;
   const count = Number(raw.listenCount ?? raw.heardCount ?? raw.count ?? 0) || 0;
   const heard = Boolean(raw.heard ?? raw.gehoert ?? raw.listened ?? (rating||heardAt||count>0));
   return {
+    ...portableFields(raw,['nr','number','heard','gehoert','listened','rating','bewertung','vote','heardAt','lastHeardAt','gehoertAm','listenCount','heardCount','count','note','notes','notiz','updatedAt']),
     heard, rating: heard ? rating : null, heardAt: heard ? heardAt : null,
     listenCount: Math.max(heard ? 1 : 0,count),
     note: String(raw.note ?? raw.notes ?? raw.notiz ?? ''), updatedAt: raw.updatedAt || heardAt || null,
@@ -117,6 +121,7 @@ function normalizePlaylist(raw = {}, index = 0) {
   const episodeNrs = asArray(raw.episodeNrs ?? raw.numbers ?? raw.episodes ?? raw.items)
     .map((item) => Number(typeof item === 'object' ? item.nr ?? item.number : item)).filter(Number.isFinite);
   return {
+    ...portableFields(raw,['id','name','title','description','beschreibung','episodeNrs','numbers','episodes','items','createdAt','updatedAt','generated']),
     id: String(raw.id || uid(`playlist-${index}`)), name: String(raw.name || raw.title || `Playlist ${index + 1}`).trim().slice(0,60),
     description: String(raw.description || raw.beschreibung || '').trim().slice(0,240), episodeNrs: [...new Set(episodeNrs)],
     createdAt: raw.createdAt || nowIso(), updatedAt: raw.updatedAt || raw.createdAt || nowIso(), generated: Boolean(raw.generated),
@@ -129,7 +134,7 @@ function normalizeHistory(rawHistory = [], episodes = {}) {
     const sourceAt = typeof item === 'object' ? item.at || item.heardAt || item.date || item.timestamp : episodes[nr]?.heardAt;
     if (!sourceAt || Number.isNaN(new Date(sourceAt).getTime())) continue;
     const at = new Date(sourceAt).toISOString();
-    const id = typeof item === 'object' && item.id ? String(item.id) : `legacy-${nr}-${at}`; if(seen.has(id))continue;seen.add(id);result.push({id,nr,at});
+    const id = typeof item === 'object' && item.id ? String(item.id) : `legacy-${nr}-${at}`; if(seen.has(id))continue;seen.add(id);result.push({...portableFields(typeof item==='object'?item:{},['id','nr','number','episodeNr','at','heardAt','date','timestamp']),id,nr,at});
   }
   return result.sort((a,b) => new Date(b.at) - new Date(a.at));
 }
@@ -194,6 +199,7 @@ export function normalizeUser(raw = {}) {
   const playlists=asArray(source.playlists).map(normalizePlaylist),playlistIds=new Set();
   for(const p of playlists){const original=p.id;let suffix=1;while(playlistIds.has(p.id))p.id=original+'-recovered-'+suffix++;playlistIds.add(p.id);}
   const user = {
+    ...portableFields(source,['app','data','recovery','exportedAt','createdAt','version','episodes','episodeStates','ratings','playlists','pinned','favorites','history','listenHistory','settings','updatedAt']),
     version: APP_VERSION, episodes,
     playlists,
     pinned: [...new Set(asArray(source.pinned || source.favorites).map(Number).filter(Number.isFinite))],
