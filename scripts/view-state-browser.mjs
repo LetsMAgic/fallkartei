@@ -16,7 +16,7 @@ export async function testViewedActions({browser,url,corePath,loaded,detail,stat
       const c=await import(path),u=c.defaultUser(),at='2026-10-12T10:00:00.000Z';
       u.settings.profileSetupSeen=true;
       u.settings.tutorialCompleted=true;
-      u.settings.lastVersionSeen='1.8.0';
+      u.settings.lastVersionSeen='1.8.1';
       u.episodes[1]={heard:true,listenCount:10,rating,heardAt:at,note:'Ursprüngliche Notiz',updatedAt:at};
       u.history=[{id:'old',at,nr:1}];
       u.settings.queue=[2,3];
