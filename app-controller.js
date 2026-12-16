@@ -1,5 +1,5 @@
 import {
-  APP_VERSION, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, AVAILABILITY_LABELS, episodeCategory, episodeCategoryLabel, episodeGroup, episodeAvailability, storyKey, knownStoryKeys, matchesDiscovery, matchesArchiveGroup, matchesEpisodeCollection, matchesEpisodeTags, normalizeTagFilter, recommendableEpisode, STREAMING_SERVICES, appState, RATING_LABELS, RATING_ORDER, activityCount, addListen, availableEpisode, beginArchiveDebugSession, completionEligibleEpisode,
+  APP_VERSION, BACKUP_VERSION, ARCHIVE_CATEGORIES, ARCHIVE_GROUPS, AVAILABILITY_LABELS, episodeCategory, episodeCategoryLabel, episodeGroup, episodeAvailability, storyKey, knownStoryKeys, matchesDiscovery, matchesArchiveGroup, matchesEpisodeCollection, matchesEpisodeTags, normalizeTagFilter, recommendableEpisode, STREAMING_SERVICES, appState, RATING_LABELS, RATING_ORDER, activityCount, addListen, availableEpisode, beginArchiveDebugSession, completionEligibleEpisode,
   annualListeningStats, authorNames, matchesAuthor, displayEpisodeDescription, releaseHighlights, cleanProfileName, completionPercent, mergeFavoriteSlots, syncUser, flushUser, commitUserChange, commitPersonalAction, userWriteEpoch, conflictError, setListMembership, moveListMember, noteConflictRevision, hasVolatileRecovery, recoverPersonalData, clearRecoveryData, recoverLegacyData, pendingRecovery, emergencyExportSnapshots, retryPendingRecovery, discardRecoveryDraft, resolveNoteConflict, downloadBlob, esc, formatDate, formatDuration, formatRelativeDate, getArchiveCode, getEpisode, loadUser, nowIso, persistFilters,
   endArchiveDebugSession, normalizeText, profileInitials, profileRatingCount, removeListen, restoreRemovedListen, undoUserChange, listenTotals, hearingRevision, resetRuntimeState, saveUser, setArchiveShareStyle, setHeard, setNote, setRating, setStoredFilters,
   unlockArchiveDossier, unlockFourthQuestionMark,
@@ -34,6 +34,7 @@ let achievementChecksEnabled=false,archiveCheckQueued=false,archiveBadgeTapCount
 const dialogStack=[];
 const ARCHIVE_DEBUG_PASSWORD='AKTE100';
 const RELEASE_NOTES={
+  '1.8.1':{title:'Backup-Kompatibilität',intro:'Persönliche Daten bleiben beim Wechsel zur nativen App erhalten.',items:[['Datensicherheit','Zusätzliche kompatible Datenfelder bleiben beim Import und Export erhalten.']]},
   '1.8.0':{title:'Design & Experience',intro:'Ruhigere Ansichten und einheitlichere Bedienung.',items:[['Oberfläche','Einheitliche Navigation, feinere Übergänge und kompakte Schnellfilter.'],['Entdecken','Cover-Vorschauen für Empfehlungen und Sammlungen.'],['Streaming','Auf Wunsch nur den bevorzugten Dienst anzeigen.'],['Wiederentdecken','Persönliche Sammlungen nach Hörverlauf und Bewertungen; weitere Themenlisten aus den Tags.'],['Bedienung','Neuerscheinungen auf der Startseite, Hell-, Dunkel- und Systemmodus sowie optional reduzierte Animationen.'],['Hörprofil','Jahresrückblick mit Monatsübersicht und eigenem Bildexport.'],['Fallakten','Individuelle Cover-Atmosphäre, animierte Zufallsakte und aufgeräumte Ankündigungen.']]},
   '1.7.5':{title:'Kompaktere Rankings',intro:'Deine persönlichen Empfehlungen stehen noch direkter im Mittelpunkt.',items:[['Ranking','Weniger Erklärungstext, mehr Platz für Folgen.']]},
   '1.7.4':{title:'Wiederherstellung im Detail',intro:'Konfliktfreie Änderungen können separat gesichert werden.',items:[['Wiederherstellung','Nur ungelöste Änderungsfelder bleiben im Restentwurf.'],['Übersicht','Vollständige Konfliktdetails und verständlichere Hinweise zu alten Sicherungen.']]},
@@ -2838,7 +2839,7 @@ export async function startApp() {
               toast('Die verfügbaren Sicherungen haben sich geändert. Bitte wähle erneut.','warning');
               return;
             }
-            downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt:nowIso(),recovery:{kind,notice:notices[kind],fields:selected.fields||[]},data:selected.data},null,2)],{type:'application/json'}),'fallkartei-notfall-'+names[kind]+'-'+(index+1)+'.json');
+            downloadBlob(new Blob([JSON.stringify({app:'die-fallkartei',version:selected.data?.version||BACKUP_VERSION,exportedAt:nowIso(),recovery:{kind,notice:notices[kind],fields:selected.fields||[]},data:selected.data},null,2)],{type:'application/json'}),'fallkartei-notfall-'+names[kind]+'-'+(index+1)+'.json');
           }catch(error){toast('Notfall-Export fehlgeschlagen: '+(error.message||'Unbekannter Fehler'),'error');}
           finally{emergencyExportBusy=false;button.disabled=false;if(refresh&&$('emergencyExportDialog').open)await emergencyBackup();}
         });
