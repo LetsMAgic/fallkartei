@@ -1,4 +1,6 @@
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.8.1';
+// App release and portable profile schema evolve independently.
+export const BACKUP_VERSION = '1.8.0';
 // Der bisherige Datenbankname bleibt absichtlich erhalten, damit vorhandene lokale Daten übernommen werden.
 export const DB_NAME = 'ddf-tracker';
 export const DB_VERSION = 1;
@@ -140,7 +142,7 @@ function normalizeHistory(rawHistory = [], episodes = {}) {
 }
 export function defaultUser() {
   return {
-    version: APP_VERSION, episodes: {}, playlists: [], pinned: [], history: [],
+    version: BACKUP_VERSION, episodes: {}, playlists: [], pinned: [], history: [],
     settings: {
       preferredService: DEFAULT_STREAMING_SERVICE, preferredServiceOnly: false, reducedMotion: false, appearance: 'dark', tutorialCompleted: false, episodeView: 'compact', playlistTab: 'essentials',
       recommendationHistory: [], snoozedRecommendations: {}, hiddenRecommendations: [], featureFeedback: {}, queue: [],
@@ -200,7 +202,7 @@ export function normalizeUser(raw = {}) {
   for(const p of playlists){const original=p.id;let suffix=1;while(playlistIds.has(p.id))p.id=original+'-recovered-'+suffix++;playlistIds.add(p.id);}
   const user = {
     ...portableFields(source,['app','data','recovery','exportedAt','createdAt','version','episodes','episodeStates','ratings','playlists','pinned','favorites','history','listenHistory','settings','updatedAt']),
-    version: APP_VERSION, episodes,
+    version: BACKUP_VERSION, episodes,
     playlists,
     pinned: [...new Set(asArray(source.pinned || source.favorites).map(Number).filter(Number.isFinite))],
     history: normalizeHistory(source.history || source.listenHistory, episodes),
@@ -521,7 +523,7 @@ async function synchronizeUser(){
 export async function loadUser() {
   let legacy=null;
   if(!await dbGet(USER_KEY)){for(const key of LEGACY_USER_KEYS){legacy=await dbGet(key);if(legacy)break;}}
-  const result=await userTransaction((raw,epoch,store,legacyState)=>{localEpoch=epoch;const source=raw||legacyState||legacy;if(source&&source.version!==APP_VERSION)store.put({at:nowIso(),data:source},'userRecoveryBeforeMigration');return {user:reconcileHistory(noteDrafts(normalizeUser(source||{}))),epoch,write:true};});
+  const result=await userTransaction((raw,epoch,store,legacyState)=>{localEpoch=epoch;const source=raw||legacyState||legacy;if(source&&source.version!==BACKUP_VERSION)store.put({at:nowIso(),data:source},'userRecoveryBeforeMigration');return {user:reconcileHistory(noteDrafts(normalizeUser(source||{}))),epoch,write:true};});
   appState.user=result.user;localBaseline=cloneUserData(result.user);localEpoch=result.epoch;
   try{for(const [key,value] of recoveredDrafts){if(localStorage.getItem(key)===value)localStorage.removeItem(key);}}catch(error){storageFailure(error);}recoveredDrafts.clear();
   if(typeof window!=='undefined'&&!writeChannel){if(typeof BroadcastChannel==='function'){writeChannel=new BroadcastChannel('fallkartei-user-v2');writeChannel.onmessage=()=>synchronizeUser().catch(storageFailure);}window.addEventListener('focus',()=>synchronizeUser().catch(storageFailure));}
@@ -564,7 +566,7 @@ export async function commitUserChange(transform,{replace=false,allowFailedWrite
         if(expectedEpoch!==undefined&&epoch!==expectedEpoch)throw conflictError('Die Aktion gehört zu einem älteren Profil. Bitte prüfe den aktuellen Stand.');
         const current=reconcileHistory(normalizeUser(raw||{}));
         const user=reconcileHistory(normalizeUser(transform(cloneUserData(current),{store,receipt,epoch})));
-        user.version=APP_VERSION;user.updatedAt=nowIso();
+        user.version=BACKUP_VERSION;user.updatedAt=nowIso();
         if(recoverFailed)failedDraft={base:current,local:user};
         if(replace){store.put({at:nowIso(),data:raw||defaultUser()},RECOVERY_KEY);store.put(epoch+1,EPOCH_KEY);}
         return {user,epoch:replace?epoch+1:epoch,write:true};
@@ -592,7 +594,7 @@ export function saveUser(immediate=false,{replace=false}={}) {
   if(!appState.user||appState.debugArchivePreview)return Promise.resolve();
   if(replace){const candidate=cloneUserData(appState.user);appState.user=cloneUserData(localBaseline||defaultUser());return commitUserChange(()=>candidate,{replace:true});}
   if(atomicPending){const rejected=Promise.reject(conflictError('Ein Speichervorgang läuft bereits. Bitte versuche es erneut.'));rejected.catch(()=>{});return rejected;}
-  appState.user.version=APP_VERSION;appState.user.updatedAt=nowIso();
+  appState.user.version=BACKUP_VERSION;appState.user.updatedAt=nowIso();
   const snapshot=cloneUserData(appState.user);pendingWrites++;
   const job=writeQueue.then(async()=>{
     const result=await userTransaction((raw,epoch,store)=>{
@@ -600,7 +602,7 @@ export function saveUser(immediate=false,{replace=false}={}) {
       let user;
       if(replace){store.put({at:nowIso(),data:raw||defaultUser()},RECOVERY_KEY);store.put(epoch+1,EPOCH_KEY);user=snapshot;}
       else user=mergeLocalChanges(localBaseline||defaultUser(),snapshot,raw?normalizeUser(raw):defaultUser());
-      user=reconcileHistory(user);user.version=APP_VERSION;
+      user=reconcileHistory(user);user.version=BACKUP_VERSION;
       return {user,epoch:replace?epoch+1:epoch,write:true};
     });
     localEpoch=result.epoch;lastWriteError=null;
