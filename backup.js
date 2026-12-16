@@ -1,4 +1,4 @@
-import { APP_VERSION, activityCount, appState, defaultUser, downloadBlob, normalizeUser, nowIso, readBackupSnapshot, recordBackupExport, userWriteEpoch, reconcileHistory, commitUserChange, conflictError } from './core.js';
+import { BACKUP_VERSION, activityCount, appState, defaultUser, downloadBlob, normalizeUser, nowIso, readBackupSnapshot, recordBackupExport, userWriteEpoch, reconcileHistory, commitUserChange, conflictError } from './core.js';
 
 function validBackupDate(value){
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value)||!Number.isFinite(Date.parse(value)))return false;
@@ -10,7 +10,7 @@ export async function exportBackup({forceDownload=false} = {}) {
   const epoch=userWriteEpoch();
   let snapshot=await readBackupSnapshot(epoch);
   const filename=`fallkartei-backup-${snapshot.exportedAt.slice(0,10)}.json`;
-  const backupBlob=({exportedAt,data})=>new Blob([JSON.stringify({app:'die-fallkartei',version:APP_VERSION,exportedAt,data},null,2)],{type:'application/json'});
+  const backupBlob=({exportedAt,data})=>new Blob([JSON.stringify({app:'die-fallkartei',version:BACKUP_VERSION,exportedAt,data},null,2)],{type:'application/json'});
   const blob=backupBlob(snapshot);
   const file=typeof File==='function'?new File([blob],filename,{type:'application/json'}):blob;
   let shared=false;
@@ -49,7 +49,7 @@ export function parseBackupText(text) {
   if(raw.app&&!['die-fallkartei','ddf-tracker','spurzeichen'].includes(raw.app))fail();
   if(Object.hasOwn(raw,'data')&&!object(raw.data))fail();
   const candidate=raw.data||raw;
-  const newerVersion=v=>{const a=String(v).split('.').map(Number),z=APP_VERSION.split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)!==z[i])return (a[i]||0)>z[i];}return false;};
+  const newerVersion=v=>{const a=String(v).split('.').map(Number),z=BACKUP_VERSION.split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)!==z[i])return (a[i]||0)>z[i];}return false;};
   for(const v of [raw.version,candidate.version])if(v!=null&&(!/^\d+\.\d+(?:\.\d+)?$/.test(String(v))||newerVersion(v)))fail();
   const episodeKey=['episodes','episodeStates','ratings'].find(k=>Object.hasOwn(candidate,k));
   if(!episodeKey)fail();
