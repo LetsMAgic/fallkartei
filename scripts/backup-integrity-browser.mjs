@@ -3,7 +3,7 @@ import {mkdir,readFile} from 'node:fs/promises';
 
 const contract=JSON.parse(await readFile(new URL('../tests/reference-contract-v1.json',import.meta.url)));
 const scenario=id=>contract.cases.find(item=>item.id===id);
-const backupPath='/build/1.8.0/backup.js';
+const backupPath='/build/1.8.1/backup.js';
 const at='2026-10-12T10:00:00.000Z';
 const asBackup=data=>({app:'die-fallkartei',version:data.version||'1.8.0',data});
 const hearing=user=>[user.episodes[1].listenCount,user.history.filter(e=>e.nr===1).length,user.episodes[1].rating];
@@ -81,7 +81,7 @@ export async function testBackupIntegrity({browser,url,corePath,loaded,detail,st
     await a.evaluate(async({corePath,backupPath,data})=>{
       const c=await import(corePath),backup=await import(backupPath);
       const candidate=backup.parseBackupText(JSON.stringify({app:'die-fallkartei',data}));
-      Object.assign(candidate.user.settings,{profileSetupSeen:true,tutorialCompleted:true,lastVersionSeen:'1.8.0'});
+      Object.assign(candidate.user.settings,{profileSetupSeen:true,tutorialCompleted:true,lastVersionSeen:'1.8.1'});
       await backup.applyImport(candidate,'replace');
     },{corePath,backupPath,data});
     await open(a);
