@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-15T16:18:06.805Z",
-  "checkedAt": "2026-12-16T09:59:42.701Z",
+  "updatedAt": "2026-12-17T02:55:01.804Z",
+  "checkedAt": "2026-12-17T02:55:01.804Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -164,7 +164,7 @@
     "27": {
       "title": "Der magische Kreis",
       "rating": 2.1771,
-      "rank": 45,
+      "rank": 46,
       "votes": 1146
     },
     "28": {
@@ -709,7 +709,7 @@
     },
     "118": {
       "title": "Das düstere Vermächtnis",
-      "rating": 2.8587,
+      "rating": 2.8575,
       "rank": 155,
       "votes": 842
     },
@@ -1177,8 +1177,8 @@
     },
     "196": {
       "title": "Geheimnis des Bauchredners",
-      "rating": 2.1773,
-      "rank": 46,
+      "rating": 2.1727,
+      "rank": 45,
       "votes": 220
     },
     "197": {
