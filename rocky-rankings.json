@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-17T02:55:01.804Z",
-  "checkedAt": "2026-12-17T02:55:01.804Z",
+  "updatedAt": "2026-12-18T01:50:27.707Z",
+  "checkedAt": "2026-12-18T01:50:27.707Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -229,9 +229,9 @@
     },
     "38": {
       "title": "Der unsichtbare Gegner",
-      "rating": 2.2734,
+      "rating": 2.2731,
       "rank": 61,
-      "votes": 984
+      "votes": 985
     },
     "39": {
       "title": "Die Perlenvögel",
@@ -254,7 +254,7 @@
     "42": {
       "title": "Der weinende Sarg",
       "rating": 2.7147,
-      "rank": 130,
+      "rank": 131,
       "votes": 943
     },
     "43": {
@@ -272,7 +272,7 @@
     "45": {
       "title": "Das Gold der Wikinger",
       "rating": 2.6949,
-      "rank": 126,
+      "rank": 127,
       "votes": 921
     },
     "46": {
@@ -386,7 +386,7 @@
     "64": {
       "title": "Geisterstadt",
       "rating": 2.7188,
-      "rank": 131,
+      "rank": 132,
       "votes": 882
     },
     "65": {
@@ -572,7 +572,7 @@
     "95": {
       "title": "Botschaft von Geisterhand",
       "rating": 2.691,
-      "rank": 125,
+      "rank": 126,
       "votes": 903
     },
     "96": {
@@ -692,7 +692,7 @@
     "115": {
       "title": "Auf tödlichem Kurs",
       "rating": 2.6962,
-      "rank": 127,
+      "rank": 128,
       "votes": 879
     },
     "116": {
@@ -734,7 +734,7 @@
     "122": {
       "title": "Der Geisterzug",
       "rating": 2.7136,
-      "rank": 129,
+      "rank": 130,
       "votes": 674
     },
     "123": {
@@ -908,7 +908,7 @@
     "151": {
       "title": "Schwarze Sonne",
       "rating": 2.726,
-      "rank": 133,
+      "rank": 134,
       "votes": 365
     },
     "152": {
@@ -1088,7 +1088,7 @@
     "181": {
       "title": "Das Kabinett des Zauberers",
       "rating": 2.7214,
-      "rank": 132,
+      "rank": 133,
       "votes": 262
     },
     "182": {
@@ -1184,7 +1184,7 @@
     "197": {
       "title": "Im Auge des Sturms",
       "rating": 2.6814,
-      "rank": 124,
+      "rank": 125,
       "votes": 204
     },
     "198": {
@@ -1220,7 +1220,7 @@
     "203": {
       "title": "Tauchgang ins Ungewisse",
       "rating": 2.7014,
-      "rank": 128,
+      "rank": 129,
       "votes": 211
     },
     "204": {
