@@ -8,29 +8,116 @@
       "archiveGroup": "main",
       "metadataId": 433,
       "metadataSource": "https://dreimetadaten.de/data/Serie/242/metadata.json",
-      "sourceRevision": "2026-12-10T23:06:09.000Z",
+      "sourceRevision": "2026-12-19T15:06:24.000Z",
       "releaseDate": "2026-12-18",
       "availability": "streaming",
       "author": "Marco Sonnleitner",
-      "coverUrl": "https://cdn.prod.website-files.com/67a0fbbab6c2dd9f092cc10c/69cd2fd03584e296ee4d348d_DDF_CD_242.jpg",
+      "scriptAuthor": "André Minninger",
+      "durationMin": 77,
+      "coverUrl": "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/01_ab_213/ddf-242.jpg",
       "coverAlternates": [
+        "https://cdn-p.smehost.net/sites/374be6422f2b494ab9128079a4bd7dfd/produkte/hoerspiele/01_ab_213/ddf-242.jpg",
+        "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/12/02/87/1202870c-2ce3-78a1-44d4-a82e78856419/196873623511.jpg/3000x0w.jpg",
         "https://cdn.prod.website-files.com/67a0fbbab6c2dd9f092cc10c/69cd2fd03584e296ee4d348d_DDF_CD_242.jpg"
       ],
       "coverSource": "EUROPA",
-      "coverSourceUrl": "https://music.apple.com/de/album/6823539999",
+      "coverSourceUrl": "https://www.dreifragezeichen.de/produktwelt/details/das-weisse-auge",
+      "spotifyUrl": "https://open.spotify.com/intl-de/album/7u4lpU0sH9vcpd9c3OAk2R",
       "appleMusicUrl": "https://music.apple.com/de/album/6823539999",
       "bookbeatUrl": "https://www.bookbeat.com/de/book/2130482",
       "amazonMusicUrl": "https://music.amazon.de/albums/B0HN7MY735",
+      "youtubeMusicUrl": "https://music.youtube.com/browse/MPREb_WUktXhTz2z3",
+      "deezerUrl": "https://www.deezer.com/de/album/1123100022",
       "amazonUrl": "https://www.amazon.de/gp/product/B0HJ6PNX3D",
       "themeTags": [
-        "Mystery"
+        "Mystery",
+        "Grusel"
       ],
       "secondaryTags": [
         "Verschwinden"
       ],
-      "characters": [],
-      "chapters": [],
-      "speakers": [],
+      "characters": [
+        "Erzähler",
+        "Justus Jonas, Erster Detektiv",
+        "Peter Shaw, Zweiter Detektiv",
+        "Bob Andrews, Recherchen und Archiv",
+        "Rosalind Harker",
+        "Olivia",
+        "Elvira",
+        "Hermine",
+        "Alina Darinikov",
+        "Flora Easydove",
+        "Fedor",
+        "Mida",
+        "Carter Silverstein",
+        "Inspektor Baker"
+      ],
+      "chapters": [
+        "Flaky",
+        "Die düstere Villa",
+        "Das Herz der Nacht",
+        "Flora Easydove",
+        "Blauer Staub",
+        "Eingeschworenes Trio"
+      ],
+      "speakers": [
+        {
+          "role": "Erzähler",
+          "name": "Axel Milberg"
+        },
+        {
+          "role": "Justus Jonas, Erster Detektiv",
+          "name": "Oliver Rohrbeck"
+        },
+        {
+          "role": "Peter Shaw, Zweiter Detektiv",
+          "name": "Jens Wawrczeck"
+        },
+        {
+          "role": "Bob Andrews, Recherchen und Archiv",
+          "name": "Andreas Fröhlich"
+        },
+        {
+          "role": "Rosalind Harker",
+          "name": "Angela Stresemann"
+        },
+        {
+          "role": "Olivia",
+          "name": "Christiane Leuchtmann"
+        },
+        {
+          "role": "Elvira",
+          "name": "Monika Werner"
+        },
+        {
+          "role": "Hermine",
+          "name": "Philine Peters-Arnolds"
+        },
+        {
+          "role": "Alina Darinikov",
+          "name": "Rita Ringheanu"
+        },
+        {
+          "role": "Flora Easydove",
+          "name": "Pat Murphy"
+        },
+        {
+          "role": "Fedor",
+          "name": "Igor Hochlowkin"
+        },
+        {
+          "role": "Mida",
+          "name": "Grigory Kofman"
+        },
+        {
+          "role": "Carter Silverstein",
+          "name": "Marcel Saibert"
+        },
+        {
+          "role": "Inspektor Baker",
+          "name": "Jonathan Elias Weiske"
+        }
+      ],
       "onlineManaged": true
     },
     {
@@ -40,7 +127,7 @@
       "archiveGroup": "main",
       "metadataId": 439,
       "metadataSource": "https://dreimetadaten.de/data/Serie/243/metadata.json",
-      "sourceRevision": "2026-12-10T23:06:09.000Z",
+      "sourceRevision": "2026-12-19T15:06:24.000Z",
       "releaseDate": "2027-02-19",
       "availability": "announced",
       "author": "Christoph Dittert",
@@ -62,7 +149,7 @@
       "archiveGroup": "main",
       "metadataId": 440,
       "metadataSource": "https://dreimetadaten.de/data/Serie/244/metadata.json",
-      "sourceRevision": "2026-12-10T23:06:09.000Z",
+      "sourceRevision": "2026-12-19T15:06:24.000Z",
       "releaseDate": "2027-03-19",
       "availability": "announced",
       "author": "Kari Erlhoff",
@@ -84,7 +171,7 @@
       "archiveGroup": "main",
       "metadataId": 441,
       "metadataSource": "https://dreimetadaten.de/data/Serie/245/metadata.json",
-      "sourceRevision": "2026-12-10T23:06:09.000Z",
+      "sourceRevision": "2026-12-19T15:06:24.000Z",
       "releaseDate": "2027-05-14",
       "availability": "announced",
       "author": "Hendrik Buchna",
@@ -106,7 +193,7 @@
       "archiveGroup": "main",
       "metadataId": 442,
       "metadataSource": "https://dreimetadaten.de/data/Serie/246/metadata.json",
-      "sourceRevision": "2026-12-10T23:06:09.000Z",
+      "sourceRevision": "2026-12-19T15:06:24.000Z",
       "releaseDate": "2027-07-09",
       "availability": "announced",
       "author": "Fritz Schaefer",
