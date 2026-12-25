@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-24T02:57:42.152Z",
-  "checkedAt": "2026-12-24T02:57:42.152Z",
+  "updatedAt": "2026-12-25T02:49:35.317Z",
+  "checkedAt": "2026-12-25T02:49:35.317Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -80,7 +80,7 @@
     "13": {
       "title": "Der lachende Schatten",
       "rating": 2.4002,
-      "rank": 84,
+      "rank": 85,
       "votes": 1167
     },
     "14": {
@@ -134,7 +134,7 @@
     "22": {
       "title": "Der verschwundene Schatz",
       "rating": 2.3983,
-      "rank": 83,
+      "rank": 84,
       "votes": 1082
     },
     "23": {
@@ -224,7 +224,7 @@
     "37": {
       "title": "Der heimliche Hehler",
       "rating": 2.4231,
-      "rank": 90,
+      "rank": 91,
       "votes": 969
     },
     "38": {
@@ -236,13 +236,13 @@
     "39": {
       "title": "Die Perlenvögel",
       "rating": 2.4014,
-      "rank": 85,
+      "rank": 86,
       "votes": 1009
     },
     "40": {
       "title": "Der Automarder",
       "rating": 2.8859,
-      "rank": 158,
+      "rank": 157,
       "votes": 964
     },
     "41": {
@@ -314,12 +314,12 @@
     "52": {
       "title": "Die Musikpiraten",
       "rating": 2.896,
-      "rank": 161,
+      "rank": 160,
       "votes": 933
     },
     "53": {
       "title": "Die Automafia",
-      "rating": 3.0088,
+      "rating": 3.01,
       "rank": 177,
       "votes": 904
     },
@@ -368,7 +368,7 @@
     "61": {
       "title": "Die Rache des Tigers",
       "rating": 2.9953,
-      "rank": 173,
+      "rank": 172,
       "votes": 843
     },
     "62": {
@@ -392,7 +392,7 @@
     "65": {
       "title": "Diamantenschmuggel",
       "rating": 2.9336,
-      "rank": 163,
+      "rank": 162,
       "votes": 859
     },
     "66": {
@@ -416,7 +416,7 @@
     "69": {
       "title": "Späte Rache",
       "rating": 2.9912,
-      "rank": 172,
+      "rank": 171,
       "votes": 914
     },
     "70": {
@@ -464,7 +464,7 @@
     "77": {
       "title": "Pistenteufel",
       "rating": 2.9571,
-      "rank": 165,
+      "rank": 164,
       "votes": 909
     },
     "78": {
@@ -482,13 +482,13 @@
     "80": {
       "title": "Geheimakte UFO",
       "rating": 2.9616,
-      "rank": 168,
+      "rank": 167,
       "votes": 938
     },
     "81": {
       "title": "Verdeckte Fouls",
       "rating": 3.8601,
-      "rank": 250,
+      "rank": 251,
       "votes": 822
     },
     "82": {
@@ -512,7 +512,7 @@
     "85": {
       "title": "Feuerturm",
       "rating": 2.409,
-      "rank": 88,
+      "rank": 89,
       "votes": 934
     },
     "86": {
@@ -578,7 +578,7 @@
     "96": {
       "title": "Der rote Rächer",
       "rating": 2.4086,
-      "rank": 87,
+      "rank": 88,
       "votes": 925
     },
     "97": {
@@ -590,7 +590,7 @@
     "98": {
       "title": "Tal des Schreckens",
       "rating": 2.4002,
-      "rank": 84,
+      "rank": 85,
       "votes": 962
     },
     "99": {
@@ -680,7 +680,7 @@
     "113": {
       "title": "Das Auge des Drachen",
       "rating": 2.4177,
-      "rank": 89,
+      "rank": 90,
       "votes": 972
     },
     "114": {
@@ -697,9 +697,9 @@
     },
     "116": {
       "title": "Codename: Cobra",
-      "rating": 3.0854,
+      "rating": 3.0853,
       "rank": 189,
-      "votes": 890
+      "votes": 891
     },
     "117": {
       "title": "Der finstere Rivale",
@@ -842,13 +842,13 @@
     "140": {
       "title": "Stadt der Vampire",
       "rating": 2.4063,
-      "rank": 86,
+      "rank": 87,
       "votes": 443
     },
     "141": {
       "title": "Die Fußball-Falle",
       "rating": 3.8217,
-      "rank": 249,
+      "rank": 250,
       "votes": 359
     },
     "142": {
@@ -890,13 +890,13 @@
     "148": {
       "title": "Die feurige Flut",
       "rating": 2.9626,
-      "rank": 169,
+      "rank": 168,
       "votes": 374
     },
     "149": {
       "title": "Der namenlose Gegner",
       "rating": 2.452,
-      "rank": 92,
+      "rank": 93,
       "votes": 396
     },
     "150": {
@@ -944,7 +944,7 @@
     "157": {
       "title": "Im Zeichen der Schlangen",
       "rating": 2.3891,
-      "rank": 82,
+      "rank": 83,
       "votes": 311
     },
     "158": {
@@ -956,7 +956,7 @@
     "159": {
       "title": "Nacht der Tiger",
       "rating": 2.3853,
-      "rank": 81,
+      "rank": 82,
       "votes": 327
     },
     "160": {
@@ -1004,7 +1004,7 @@
     "167": {
       "title": "Das blaue Biest",
       "rating": 2.9336,
-      "rank": 163,
+      "rank": 162,
       "votes": 301
     },
     "168": {
@@ -1040,7 +1040,7 @@
     "173": {
       "title": "Dämon der Rache",
       "rating": 2.8988,
-      "rank": 162,
+      "rank": 161,
       "votes": 257
     },
     "174": {
@@ -1064,7 +1064,7 @@
     "177": {
       "title": "Der Geist des Goldgräbers",
       "rating": 2.4425,
-      "rank": 91,
+      "rank": 92,
       "votes": 287
     },
     "178": {
@@ -1112,7 +1112,7 @@
     "185": {
       "title": "Der Mann ohne Augen",
       "rating": 2.8945,
-      "rank": 160,
+      "rank": 159,
       "votes": 237
     },
     "186": {
@@ -1238,7 +1238,7 @@
     "206": {
       "title": "Der Mottenmann",
       "rating": 2.9534,
-      "rank": 164,
+      "rank": 163,
       "votes": 193
     },
     "207": {
@@ -1334,7 +1334,7 @@
     "222": {
       "title": "Die Gesetzlosen",
       "rating": 2.9669,
-      "rank": 170,
+      "rank": 169,
       "votes": 151
     },
     "223": {
@@ -1382,7 +1382,7 @@
     "230": {
       "title": "Der Tag der Toten",
       "rating": 2.8939,
-      "rank": 159,
+      "rank": 158,
       "votes": 132
     },
     "231": {
@@ -1430,7 +1430,7 @@
     "238": {
       "title": "Falsche Schuld",
       "rating": 2.96,
-      "rank": 167,
+      "rank": 166,
       "votes": 75
     },
     "239": {
@@ -1442,20 +1442,20 @@
     "240": {
       "title": "Die schwarze Rose",
       "rating": 2.9808,
-      "rank": 171,
+      "rank": 170,
       "votes": 52
     },
     "241": {
       "title": "Meister des Lichts",
-      "rating": 3.8605,
-      "rank": 251,
-      "votes": 43
+      "rating": 3.8182,
+      "rank": 249,
+      "votes": 44
     },
     "242": {
       "title": "Das weiße Auge",
-      "rating": 2.4545,
-      "rank": 93,
-      "votes": 11
+      "rating": 2.3846,
+      "rank": 81,
+      "votes": 13
     }
   }
 }
