@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-25T02:49:35.317Z",
-  "checkedAt": "2026-12-25T02:49:35.317Z",
+  "updatedAt": "2026-12-26T02:41:24.480Z",
+  "checkedAt": "2026-12-26T02:41:24.480Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -127,7 +127,7 @@
     },
     "21": {
       "title": "Der tanzende Teufel",
-      "rating": 2.2945,
+      "rating": 2.2928,
       "rank": 67,
       "votes": 1134
     },
@@ -139,9 +139,9 @@
     },
     "23": {
       "title": "Das Aztekenschwert",
-      "rating": 2.1042,
+      "rating": 2.1033,
       "rank": 36,
-      "votes": 1132
+      "votes": 1133
     },
     "24": {
       "title": "Die silberne Spinne",
@@ -584,7 +584,7 @@
     "97": {
       "title": "Insektenstachel",
       "rating": 2.646,
-      "rank": 119,
+      "rank": 120,
       "votes": 983
     },
     "98": {
@@ -668,7 +668,7 @@
     "111": {
       "title": "Die Höhle des Grauens",
       "rating": 2.6429,
-      "rank": 118,
+      "rank": 119,
       "votes": 924
     },
     "112": {
