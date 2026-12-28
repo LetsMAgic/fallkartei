@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-27T02:03:20.936Z",
-  "checkedAt": "2026-12-27T02:03:20.936Z",
+  "updatedAt": "2026-12-28T02:28:52.961Z",
+  "checkedAt": "2026-12-28T02:28:52.961Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -145,39 +145,39 @@
     },
     "24": {
       "title": "Die silberne Spinne",
-      "rating": 2.213,
+      "rating": 2.2129,
       "rank": 53,
-      "votes": 1197
+      "votes": 1198
     },
     "25": {
       "title": "Die singende Schlange",
-      "rating": 2.1206,
+      "rating": 2.1196,
       "rank": 39,
-      "votes": 1136
+      "votes": 1137
     },
     "26": {
       "title": "Die Silbermine",
-      "rating": 2.1139,
+      "rating": 2.1138,
       "rank": 38,
-      "votes": 1133
+      "votes": 1134
     },
     "27": {
       "title": "Der magische Kreis",
-      "rating": 2.1771,
+      "rating": 2.177,
       "rank": 46,
-      "votes": 1146
+      "votes": 1147
     },
     "28": {
       "title": "Der Doppelgänger",
-      "rating": 2.3348,
-      "rank": 74,
-      "votes": 1162
+      "rating": 2.3336,
+      "rank": 73,
+      "votes": 1163
     },
     "29": {
       "title": "Die Originalmusik",
-      "rating": 3.3591,
+      "rating": 3.3565,
       "rank": 221,
-      "votes": 933
+      "votes": 934
     },
     "30": {
       "title": "Das Riff der Haie",
@@ -200,7 +200,7 @@
     "33": {
       "title": "Die bedrohte Ranch",
       "rating": 2.1651,
-      "rank": 43,
+      "rank": 44,
       "votes": 1078
     },
     "34": {
@@ -283,9 +283,9 @@
     },
     "47": {
       "title": "Der giftige Gockel",
-      "rating": 2.5774,
+      "rating": 2.5768,
       "rank": 103,
-      "votes": 989
+      "votes": 990
     },
     "48": {
       "title": "Die gefährlichen Fässer",
@@ -560,7 +560,7 @@
     "93": {
       "title": "Das Geisterschiff",
       "rating": 2.3337,
-      "rank": 73,
+      "rank": 74,
       "votes": 929
     },
     "94": {
@@ -974,7 +974,7 @@
     "162": {
       "title": "Der schreiende Nebel",
       "rating": 2.1557,
-      "rank": 41,
+      "rank": 42,
       "votes": 334
     },
     "163": {
@@ -1021,9 +1021,9 @@
     },
     "170": {
       "title": "Straße des Grauens",
-      "rating": 2.1677,
-      "rank": 45,
-      "votes": 322
+      "rating": 2.1641,
+      "rank": 43,
+      "votes": 323
     },
     "171": {
       "title": "Das Phantom aus dem Meer",
@@ -1063,9 +1063,9 @@
     },
     "177": {
       "title": "Der Geist des Goldgräbers",
-      "rating": 2.4425,
+      "rating": 2.441,
       "rank": 91,
-      "votes": 287
+      "votes": 288
     },
     "178": {
       "title": "Der gefiederte Schrecken",
@@ -1178,7 +1178,7 @@
     "196": {
       "title": "Geheimnis des Bauchredners",
       "rating": 2.1674,
-      "rank": 44,
+      "rank": 45,
       "votes": 221
     },
     "197": {
@@ -1195,9 +1195,9 @@
     },
     "199": {
       "title": "Der grüne Kobold",
-      "rating": 3.0435,
+      "rating": 3.0481,
       "rank": 181,
-      "votes": 207
+      "votes": 208
     },
     "200": {
       "title": "Feuriges Auge",
@@ -1207,9 +1207,9 @@
     },
     "201": {
       "title": "Höhenangst",
-      "rating": 2.157,
-      "rank": 42,
-      "votes": 242
+      "rating": 2.1523,
+      "rank": 41,
+      "votes": 243
     },
     "202": {
       "title": "Das weiße Grab",
