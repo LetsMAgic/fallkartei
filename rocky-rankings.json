@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-30T03:07:11.396Z",
-  "checkedAt": "2026-12-30T03:07:11.396Z",
+  "updatedAt": "2026-12-31T03:12:34.086Z",
+  "checkedAt": "2026-12-31T03:12:34.086Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -302,7 +302,7 @@
     "50": {
       "title": "Der verschwundene Filmstar",
       "rating": 3.1074,
-      "rank": 191,
+      "rank": 190,
       "votes": 894
     },
     "51": {
@@ -626,7 +626,7 @@
     "104": {
       "title": "Gift per E-Mail",
       "rating": 3.1196,
-      "rank": 193,
+      "rank": 192,
       "votes": 928
     },
     "105": {
@@ -728,7 +728,7 @@
     "121": {
       "title": "Spur ins Nichts",
       "rating": 2.5473,
-      "rank": 103,
+      "rank": 104,
       "votes": 687
     },
     "122": {
@@ -920,7 +920,7 @@
     "153": {
       "title": "Das Fußballphantom",
       "rating": 3.1125,
-      "rank": 192,
+      "rank": 191,
       "votes": 311
     },
     "154": {
@@ -992,7 +992,7 @@
     "165": {
       "title": "Im Schatten des Giganten",
       "rating": 2.5389,
-      "rank": 102,
+      "rank": 103,
       "votes": 321
     },
     "166": {
@@ -1010,7 +1010,7 @@
     "168": {
       "title": "GPS-Gangster",
       "rating": 3.122,
-      "rank": 194,
+      "rank": 193,
       "votes": 295
     },
     "169": {
@@ -1262,7 +1262,7 @@
     "210": {
       "title": "Die schweigende Grotte",
       "rating": 3.125,
-      "rank": 195,
+      "rank": 194,
       "votes": 160
     },
     "211": {
@@ -1453,9 +1453,9 @@
     },
     "242": {
       "title": "Das weiße Auge",
-      "rating": 2.5625,
-      "rank": 104,
-      "votes": 16
+      "rating": 2.5294,
+      "rank": 102,
+      "votes": 17
     }
   }
 }
