@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2026-12-31T03:12:34.086Z",
-  "checkedAt": "2026-12-31T03:12:34.086Z",
+  "updatedAt": "2027-01-01T03:22:08.814Z",
+  "checkedAt": "2027-01-01T03:22:08.814Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -86,7 +86,7 @@
     "14": {
       "title": "Das Bergmonster",
       "rating": 2.5196,
-      "rank": 101,
+      "rank": 102,
       "votes": 1176
     },
     "15": {
@@ -260,7 +260,7 @@
     "43": {
       "title": "Der höllische Werwolf",
       "rating": 3.2933,
-      "rank": 217,
+      "rank": 218,
       "votes": 917
     },
     "44": {
@@ -338,7 +338,7 @@
     "56": {
       "title": "Angriff der Computer-Viren",
       "rating": 3.1885,
-      "rank": 204,
+      "rank": 203,
       "votes": 907
     },
     "57": {
@@ -404,7 +404,7 @@
     "67": {
       "title": "Geheimnis der Särge",
       "rating": 3.1601,
-      "rank": 200,
+      "rank": 199,
       "votes": 887
     },
     "68": {
@@ -434,7 +434,7 @@
     "72": {
       "title": "Dreckiger Deal",
       "rating": 3.136,
-      "rank": 196,
+      "rank": 195,
       "votes": 838
     },
     "73": {
@@ -589,7 +589,7 @@
     },
     "98": {
       "title": "Tal des Schreckens",
-      "rating": 2.4002,
+      "rating": 2.3992,
       "rank": 84,
       "votes": 962
     },
@@ -613,8 +613,8 @@
     },
     "102": {
       "title": "Doppelte Täuschung",
-      "rating": 2.5064,
-      "rank": 99,
+      "rating": 2.5075,
+      "rank": 100,
       "votes": 932
     },
     "103": {
@@ -704,7 +704,7 @@
     "117": {
       "title": "Der finstere Rivale",
       "rating": 2.4806,
-      "rank": 97,
+      "rank": 98,
       "votes": 930
     },
     "118": {
@@ -776,7 +776,7 @@
     "129": {
       "title": "SMS aus dem Grab",
       "rating": 3.175,
-      "rank": 203,
+      "rank": 202,
       "votes": 520
     },
     "130": {
@@ -914,7 +914,7 @@
     "152": {
       "title": "Skateboardfieber",
       "rating": 3.1549,
-      "rank": 199,
+      "rank": 198,
       "votes": 368
     },
     "153": {
@@ -1100,7 +1100,7 @@
     "183": {
       "title": "Der letzte Song",
       "rating": 3.1641,
-      "rank": 201,
+      "rank": 200,
       "votes": 256
     },
     "184": {
@@ -1124,7 +1124,7 @@
     "187": {
       "title": "Das silberne Amulett",
       "rating": 3.1422,
-      "rank": 197,
+      "rank": 196,
       "votes": 218
     },
     "188": {
@@ -1280,7 +1280,7 @@
     "213": {
       "title": "Der Fluch der Medusa",
       "rating": 3.1722,
-      "rank": 202,
+      "rank": 201,
       "votes": 151
     },
     "214": {
@@ -1304,13 +1304,13 @@
     "217": {
       "title": "Der Kristallschädel",
       "rating": 2.5093,
-      "rank": 100,
+      "rank": 101,
       "votes": 161
     },
     "218": {
       "title": "Im Netz der Lügen",
       "rating": 2.5,
-      "rank": 98,
+      "rank": 99,
       "votes": 150
     },
     "219": {
@@ -1346,7 +1346,7 @@
     "224": {
       "title": "Die Yacht des Verrats",
       "rating": 3.1923,
-      "rank": 205,
+      "rank": 204,
       "votes": 156
     },
     "225": {
@@ -1394,7 +1394,7 @@
     "232": {
       "title": "Die Stadt aus Gold",
       "rating": 3.1466,
-      "rank": 198,
+      "rank": 197,
       "votes": 116
     },
     "233": {
@@ -1435,27 +1435,27 @@
     },
     "239": {
       "title": "Das Geheimnis der sieben Palmen",
-      "rating": 3.2958,
-      "rank": 218,
-      "votes": 71
+      "rating": 3.2917,
+      "rank": 217,
+      "votes": 72
     },
     "240": {
       "title": "Die schwarze Rose",
       "rating": 3,
       "rank": 173,
-      "votes": 53
+      "votes": 54
     },
     "241": {
       "title": "Meister des Lichts",
-      "rating": 3.8043,
+      "rating": 3.7872,
       "rank": 249,
-      "votes": 46
+      "votes": 47
     },
     "242": {
       "title": "Das weiße Auge",
-      "rating": 2.5294,
-      "rank": 102,
-      "votes": 17
+      "rating": 2.4737,
+      "rank": 97,
+      "votes": 19
     }
   }
 }
