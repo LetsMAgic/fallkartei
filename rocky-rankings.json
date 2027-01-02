@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "rocky-beach.com",
   "sourceView": "Die drei ??? Hörspielserie",
-  "updatedAt": "2027-01-01T03:22:08.814Z",
-  "checkedAt": "2027-01-01T03:22:08.814Z",
+  "updatedAt": "2027-01-02T02:58:19.247Z",
+  "checkedAt": "2027-01-02T02:58:19.247Z",
   "episodes": {
     "1": {
       "title": "Der Super-Papagei",
@@ -26,7 +26,7 @@
     "4": {
       "title": "Die schwarze Katze",
       "rating": 2.5797,
-      "rank": 107,
+      "rank": 106,
       "votes": 1292
     },
     "5": {
@@ -86,13 +86,13 @@
     "14": {
       "title": "Das Bergmonster",
       "rating": 2.5196,
-      "rank": 102,
+      "rank": 101,
       "votes": 1176
     },
     "15": {
       "title": "Der rasende Löwe",
       "rating": 2.6009,
-      "rank": 113,
+      "rank": 112,
       "votes": 1170
     },
     "16": {
@@ -206,7 +206,7 @@
     "34": {
       "title": "Der rote Pirat",
       "rating": 2.598,
-      "rank": 111,
+      "rank": 110,
       "votes": 995
     },
     "35": {
@@ -284,7 +284,7 @@
     "47": {
       "title": "Der giftige Gockel",
       "rating": 2.5768,
-      "rank": 105,
+      "rank": 104,
       "votes": 990
     },
     "48": {
@@ -409,9 +409,9 @@
     },
     "68": {
       "title": "Schatz im Bergsee",
-      "rating": 3.2087,
+      "rating": 3.2096,
       "rank": 208,
-      "votes": 896
+      "votes": 897
     },
     "69": {
       "title": "Späte Rache",
@@ -476,7 +476,7 @@
     "79": {
       "title": "Im Bann des Voodoo",
       "rating": 2.6336,
-      "rank": 118,
+      "rank": 117,
       "votes": 947
     },
     "80": {
@@ -584,7 +584,7 @@
     "97": {
       "title": "Insektenstachel",
       "rating": 2.646,
-      "rank": 121,
+      "rank": 120,
       "votes": 983
     },
     "98": {
@@ -614,7 +614,7 @@
     "102": {
       "title": "Doppelte Täuschung",
       "rating": 2.5075,
-      "rank": 100,
+      "rank": 99,
       "votes": 932
     },
     "103": {
@@ -668,7 +668,7 @@
     "111": {
       "title": "Die Höhle des Grauens",
       "rating": 2.6429,
-      "rank": 120,
+      "rank": 119,
       "votes": 924
     },
     "112": {
@@ -704,7 +704,7 @@
     "117": {
       "title": "Der finstere Rivale",
       "rating": 2.4806,
-      "rank": 98,
+      "rank": 97,
       "votes": 930
     },
     "118": {
@@ -728,7 +728,7 @@
     "121": {
       "title": "Spur ins Nichts",
       "rating": 2.5473,
-      "rank": 104,
+      "rank": 103,
       "votes": 687
     },
     "122": {
@@ -746,7 +746,7 @@
     "124": {
       "title": "Geister-Canyon",
       "rating": 2.599,
-      "rank": 112,
+      "rank": 111,
       "votes": 611
     },
     "125": {
@@ -764,7 +764,7 @@
     "127": {
       "title": "Schwarze Madonna",
       "rating": 2.6206,
-      "rank": 115,
+      "rank": 114,
       "votes": 572
     },
     "128": {
@@ -968,7 +968,7 @@
     "161": {
       "title": "Die blutenden Bilder",
       "rating": 2.5784,
-      "rank": 106,
+      "rank": 105,
       "votes": 306
     },
     "162": {
@@ -992,7 +992,7 @@
     "165": {
       "title": "Im Schatten des Giganten",
       "rating": 2.5389,
-      "rank": 103,
+      "rank": 102,
       "votes": 321
     },
     "166": {
@@ -1034,7 +1034,7 @@
     "172": {
       "title": "Der Eisenmann",
       "rating": 2.6169,
-      "rank": 114,
+      "rank": 113,
       "votes": 308
     },
     "173": {
@@ -1130,7 +1130,7 @@
     "188": {
       "title": "Signale aus dem Jenseits",
       "rating": 2.5913,
-      "rank": 108,
+      "rank": 107,
       "votes": 252
     },
     "189": {
@@ -1304,13 +1304,13 @@
     "217": {
       "title": "Der Kristallschädel",
       "rating": 2.5093,
-      "rank": 101,
+      "rank": 100,
       "votes": 161
     },
     "218": {
       "title": "Im Netz der Lügen",
       "rating": 2.5,
-      "rank": 99,
+      "rank": 98,
       "votes": 150
     },
     "219": {
@@ -1358,7 +1358,7 @@
     "226": {
       "title": "Spur der Toten",
       "rating": 2.5951,
-      "rank": 110,
+      "rank": 109,
       "votes": 163
     },
     "227": {
@@ -1453,9 +1453,9 @@
     },
     "242": {
       "title": "Das weiße Auge",
-      "rating": 2.4737,
-      "rank": 97,
-      "votes": 19
+      "rating": 2.65,
+      "rank": 121,
+      "votes": 20
     }
   }
 }
